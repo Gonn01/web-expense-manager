@@ -209,6 +209,14 @@ export const ERROR_PRESENTATION = Object.freeze({
         messageKey: 'errors.codes.SNAPSHOT_NOT_FOUND.message',
         variant: 'snackbar',
     },
+    NOTIFICACION_NOT_FOUND: {
+        messageKey: 'errors.codes.NOTIFICACION_NOT_FOUND.message',
+        variant: 'snackbar',
+    },
+    NOTIFICACION_SIN_ACCION: {
+        messageKey: 'errors.codes.NOTIFICACION_SIN_ACCION.message',
+        variant: 'snackbar',
+    },
     PUSH_NO_CONFIGURADO: {
         messageKey: 'errors.codes.PUSH_NO_CONFIGURADO.message',
         variant: 'snackbar',

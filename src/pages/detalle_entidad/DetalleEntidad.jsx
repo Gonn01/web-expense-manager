@@ -423,6 +423,8 @@ const MOVEMENT_LABELS = {
     [MovementType.RESTORE]: t('common.expenseRestored'),
     [MovementType.LINK]: t('detalleEntidad.userLinked'),
     [MovementType.UNLINK]: t('detalleEntidad.userUnlinked'),
+    [MovementType.ENTITY_DELETED]: t('detalleEntidad.entityDeleted'),
+    [MovementType.ENTITY_RESTORED]: t('detalleEntidad.entityRestored'),
     [MovementType.POSTPONED]: t('detalleEntidad.postponementAdded'),
     [MovementType.UNPOSTPONED]: t('common.postponementRemoved'),
     [MovementType.PAYMENT]: t('common.payment'),

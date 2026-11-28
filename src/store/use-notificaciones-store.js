@@ -3,6 +3,7 @@ import {
     fetchNotificaciones,
     marcarNotificacionLeida,
     marcarNotificacionesLeidas,
+    responderEliminacionNotificacion,
 } from '@/services/api';
 import { mergeFirstPage } from '@/utils/notifications';
 
@@ -75,6 +76,22 @@ export const useNotificacionesStore = create((set, get) => ({
                 item.id === id ? { ...item, read_at: readAt } : item,
             ),
         }));
+    },
+
+    answerDeleteOffer: async (id, eliminar, token) => {
+        if (!token) return null;
+        const { notification, unread_count: unreadCount } = await responderEliminacionNotificacion(
+            id,
+            eliminar,
+            token,
+        );
+        set((state) => ({
+            unreadCount,
+            items: state.items.map((item) =>
+                item.id === id ? { ...item, ...notification } : item,
+            ),
+        }));
+        return notification;
     },
 
     markAllRead: async (token) => {

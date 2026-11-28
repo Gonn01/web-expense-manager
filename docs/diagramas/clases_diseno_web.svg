@@ -445,7 +445,7 @@
 <text x="923" y="1385" font-size="11" fill="#1E293B">+ loadPendingCount()</text>
 <text x="923" y="1400" font-size="11" fill="#1E293B">+ setPendingCount()</text>
 <text x="923" y="1415" font-size="11" fill="#1E293B">+ setPendingPaymentsCount()</text>
-<rect x="1130" y="1292" width="190" height="206" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
+<rect x="1130" y="1292" width="190" height="221" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
 <text x="1225.0" y="1306" font-size="10" text-anchor="middle" fill="#166534">«zustand store»</text>
 <text x="1225.0" y="1323" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">use-notificaciones-store</text>
 <line x1="1130" y1="1332" x2="1320" y2="1332" stroke="#166534"/>
@@ -458,8 +458,9 @@
 <text x="1137" y="1430" font-size="11" fill="#1E293B">+ load()</text>
 <text x="1137" y="1445" font-size="11" fill="#1E293B">+ loadMore()</text>
 <text x="1137" y="1460" font-size="11" fill="#1E293B">+ markAllRead()</text>
-<text x="1137" y="1475" font-size="11" fill="#1E293B">+ markRead()</text>
-<text x="1137" y="1490" font-size="11" fill="#1E293B">+ reset()</text>
+<text x="1137" y="1475" font-size="11" fill="#1E293B">+ answerDeleteOffer()</text>
+<text x="1137" y="1490" font-size="11" fill="#1E293B">+ markRead()</text>
+<text x="1137" y="1505" font-size="11" fill="#1E293B">+ reset()</text>
 <rect x="1344" y="1292" width="190" height="101" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
 <text x="1439.0" y="1306" font-size="10" text-anchor="middle" fill="#166534">«zustand store»</text>
 <text x="1439.0" y="1323" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">use-screen-cache-store</text>
@@ -509,13 +510,13 @@
 <line x1="2200" y1="1355" x2="2390" y2="1355" stroke="#166534"/>
 <text x="2207" y="1370" font-size="11" fill="#1E293B">+ hide()</text>
 <text x="2207" y="1385" font-size="11" fill="#1E293B">+ show()</text>
-<rect x="60" y="1670" width="240" height="1001" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
+<rect x="60" y="1670" width="240" height="1016" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
 <text x="180.0" y="1684" font-size="10" text-anchor="middle" fill="#475569">«module»</text>
 <text x="180.0" y="1701" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">services/api.js</text>
 <line x1="60" y1="1710" x2="300" y2="1710" stroke="#475569"/>
 <text x="67" y="1725" font-size="11" fill="#1E293B">instancia única de axios</text>
 <text x="67" y="1740" font-size="11" fill="#1E293B">interceptor de respuesta</text>
-<text x="67" y="1755" font-size="11" fill="#1E293B">59 funciones por endpoint</text>
+<text x="67" y="1755" font-size="11" fill="#1E293B">60 funciones por endpoint</text>
 <line x1="60" y1="1763" x2="300" y2="1763" stroke="#475569"/>
 <text x="67" y="1778" font-size="11" fill="#1E293B">+ register()</text>
 <text x="67" y="1793" font-size="11" fill="#1E293B">+ login()</text>
@@ -561,22 +562,23 @@
 <text x="67" y="2393" font-size="11" fill="#1E293B">+ fetchNotificaciones()</text>
 <text x="67" y="2408" font-size="11" fill="#1E293B">+ marcarNotificacionLeida()</text>
 <text x="67" y="2423" font-size="11" fill="#1E293B">+ marcarNotificacionesLeidas()</text>
-<text x="67" y="2438" font-size="11" fill="#1E293B">+ aprobarCompartido()</text>
-<text x="67" y="2453" font-size="11" fill="#1E293B">+ rechazarCompartido()</text>
-<text x="67" y="2468" font-size="11" fill="#1E293B">+ reintentarCompartido()</text>
-<text x="67" y="2483" font-size="11" fill="#1E293B">+ descartarCompartido()</text>
-<text x="67" y="2498" font-size="11" fill="#1E293B">+ confirmarPago()</text>
-<text x="67" y="2513" font-size="11" fill="#1E293B">+ rechazarPago()</text>
-<text x="67" y="2528" font-size="11" fill="#1E293B">+ retirarPago()</text>
-<text x="67" y="2543" font-size="11" fill="#1E293B">+ aceptarReversion()</text>
-<text x="67" y="2558" font-size="11" fill="#1E293B">+ rechazarReversion()</text>
-<text x="67" y="2573" font-size="11" fill="#1E293B">+ solicitarEdicionCompartida()</text>
-<text x="67" y="2588" font-size="11" fill="#1E293B">+ aprobarEdicionCompartida()</text>
-<text x="67" y="2603" font-size="11" fill="#1E293B">+ rechazarEdicionCompartida()</text>
-<text x="67" y="2618" font-size="11" fill="#1E293B">+ cancelarEdicionCompartida()</text>
-<text x="67" y="2633" font-size="11" fill="#1E293B">+ cancelarReversion()</text>
-<text x="67" y="2648" font-size="11" fill="#1E293B">+ revertirPago()</text>
-<text x="67" y="2663" font-size="11" fill="#1E293B">- postEdicion()</text>
+<text x="67" y="2438" font-size="11" fill="#1E293B">+ responderEliminacionNotificacion()</text>
+<text x="67" y="2453" font-size="11" fill="#1E293B">+ aprobarCompartido()</text>
+<text x="67" y="2468" font-size="11" fill="#1E293B">+ rechazarCompartido()</text>
+<text x="67" y="2483" font-size="11" fill="#1E293B">+ reintentarCompartido()</text>
+<text x="67" y="2498" font-size="11" fill="#1E293B">+ descartarCompartido()</text>
+<text x="67" y="2513" font-size="11" fill="#1E293B">+ confirmarPago()</text>
+<text x="67" y="2528" font-size="11" fill="#1E293B">+ rechazarPago()</text>
+<text x="67" y="2543" font-size="11" fill="#1E293B">+ retirarPago()</text>
+<text x="67" y="2558" font-size="11" fill="#1E293B">+ aceptarReversion()</text>
+<text x="67" y="2573" font-size="11" fill="#1E293B">+ rechazarReversion()</text>
+<text x="67" y="2588" font-size="11" fill="#1E293B">+ solicitarEdicionCompartida()</text>
+<text x="67" y="2603" font-size="11" fill="#1E293B">+ aprobarEdicionCompartida()</text>
+<text x="67" y="2618" font-size="11" fill="#1E293B">+ rechazarEdicionCompartida()</text>
+<text x="67" y="2633" font-size="11" fill="#1E293B">+ cancelarEdicionCompartida()</text>
+<text x="67" y="2648" font-size="11" fill="#1E293B">+ cancelarReversion()</text>
+<text x="67" y="2663" font-size="11" fill="#1E293B">+ revertirPago()</text>
+<text x="67" y="2678" font-size="11" fill="#1E293B">- postEdicion()</text>
 <rect x="324" y="1670" width="220" height="101" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
 <text x="434.0" y="1684" font-size="10" text-anchor="middle" fill="#475569">«module»</text>
 <text x="434.0" y="1701" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">services/error-handler.js</text>
@@ -644,7 +646,7 @@
 <text x="1815" y="1958" font-size="11" fill="#1E293B">+ transferBlockReason()  + transferTargets()  + resolveLanguage()</text>
 <text x="1815" y="1973" font-size="11" fill="#1E293B">+ normalizeLanguagePreference()  + resolveActiveLanguage()  + toIntlLocale()</text>
 <text x="1815" y="1988" font-size="11" fill="#1E293B">+ isValidMercadoPagoAlias()  + movementStyle()  + buildNotification()</text>
-<text x="1815" y="2003" font-size="11" fill="#1E293B">+ notificationTarget()  + linkedEntityToUnlink()  + mergeFirstPage()</text>
+<text x="1815" y="2003" font-size="11" fill="#1E293B">+ notificationTarget()  + linkedEntityToUnlink()  + mergeFirstPage()  + deleteOfferState()  + deletedByAnswer()</text>
 <text x="1815" y="2018" font-size="11" fill="#1E293B">- quoted()  + parseExchangeRates()  + pendingResponsesForGasto()</text>
 <text x="1815" y="2033" font-size="11" fill="#1E293B">+ pendingResponsesForEntity()  + countPendingResponses()  - sameId()</text>
 <text x="1815" y="2048" font-size="11" fill="#1E293B">- isPendingReceived()  + markSessionExpired()  + isSessionExpiredMarked()</text>

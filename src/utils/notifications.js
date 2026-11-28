@@ -29,11 +29,13 @@ const BUILDERS = {
         message: t('realtime.expenseDiscarded', { who }),
         icon: 'delete',
     }),
-    'compartido.desvinculado': ({ who, gastoName, confirmedPayments }) => ({
-        message: `${t('realtime.expenseUnshared', { who, expense: quoted(gastoName) })}${
-            confirmedPayments > 0 ? t('realtime.expenseUnsharedConfirmed') : ''
-        }`,
-        icon: 'link_off',
+    'compartido.desvinculado': ({ who, gastoName, confirmedPayments, offerDelete }) => ({
+        message: `${
+            offerDelete
+                ? t('realtime.expenseDeletedOffer', { who, expense: quoted(gastoName) })
+                : t('realtime.expenseUnshared', { who, expense: quoted(gastoName) })
+        }${confirmedPayments > 0 ? t('realtime.expenseUnsharedConfirmed') : ''}`,
+        icon: offerDelete ? 'delete' : 'link_off',
     }),
     'pago.pendiente': ({ actorName, who }) => ({
         message: actorName
@@ -108,6 +110,14 @@ const BUILDERS = {
         message: t('realtime.entityUnlinked', { who }),
         icon: 'link_off',
     }),
+    'entidad.eliminada': ({ who, offerDelete, entityName, confirmedPayments }) => ({
+        message: `${
+            offerDelete
+                ? t('realtime.entityDeletedOffer', { who, entity: entityName ?? '' })
+                : t('realtime.entityDeleted', { who })
+        }${confirmedPayments > 0 ? t('realtime.expenseUnsharedConfirmed') : ''}`,
+        icon: 'delete',
+    }),
     'gasto.postergado': ({ who, gastoName }) => ({
         message: t('realtime.expensePostponed', { who, expense: quoted(gastoName) }),
         icon: 'schedule',
@@ -147,9 +157,31 @@ const ACTION_EVENTS = new Set([
     'edicion.solicitada',
 ]);
 
+export const DeleteAnswer = Object.freeze({ DELETED: 'DELETED', KEPT: 'KEPT' });
+
+function offersDelete({ event, data = {} }) {
+    if (data.offerDelete !== true) return false;
+    if (event === 'compartido.desvinculado') return data.ownGastoId != null;
+    if (event === 'entidad.eliminada') return data.entityId != null;
+    return false;
+}
+
+export function deleteOfferState(notification) {
+    if (!offersDelete(notification)) return null;
+    return notification.data.deleteAnswer ?? 'PENDING';
+}
+
+export function deletedByAnswer(notification) {
+    const { event, data = {} } = notification;
+    if (data.deleteAnswer !== DeleteAnswer.DELETED) return { entityId: null, gastoIds: [] };
+    if (event === 'entidad.eliminada') return { entityId: data.entityId ?? null, gastoIds: [] };
+    return { entityId: null, gastoIds: data.ownGastoId != null ? [String(data.ownGastoId)] : [] };
+}
+
 export function notificationTarget(notification, entities) {
     const { event, data = {} } = notification;
     if (ACTION_EVENTS.has(event)) return '/app/compartidos';
+    if (data.deleteAnswer === DeleteAnswer.DELETED) return null;
     if (data.ownGastoId != null) return `/app/gastos/${data.ownGastoId}`;
     if (!event.startsWith('entidad.') || data.entityId == null) return null;
     const exists = entities.some((entity) => String(entity.id) === String(data.entityId));
@@ -157,7 +189,7 @@ export function notificationTarget(notification, entities) {
 }
 
 export function linkedEntityToUnlink(notification, entities) {
-    if (notification.event !== 'entidad.desvinculada') return null;
+    if (!['entidad.desvinculada', 'entidad.eliminada'].includes(notification.event)) return null;
     const { entityId, actorId } = notification.data ?? {};
     if (entityId == null || actorId == null) return null;
     return (

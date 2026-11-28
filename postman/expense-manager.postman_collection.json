@@ -1579,6 +1579,40 @@
           "response": []
         },
         {
+          "name": "Responder: eliminar gasto propio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eliminar\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/notificaciones/{{notificationId}}/eliminar-gasto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notificaciones",
+                "{{notificationId}}",
+                "eliminar-gasto"
+              ]
+            },
+            "description": "Solo para una notificación con offerDelete: compartido.desvinculado (eliminar: true da de baja el gasto propio, ownGastoId) o entidad.eliminada (da de baja la entidad propia entityId con sus gastos, sin avisar a quien la eliminó primero). false conserva todo. Guarda deleteAnswer (DELETED o KEPT), la marca leída y devuelve { notification, unread_count }. Una ya respondida se devuelve sin cambios."
+          },
+          "response": []
+        },
+        {
           "name": "Marcar todas como leídas",
           "request": {
             "method": "POST",

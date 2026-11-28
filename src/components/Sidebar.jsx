@@ -97,6 +97,7 @@ export default function Sidebar() {
             'notificacion.nueva': handleNotificacionNueva,
             'entidad.vinculada': reloadEntities,
             'entidad.desvinculada': reloadEntities,
+            'entidad.eliminada': reloadEntities,
             'compartido.nuevo': increasePendingCount,
             'compartido.rechazado': reloadPendingCount,
             'compartido.descartado': reloadPendingCount,
