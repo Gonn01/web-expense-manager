@@ -143,6 +143,12 @@
             "SNAPSHOT_NOT_FOUND": {
                 "message": "No encontramos esa sesión de cuentas."
             },
+            "NOTIFICACION_NOT_FOUND": {
+                "message": "No encontramos esa notificación."
+            },
+            "NOTIFICACION_SIN_ACCION": {
+                "message": "Esta notificación no tiene nada para responder."
+            },
             "PUSH_NO_CONFIGURADO": {
                 "message": "Las notificaciones push no están configuradas."
             },
@@ -523,7 +529,7 @@
         "deleteExpense": "Eliminar gasto",
         "alsoDeleteTheLinkedMovement": "Eliminar también el movimiento vinculado",
         "deleteRestorableHint": "Vas a poder restaurarlo desde Eliminados, en el detalle de la entidad.",
-        "deleteSharedWarning": "Este gasto está compartido con {{name}}. Si lo eliminás, no se puede restaurar. {{name}} conserva su gasto, que deja de ser compartido, sus pagos sin confirmar quedan confirmados y recibe un aviso.",
+        "deleteSharedWarning": "Este gasto está compartido con {{name}}. Si lo eliminás, no se puede restaurar. {{name}} conserva su gasto, que deja de ser compartido, sus pagos sin confirmar quedan confirmados y recibe un aviso que le pregunta si quiere eliminar el suyo también.",
         "deleteUnacceptedWarning": "Este gasto todavía no fue aceptado por {{name}}. Si lo eliminás, se retira el pedido, recibe un aviso y no se puede restaurar.",
         "deleteFormerlySharedWarning": "Este gasto fue compartido, así que si lo eliminás no se puede restaurar.",
         "syncExpense": "Sincronizar",
@@ -558,6 +564,8 @@
         "resent": "Reenviado",
         "respondInShared2": "Respondé en Compartidos.",
         "restored": "Restaurado",
+        "unshared": "Individual",
+        "noLongerShared": "Dejó de ser compartido",
         "reversalCancelled": "Reversión cancelada",
         "reversalRequested": "Reversión pedida",
         "revertLastPayment": "Revertir último pago",
@@ -757,6 +765,8 @@
         "noRecords": "Sin registros.",
         "userUnlinked": "Usuario desvinculado",
         "userLinked": "Usuario vinculado",
+        "entityDeleted": "Entidad eliminada",
+        "entityRestored": "Entidad restaurada",
         "link": "Vincular",
         "linkUser": "Vincular usuario",
         "restoreExpense": "¿Restaurar gasto?"
@@ -800,6 +810,7 @@
         "expenseDiscarded": "{{who}} descartó un gasto que habías rechazado",
         "expenseUnshared": "{{who}} eliminó {{expense}}: ya no es un gasto compartido.",
         "expenseUnsharedConfirmed": " Tus pagos pendientes quedaron confirmados.",
+        "expenseDeletedOffer": "{{who}} eliminó el gasto compartido {{expense}}. ¿Querés eliminarlo vos también?",
         "paymentPending": "{{who}} registró un pago. Confirmalo en Compartidos",
         "paymentConfirmed": "{{who}} confirmó tu pago",
         "paymentRejected": "{{who}} rechazó tu pago",
@@ -817,6 +828,8 @@
         "newSharedFrom": "{{who}} te compartió {{expense}}",
         "entityLinked": "{{who}} te vinculó a una de sus entidades",
         "entityUnlinked": "{{who}} dejó de tener su entidad vinculada con vos",
+        "entityDeleted": "{{who}} eliminó una entidad que tenía vinculada con vos.",
+        "entityDeletedOffer": "{{who}} eliminó una entidad compartida con vos. ¿Querés eliminar también tu entidad \"{{entity}}\" y sus gastos?",
         "expensePostponed": "{{who}} postergó {{expense}}",
         "expenseUnpostponed": "{{who}} quitó la postergación de {{expense}}"
     },
@@ -832,7 +845,15 @@
         "unlinkToo": "Desvincular también",
         "unlinkTooTitle": "Desvincular entidad",
         "unlinkTooMessage": "Tu entidad \"{{entity}}\" dejará de estar vinculada a {{name}}. Los gastos nuevos que cargues ahí dejarán de compartirse.",
-        "unlinked": "Entidad desvinculada"
+        "unlinked": "Entidad desvinculada",
+        "deleteTooYes": "Sí, eliminarlo",
+        "deleteTooNo": "No, conservarlo",
+        "deleteTooAnsweredDeleted": "Lo eliminaste.",
+        "deleteTooAnsweredKept": "Lo conservaste como gasto individual.",
+        "deleteEntityAnsweredDeleted": "Los eliminaste.",
+        "deleteEntityAnsweredKept": "Los conservaste; los gastos quedaron como individuales.",
+        "deleteEntityDone": "Eliminado",
+        "deleteTooDone": "Gasto eliminado"
     },
     "share": {
         "rateUsd": "dólar",
@@ -877,9 +898,9 @@
     },
     "entity": {
         "deleteBase": "También se eliminan todos sus gastos y se quitan de la sesión de cuentas.",
-        "deleteLinked": " La entidad se desvincula de {{name}} y, si la restaurás, vuelve sin vínculo. Los gastos compartidos dejan de estar vinculados con los suyos, los pagos que registró sin confirmar quedan confirmados y esos gastos no se pueden restaurar.",
+        "deleteLinked": " La entidad se desvincula de {{name}} y, si la restaurás, vuelve sin vínculo. Los gastos compartidos dejan de estar vinculados con los suyos y los pagos que registró sin confirmar quedan confirmados. Si restaurás la entidad, esos gastos vuelven como gastos individuales.",
         "notRestorable": "Compartido: no se puede restaurar",
-        "deleteRestore": " Podés restaurarla más tarde desde 'Ver eliminadas', dentro de Entidades Financieras: vuelve con los gastos que se eliminaron con ella, salvo los compartidos.",
+        "deleteRestore": " Podés restaurarla más tarde desde 'Ver eliminadas', dentro de Entidades Financieras: vuelve con los gastos que se eliminaron con ella.",
         "unlinkName": "Desvincular a {{name}}",
         "awaitingApprovalBy": "Esperan que los apruebe {{name}}",
         "receivedPendingBanner_one": "{{name}} te envió 1 gasto para aprobar",

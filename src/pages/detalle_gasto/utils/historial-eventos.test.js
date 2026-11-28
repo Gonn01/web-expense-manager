@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { eventDate, eventTitle, filterEventsByDate, paymentNumbers } from './historial-eventos';
+import {
+    eventConfig,
+    eventDate,
+    eventTitle,
+    filterEventsByDate,
+    paymentNumbers,
+} from './historial-eventos';
 
 const creacion = { id: 1, movement_type: 'CREATION', created_at: '2026-03-01T10:00:00' };
 const pago = {
@@ -153,5 +159,15 @@ describe('filterEventsByDate', () => {
     it('descarta eventos sin fecha válida cuando hay rango', () => {
         const sinFecha = { id: 9, movement_type: 'EDITED', created_at: null };
         expect(ids(filterEventsByDate([sinFecha, creacion], { from: '2026-01-01' }))).toEqual([1]);
+    });
+});
+
+describe('dejó de ser compartido', () => {
+    const movimiento = { id: 9, movement_type: 'UNSHARED', created_at: '2026-11-28T10:00:00' };
+    const gasto = { type: 'EGRESO' };
+
+    it('tiene etiqueta y título propios', () => {
+        expect(eventConfig(movimiento, gasto).label).toBe('Individual');
+        expect(eventTitle(movimiento, gasto, {})).toBe('Dejó de ser compartido');
     });
 });

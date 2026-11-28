@@ -143,6 +143,12 @@
             "SNAPSHOT_NOT_FOUND": {
                 "message": "We couldn't find that settlement session."
             },
+            "NOTIFICACION_NOT_FOUND": {
+                "message": "We couldn't find that notification."
+            },
+            "NOTIFICACION_SIN_ACCION": {
+                "message": "This notification has nothing to reply to."
+            },
             "PUSH_NO_CONFIGURADO": {
                 "message": "Push notifications are not configured."
             },
@@ -523,7 +529,7 @@
         "deleteExpense": "Delete expense",
         "alsoDeleteTheLinkedMovement": "Also delete the linked movement",
         "deleteRestorableHint": "You can restore it from Deleted, in the entity detail.",
-        "deleteSharedWarning": "This expense is shared with {{name}}. If you delete it, it can't be restored. {{name}} keeps their expense, which is no longer shared, their unconfirmed payments become confirmed and they get a notice.",
+        "deleteSharedWarning": "This expense is shared with {{name}}. If you delete it, it can't be restored. {{name}} keeps their expense, which is no longer shared, their unconfirmed payments become confirmed and they get a notice asking whether they want to delete theirs too.",
         "deleteUnacceptedWarning": "{{name}} hasn't accepted this expense yet. If you delete it, the request is withdrawn, they get a notice and it can't be restored.",
         "deleteFormerlySharedWarning": "This expense was shared, so it can't be restored if you delete it.",
         "syncExpense": "Sync",
@@ -558,6 +564,8 @@
         "resent": "Resent",
         "respondInShared2": "Respond in Shared.",
         "restored": "Restored",
+        "unshared": "Individual",
+        "noLongerShared": "No longer shared",
         "reversalCancelled": "Reversal cancelled",
         "reversalRequested": "Reversal requested",
         "revertLastPayment": "Revert last payment",
@@ -757,6 +765,8 @@
         "noRecords": "No records.",
         "userUnlinked": "User unlinked",
         "userLinked": "User linked",
+        "entityDeleted": "Entity deleted",
+        "entityRestored": "Entity restored",
         "link": "Link",
         "linkUser": "Link user",
         "restoreExpense": "Restore expense?"
@@ -800,6 +810,7 @@
         "expenseDiscarded": "{{who}} discarded an expense you had rejected",
         "expenseUnshared": "{{who}} deleted {{expense}}: it is no longer a shared expense.",
         "expenseUnsharedConfirmed": " Your pending payments were confirmed.",
+        "expenseDeletedOffer": "{{who}} deleted the shared expense {{expense}}. Do you want to delete it too?",
         "paymentPending": "{{who}} recorded a payment. Confirm it in Shared",
         "paymentConfirmed": "{{who}} confirmed your payment",
         "paymentRejected": "{{who}} rejected your payment",
@@ -817,6 +828,8 @@
         "newSharedFrom": "{{who}} shared {{expense}} with you",
         "entityLinked": "{{who}} linked you to one of their entities",
         "entityUnlinked": "{{who}} no longer has their entity linked to you",
+        "entityDeleted": "{{who}} deleted an entity that was linked to you.",
+        "entityDeletedOffer": "{{who}} deleted an entity shared with you. Do you want to delete your entity \"{{entity}}\" and its expenses too?",
         "expensePostponed": "{{who}} postponed {{expense}}",
         "expenseUnpostponed": "{{who}} removed the postponement of {{expense}}"
     },
@@ -832,7 +845,15 @@
         "unlinkToo": "Unlink too",
         "unlinkTooTitle": "Unlink entity",
         "unlinkTooMessage": "Your entity \"{{entity}}\" will no longer be linked to {{name}}. New expenses you add there will stop being shared.",
-        "unlinked": "Entity unlinked"
+        "unlinked": "Entity unlinked",
+        "deleteTooYes": "Yes, delete it",
+        "deleteTooNo": "No, keep it",
+        "deleteTooAnsweredDeleted": "You deleted it.",
+        "deleteTooAnsweredKept": "You kept it as an individual expense.",
+        "deleteEntityAnsweredDeleted": "You deleted them.",
+        "deleteEntityAnsweredKept": "You kept them; the expenses are now individual.",
+        "deleteEntityDone": "Deleted",
+        "deleteTooDone": "Expense deleted"
     },
     "share": {
         "rateUsd": "USD",
@@ -877,9 +898,9 @@
     },
     "entity": {
         "deleteBase": "All its expenses are deleted too and removed from the settlement session.",
-        "deleteLinked": " The entity is unlinked from {{name}} and, if you restore it, comes back unlinked. Shared expenses are no longer linked to theirs, the payments they recorded without confirmation become confirmed, and those expenses can't be restored.",
+        "deleteLinked": " The entity is unlinked from {{name}} and, if you restore it, comes back unlinked. Shared expenses are no longer linked to theirs and the payments they recorded without confirmation become confirmed. If you restore the entity, those expenses come back as individual expenses.",
         "notRestorable": "Shared: can't be restored",
-        "deleteRestore": " You can restore it later from 'View deleted', in Financial entities: it comes back with the expenses deleted along with it, except shared ones.",
+        "deleteRestore": " You can restore it later from 'View deleted', in Financial entities: it comes back with the expenses deleted along with it.",
         "unlinkName": "Unlink {{name}}",
         "awaitingApprovalBy": "Waiting for {{name}} to approve them",
         "receivedPendingBanner_one": "{{name}} sent you 1 expense to approve",

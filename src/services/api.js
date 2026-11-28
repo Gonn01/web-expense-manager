@@ -409,6 +409,15 @@ export const marcarNotificacionLeida = async (id, token) => {
     return data.data;
 };
 
+export const responderEliminacionNotificacion = async (id, eliminar, token) => {
+    const { data } = await api.post(
+        `/notificaciones/${id}/eliminar-gasto`,
+        { eliminar },
+        { headers: { Authorization: `Bearer ${token}` } },
+    );
+    return data.data;
+};
+
 export const marcarNotificacionesLeidas = async (token) => {
     const { data } = await api.post(
         '/notificaciones/leer-todas',

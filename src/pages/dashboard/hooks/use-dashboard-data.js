@@ -303,6 +303,7 @@ export function useDashboardData() {
             'compartido.rechazado': onCompartidoRespondido,
             'compartido.descartado': reloadSilently,
             'compartido.desvinculado': reloadSilently,
+            'entidad.eliminada': reloadSilently,
             'pago.pendiente': onPagoPendiente,
             'pago.confirmado': reloadSilently,
             'pago.rechazado': reloadSilently,

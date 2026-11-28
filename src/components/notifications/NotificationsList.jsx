@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Icon from '@/components/Icon';
 import Loader from '@/components/Loader';
 import { desvincularUsuarioEntidad } from '@/services/api';
@@ -7,8 +7,16 @@ import useAuth from '@/store/use-auth-store';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { useEntitiesStore } from '@/store/use-entities-store';
 import { useNotificacionesStore } from '@/store/use-notificaciones-store';
+import { useSettlementStore } from '@/store/use-settlement-store';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
-import { buildNotification, linkedEntityToUnlink, notificationTarget } from '@/utils/notifications';
+import {
+    buildNotification,
+    DeleteAnswer,
+    deletedByAnswer,
+    deleteOfferState,
+    linkedEntityToUnlink,
+    notificationTarget,
+} from '@/utils/notifications';
 import { getIntlLocale, t } from '@/i18n';
 
 const TONE_CLASSES = {
@@ -23,6 +31,7 @@ const formatDate = (value) =>
 export default function NotificationsList({ onNavigate }) {
     const { token } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
     const entities = useEntitiesStore((s) => s.entities);
     const {
         items,
@@ -33,9 +42,11 @@ export default function NotificationsList({ onNavigate }) {
         loadMore,
         markRead,
         markAllRead,
+        answerDeleteOffer,
     } = useNotificacionesStore();
     const [markingAll, setMarkingAll] = useState(false);
     const [markingIds, setMarkingIds] = useState(() => new Set());
+    const [answering, setAnswering] = useState(null);
 
     const handleMarkAll = async () => {
         setMarkingAll(true);
@@ -91,6 +102,37 @@ export default function NotificationsList({ onNavigate }) {
             },
         });
 
+    const handleDeleteOffer = async (item, eliminar) => {
+        setAnswering({ id: item.id, eliminar });
+        try {
+            const notification = await answerDeleteOffer(item.id, eliminar, token);
+            if (!eliminar || !notification) return;
+            const { entityId, gastoIds } = deletedByAnswer(notification);
+            if (entityId == null && !gastoIds.length) return;
+            const openGasto = gastoIds.some((id) => location.pathname === `/app/gastos/${id}`);
+            const openEntity =
+                entityId != null && location.pathname.startsWith(`/app/entidades/${entityId}`);
+            if (openGasto || openEntity) {
+                onNavigate?.();
+                navigate('/app');
+            }
+            if (entityId != null) useEntitiesStore.getState().loadEntities(token);
+            if (useSettlementStore.getState().active) useSettlementStore.getState().loadSession();
+            useSnackbarStore
+                .getState()
+                .show(
+                    item.event === 'entidad.eliminada'
+                        ? t('notifications.deleteEntityDone')
+                        : t('notifications.deleteTooDone'),
+                    'success',
+                );
+        } catch (err) {
+            console.error('Error respondiendo la notificación', err);
+        } finally {
+            setAnswering(null);
+        }
+    };
+
     if (loading) return <Loader />;
 
     if (items.length === 0) {
@@ -133,9 +175,13 @@ export default function NotificationsList({ onNavigate }) {
                     const notification = buildNotification(item.event, item.data);
                     if (!notification) return null;
                     const unread = !item.read_at;
-                    const entityToUnlink = linkedEntityToUnlink(item, entities);
+                    const deleteOffer = deleteOfferState(item);
+                    const entityToUnlink =
+                        deleteOffer === 'PENDING' ? null : linkedEntityToUnlink(item, entities);
                     const target = notificationTarget(item, entities);
                     const marking = markingIds.has(item.id);
+                    const entityOffer = item.event === 'entidad.eliminada';
+                    const answeringThis = answering?.id === item.id;
 
                     return (
                         <li
@@ -190,6 +236,54 @@ export default function NotificationsList({ onNavigate }) {
                                     <Icon name="link_off" className="text-base" />
                                     {t('notifications.unlinkToo')}
                                 </button>
+                            )}
+                            {deleteOffer === 'PENDING' && (
+                                <div className="mt-2 ml-12 flex flex-wrap gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => handleDeleteOffer(item, true)}
+                                        disabled={answeringThis}
+                                        aria-busy={answeringThis && answering.eliminar}
+                                        className="cursor-pointer inline-flex min-h-9 items-center gap-1 rounded-lg bg-red-600 px-3 text-xs font-bold text-white hover:bg-red-700 disabled:cursor-wait disabled:opacity-70 dark:bg-red-500 dark:hover:bg-red-600"
+                                    >
+                                        <Icon
+                                            name={
+                                                answeringThis && answering.eliminar
+                                                    ? 'progress_activity'
+                                                    : 'delete'
+                                            }
+                                            className={`text-base ${answeringThis && answering.eliminar ? 'animate-spin' : ''}`}
+                                        />
+                                        {t('notifications.deleteTooYes')}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleDeleteOffer(item, false)}
+                                        disabled={answeringThis}
+                                        aria-busy={answeringThis && !answering.eliminar}
+                                        className="cursor-pointer inline-flex min-h-9 items-center gap-1 rounded-lg border border-zinc-300 px-3 text-xs font-bold text-zinc-700 hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-70 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-white/5"
+                                    >
+                                        {answeringThis && !answering.eliminar && (
+                                            <Icon
+                                                name="progress_activity"
+                                                className="text-base animate-spin"
+                                            />
+                                        )}
+                                        {t('notifications.deleteTooNo')}
+                                    </button>
+                                </div>
+                            )}
+                            {(deleteOffer === DeleteAnswer.DELETED ||
+                                deleteOffer === DeleteAnswer.KEPT) && (
+                                <p className="mt-2 ml-12 text-xs text-zinc-500 dark:text-zinc-400">
+                                    {deleteOffer === DeleteAnswer.DELETED
+                                        ? entityOffer
+                                            ? t('notifications.deleteEntityAnsweredDeleted')
+                                            : t('notifications.deleteTooAnsweredDeleted')
+                                        : entityOffer
+                                          ? t('notifications.deleteEntityAnsweredKept')
+                                          : t('notifications.deleteTooAnsweredKept')}
+                                </p>
                             )}
                         </li>
                     );

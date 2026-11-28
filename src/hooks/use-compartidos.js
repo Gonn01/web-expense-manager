@@ -119,6 +119,7 @@ export function useCompartidos() {
             'compartido.rechazado': reloadSilently,
             'compartido.descartado': reloadSilently,
             'compartido.desvinculado': reloadSilently,
+            'entidad.eliminada': reloadSilently,
             'pago.pendiente': reloadSilently,
             'pago.confirmado': reloadSilently,
             'pago.rechazado': reloadSilently,

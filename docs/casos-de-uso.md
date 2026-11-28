@@ -311,7 +311,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 2a. No tiene entidades: el sistema muestra un estado vacío con la opción de crear una.
     - 2b. El usuario alterna entre vista de lista y de grilla (solo en la web).
-    - 2c. El usuario elige "Ver eliminadas": el sistema muestra las entidades eliminadas ya traídas en el paso 2, sin otra consulta. Al elegir restaurar una y confirmar, el sistema la reactiva y la entidad vuelve al listado de activas, sin vínculo.
+    - 2c. El usuario elige "Ver eliminadas": el sistema muestra las entidades eliminadas ya traídas en el paso 2, sin otra consulta. Al elegir restaurar una y confirmar, el sistema la reactiva, lo registra en su historial y la entidad vuelve al listado de activas, sin vínculo.
 
 ### CU-10 — Crear entidad
 
@@ -347,10 +347,10 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Precondición**: la entidad pertenece al usuario.
 - **Flujo principal**
     1. En el detalle de la entidad, el usuario elige "Eliminar entidad".
-    2. El sistema pide confirmación y avisa que también se eliminan sus gastos y, si la entidad está vinculada, que se desvincula, que los compartidos dejan de estar vinculados con los de la otra persona y que no se pueden restaurar.
-    3. El usuario confirma; el sistema da de baja la entidad y sus gastos, la desvincula, lo registra en su historial y se lo notifica a la otra persona, cierra los compartidos con las reglas de CU-20 y los quita de la sesión de cuentas abierta.
+    2. El sistema pide confirmación y avisa que también se eliminan sus gastos y, si la entidad está vinculada, que se desvincula, que los compartidos dejan de estar vinculados con los de la otra persona y que, si la restaura, vuelven como gastos individuales.
+    3. El usuario confirma; el sistema da de baja la entidad y sus gastos, la desvincula y lo registra en su historial, cierra los compartidos con las reglas de CU-20 y los quita de la sesión de cuentas abierta. Registra la eliminación en el historial de la entidad y envía a la persona vinculada un solo aviso que le pregunta si quiere eliminar también su entidad vinculada, con sus gastos (CU-38).
     4. El sistema vuelve al listado de entidades.
-- **Postcondición**: la entidad y sus gastos dejan de mostrarse. Los datos se conservan; al restaurar la entidad vuelve sin vínculo y con los gastos que se eliminaron con ella, salvo los que fueron compartidos.
+- **Postcondición**: la entidad y sus gastos dejan de mostrarse. Los datos se conservan; al restaurar la entidad vuelve sin vínculo, con la restauración registrada en su historial y con todos los gastos que se eliminaron con ella. Los que fueron compartidos vuelven como gastos individuales: activos, sin relación con el de la otra persona, cuyo gasto también pasa a ser individual.
 
 ### CU-13 — Marcar entidad como favorita
 
@@ -483,7 +483,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
         - Sí: se dan de baja ambos.
         - No: se elimina solo este y se rompe el enlace con el espejo.
     - 2b. El gasto es o fue compartido: la confirmación advierte que no se podrá restaurar y, si sigue compartido, qué le pasa a la otra persona.
-    - 3a. El gasto está compartido y activo: el sistema confirma los pagos pendientes de la contraparte, retira los propios, cancela las reversiones y la edición pendientes, deja la copia de la otra persona como gasto no compartido y se lo notifica (CU-38).
+    - 3a. El gasto está compartido y activo: el sistema confirma los pagos pendientes de la contraparte, retira los propios, cancela las reversiones y la edición pendientes, deja la copia de la otra persona como gasto no compartido y se lo notifica (CU-38), preguntándole si quiere eliminar la suya también (RF-NOT-07).
     - 3b. La otra persona todavía no aceptó el gasto o lo rechazó: el sistema da de baja su copia y se lo notifica (CU-38).
 - **Postcondición**: un gasto que nunca fue compartido puede restaurarse desde CU-16. Uno compartido queda guardado y no se puede restaurar.
 
@@ -700,7 +700,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     5. El sistema registra el gasto en el historial de la entidad del receptor y notifica al emisor (CU-38).
 - **Flujos alternativos**
     - 2a. El receptor no tiene entidades: el sistema no muestra el selector y propone crear una entidad con el nombre del emisor (o su email si no tiene nombre), que el receptor puede editar. Continúa en 3a.
-    - 3a. El receptor indica el nombre de una entidad nueva: el sistema la crea, la vincula al emisor y continúa en 4.
+    - 3a. El receptor indica el nombre de una entidad nueva: el sistema la crea, la vincula al emisor y continúa en 4. El historial de la entidad muestra, en ese orden, la creación, la vinculación y el gasto aceptado.
     - 4a. La entidad existente elegida no está vinculada a nadie y el receptor no tiene otra entidad vinculada al emisor: el sistema la vincula al emisor y lo registra en su historial. Los demás gastos pendientes de ese emisor pasan a sugerir esta entidad.
     - 3b. No elige entidad ni indica nombre: el sistema lo informa.
     - 3c. La entidad elegida no existe o no es suya: el sistema lo informa.
@@ -773,7 +773,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-38 — Recibir notificaciones en tiempo real
 
 - **Actores**: Usuario, Contraparte, Pusher
-- **Requerimientos**: RF-NOT-01, RF-NOT-02, RF-NOT-03, RF-NOT-04, RF-NOT-05, RF-NOT-06
+- **Requerimientos**: RF-NOT-01, RF-NOT-02, RF-NOT-03, RF-NOT-04, RF-NOT-05, RF-NOT-06, RF-NOT-07
 - **Precondición**: para el aviso inmediato, el cliente está abierto y suscrito al canal privado del usuario, con la suscripción autorizada por la API, o la app Android tiene una sesión iniciada y push activas. El historial de la campana no lo requiere.
 - **Flujo principal**
     1. Otro usuario realiza una acción que afecta al actor.
@@ -790,7 +790,8 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     | `compartido.aprobado` | CU-33 | Emisor |
     | `compartido.rechazado` | CU-34 | Emisor |
     | `compartido.descartado` | CU-45 | Las dos partes |
-    | `compartido.desvinculado` | CU-12, CU-20 | La otra parte |
+    | `compartido.desvinculado` | CU-20 | La otra parte |
+    | `entidad.eliminada` | CU-12 | Usuario vinculado |
     | `pago.pendiente` | CU-21, CU-28 | Contraparte |
     | `pago.confirmado` | CU-36 | Quien registró el pago |
     | `pago.rechazado` | CU-37 | Quien registró el pago |
@@ -804,7 +805,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     | `edicion.aprobada` | CU-46 | Las dos partes |
     | `edicion.rechazada` | CU-46 | Quien pidió la edición |
     | `entidad.vinculada` | CU-15 | Usuario vinculado |
-    | `entidad.desvinculada` | CU-12, CU-15 | Usuario desvinculado |
+    | `entidad.desvinculada` | CU-15 | Usuario desvinculado |
     | `gasto.postergado` | CU-23 | La otra parte |
     | `gasto.postergacion_quitada` | CU-23 | La otra parte |
     | `notificacion.nueva` | Cualquiera de los anteriores, si se guardó | Destinatario (solo para refrescar la campana) |
@@ -815,6 +816,8 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 5b. La app Flutter está en primer plano, o en segundo plano sin push activas: el aviso es una notificación local del sistema. Al tocarla, la app abre Notificaciones.
     - 5c. La app no tiene push activas y el sistema la cerró o cortó su conexión: el aviso inmediato no llega; el actor ve la notificación en la campana al volver a abrirla.
     - 5d. La notificación es `entidad.desvinculada` y el actor sigue vinculado a esa persona: puede elegir "Desvincular también" y confirmar (RF-NOT-06).
+    - 5e. La notificación es `compartido.desvinculado` porque la otra persona eliminó el gasto compartido: el actor elige "Sí, eliminarlo", y el sistema da de baja su gasto y actualiza sus pantallas, o "No, conservarlo", y el gasto queda como individual. La notificación queda leída y muestra la respuesta (RF-NOT-07).
+    - 5f. La notificación es `entidad.eliminada` y el actor tiene una entidad vinculada a quien eliminó: con "Sí, eliminarlo" el sistema elimina esa entidad con todos sus gastos, sin avisarle a la otra persona, y actualiza sus pantallas; con "No, conservarlo" todo queda y los gastos pasan a ser individuales (RF-NOT-07).
 
 ### CU-40 — Retirar pago compartido
 

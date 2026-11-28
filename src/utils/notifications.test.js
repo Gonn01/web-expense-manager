@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
     buildNotification,
+    deletedByAnswer,
+    deleteOfferState,
     linkedEntityToUnlink,
     mergeFirstPage,
     notificationTarget,
@@ -27,6 +29,7 @@ const EVENTS = [
     'edicion.rechazada',
     'entidad.vinculada',
     'entidad.desvinculada',
+    'entidad.eliminada',
     'gasto.postergado',
     'gasto.postergacion_quitada',
 ];
@@ -157,5 +160,83 @@ describe('takeAnnounceable', () => {
         takeAnnounceable(pending, [{ id: 3 }]);
 
         expect([...pending]).toEqual(['9']);
+    });
+});
+
+describe('oferta de eliminar el gasto propio', () => {
+    const oferta = {
+        event: 'compartido.desvinculado',
+        data: { actorName: 'Juan', gastoName: 'Cena', offerDelete: true, ownGastoId: 8 },
+    };
+
+    it('pregunta si quiere eliminarlo también', () => {
+        const { message, icon } = buildNotification(oferta.event, oferta.data);
+        expect(message).toBe(
+            'Juan eliminó el gasto compartido "Cena". ¿Querés eliminarlo vos también?',
+        );
+        expect(icon).toBe('delete');
+    });
+
+    it('queda pendiente hasta que se responde', () => {
+        expect(deleteOfferState(oferta)).toBe('PENDING');
+        expect(
+            deleteOfferState({ ...oferta, data: { ...oferta.data, deleteAnswer: 'KEPT' } }),
+        ).toBe('KEPT');
+    });
+
+    it('no ofrece nada sin la oferta o sin el gasto propio', () => {
+        expect(
+            deleteOfferState({ ...oferta, data: { ...oferta.data, offerDelete: undefined } }),
+        ).toBeNull();
+        expect(
+            deleteOfferState({ ...oferta, data: { ...oferta.data, ownGastoId: null } }),
+        ).toBeNull();
+        expect(deleteOfferState({ ...oferta, event: 'pago.confirmado' })).toBeNull();
+    });
+
+    it('no navega a un gasto que ya se eliminó', () => {
+        expect(notificationTarget(oferta, [])).toBe('/app/gastos/8');
+        expect(
+            notificationTarget(
+                { ...oferta, data: { ...oferta.data, deleteAnswer: 'DELETED' } },
+                [],
+            ),
+        ).toBeNull();
+    });
+});
+
+describe('oferta al eliminar una entidad', () => {
+    const base = {
+        event: 'entidad.eliminada',
+        data: { actorName: 'Juan', offerDelete: true, entityId: 7, entityName: 'Juan' },
+    };
+
+    it('pregunta por la entidad y sus gastos en una sola notificación', () => {
+        expect(buildNotification(base.event, base.data).message).toBe(
+            'Juan eliminó una entidad compartida con vos. ¿Querés eliminar también tu entidad "Juan" y sus gastos?',
+        );
+        expect(deleteOfferState(base)).toBe('PENDING');
+    });
+
+    it('sin entidad propia solo informa', () => {
+        const data = { actorName: 'Juan' };
+        expect(buildNotification(base.event, data).message).toBe(
+            'Juan eliminó una entidad que tenía vinculada con vos.',
+        );
+        expect(deleteOfferState({ ...base, data })).toBeNull();
+    });
+
+    it('dice qué se eliminó al aceptar', () => {
+        const respondida = { ...base, data: { ...base.data, deleteAnswer: 'DELETED' } };
+        expect(deletedByAnswer(respondida)).toEqual({ entityId: 7, gastoIds: [] });
+        expect(deletedByAnswer(base)).toEqual({ entityId: null, gastoIds: [] });
+    });
+
+    it('también permite desvincular desde esta notificación', () => {
+        const notification = { event: 'entidad.eliminada', data: { entityId: '7', actorId: 2 } };
+        expect(linkedEntityToUnlink(notification, [{ id: 7, linked_user_id: 2 }])).toEqual({
+            id: 7,
+            linked_user_id: 2,
+        });
     });
 });

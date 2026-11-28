@@ -55,6 +55,7 @@ export function useGastoData() {
             'compartido.aprobado': refreshIfShared,
             'compartido.rechazado': refreshIfShared,
             'compartido.desvinculado': refreshIfShared,
+            'entidad.eliminada': refreshIfShared,
             'pago.pendiente': refreshIfShared,
             'pago.confirmado': refreshIfShared,
             'pago.rechazado': refreshIfShared,
