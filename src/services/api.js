@@ -130,6 +130,14 @@ export const revokeAllSessions = async (token) => {
     return data.data;
 };
 
+export const deleteAccount = async ({ password, idToken }, token) => {
+    const { data } = await api.delete('/user', {
+        data: { password, id_token: idToken },
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    return data.data;
+};
+
 export const authorizeRealtimeChannel = async (socketId, channelName, token) => {
     const { data } = await api.post(
         '/user/realtime-auth',
@@ -238,10 +246,9 @@ export const updateGasto = async (gastoId, payload, token) => {
     return data.data;
 };
 
-export const deleteGasto = async (gastoId, token, { deleteLinked = false } = {}) => {
+export const deleteGasto = async (gastoId, token) => {
     await api.delete(`/gastos/${gastoId}`, {
         headers: { Authorization: `Bearer ${token}` },
-        data: { delete_linked: deleteLinked },
     });
     return true;
 };
@@ -452,10 +459,10 @@ export const reintentarCompartido = async (gastoId, token) => {
     return data.data;
 };
 
-export const descartarCompartido = async (gastoId, deleteLinked, token) => {
+export const descartarCompartido = async (gastoId, token) => {
     const { data } = await api.post(
         `/notificaciones/pendientes/${gastoId}/descartar`,
-        { delete_linked: deleteLinked },
+        {},
         { headers: { Authorization: `Bearer ${token}` } },
     );
     return data.data;

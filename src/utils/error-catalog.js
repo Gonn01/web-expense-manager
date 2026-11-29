@@ -133,6 +133,10 @@ export const ERROR_PRESENTATION = Object.freeze({
         messageKey: 'errors.codes.CONTRASENA_INCORRECTA.message',
         variant: 'snackbar',
     },
+    REAUTENTICACION_REQUERIDA: {
+        messageKey: 'errors.codes.REAUTENTICACION_REQUERIDA.message',
+        variant: 'snackbar',
+    },
     EMAIL_NO_VERIFICADO: {
         messageKey: 'errors.codes.EMAIL_NO_VERIFICADO.message',
         variant: 'snackbar',

@@ -74,8 +74,8 @@ export default function Compartidos() {
             onConfirm: () => rechazar(item.id),
         });
 
-    const handleDescartar = async (deleteLinked) => {
-        const done = await descartar(descartarTarget.id, deleteLinked);
+    const handleDescartar = async () => {
+        const done = await descartar(descartarTarget.id);
         if (done) setDescartarTarget(null);
     };
 

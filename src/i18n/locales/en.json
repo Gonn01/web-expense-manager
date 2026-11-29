@@ -97,6 +97,9 @@
             "CONTRASENA_INCORRECTA": {
                 "message": "The password is incorrect."
             },
+            "REAUTENTICACION_REQUERIDA": {
+                "message": "Sign in with Google again to confirm it's you."
+            },
             "DEMASIADOS_INTENTOS": {
                 "message": "Too many attempts. Wait a few minutes and try again."
             },
@@ -205,7 +208,6 @@
         "createNewCategory": "+ Create new category",
         "createNewEntity": "+ Create new entity",
         "attachImages": "Attach images",
-        "applyToBoth": "Apply to both",
         "addANewBankPersonOrService": "Add a new bank, person or service.",
         "numberOfInstallments": "Number of installments",
         "categoriesOptional": "Categories (optional)",
@@ -234,7 +236,6 @@
         "paymentEntity": "Payment entity",
         "financialEntity": "Financial entity",
         "thisExpenseIsPostponedPayingItRemoves": "This expense is postponed. Paying it removes the postponement.",
-        "thisMovementIsLinkedToAnotherOne": "This movement is linked to another one in a different entity. Apply the changes to that movement too?",
         "expensesAffected": "Expenses affected:",
         "charts": "Charts",
         "saveEntity": "Save entity",
@@ -251,7 +252,6 @@
         "amount": "Amount",
         "totalAmount": "Total amount",
         "totalAmountToPayCollect": "Total amount to pay/collect:",
-        "linkedMovement": "Linked movement",
         "notAvailableAPaidExpenseHasNothing": "Not available: a paid expense has nothing to postpone.",
         "noExpenseIsSelectedRestoreAtLeast": "No expense is selected. Restore at least one to continue.",
         "youDonTHaveAnyCategoriesYet": "You don't have any categories yet",
@@ -276,7 +276,6 @@
         "selectPaymentEntity": "Select payment entity...",
         "select": "Select...",
         "noInstallments": "No installments",
-        "onlyThisOne": "Only this one",
         "transfer": "Transfer",
         "transferTo": "Transfer to",
         "transferExpense": "Transfer expense",
@@ -438,6 +437,18 @@
         "revokeSessionsAction": "Sign out everywhere",
         "revokeSessionsConfirmTitle": "Sign out everywhere?",
         "revokeSessionsConfirmMessage": "You will need to sign in again on all your devices.",
+        "deleteAccountTitle": "Delete account",
+        "deleteAccountHint": "Deletes your account and all your data. This cannot be undone.",
+        "deleteAccountAction": "Delete my account",
+        "deleteAccountLearnMore": "What is deleted and what is kept",
+        "deleteAccountDialogTitle": "Delete your account?",
+        "deleteAccountDialogMessage": "Your entities, expenses, payments, categories, settlement sessions and notifications are deleted forever. People you shared expenses with keep their copy, no longer linked to you.",
+        "deleteAccountPasswordHint": "To confirm, enter your password.",
+        "deleteAccountGoogleHint": "To confirm, sign in with your Google account again.",
+        "deleteAccountGoogleUnavailable": "Google sign-in is not available on this site. Delete the account from the app.",
+        "deleteAccountConfirm": "Delete permanently",
+        "deleteAccountGoogleConfirm": "Confirm with Google and delete",
+        "deleteAccountDone": "Your account and your data were deleted.",
         "passwordTitle": "Password",
         "passwordDefineHint": "Your account signs in with Google. Set a password to also sign in with your email.",
         "passwordChangeHint": "You can sign in with your email and password, and also with Google.",
@@ -482,12 +493,8 @@
         "approve": "Approve",
         "approveSharedExpense": "Approve shared expense",
         "assignedTo": "Assigned to:",
-        "keepIt": "Keep it",
         "createNew": "Create new",
         "discardExpense": "Discard expense",
-        "theExpenseWasAMistakeItStops": "The expense was a mistake: it stops counting.",
-        "thePaymentHappenedItStaysAsA": "The payment happened: it stays as a separate expense.",
-        "deleteIt": "Delete it",
         "existingEntity": "Existing entity",
         "waitingOnTheOtherPerson": "Waiting on the other person",
         "expense": "Expense",
@@ -527,7 +534,6 @@
         "editExpense": "Edit expense",
         "deleted": "Deleted",
         "deleteExpense": "Delete expense",
-        "alsoDeleteTheLinkedMovement": "Also delete the linked movement",
         "deleteRestorableHint": "You can restore it from Deleted, in the entity detail.",
         "deleteSharedWarning": "This expense is shared with {{name}}. If you delete it, it can't be restored. {{name}} keeps their expense, which is no longer shared, their unconfirmed payments become confirmed and they get a notice asking whether they want to delete theirs too.",
         "deleteUnacceptedWarning": "{{name}} hasn't accepted this expense yet. If you delete it, the request is withdrawn, they get a notice and it can't be restored.",
@@ -548,8 +554,6 @@
         "totalAmount": "Total amount",
         "noActivityInThatRange": "No activity in that range.",
         "expenseOptions": "Expense options",
-        "otherEntity": "Other entity",
-        "paidWith": "Paid with",
         "paymentVoided": "Payment voided",
         "paymentRecordedLaterReverted": "Payment recorded, later reverted",
         "paymentWithdrawnBeforeItWasConfirmed": "Payment withdrawn before it was confirmed",
@@ -773,9 +777,7 @@
     },
     "people": {
         "otherPerson": "the other person",
-        "thisUser": "this user",
-        "otherEntity": "another entity",
-        "theOtherEntity": "the other entity"
+        "thisUser": "this user"
     },
     "history": {
         "editRequestedBy": "Edit requested by {{actor}}",
@@ -1009,25 +1011,20 @@
         "revertMessage": "The payment of \"{{expense}}\" is reverted in both expenses, with a refund in each history.",
         "reversalRequestedBy": "{{name}} asked to revert the payment of <amount>{{amount}}</amount>",
         "reversalRequestedByYou": "You asked to revert the payment of <amount>{{amount}}</amount>",
-        "mirrorQuestion": "What should happen to the movement in {{entity}}?",
-        "inEntity": "in {{entity}}",
-        "mirrorPaid_one": "The expense was a mistake. It has {{count}} recorded payment that stops counting.",
-        "mirrorPaid_other": "The expense was a mistake. It has {{count}} recorded payments that stop counting.",
         "discardMessage": "\"{{name}}\" will no longer appear for you or for {{receiver}}.",
         "approveEditMessage": "The changes to \"{{name}}\" apply to both expenses.\n{{changes}}",
-        "mirrorNotice": "It also has a movement in {{entity}}, which still counts.",
         "quotasSuffix_one": " · {{count}} installment",
         "quotasSuffix_other": " · {{count}} installments"
     },
     "form": {
-        "mirrorIncome": "income",
-        "mirrorExpense": "expense",
+        "paymentEntityIncome": "income",
+        "paymentEntityExpense": "expense",
         "quotasBelowCommitted": "It can't be lower than the installments already paid or pending ({{count}}).",
         "sharedEditNotice": "Changes to name, amount, currency, type, frequency or installments apply once {{name}} approves them.",
         "selectedCount_one": "{{count}} selected",
         "selectedCount_other": "{{count}} selected",
         "paidProgress": "{{paid}} of {{total}} installments paid",
-        "mirrorInfo": "A mirror {{type}} will be created in that entity, with the same amount, installments and payment status.",
+        "paymentEntityInfo": "An {{type}} will be created in that entity, with the same amount, installments and payment status. After that they are separate expenses: editing or deleting one does not change the other.",
         "createBelow": "{{error}} Create a new one below.",
         "maxInstallments": "The maximum is {{max}} installments.",
         "name": "Name"
@@ -1065,5 +1062,135 @@
         "system": "System",
         "spanish": "Español",
         "english": "English"
+    },
+    "privacy": {
+        "title": "Privacy policy",
+        "link": "Privacy policy",
+        "settingsSubtitle": "What data we keep, what for and who it is shared with.",
+        "open": "View privacy policy",
+        "back": "Back",
+        "updatedAt": "Last updated: {{date}}",
+        "intro": "This policy explains what data Expense Manager keeps, on the web and in the mobile app, what it uses it for and who it shares it with. By creating an account or using the app you accept what is described here.",
+        "sections": {
+            "data": {
+                "title": "What data we keep",
+                "items": {
+                    "account": "Your account details: name, email and, if you sign in with Google, your profile picture.",
+                    "finances": "What you enter: entities, expenses, installments, categories, payments, settlement sessions with their summaries, and the history of each entity and expense.",
+                    "preferences": "Your preferred currency and, if you enter it, your salary and the currency you are paid in.",
+                    "notifications": "The activity notifications you receive and how you answered them.",
+                    "password": "Your password is kept by Firebase Authentication (Google), not by our database. If an older account still has it in our database, it is only stored as a hash, never readable."
+                }
+            },
+            "use": {
+                "title": "What we use it for",
+                "items": {
+                    "service": "To show you your expenses, balances, currency equivalents and charts.",
+                    "shared": "To share expenses and payments with the people you linked an entity with, and to notify you of their activity.",
+                    "account": "To verify your email, recover your password and protect your account.",
+                    "noAds": "We do not sell your data or use it for advertising."
+                }
+            },
+            "sharing": {
+                "title": "Who it is shared with",
+                "items": {
+                    "people": "The people you link an entity with or share an expense with: they see your name, your email and the expenses and payments you share with them. Nothing else from your account.",
+                    "firebase": "Firebase Authentication (Google), for sign-up, sign-in, email verification and password recovery.",
+                    "pusher": "Pusher, for real-time notices. Events only carry identifiers, never amounts or names.",
+                    "push": "Pusher Beams and Firebase Cloud Messaging, for push notifications on Android, without amounts or expense names.",
+                    "analytics": "Firebase Analytics, only in the mobile app: it records the errors that happen (code, operation and message) along with your user identifier, so we can fix them, plus usage data Firebase collects on its own, such as the device model and the system version.",
+                    "hosting": "Vercel, where the web and the server run, and Supabase, where the database lives.",
+                    "rates": "Exchange rates are fetched from the public API of the Central Bank of Argentina, without sending it any of your data."
+                }
+            },
+            "device": {
+                "title": "What is stored on your device",
+                "items": {
+                    "web": "On the web, the browser keeps your session (a token and your account details) and your interface preferences: theme, language, sidebar, hidden balances, list or grid view and whether you already saw the tutorial.",
+                    "app": "In the mobile app, the session is kept in the secure storage of the device, and the theme, language and tutorial in its preferences.",
+                    "logout": "Signing out deletes the session stored on that device.",
+                    "noTracking": "We do not use advertising or tracking cookies."
+                }
+            },
+            "security": {
+                "title": "How we protect your data",
+                "items": {
+                    "https": "Communication with the server is encrypted (HTTPS and TLS).",
+                    "isolation": "Each user can only see and change their own data.",
+                    "session": "Your session expires after 7 days, and from Settings you can end it on all your devices.",
+                    "attempts": "Sign-in, sign-up and password recovery attempts are limited to stop attacks."
+                }
+            },
+            "retention": {
+                "title": "How long we keep it",
+                "items": {
+                    "logical": "When you delete an entity or an expense it is not erased: it is kept so you can restore it. Payment history and settlement session summaries are not erased either.",
+                    "shared": "What you shared with another person stays in their copy even if you delete it from yours.",
+                    "account": "You can delete your account from Settings: your account and all your data are deleted right away, except what is kept in other people's accounts. The details are on the \"Delete your account\" page."
+                }
+            },
+            "rights": {
+                "title": "Your rights",
+                "items": {
+                    "access": "You can see your data in the app and change your preferred currency, your salary and your password from Settings.",
+                    "request": "You can delete your account and your data from Settings, and ask the Expense Manager team for access to or correction of your personal data."
+                }
+            },
+            "changes": {
+                "title": "Changes to this policy",
+                "items": {
+                    "update": "If what we do with your data changes, we update this page and its date."
+                }
+            }
+        }
+    },
+    "accountDeletion": {
+        "title": "Delete your Expense Manager account",
+        "link": "Delete your account",
+        "intro": "Expense Manager, on the web and in the Android app, lets you delete your account and your data at any time from the app itself. Deletion is immediate and cannot be undone.",
+        "sections": {
+            "steps": {
+                "title": "How to delete your account",
+                "items": {
+                    "signIn": "Sign in to Expense Manager, in the app or on the web.",
+                    "settings": "Go to Settings and, in the \"Delete account\" card, choose \"Delete my account\".",
+                    "confirm": "Confirm it's you: with your password or, if you only sign in with Google, by signing in with Google again.",
+                    "done": "The account is deleted right away and you are signed out on all your devices."
+                }
+            },
+            "noAccess": {
+                "title": "If you can't access your account",
+                "items": {
+                    "forgot": "If you forgot your password, request a new one with \"Forgot your password?\" on the sign-in screen and then follow the steps above.",
+                    "google": "If you sign in with Google, sign in with that same Google account."
+                }
+            },
+            "deleted": {
+                "title": "What is deleted",
+                "items": {
+                    "account": "Your account: name, email, profile picture, preferred currency, salary and notification language.",
+                    "login": "Your access in Firebase Authentication: your password and Google sign-in.",
+                    "finances": "All your entities, expenses, installments, payments, categories and settlement sessions with their summaries, with their history, including the ones you had deleted and could still restore.",
+                    "notifications": "Your notifications and the registration of your devices for push notifications.",
+                    "links": "Your links with other people: their entities are no longer linked to you."
+                }
+            },
+            "retained": {
+                "title": "What is kept",
+                "items": {
+                    "shared": "People you shared an expense with keep their own copy, with its payments, because it is part of their accounts. It is no longer linked to you and its owner decides whether to delete it.",
+                    "history": "The history of those copies and of their entities records that the expense stopped being shared and that the entity was unlinked from you, with your name and email.",
+                    "notices": "The notices those people already received about your activity, with your name and the shared expense name, stay in their account.",
+                    "analytics": "Mobile app error logs that Firebase Analytics stored with your user ID are deleted automatically when the Firebase Analytics retention period ends.",
+                    "backups": "If a database backup from before the deletion exists, your data stays in it until that backup expires. It is only used to restore the service after a failure."
+                }
+            },
+            "partial": {
+                "title": "Deleting only some data",
+                "items": {
+                    "logical": "Deleting an entity or an expense in the app does not erase it: it is kept so you can restore it. To erase your data permanently you have to delete the account."
+                }
+            }
+        }
     }
 }

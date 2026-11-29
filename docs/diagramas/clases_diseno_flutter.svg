@@ -5,7 +5,9 @@
 <polyline points="165.0,316.0 165.0,941.0" fill="none" stroke="#1D4ED8" stroke-width="1.3"/>
 
 <polyline points="170.0,931.0 165.0,941.0 160.0,931.0" fill="none" stroke="#1D4ED8" stroke-width="1.4"/>
-<polyline points="399.0,271.0 399.0,617.0 364.0,617.0 364.0,941.0" fill="none" stroke="#B45309" stroke-width="1.3"/>
+<polyline points="399.0,286.0 399.0,617.0 364.0,617.0 364.0,941.0" fill="none" stroke="#B45309" stroke-width="1.3"/>
+<polyline points="320.0,286.0 320.0,600.0 230.0,600.0 230.0,941.0" fill="none" stroke="#B45309" stroke-width="1.3"/>
+<polyline points="235.0,931.0 230.0,941.0 225.0,931.0" fill="none" stroke="#B45309" stroke-width="1.4"/>
 
 <polyline points="369.0,931.0 364.0,941.0 359.0,931.0" fill="none" stroke="#B45309" stroke-width="1.4"/>
 <polyline points="633.0,226.0 633.0,635.0 434.0,635.0 434.0,941.0" fill="none" stroke="#047857" stroke-width="1.3"/>
@@ -74,9 +76,9 @@
 <polyline points="200.0,1681.0 200.0,1859.0 2973.0,1859.0 2973.0,2129.0" fill="none" stroke="#6D28D9" stroke-width="1.3"/>
 
 <polyline points="2978.0,2119.0 2973.0,2129.0 2968.0,2119.0" fill="none" stroke="#6D28D9" stroke-width="1.4"/>
-<polyline points="399.0,1535.0 399.0,1087.0" fill="none" stroke="#0E7490" stroke-width="1.3" stroke-dasharray="6 4"/>
+<polyline points="399.0,1535.0 399.0,1102.0" fill="none" stroke="#0E7490" stroke-width="1.3" stroke-dasharray="6 4"/>
 
-<polygon points="399.0,1087.0 391.0,1101.0 407.0,1101.0" fill="white" stroke="#0E7490" stroke-width="1.4"/>
+<polygon points="399.0,1102.0 391.0,1116.0 407.0,1116.0" fill="white" stroke="#0E7490" stroke-width="1.4"/>
 <polyline points="399.0,1681.0 399.0,2129.0" fill="none" stroke="#0E7490" stroke-width="1.3"/>
 
 <polyline points="404.0,2119.0 399.0,2129.0 394.0,2119.0" fill="none" stroke="#0E7490" stroke-width="1.4"/>
@@ -162,18 +164,19 @@
 <text x="67" y="308" font-size="11" fill="#1E293B">+ cancelGoogleLink()</text>
 <text x="67" y="323" font-size="11" fill="#1E293B">+ clearError()</text>
 <text x="67" y="338" font-size="11" fill="#1E293B">- _run()</text>
-<rect x="294" y="110" width="210" height="161" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
+<rect x="294" y="110" width="210" height="176" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
 <text x="399.0" y="124" font-size="10" text-anchor="middle" fill="#166534">«cubit»</text>
 <text x="399.0" y="141" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">ConfiguracionCubit</text>
 <line x1="294" y1="150" x2="504" y2="150" stroke="#166534"/>
-<text x="301" y="165" font-size="11" fill="#1E293B">- UserRepository</text>
+<text x="301" y="165" font-size="11" fill="#1E293B">- UserRepository, AuthRepository</text>
 <text x="301" y="180" font-size="11" fill="#1E293B">«mixin» analytics</text>
 <line x1="294" y1="188" x2="504" y2="188" stroke="#166534"/>
 <text x="301" y="203" font-size="11" fill="#1E293B">+ guardarMoneda()</text>
 <text x="301" y="218" font-size="11" fill="#1E293B">+ guardarSueldo()</text>
 <text x="301" y="233" font-size="11" fill="#1E293B">+ loadPasswordStatus()</text>
 <text x="301" y="248" font-size="11" fill="#1E293B">+ guardarPassword()</text>
-<text x="301" y="263" font-size="11" fill="#1E293B">+ clearMessage()</text>
+<text x="301" y="263" font-size="11" fill="#1E293B">+ revokeSessions(), deleteAccount()</text>
+<text x="301" y="278" font-size="11" fill="#1E293B">+ clearMessage()</text>
 <rect x="528" y="110" width="210" height="116" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
 <text x="633.0" y="124" font-size="10" text-anchor="middle" fill="#166534">«cubit»</text>
 <text x="633.0" y="141" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">PushCubit</text>
@@ -384,7 +387,7 @@
 <text x="3577" y="180" font-size="11" fill="#1E293B">«mixin» analytics</text>
 <line x1="3570" y1="188" x2="3780" y2="188" stroke="#166534"/>
 <text x="3577" y="203" font-size="11" fill="#1E293B">+ change()</text>
-<rect x="60" y="941" width="210" height="161" fill="#FFFFFF" stroke="#92400E" stroke-width="1.5"/>
+<rect x="60" y="941" width="210" height="176" fill="#FFFFFF" stroke="#92400E" stroke-width="1.5"/>
 <text x="165.0" y="955" font-size="10" text-anchor="middle" fill="#92400E">«interface»</text>
 <text x="165.0" y="972" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">AuthRepository</text>
 <line x1="60" y1="981" x2="270" y2="981" stroke="#92400E"/>
@@ -396,7 +399,8 @@
 <text x="67" y="1064" font-size="11" fill="#1E293B">+ requestPasswordReset()</text>
 <text x="67" y="1079" font-size="11" fill="#1E293B">+ requestGoogleIdToken()</text>
 <text x="67" y="1094" font-size="11" fill="#1E293B">+ loginWithGoogle()</text>
-<rect x="294" y="941" width="210" height="146" fill="#FFFFFF" stroke="#92400E" stroke-width="1.5"/>
+<text x="67" y="1109" font-size="11" fill="#1E293B">+ reauthenticateWithGoogle()</text>
+<rect x="294" y="941" width="210" height="161" fill="#FFFFFF" stroke="#92400E" stroke-width="1.5"/>
 <text x="399.0" y="955" font-size="10" text-anchor="middle" fill="#92400E">«interface»</text>
 <text x="399.0" y="972" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">UserRepository</text>
 <line x1="294" y1="981" x2="504" y2="981" stroke="#92400E"/>
@@ -407,6 +411,7 @@
 <text x="301" y="1049" font-size="11" fill="#1E293B">+ fetchHasPassword()</text>
 <text x="301" y="1064" font-size="11" fill="#1E293B">+ updatePassword()</text>
 <text x="301" y="1079" font-size="11" fill="#1E293B">+ updatePushLanguage()</text>
+<text x="301" y="1094" font-size="11" fill="#1E293B">+ deleteAccount()</text>
 <rect x="528" y="941" width="210" height="86" fill="#FFFFFF" stroke="#92400E" stroke-width="1.5"/>
 <text x="633.0" y="955" font-size="10" text-anchor="middle" fill="#92400E">«interface»</text>
 <text x="633.0" y="972" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">DashboardRepository</text>
@@ -690,7 +695,7 @@
 <text x="67" y="2237" font-size="11" fill="#1E293B">+ resendVerification()</text>
 <text x="67" y="2252" font-size="11" fill="#1E293B">+ requestPasswordReset()</text>
 <text x="67" y="2267" font-size="11" fill="#1E293B">+ firebaseLogin()</text>
-<rect x="294" y="2129" width="210" height="146" fill="#FCE7F3" stroke="#9D174D" stroke-width="1.5"/>
+<rect x="294" y="2129" width="210" height="161" fill="#FCE7F3" stroke="#9D174D" stroke-width="1.5"/>
 <text x="399.0" y="2143" font-size="10" text-anchor="middle" fill="#9D174D">«provider»</text>
 <text x="399.0" y="2160" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">UserHttpProvider</text>
 <line x1="294" y1="2169" x2="504" y2="2169" stroke="#9D174D"/>
@@ -701,6 +706,7 @@
 <text x="301" y="2237" font-size="11" fill="#1E293B">+ updatePassword()</text>
 <text x="301" y="2252" font-size="11" fill="#1E293B">+ updatePreferredCurrency()</text>
 <text x="301" y="2267" font-size="11" fill="#1E293B">+ updateSueldo()</text>
+<text x="301" y="2282" font-size="11" fill="#1E293B">+ deleteAccount()</text>
 <rect x="528" y="2129" width="210" height="86" fill="#FCE7F3" stroke="#9D174D" stroke-width="1.5"/>
 <text x="633.0" y="2143" font-size="10" text-anchor="middle" fill="#9D174D">«provider»</text>
 <text x="633.0" y="2160" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">DashboardHttpProvider</text>

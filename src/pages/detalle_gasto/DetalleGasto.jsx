@@ -131,20 +131,6 @@ export default function DetalleGasto() {
                                 value={formatMoney(gasto.amount, gasto.currency_type)}
                             />
                             <InfoItem label={t('common.currency')} value={gasto.currency_type} />
-                            {gasto.linked_purchase_id && (
-                                <InfoItem
-                                    label={t('detalleGasto.paidWith')}
-                                    value={
-                                        <Link
-                                            to={`/app/gastos/${gasto.linked_purchase_id}`}
-                                            className="text-primary hover:underline"
-                                        >
-                                            {getEntityById(gasto.linked_financial_entity_id)
-                                                ?.name ?? t('detalleGasto.otherEntity')}
-                                        </Link>
-                                    }
-                                />
-                            )}
                         </div>
 
                         <CategoryBadges categories={gasto.categories} />
@@ -185,12 +171,10 @@ export default function DetalleGasto() {
 
             <DeleteExpenseModal
                 open={deleteOpen}
-                linked={Boolean(gasto.linked_purchase_id)}
-                linkedEntityName={getEntityById(gasto.linked_financial_entity_id)?.name ?? ''}
                 notice={t(avisoEliminar.key, avisoEliminar.params)}
                 onCancel={() => setDeleteOpen(false)}
-                onDelete={async (deleteLinked) => {
-                    if (await eliminar(deleteLinked)) volverALista();
+                onDelete={async () => {
+                    if (await eliminar()) volverALista();
                 }}
             />
 

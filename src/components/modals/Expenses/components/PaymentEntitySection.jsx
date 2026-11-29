@@ -87,7 +87,7 @@ export default function PaymentEntitySection({
 
                     <p className="flex items-start gap-2 text-xs text-slate-500 dark:text-[#9eb7a8]">
                         <Icon name="info" className="text-sm mt-0.5" />
-                        {t('form.mirrorInfo', { type: oppositeTypeLabel })}
+                        {t('form.paymentEntityInfo', { type: oppositeTypeLabel })}
                     </p>
                 </div>
             )}

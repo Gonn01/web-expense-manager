@@ -18,7 +18,25 @@ export function useConfiguracionUI() {
         hasPassword,
         guardarPassword,
         cerrarTodasLasSesiones,
+        googleReauthAvailable,
+        eliminarCuenta,
     } = useConfiguracionData();
+
+    const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
+    const [deletingAccount, setDeletingAccount] = useState(false);
+
+    const onOpenDeleteAccount = () => setDeleteAccountOpen(true);
+    const onCancelDeleteAccount = () => setDeleteAccountOpen(false);
+
+    const onConfirmDeleteAccount = async (password) => {
+        try {
+            setDeletingAccount(true);
+            await eliminarCuenta({ password });
+        } catch (err) {
+            if (!err.isApiError) console.error('Error eliminando la cuenta:', err.code ?? err);
+            setDeletingAccount(false);
+        }
+    };
 
     const themeMode = useUIStore((s) => s.themeMode);
     const setThemeMode = useUIStore((s) => s.setThemeMode);
@@ -130,6 +148,16 @@ export function useConfiguracionUI() {
         loadingPassword,
         onSavePassword,
         onRevokeSessions,
+
+        deleteAccountDialog: {
+            open: deleteAccountOpen,
+            loading: deletingAccount,
+            hasPassword,
+            googleAvailable: googleReauthAvailable,
+            onSubmit: onConfirmDeleteAccount,
+            onCancel: onCancelDeleteAccount,
+        },
+        onOpenDeleteAccount,
 
         themeMode,
 

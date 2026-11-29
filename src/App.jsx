@@ -19,6 +19,8 @@ const Configuracion = lazy(() => import('./pages/configuracion/Configuracion'));
 const Compartidos = lazy(() => import('./pages/compartidos/Compartidos'));
 const SettlementHistory = lazy(() => import('./pages/cuentas/SettlementHistory'));
 const SettlementDetail = lazy(() => import('./pages/cuentas/SettlementDetail'));
+const Privacidad = lazy(() => import('./pages/privacidad/Privacidad'));
+const EliminarCuenta = lazy(() => import('./pages/eliminar_cuenta/EliminarCuenta'));
 
 export default function App() {
     useThemeSync();
@@ -33,6 +35,8 @@ export default function App() {
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
+                    <Route path="/privacidad" element={<Privacidad />} />
+                    <Route path="/eliminar-cuenta" element={<EliminarCuenta />} />
 
                     <Route
                         path="/app/*"

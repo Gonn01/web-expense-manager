@@ -60,10 +60,10 @@ Brindar a cada persona una visión única, actualizada y confiable de lo que deb
 | Módulo | Qué cubre |
 | --- | --- |
 | AUT — Autenticación | Registro e inicio de sesión con email y contraseña o con Google, sobre una sola cuenta por email; verificación del email por mail antes del primer ingreso y recuperación de la contraseña; sesión persistente; cierre de sesión y expiración. |
-| CFG — Configuración | Perfil, moneda preferida, sueldo, tema de la interfaz (claro, oscuro o el del sistema) e idioma (español, inglés o el del sistema). |
+| CFG — Configuración | Perfil, moneda preferida, sueldo, tema de la interfaz (claro, oscuro o el del sistema), idioma (español, inglés o el del sistema), política de privacidad, que también se puede leer sin sesión, y eliminación de la cuenta con todos sus datos, con una página pública que explica qué se borra y qué se conserva. |
 | DSH — Dashboard | Gastos activos por entidad, totales y balance por moneda, filtros, equivalencias, gráficos y resumen para WhatsApp. |
 | ENT — Entidades | Alta, renombrado, baja lógica, favoritas, detalle con historial, vinculación con otro usuario, gastos eliminados y su restauración, entidades eliminadas y su restauración. |
-| GAS — Gastos | Alta (con entidad nueva, gasto espejo o cuotas ya pagas), detalle, edición, baja lógica, postergación, favoritos e historial. |
+| GAS — Gastos | Alta (con entidad nueva, pago con otra entidad propia o cuotas ya pagas), detalle, edición, baja lógica, postergación, favoritos e historial. |
 | PAG — Pagos y cobros | Pago directo o diferido de una cuota, pago en lote por entidad, reversión de cualquier pago, pagos pendientes de confirmación en gastos compartidos. |
 | CAT — Categorías | Categorías propias con nombre y color, asignables a los gastos. |
 | CTA — Hacer cuentas | Sesión de cierre persistida en el servidor, marcado de gastos, finalización con registro de pagos y snapshot, descarte, historial de cierres con el estado actual de cada pago compartido, y resumen para WhatsApp. |

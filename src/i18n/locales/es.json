@@ -97,6 +97,9 @@
             "CONTRASENA_INCORRECTA": {
                 "message": "La contraseña es incorrecta."
             },
+            "REAUTENTICACION_REQUERIDA": {
+                "message": "Volvé a iniciar sesión con Google para confirmar que sos vos."
+            },
             "DEMASIADOS_INTENTOS": {
                 "message": "Demasiados intentos. Esperá unos minutos y volvé a probar."
             },
@@ -205,7 +208,6 @@
         "createNewCategory": "+ Crear nueva categoría",
         "createNewEntity": "+ Crear nueva entidad",
         "attachImages": "Adjuntar imágenes",
-        "applyToBoth": "Aplicar a ambos",
         "addANewBankPersonOrService": "Añade un nuevo banco, persona o servicio.",
         "numberOfInstallments": "Cantidad de cuotas",
         "categoriesOptional": "Categorías (opcional)",
@@ -234,7 +236,6 @@
         "paymentEntity": "Entidad de pago",
         "financialEntity": "Entidad financiera",
         "thisExpenseIsPostponedPayingItRemoves": "Este gasto está postergado. Al pagarlo se le quita la postergación.",
-        "thisMovementIsLinkedToAnotherOne": "Este movimiento está vinculado a otro en otra entidad. ¿Querés aplicar los cambios también a ese movimiento?",
         "expensesAffected": "Gastos a afectar:",
         "charts": "Gráficos",
         "saveEntity": "Guardar Entidad",
@@ -251,7 +252,6 @@
         "amount": "Monto",
         "totalAmount": "Monto total",
         "totalAmountToPayCollect": "Monto total a pagar/cobrar:",
-        "linkedMovement": "Movimiento vinculado",
         "notAvailableAPaidExpenseHasNothing": "No disponible: un gasto pagado no tiene nada para postergar.",
         "noExpenseIsSelectedRestoreAtLeast": "No queda ningún gasto seleccionado. Restaurá al menos uno para continuar.",
         "youDonTHaveAnyCategoriesYet": "No tenés categorías creadas aún",
@@ -276,7 +276,6 @@
         "selectPaymentEntity": "Seleccionar entidad de pago...",
         "select": "Seleccionar...",
         "noInstallments": "Sin cuotas",
-        "onlyThisOne": "Sólo este",
         "transfer": "Transferir",
         "transferTo": "Transferir a",
         "transferExpense": "Transferir gasto",
@@ -438,6 +437,18 @@
         "revokeSessionsAction": "Cerrar todas las sesiones",
         "revokeSessionsConfirmTitle": "¿Cerrar todas las sesiones?",
         "revokeSessionsConfirmMessage": "Vas a tener que volver a iniciar sesión en todos tus dispositivos.",
+        "deleteAccountTitle": "Eliminar cuenta",
+        "deleteAccountHint": "Borra tu cuenta y todos tus datos. No se puede deshacer.",
+        "deleteAccountAction": "Eliminar mi cuenta",
+        "deleteAccountLearnMore": "Qué se borra y qué se conserva",
+        "deleteAccountDialogTitle": "¿Eliminar tu cuenta?",
+        "deleteAccountDialogMessage": "Se borran para siempre tus entidades, gastos, pagos, categorías, sesiones de cuentas y notificaciones. Las personas con las que compartiste gastos conservan su copia, ya sin vínculo con vos.",
+        "deleteAccountPasswordHint": "Para confirmar, ingresá tu contraseña.",
+        "deleteAccountGoogleHint": "Para confirmar, volvé a iniciar sesión con tu cuenta de Google.",
+        "deleteAccountGoogleUnavailable": "El inicio de sesión con Google no está disponible en esta web. Eliminá la cuenta desde la app.",
+        "deleteAccountConfirm": "Eliminar definitivamente",
+        "deleteAccountGoogleConfirm": "Confirmar con Google y eliminar",
+        "deleteAccountDone": "Tu cuenta y tus datos fueron eliminados.",
         "passwordTitle": "Contraseña",
         "passwordDefineHint": "Tu cuenta entra con Google. Definí una contraseña para entrar también con tu email.",
         "passwordChangeHint": "Podés entrar con tu email y contraseña, y también con Google.",
@@ -482,12 +493,8 @@
         "approve": "Aprobar",
         "approveSharedExpense": "Aprobar gasto compartido",
         "assignedTo": "Asignado a:",
-        "keepIt": "Conservarlo",
         "createNew": "Crear nueva",
         "discardExpense": "Descartar gasto",
-        "theExpenseWasAMistakeItStops": "El gasto fue un error: deja de contar.",
-        "thePaymentHappenedItStaysAsA": "El pago existió: queda como un gasto independiente.",
-        "deleteIt": "Eliminarlo",
         "existingEntity": "Entidad existente",
         "waitingOnTheOtherPerson": "Esperando a la otra persona",
         "expense": "Gasto",
@@ -527,7 +534,6 @@
         "editExpense": "Editar gasto",
         "deleted": "Eliminado",
         "deleteExpense": "Eliminar gasto",
-        "alsoDeleteTheLinkedMovement": "Eliminar también el movimiento vinculado",
         "deleteRestorableHint": "Vas a poder restaurarlo desde Eliminados, en el detalle de la entidad.",
         "deleteSharedWarning": "Este gasto está compartido con {{name}}. Si lo eliminás, no se puede restaurar. {{name}} conserva su gasto, que deja de ser compartido, sus pagos sin confirmar quedan confirmados y recibe un aviso que le pregunta si quiere eliminar el suyo también.",
         "deleteUnacceptedWarning": "Este gasto todavía no fue aceptado por {{name}}. Si lo eliminás, se retira el pedido, recibe un aviso y no se puede restaurar.",
@@ -548,8 +554,6 @@
         "totalAmount": "Monto Total",
         "noActivityInThatRange": "No hay actividad en ese rango.",
         "expenseOptions": "Opciones del gasto",
-        "otherEntity": "Otra entidad",
-        "paidWith": "Pagado con",
         "paymentVoided": "Pago anulado",
         "paymentRecordedLaterReverted": "Pago registrado, luego revertido",
         "paymentWithdrawnBeforeItWasConfirmed": "Pago retirado antes de que lo confirmaran",
@@ -773,9 +777,7 @@
     },
     "people": {
         "otherPerson": "la otra persona",
-        "thisUser": "este usuario",
-        "otherEntity": "otra entidad",
-        "theOtherEntity": "la otra entidad"
+        "thisUser": "este usuario"
     },
     "history": {
         "editRequestedBy": "Edición pedida por {{actor}}",
@@ -1009,25 +1011,20 @@
         "revertMessage": "El pago de \"{{expense}}\" queda revertido en los dos gastos, con un reembolso en el historial de cada uno.",
         "reversalRequestedBy": "{{name}} pidió revertir el pago de <amount>{{amount}}</amount>",
         "reversalRequestedByYou": "Pediste revertir el pago de <amount>{{amount}}</amount>",
-        "mirrorQuestion": "¿Qué hacemos con el movimiento en {{entity}}?",
-        "inEntity": "en {{entity}}",
-        "mirrorPaid_one": "El gasto fue un error. Tiene {{count}} pago registrado que deja de contar.",
-        "mirrorPaid_other": "El gasto fue un error. Tiene {{count}} pagos registrados que dejan de contar.",
         "discardMessage": "\"{{name}}\" deja de aparecer para vos y para {{receiver}}.",
         "approveEditMessage": "Los cambios en \"{{name}}\" se aplican en los dos gastos.\n{{changes}}",
-        "mirrorNotice": "También tiene un movimiento en {{entity}}, que sigue contando.",
         "quotasSuffix_one": " · {{count}} cuota",
         "quotasSuffix_other": " · {{count}} cuotas"
     },
     "form": {
-        "mirrorIncome": "ingreso",
-        "mirrorExpense": "egreso",
+        "paymentEntityIncome": "ingreso",
+        "paymentEntityExpense": "egreso",
         "quotasBelowCommitted": "No puede ser menor que las cuotas ya pagadas o pendientes ({{count}}).",
         "sharedEditNotice": "Los cambios de nombre, monto, moneda, tipo, frecuencia o cuotas se aplican cuando {{name}} los apruebe.",
         "selectedCount_one": "{{count}} seleccionada",
         "selectedCount_other": "{{count}} seleccionadas",
         "paidProgress": "{{paid}} de {{total}} cuotas pagadas",
-        "mirrorInfo": "Se creará un {{type}} espejo en esa entidad, con el mismo monto, cuotas y estado de pago.",
+        "paymentEntityInfo": "Se creará un {{type}} en esa entidad, con el mismo monto, cuotas y estado de pago. Después son gastos independientes: editar o eliminar uno no cambia el otro.",
         "createBelow": "{{error}} Creá una nueva más abajo.",
         "maxInstallments": "El máximo es de {{max}} cuotas.",
         "name": "Nombre"
@@ -1065,5 +1062,135 @@
         "system": "Sistema",
         "spanish": "Español",
         "english": "English"
+    },
+    "privacy": {
+        "title": "Política de privacidad",
+        "link": "Política de privacidad",
+        "settingsSubtitle": "Qué datos guardamos, para qué y con quién se comparten.",
+        "open": "Ver política de privacidad",
+        "back": "Volver",
+        "updatedAt": "Última actualización: {{date}}",
+        "intro": "Esta política explica qué datos guarda Expense Manager, en la web y en la app móvil, para qué los usa y con quién los comparte. Al crear una cuenta o usar la aplicación aceptás lo que se describe acá.",
+        "sections": {
+            "data": {
+                "title": "Qué datos guardamos",
+                "items": {
+                    "account": "Los datos de tu cuenta: nombre, email y, si entrás con Google, tu foto de perfil.",
+                    "finances": "Lo que cargás: entidades, gastos, cuotas, categorías, pagos, sesiones de cuentas con sus resúmenes y el historial de cada entidad y gasto.",
+                    "preferences": "Tu moneda preferida y, si lo cargás, tu sueldo y la moneda en la que lo cobrás.",
+                    "notifications": "Las notificaciones de actividad que recibís y lo que respondiste en ellas.",
+                    "password": "Tu contraseña la guarda Firebase Authentication (Google), no nuestra base de datos. Si una cuenta anterior todavía la tiene en nuestra base, es solo como hash, nunca legible."
+                }
+            },
+            "use": {
+                "title": "Para qué los usamos",
+                "items": {
+                    "service": "Para mostrarte tus gastos, saldos, equivalencias entre monedas y gráficos.",
+                    "shared": "Para compartir gastos y pagos con las personas con las que vinculaste una entidad, y avisarte de su actividad.",
+                    "account": "Para verificar tu email, recuperar tu contraseña y proteger tu cuenta.",
+                    "noAds": "No vendemos tus datos ni los usamos para publicidad."
+                }
+            },
+            "sharing": {
+                "title": "Con quién se comparten",
+                "items": {
+                    "people": "Con las personas con las que vinculás una entidad o compartís un gasto: ven tu nombre, tu email y los gastos y pagos que compartís con ellas. Nada más de tu cuenta.",
+                    "firebase": "Firebase Authentication (Google), para el registro, el inicio de sesión, la verificación del email y la recuperación de la contraseña.",
+                    "pusher": "Pusher, para los avisos en tiempo real. Los eventos solo llevan identificadores, nunca montos ni nombres.",
+                    "push": "Pusher Beams y Firebase Cloud Messaging, para las notificaciones push en Android, sin montos ni nombres de gastos.",
+                    "analytics": "Firebase Analytics, solo en la app móvil: registra los errores que ocurren (código, operación y mensaje) junto con tu identificador de usuario, para poder corregirlos, y datos de uso que Firebase toma por su cuenta, como el modelo del dispositivo y la versión del sistema.",
+                    "hosting": "Vercel, donde funcionan la web y el servidor, y Supabase, donde está la base de datos.",
+                    "rates": "Las cotizaciones se consultan a la API pública del Banco Central de la República Argentina, sin enviarle ningún dato tuyo."
+                }
+            },
+            "device": {
+                "title": "Qué se guarda en tu dispositivo",
+                "items": {
+                    "web": "En la web, el navegador guarda tu sesión (un token y los datos de tu cuenta) y tus preferencias de interfaz: tema, idioma, barra lateral, balances ocultos, vista en lista o grilla y si ya viste el tutorial.",
+                    "app": "En la app móvil, la sesión se guarda en el almacenamiento seguro del dispositivo, y el tema, el idioma y el tutorial, en sus preferencias.",
+                    "logout": "Al cerrar sesión se borra la sesión guardada en ese dispositivo.",
+                    "noTracking": "No usamos cookies de publicidad ni de seguimiento."
+                }
+            },
+            "security": {
+                "title": "Cómo protegemos tus datos",
+                "items": {
+                    "https": "La comunicación con el servidor viaja cifrada (HTTPS y TLS).",
+                    "isolation": "Cada usuario solo puede ver y modificar sus propios datos.",
+                    "session": "La sesión vence a los 7 días, y desde Configuración podés cerrarla en todos tus dispositivos.",
+                    "attempts": "Los intentos de inicio de sesión, registro y recuperación de la contraseña están limitados para frenar ataques."
+                }
+            },
+            "retention": {
+                "title": "Cuánto tiempo los conservamos",
+                "items": {
+                    "logical": "Cuando eliminás una entidad o un gasto no se borra: queda guardado para que puedas restaurarlo. El historial de pagos y los resúmenes de las sesiones de cuentas tampoco se borran.",
+                    "shared": "Lo que compartiste con otra persona sigue en su copia aunque lo elimines de la tuya.",
+                    "account": "Podés eliminar tu cuenta desde Configuración: en ese momento se borran tu cuenta y todos tus datos, salvo lo que se conserva en las cuentas de otras personas. El detalle está en la página «Eliminar tu cuenta»."
+                }
+            },
+            "rights": {
+                "title": "Tus derechos",
+                "items": {
+                    "access": "Podés ver tus datos en la aplicación y cambiar tu moneda preferida, tu sueldo y tu contraseña desde Configuración.",
+                    "request": "Podés eliminar tu cuenta y tus datos desde Configuración, y pedirle al equipo de Expense Manager acceso o corrección de tus datos personales."
+                }
+            },
+            "changes": {
+                "title": "Cambios en esta política",
+                "items": {
+                    "update": "Si cambia lo que hacemos con tus datos, actualizamos esta página y su fecha."
+                }
+            }
+        }
+    },
+    "accountDeletion": {
+        "title": "Eliminar tu cuenta de Expense Manager",
+        "link": "Eliminar tu cuenta",
+        "intro": "Expense Manager, en la web y en la app para Android, te permite eliminar tu cuenta y tus datos en cualquier momento desde la propia aplicación. La eliminación es inmediata y no se puede deshacer.",
+        "sections": {
+            "steps": {
+                "title": "Cómo eliminar tu cuenta",
+                "items": {
+                    "signIn": "Iniciá sesión en Expense Manager, en la app o en la web.",
+                    "settings": "Entrá a Configuración y, en la tarjeta «Eliminar cuenta», elegí «Eliminar mi cuenta».",
+                    "confirm": "Confirmá que sos vos: con tu contraseña o, si entrás solo con Google, volviendo a iniciar sesión con Google.",
+                    "done": "La cuenta se borra en ese momento y la sesión se cierra en todos tus dispositivos."
+                }
+            },
+            "noAccess": {
+                "title": "Si no podés entrar a tu cuenta",
+                "items": {
+                    "forgot": "Si olvidaste la contraseña, pedí una nueva con «¿Olvidaste tu contraseña?» en la pantalla de inicio de sesión y después seguí los pasos de arriba.",
+                    "google": "Si entrás con Google, iniciá sesión con esa misma cuenta de Google."
+                }
+            },
+            "deleted": {
+                "title": "Qué se elimina",
+                "items": {
+                    "account": "Tu cuenta: nombre, email, foto de perfil, moneda preferida, sueldo e idioma de las notificaciones.",
+                    "login": "Tu acceso en Firebase Authentication: la contraseña y el inicio de sesión con Google.",
+                    "finances": "Todas tus entidades, gastos, cuotas, pagos, categorías y sesiones de cuentas con sus resúmenes, con su historial, incluidos los que habías eliminado y se podían restaurar.",
+                    "notifications": "Tus notificaciones y el registro de tus dispositivos para las notificaciones push.",
+                    "links": "Los vínculos con otras personas: sus entidades dejan de estar vinculadas a vos."
+                }
+            },
+            "retained": {
+                "title": "Qué se conserva",
+                "items": {
+                    "shared": "Las personas con las que compartiste un gasto conservan su propia copia, con sus pagos, porque es parte de sus cuentas. Deja de estar vinculada a vos y su dueño decide si la borra.",
+                    "history": "En el historial de esas copias y de sus entidades queda registrado que el gasto dejó de ser compartido y que la entidad se desvinculó de vos, con tu nombre y email.",
+                    "notices": "Los avisos que esas personas ya recibieron sobre tu actividad, con tu nombre y el del gasto compartido, siguen en su cuenta.",
+                    "analytics": "Los registros de errores de la app móvil que Firebase Analytics guardó con tu identificador de usuario se borran solos cuando vence el plazo de retención de Firebase Analytics.",
+                    "backups": "Si existe una copia de seguridad de la base de datos anterior a la eliminación, tus datos siguen en ella hasta que esa copia vence. Solo se usa para recuperar el servicio ante una falla."
+                }
+            },
+            "partial": {
+                "title": "Eliminar solo algunos datos",
+                "items": {
+                    "logical": "Eliminar una entidad o un gasto desde la aplicación no borra el dato: queda guardado para que puedas restaurarlo. Para borrar tus datos de forma definitiva hay que eliminar la cuenta."
+                }
+            }
+        }
     }
 }

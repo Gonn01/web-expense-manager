@@ -6,6 +6,7 @@ import RegistrationNotice from './components/RegistrationNotice';
 import VerificationNotice from './components/VerificationNotice';
 import GoogleButton from '../components/GoogleButton';
 import GoogleLinkDialog from '../components/GoogleLinkDialog';
+import PrivacyLink from '../components/PrivacyLink';
 import { useLogin } from './hooks/use-login';
 import { useGoogleAuth } from '../hooks/use-google-auth';
 import { t } from '@/i18n';
@@ -94,6 +95,7 @@ export default function Login() {
                         {t('auth.signUp2')}
                     </a>
                 </p>
+                <PrivacyLink />
             </div>
             <GoogleLinkDialog {...linkDialog} />
         </div>

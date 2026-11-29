@@ -12,10 +12,10 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 
 | Actor | Tipo | Descripción |
 | --- | --- | --- |
-| **Visitante** | Primario | Persona sin sesión iniciada. Solo puede registrarse o iniciar sesión. |
+| **Visitante** | Primario | Persona sin sesión iniciada. Solo puede registrarse, iniciar sesión, recuperar su contraseña, o leer la política de privacidad y cómo eliminar la cuenta. |
 | **Usuario** | Primario | Persona con sesión iniciada. Gestiona sus entidades, gastos, pagos y sesiones de cuentas. |
 | **Contraparte** | Primario | Otro usuario de la plataforma vinculado a una entidad del Usuario. Aprueba o rechaza los gastos que le comparten y confirma o rechaza los pagos. Es un Usuario visto desde el otro lado de la relación. |
-| **Firebase** | Sistema externo | Autentica la identidad de Google del visitante. |
+| **Firebase** | Sistema externo | Autentica la identidad de Google del visitante y confirma la del usuario que elimina su cuenta; guarda las contraseñas y borra la cuenta eliminada. |
 | **Pusher** | Sistema externo | Entrega las notificaciones en tiempo real a los clientes (Channels) y las push a la app Android (Beams). |
 
 ## Diagrama general
@@ -77,8 +77,11 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 | CU-49 | Definir o cambiar contraseña | Usuario | 01 |
 | CU-50 | Verificar email | Visitante, Firebase | 01 |
 | CU-51 | Recuperar contraseña | Visitante, Firebase | 01 |
+| CU-52 | Consultar política de privacidad | Visitante, Usuario | 01 |
+| CU-53 | Eliminar cuenta | Usuario, Firebase | 01 |
+| CU-54 | Consultar cómo eliminar la cuenta | Visitante, Usuario | 01 |
 
-**Precondición común**: salvo CU-01, CU-02, CU-03, CU-50 y CU-51, todos los casos de uso requieren que el actor tenga una sesión iniciada. No se repite en cada especificación.
+**Precondición común**: salvo CU-01, CU-02, CU-03, CU-50, CU-51 y CU-52, todos los casos de uso requieren que el actor tenga una sesión iniciada. No se repite en cada especificación.
 
 ---
 
@@ -275,6 +278,48 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 1a. El usuario elige Sistema: el cliente usa el primer idioma soportado del navegador o del dispositivo y, si no hay ninguno, inglés.
 - **Postcondición**: el cliente abre con el idioma elegido en ese dispositivo; otros dispositivos de la misma cuenta conservan el suyo.
 
+### CU-52 — Consultar política de privacidad
+
+- **Actor**: Visitante o Usuario
+- **Requerimientos**: RF-CFG-08
+- **Flujo principal**
+    1. El actor elige "Política de privacidad" en el inicio de sesión o en el registro, o "Ver política de privacidad" en Configuración.
+    2. El cliente muestra la política en el idioma de la interfaz, con su fecha de última actualización.
+    3. El actor vuelve a la pantalla anterior.
+- **Flujos alternativos**
+    - 1a. En la web, el actor abre directamente la dirección `/privacidad`: la página se muestra sin pedir sesión y "Volver" lleva al inicio de sesión.
+- **Postcondición**: no cambia ningún dato.
+
+### CU-53 — Eliminar cuenta
+
+- **Actores**: Usuario, Firebase
+- **Requerimientos**: RF-CFG-09, RF-ENT-05, RF-AUT-12
+- **Flujo principal**
+    1. El usuario abre Configuración y elige "Eliminar mi cuenta" en la tarjeta "Eliminar cuenta".
+    2. El cliente explica que se borran para siempre sus entidades, gastos, pagos, categorías, sesiones de cuentas y notificaciones, y que las personas con las que compartió gastos conservan su copia.
+    3. El usuario confirma su identidad: ingresa su contraseña o, si su cuenta solo entra con Google, vuelve a iniciar sesión con Google.
+    4. El sistema verifica la identidad, elimina sus entidades activas cerrando los compartidos, desvincula los gastos y entidades de otras personas, borra todos sus datos y su cuenta de Firebase, y deja sin efecto sus tokens y sus dispositivos de notificaciones push.
+    5. El cliente cierra la sesión, vuelve al inicio de sesión e informa que la cuenta se eliminó.
+- **Flujos alternativos**
+    - 2a. El usuario cancela: no cambia nada.
+    - 3a. La contraseña no coincide: el sistema muestra el error y no borra nada.
+    - 3b. Se superó el límite de intentos: el sistema indica esperar y no borra nada.
+    - 3c. El usuario cancela el inicio de sesión con Google: no se envía nada y el diálogo sigue abierto.
+    - 3d. El inicio de sesión con Google es de otra cuenta o tiene más de 5 minutos: el sistema pide volver a iniciar sesión con Google y no borra nada.
+    - 3e. En la web sin Firebase configurado, una cuenta que solo entra con Google no puede confirmar: el cliente lo indica y sugiere hacerlo desde la app.
+    - 4a. Falla el borrado en Firebase o en la base: no se borra nada y el sistema muestra el error.
+- **Postcondición**: el usuario y todos sus datos dejan de existir. Las personas vinculadas reciben el aviso `entidad.eliminada` y conservan sus copias, ya desvinculadas.
+
+### CU-54 — Consultar cómo eliminar la cuenta
+
+- **Actor**: Visitante o Usuario
+- **Requerimientos**: RF-CFG-10
+- **Flujo principal**
+    1. El actor abre en la web la dirección `/eliminar-cuenta`, o elige "Eliminar tu cuenta" en la política de privacidad o "Qué se borra y qué se conserva" en Configuración.
+    2. El cliente muestra los pasos para eliminar la cuenta, qué hacer sin acceso, qué datos se eliminan y cuáles se conservan, en el idioma de la interfaz y con su fecha de última actualización.
+    3. El actor vuelve a la pantalla anterior, o al inicio de sesión si abrió la dirección directamente.
+- **Postcondición**: no cambia ningún dato.
+
 ### CU-08 — Consultar dashboard
 
 - **Actor**: Usuario
@@ -430,13 +475,13 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     6. El sistema registra "gasto creado" en el historial de la entidad y muestra el gasto en pantalla.
 - **Flujos alternativos**
     - 2a. La entidad no existe todavía: el usuario la crea en el mismo formulario (CU-10).
-    - 5a. *Pagar con otra entidad (espejo)* («extend»): el usuario eligió otra entidad propia como medio de pago; si no existe todavía, la crea en el mismo formulario (CU-10) y queda elegida como entidad de pago. El sistema verifica esa entidad y crea además un gasto espejo en ella, con el tipo opuesto y los mismos datos, y enlaza ambos.
+    - 5a. *Pagar con otra entidad* («extend»): el usuario eligió otra entidad propia como medio de pago; si no existe todavía, la crea en el mismo formulario (CU-10) y queda elegida como entidad de pago. El sistema verifica esa entidad y crea además un gasto en ella, con el tipo opuesto y los mismos datos. Los dos gastos quedan independientes: no se enlazan.
     - 5b. *Compartir con la contraparte* («extend»): la entidad está vinculada. El gasto se crea pendiente de aprobación, el sistema genera una copia pendiente con el tipo opuesto para la contraparte y la notifica (CU-38). El gasto no aparece como activo hasta que sea aprobado (CU-33).
     - 4a. La entidad, o la entidad de pago, no existe o fue eliminada: el sistema lo informa y no crea nada.
     - 2b. Faltan datos obligatorios o son inválidos (RF-GAS-17): el sistema no crea el gasto, marca cada campo con error con un mensaje concreto, lleva la vista al primero y muestra un resumen de lo que falta, siempre visible. Los mensajes se actualizan a medida que el usuario corrige.
     - 2c. La API recibe un monto que no es mayor a 0 o, en un gasto no fijo, una cantidad de cuotas que no es un entero entre 1 y 360: responde 400 `VALIDATION_ERROR` con un mensaje claro y no crea nada.
     - 3a. El gasto llega postergado y con todas sus cuotas pagas: el sistema lo rechaza (`GASTO_PAGADO_NO_POSTERGABLE`) y no crea nada.
-- **Postcondición**: el gasto existe; según el caso, también su espejo y/o la copia de la contraparte.
+- **Postcondición**: el gasto existe; según el caso, también el gasto independiente en la entidad de pago y/o la copia de la contraparte.
 
 ### CU-18 — Ver detalle de gasto
 
@@ -461,12 +506,12 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     2. Modifica nombre, monto, moneda, tipo, modalidad, cuotas, entidad y/o categorías. Los campos bloqueados se ven deshabilitados, con el motivo.
     3. El sistema valida los datos y guarda los cambios en el historial del gasto. Si cambió el nombre, lo registra en el historial de la entidad.
 - **Flujos alternativos**
-    - 1a. El usuario elige **Transferir** en lugar de editar: el sistema le ofrece las entidades a las que se puede mover el gasto; el usuario elige una (en la app móvil, además, confirma) y el sistema cambia solo la entidad, como en 3d, sin tocar el espejo. Si el gasto no se puede mover (bloqueo de RF-GAS-15 o entidad vinculada a otro usuario), la acción aparece atenuada y, al elegirla, el sistema muestra el motivo (en un snackbar en la web y en un diálogo en la app móvil), por ejemplo que el gasto está compartido con otro usuario.
+    - 1a. El usuario elige **Transferir** en lugar de editar: el sistema le ofrece las entidades a las que se puede mover el gasto; el usuario elige una (en la app móvil, además, confirma) y el sistema cambia solo la entidad, como en 3d. Si el gasto no se puede mover (bloqueo de RF-GAS-15 o entidad vinculada a otro usuario), la acción aparece atenuada y, al elegirla, el sistema muestra el motivo (en un snackbar en la web y en un diálogo en la app móvil), por ejemplo que el gasto está compartido con otro usuario.
     - 2a. Faltan datos obligatorios o son inválidos (RF-GAS-17): el sistema no guarda e indica qué falta, igual que en CU-17 (2b).
-    - 3a. El gasto tiene espejo y el usuario eligió aplicar los cambios a ambos: el sistema actualiza también el espejo, manteniéndole su entidad y el tipo opuesto.
+    - 3a. El gasto se creó junto con otro mediante "pagar con otra entidad": el sistema cambia solo este; el otro no se toca.
     - 3b. El usuario intenta cambiar un campo bloqueado (gasto con pagos, finalizado, compartido o marcado en la sesión de cuentas): el sistema rechaza la edición y explica el motivo.
     - 3c. El gasto tiene pagos y cambió el monto: el sistema avisa que los pagos ya registrados conservan su valor y guarda el cambio.
-    - 3d. Cambió la entidad: el sistema mueve el gasto y lo registra en el historial de ambas entidades. Si alguna de las dos está vinculada a otro usuario, o es la entidad del espejo, lo impide.
+    - 3d. Cambió la entidad: el sistema mueve el gasto y lo registra en el historial de ambas entidades. Si alguna de las dos está vinculada a otro usuario, lo impide.
     - 3e. Algún dato es inválido (nombre vacío, monto no positivo, menos cuotas que las ya pagadas o pendientes): el sistema lo rechaza sin guardar nada.
 
 ### CU-20 — Eliminar gasto
@@ -479,9 +524,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     3. El usuario confirma; el sistema da de baja el gasto y lo registra en el historial de la entidad.
     4. El sistema vuelve a la entidad.
 - **Flujos alternativos**
-    - 2a. El gasto tiene espejo: el sistema pregunta si eliminarlo también.
-        - Sí: se dan de baja ambos.
-        - No: se elimina solo este y se rompe el enlace con el espejo.
+    - 2a. El gasto se creó junto con otro mediante "pagar con otra entidad": se elimina solo este; el otro sigue activo.
     - 2b. El gasto es o fue compartido: la confirmación advierte que no se podrá restaurar y, si sigue compartido, qué le pasa a la otra persona.
     - 3a. El gasto está compartido y activo: el sistema confirma los pagos pendientes de la contraparte, retira los propios, cancela las reversiones y la edición pendientes, deja la copia de la otra persona como gasto no compartido y se lo notifica (CU-38), preguntándole si quiere eliminar la suya también (RF-NOT-07).
     - 3b. La otra persona todavía no aceptó el gasto o lo rechazó: el sistema da de baja su copia y se lo notifica (CU-38).
@@ -720,7 +763,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     4. El sistema notifica al emisor (CU-38).
 - **Flujos alternativos**
     - 2a. El receptor cancela: el gasto sigue pendiente.
-    - 3a. El original tiene un movimiento espejo: el espejo sigue activo y contando en su entidad.
+    - 3a. El original se creó con "pagar con otra entidad": el gasto de esa entidad es independiente y sigue activo y contando.
 - **Postcondición**: el gasto compartido no cuenta para ninguno de los dos. El emisor puede reintentarlo (CU-35) o descartarlo (CU-45).
 
 ### CU-35 — Reintentar gasto rechazado
@@ -736,7 +779,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 1a. El gasto no es de una entidad del actor: el sistema lo impide.
     - 2a. El gasto no tiene copia compartida o no está rechazado: el sistema lo informa.
     - 1b. La entidad ya no está vinculada al receptor: la interfaz solo ofrece descartar (CU-45) y el sistema rechaza el reintento (`GASTO_COMPARTIDO_DESVINCULADO`).
-- **Postcondición**: el gasto vuelve a estar pendiente para las dos partes y su espejo, si lo tiene, no cambia.
+- **Postcondición**: el gasto vuelve a estar pendiente para las dos partes; ningún otro gasto cambia.
 
 ### CU-36 — Confirmar pago compartido
 
@@ -890,11 +933,9 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     3. El emisor confirma; el sistema da de baja el gasto y lo registra en el historial de la entidad.
     4. El sistema notifica a las dos partes (CU-38).
 - **Flujos alternativos**
-    - 2a. El gasto tiene un movimiento espejo: el sistema pregunta qué hacer con él y no deja confirmar sin elegir.
-        - Conservarlo: queda activo como gasto independiente.
-        - Eliminarlo: se da de baja y se quita de la sesión de cuentas abierta. Si tiene pagos registrados, el diálogo lo advierte.
     - 1a. El actor no es el emisor: el sistema lo impide.
     - 3a. El gasto ya no está rechazado: el sistema lo informa.
+    - 3b. El gasto se creó con "pagar con otra entidad": se descarta solo este; el gasto de esa entidad sigue activo y, si hace falta, se elimina aparte (CU-20).
 - **Postcondición**: el gasto deja de aparecer para las dos partes, queda guardado y no se puede restaurar.
 
 ### CU-46 — Pedir y responder edición de un gasto compartido
@@ -950,7 +991,7 @@ stateDiagram-v2
     ACTIVE --> [*]: todas las cuotas pagas
 ```
 
-El gasto original y su copia cambian de estado siempre juntos. Su movimiento espejo, si lo tiene, no sigue estos estados: nace `ACTIVE` y solo se da de baja si el emisor lo elige al descartar o al eliminar. Un gasto creado en una entidad **no** vinculada nace directamente `ACTIVE`.
+El gasto original y su copia cambian de estado siempre juntos. El gasto que se crea en la entidad de pago con "pagar con otra entidad" es independiente y no sigue estos estados: nace `ACTIVE`. Un gasto creado en una entidad **no** vinculada nace directamente `ACTIVE`.
 
 ### Estados de un pago compartido
 

@@ -16,7 +16,7 @@ Documentación funcional del sistema completo. Aunque vive en el repo de la web,
 | [mision-vision-valores.md](mision-vision-valores.md) | Misión, visión y valores centrales de la organización, y cómo se reflejan en el sistema |
 | [requerimientos-funcionales.md](requerimientos-funcionales.md) | Qué hace el sistema, por módulo (`RF-<módulo>-NN`) |
 | [requerimientos-no-funcionales.md](requerimientos-no-funcionales.md) | Atributos de calidad y restricciones (`RNF-<categoría>-NN`) |
-| [casos-de-uso.md](casos-de-uso.md) | Actores, diagramas y especificación de los casos de uso `CU-01` a `CU-51` |
+| [casos-de-uso.md](casos-de-uso.md) | Actores, diagramas y especificación de los casos de uso `CU-01` a `CU-52` |
 | [limitaciones-y-trabajo-futuro.md](limitaciones-y-trabajo-futuro.md) | Limitaciones conocidas con su riesgo, su mitigación y cómo se resolverían, y la funcionalidad planeada que todavía no existe |
 | [evidencias/](evidencias/README.md) | Resultados medidos de carga, recuperación ante fallos y pruebas automatizadas |
 | [diagramas/](diagramas/) | Diagramas de casos de uso (`.svg` es la fuente, `.png` es la exportación) |
@@ -39,7 +39,7 @@ Las guías de arquitectura para desarrollar (cómo se construye una feature en c
 | **Cuota** | Cada pago de un gasto. `monto por cuota = monto / cantidad de cuotas`. |
 | **Gasto finalizado** | Gasto no fijo con todas sus cuotas pagas. Deja de aparecer en el dashboard. |
 | **Movimiento** | Registro de historial de un gasto o de una entidad (creación, pago, reembolso, edición, etc.). Algunos solo registran un paso del historial, como el envío o la reversión de un pago compartido, y no cuentan como cuotas. |
-| **Gasto espejo** | Copia de un gasto con el tipo opuesto, creada en otra entidad propia al usar "pagar con otra entidad". |
+| **Pagar con otra entidad** | Atajo al crear un gasto: crea además, en otra entidad propia, un gasto con los mismos datos y el tipo opuesto. Después son dos gastos independientes, sin enlace entre sí. |
 | **Entidad vinculada** | Entidad asociada a otro usuario de la plataforma (la *contraparte*) mediante su email. |
 | **Gasto compartido** | Gasto creado en una entidad vinculada, o compartido después desde su detalle: genera una copia con el tipo opuesto para la contraparte, que debe aprobarla. |
 | **Pago pendiente** | Pago de un gasto compartido que espera la confirmación de la contraparte. |

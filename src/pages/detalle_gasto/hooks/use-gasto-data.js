@@ -193,10 +193,10 @@ export function useGastoData() {
         }
     }
 
-    async function eliminar(deleteLinked = false) {
+    async function eliminar() {
         if (!gasto) return false;
         try {
-            await deleteGasto(gasto.id, token, { deleteLinked });
+            await deleteGasto(gasto.id, token);
             return true;
         } catch {
             return false;

@@ -33,6 +33,8 @@ La documentación funcional y esta guía describen el sistema completo y viven e
 | cambia la estructura de carpetas, una capa, una convención o un comando | la guía de arquitectura de ese proyecto + su `CLAUDE.md` |
 | cambia un comando, una variable de entorno, un requisito de instalación o una librería principal | el `README.md` de ese repo |
 | introduce un patrón nuevo o deja uno en desuso | la guía de arquitectura de ese proyecto, incluido su checklist |
+| cambia qué datos se guardan, para qué se usan, con quién se comparten (personas o servicios externos), qué queda en el dispositivo o cuánto se conservan | el texto de la política de privacidad en los dos clientes (claves `privacy.*` de `src/i18n/locales/` en la web y `privacy*` de `lib/l10n/app_*.arb` en la app Flutter) y su fecha de última actualización (`PRIVACY_POLICY_UPDATED_AT` en la web, `privacyPolicyUpdatedAt` en la app) |
+| agrega una tabla o columna con datos de un usuario, o cambia qué se borra o se conserva al eliminar la cuenta | `UserRepository.deleteAccountData` en la API (si no, `DELETE /user` falla o deja datos huérfanos), el texto de la página `/eliminar-cuenta` (claves `accountDeletion.*` de `src/i18n/locales/` y su fecha `ACCOUNT_DELETION_UPDATED_AT`) y RF-CFG-09. Esa página es la URL de eliminación de cuentas de la ficha de Google Play |
 | agrega un término de dominio | el glosario de `docs/README.md` |
 | cambia un concepto del negocio, un atributo, una relación o un enum del dominio | `docs/diagramas/clases_dominio.svg` (y `der.svg` si cambia el esquema) |
 | agrega, quita o renombra una clase, un service, un repository, un Cubit, un store o un hook, o cambia sus dependencias | el diagrama de diseño del proyecto: `docs/diagramas/clases_diseno_<api\|web\|flutter>.svg` |

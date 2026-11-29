@@ -1,6 +1,9 @@
 import { useEffect, useState, useCallback } from 'react';
+import { signInWithPopup, signOut } from 'firebase/auth';
 import useAuth from '@/store/use-auth-store';
+import { useSnackbarStore } from '@/store/use-snackbar-store';
 import {
+    deleteAccount,
     fetchPasswordStatus,
     revokeAllSessions,
     updatePassword,
@@ -9,8 +12,14 @@ import {
 } from '@/services/api';
 import { Currency } from '@/utils/enums';
 import { t } from '@/i18n';
+import { auth, googleProvider } from '../../../../firebase';
 
 const CURRENCY_VALUES = Object.values(Currency);
+
+const reauthenticateWithGoogle = async () => {
+    const result = await signInWithPopup(auth, googleProvider);
+    return result.user.getIdToken();
+};
 
 export function useConfiguracionData() {
     const { user, token, updateUser, replaceToken, logout } = useAuth();
@@ -53,6 +62,21 @@ export function useConfiguracionData() {
         logout();
     }, [token, logout]);
 
+    const googleReauthAvailable = Boolean(auth);
+
+    const eliminarCuenta = useCallback(
+        async ({ password } = {}) => {
+            const credentials = hasPassword
+                ? { password }
+                : { idToken: await reauthenticateWithGoogle() };
+            await deleteAccount(credentials, token);
+            if (auth) signOut(auth).catch(() => {});
+            logout();
+            useSnackbarStore.getState().show(t('configuracion.deleteAccountDone'));
+        },
+        [hasPassword, token, logout],
+    );
+
     const monedaActual = CURRENCY_VALUES.includes(user?.preferred_currency)
         ? user.preferred_currency
         : Currency.ARS;
@@ -94,5 +118,7 @@ export function useConfiguracionData() {
         hasPassword,
         guardarPassword,
         cerrarTodasLasSesiones,
+        googleReauthAvailable,
+        eliminarCuenta,
     };
 }

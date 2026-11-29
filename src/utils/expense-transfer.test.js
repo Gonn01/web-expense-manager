@@ -45,9 +45,9 @@ describe('transferTargets', () => {
         expect(transferTargets(gasto, entities).map((e) => e.id)).toEqual([2, 4]);
     });
 
-    it('excluye la entidad vinculada al gasto aunque el id llegue como texto', () => {
-        const gasto = { financial_entity_id: '1', linked_financial_entity_id: '4' };
-        expect(transferTargets(gasto, entities).map((e) => e.id)).toEqual([2]);
+    it('excluye la entidad actual aunque el id llegue como texto', () => {
+        const gasto = { financial_entity_id: '1' };
+        expect(transferTargets(gasto, entities).map((e) => e.id)).toEqual([2, 4]);
     });
 
     it('devuelve una lista vacía si no hay entidades', () => {
