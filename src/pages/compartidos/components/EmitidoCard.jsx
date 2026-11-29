@@ -54,16 +54,6 @@ export default function EmitidoCard({ item, onReintentar, onDescartar, loading }
                     <p>
                         {receiver} {t('compartidos.rejectedThisExpense')}
                     </p>
-                    {item.mirror_id != null && (
-                        <p className="flex items-start gap-1 text-xs text-amber-700 dark:text-amber-400">
-                            <Icon name="info" className="text-sm" />
-                            <span>
-                                {t('shared.mirrorNotice', {
-                                    entity: item.mirror_entity_name ?? t('people.otherEntity'),
-                                })}
-                            </span>
-                        </p>
-                    )}
                     {!canRetry && (
                         <p className="text-xs text-slate-500 dark:text-slate-400">
                             {t('compartidos.theEntityIsNoLongerLinkedTo')}

@@ -186,10 +186,11 @@ export function useDashboardData() {
     const crearGasto = useCallback(
         async (payload) => {
             const created = await createGasto(payload, token);
-            const { mirror, ...gasto } = created;
+            const { payment_expense: paymentExpense, ...gasto } = created;
 
             let next = addCreatedToGroups(groups, gasto, getEntityById);
-            if (next && mirror) next = addCreatedToGroups(next, mirror, getEntityById);
+            if (next && paymentExpense)
+                next = addCreatedToGroups(next, paymentExpense, getEntityById);
             if (!next) {
                 await loadDashboard({ silent: true });
                 return created;

@@ -337,8 +337,8 @@ export default function NewExpenseModal({
                         loadingNewEntity={loadingNewEntity}
                         oppositeTypeLabel={
                             type === ExpenseType.EGRESO
-                                ? t('form.mirrorIncome')
-                                : t('form.mirrorExpense')
+                                ? t('form.paymentEntityIncome')
+                                : t('form.paymentEntityExpense')
                         }
                     />
 

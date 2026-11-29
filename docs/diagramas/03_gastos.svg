@@ -27,8 +27,7 @@
 <text x="440" y="160.0" text-anchor="middle" font-weight="bold" fill="#2E75B6" font-size="11">CU-17</text>
 <text x="440" y="176.0" text-anchor="middle" fill="#1F2937" font-size="13">Crear gasto</text>
 <ellipse cx="760" cy="164.0" rx="128" ry="34" fill="#F6F6F6" stroke="#1F4E79" stroke-width="1.5"/>
-<text x="760" y="160.0" text-anchor="middle" fill="#1F2937" font-size="13">Pagar con otra entidad</text>
-<text x="760" y="176.0" text-anchor="middle" fill="#1F2937" font-size="13">(espejo)</text>
+<text x="760" y="168.0" text-anchor="middle" fill="#1F2937" font-size="13">Pagar con otra entidad</text>
 <ellipse cx="760" cy="252.0" rx="128" ry="34" fill="#F6F6F6" stroke="#1F4E79" stroke-width="1.5"/>
 <text x="760" y="248.0" text-anchor="middle" fill="#1F2937" font-size="13">Compartir con la</text>
 <text x="760" y="264.0" text-anchor="middle" fill="#1F2937" font-size="13">contraparte</text>

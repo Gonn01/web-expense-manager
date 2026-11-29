@@ -430,13 +430,13 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     6. El sistema registra "gasto creado" en el historial de la entidad y muestra el gasto en pantalla.
 - **Flujos alternativos**
     - 2a. La entidad no existe todavía: el usuario la crea en el mismo formulario (CU-10).
-    - 5a. *Pagar con otra entidad (espejo)* («extend»): el usuario eligió otra entidad propia como medio de pago; si no existe todavía, la crea en el mismo formulario (CU-10) y queda elegida como entidad de pago. El sistema verifica esa entidad y crea además un gasto espejo en ella, con el tipo opuesto y los mismos datos, y enlaza ambos.
+    - 5a. *Pagar con otra entidad* («extend»): el usuario eligió otra entidad propia como medio de pago; si no existe todavía, la crea en el mismo formulario (CU-10) y queda elegida como entidad de pago. El sistema verifica esa entidad y crea además un gasto en ella, con el tipo opuesto y los mismos datos. Los dos gastos quedan independientes: no se enlazan.
     - 5b. *Compartir con la contraparte* («extend»): la entidad está vinculada. El gasto se crea pendiente de aprobación, el sistema genera una copia pendiente con el tipo opuesto para la contraparte y la notifica (CU-38). El gasto no aparece como activo hasta que sea aprobado (CU-33).
     - 4a. La entidad, o la entidad de pago, no existe o fue eliminada: el sistema lo informa y no crea nada.
     - 2b. Faltan datos obligatorios o son inválidos (RF-GAS-17): el sistema no crea el gasto, marca cada campo con error con un mensaje concreto, lleva la vista al primero y muestra un resumen de lo que falta, siempre visible. Los mensajes se actualizan a medida que el usuario corrige.
     - 2c. La API recibe un monto que no es mayor a 0 o, en un gasto no fijo, una cantidad de cuotas que no es un entero entre 1 y 360: responde 400 `VALIDATION_ERROR` con un mensaje claro y no crea nada.
     - 3a. El gasto llega postergado y con todas sus cuotas pagas: el sistema lo rechaza (`GASTO_PAGADO_NO_POSTERGABLE`) y no crea nada.
-- **Postcondición**: el gasto existe; según el caso, también su espejo y/o la copia de la contraparte.
+- **Postcondición**: el gasto existe; según el caso, también el gasto independiente en la entidad de pago y/o la copia de la contraparte.
 
 ### CU-18 — Ver detalle de gasto
 
@@ -461,12 +461,12 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     2. Modifica nombre, monto, moneda, tipo, modalidad, cuotas, entidad y/o categorías. Los campos bloqueados se ven deshabilitados, con el motivo.
     3. El sistema valida los datos y guarda los cambios en el historial del gasto. Si cambió el nombre, lo registra en el historial de la entidad.
 - **Flujos alternativos**
-    - 1a. El usuario elige **Transferir** en lugar de editar: el sistema le ofrece las entidades a las que se puede mover el gasto; el usuario elige una (en la app móvil, además, confirma) y el sistema cambia solo la entidad, como en 3d, sin tocar el espejo. Si el gasto no se puede mover (bloqueo de RF-GAS-15 o entidad vinculada a otro usuario), la acción aparece atenuada y, al elegirla, el sistema muestra el motivo (en un snackbar en la web y en un diálogo en la app móvil), por ejemplo que el gasto está compartido con otro usuario.
+    - 1a. El usuario elige **Transferir** en lugar de editar: el sistema le ofrece las entidades a las que se puede mover el gasto; el usuario elige una (en la app móvil, además, confirma) y el sistema cambia solo la entidad, como en 3d. Si el gasto no se puede mover (bloqueo de RF-GAS-15 o entidad vinculada a otro usuario), la acción aparece atenuada y, al elegirla, el sistema muestra el motivo (en un snackbar en la web y en un diálogo en la app móvil), por ejemplo que el gasto está compartido con otro usuario.
     - 2a. Faltan datos obligatorios o son inválidos (RF-GAS-17): el sistema no guarda e indica qué falta, igual que en CU-17 (2b).
-    - 3a. El gasto tiene espejo y el usuario eligió aplicar los cambios a ambos: el sistema actualiza también el espejo, manteniéndole su entidad y el tipo opuesto.
+    - 3a. El gasto se creó junto con otro mediante "pagar con otra entidad": el sistema cambia solo este; el otro no se toca.
     - 3b. El usuario intenta cambiar un campo bloqueado (gasto con pagos, finalizado, compartido o marcado en la sesión de cuentas): el sistema rechaza la edición y explica el motivo.
     - 3c. El gasto tiene pagos y cambió el monto: el sistema avisa que los pagos ya registrados conservan su valor y guarda el cambio.
-    - 3d. Cambió la entidad: el sistema mueve el gasto y lo registra en el historial de ambas entidades. Si alguna de las dos está vinculada a otro usuario, o es la entidad del espejo, lo impide.
+    - 3d. Cambió la entidad: el sistema mueve el gasto y lo registra en el historial de ambas entidades. Si alguna de las dos está vinculada a otro usuario, lo impide.
     - 3e. Algún dato es inválido (nombre vacío, monto no positivo, menos cuotas que las ya pagadas o pendientes): el sistema lo rechaza sin guardar nada.
 
 ### CU-20 — Eliminar gasto
@@ -479,9 +479,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     3. El usuario confirma; el sistema da de baja el gasto y lo registra en el historial de la entidad.
     4. El sistema vuelve a la entidad.
 - **Flujos alternativos**
-    - 2a. El gasto tiene espejo: el sistema pregunta si eliminarlo también.
-        - Sí: se dan de baja ambos.
-        - No: se elimina solo este y se rompe el enlace con el espejo.
+    - 2a. El gasto se creó junto con otro mediante "pagar con otra entidad": se elimina solo este; el otro sigue activo.
     - 2b. El gasto es o fue compartido: la confirmación advierte que no se podrá restaurar y, si sigue compartido, qué le pasa a la otra persona.
     - 3a. El gasto está compartido y activo: el sistema confirma los pagos pendientes de la contraparte, retira los propios, cancela las reversiones y la edición pendientes, deja la copia de la otra persona como gasto no compartido y se lo notifica (CU-38), preguntándole si quiere eliminar la suya también (RF-NOT-07).
     - 3b. La otra persona todavía no aceptó el gasto o lo rechazó: el sistema da de baja su copia y se lo notifica (CU-38).
@@ -720,7 +718,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     4. El sistema notifica al emisor (CU-38).
 - **Flujos alternativos**
     - 2a. El receptor cancela: el gasto sigue pendiente.
-    - 3a. El original tiene un movimiento espejo: el espejo sigue activo y contando en su entidad.
+    - 3a. El original se creó con "pagar con otra entidad": el gasto de esa entidad es independiente y sigue activo y contando.
 - **Postcondición**: el gasto compartido no cuenta para ninguno de los dos. El emisor puede reintentarlo (CU-35) o descartarlo (CU-45).
 
 ### CU-35 — Reintentar gasto rechazado
@@ -736,7 +734,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 1a. El gasto no es de una entidad del actor: el sistema lo impide.
     - 2a. El gasto no tiene copia compartida o no está rechazado: el sistema lo informa.
     - 1b. La entidad ya no está vinculada al receptor: la interfaz solo ofrece descartar (CU-45) y el sistema rechaza el reintento (`GASTO_COMPARTIDO_DESVINCULADO`).
-- **Postcondición**: el gasto vuelve a estar pendiente para las dos partes y su espejo, si lo tiene, no cambia.
+- **Postcondición**: el gasto vuelve a estar pendiente para las dos partes; ningún otro gasto cambia.
 
 ### CU-36 — Confirmar pago compartido
 
@@ -890,11 +888,9 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     3. El emisor confirma; el sistema da de baja el gasto y lo registra en el historial de la entidad.
     4. El sistema notifica a las dos partes (CU-38).
 - **Flujos alternativos**
-    - 2a. El gasto tiene un movimiento espejo: el sistema pregunta qué hacer con él y no deja confirmar sin elegir.
-        - Conservarlo: queda activo como gasto independiente.
-        - Eliminarlo: se da de baja y se quita de la sesión de cuentas abierta. Si tiene pagos registrados, el diálogo lo advierte.
     - 1a. El actor no es el emisor: el sistema lo impide.
     - 3a. El gasto ya no está rechazado: el sistema lo informa.
+    - 3b. El gasto se creó con "pagar con otra entidad": se descarta solo este; el gasto de esa entidad sigue activo y, si hace falta, se elimina aparte (CU-20).
 - **Postcondición**: el gasto deja de aparecer para las dos partes, queda guardado y no se puede restaurar.
 
 ### CU-46 — Pedir y responder edición de un gasto compartido
@@ -950,7 +946,7 @@ stateDiagram-v2
     ACTIVE --> [*]: todas las cuotas pagas
 ```
 
-El gasto original y su copia cambian de estado siempre juntos. Su movimiento espejo, si lo tiene, no sigue estos estados: nace `ACTIVE` y solo se da de baja si el emisor lo elige al descartar o al eliminar. Un gasto creado en una entidad **no** vinculada nace directamente `ACTIVE`.
+El gasto original y su copia cambian de estado siempre juntos. El gasto que se crea en la entidad de pago con "pagar con otra entidad" es independiente y no sigue estos estados: nace `ACTIVE`. Un gasto creado en una entidad **no** vinculada nace directamente `ACTIVE`.
 
 ### Estados de un pago compartido
 

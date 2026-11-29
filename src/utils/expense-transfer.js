@@ -12,10 +12,5 @@ export function transferBlockReason(gasto, entities) {
 }
 
 export function transferTargets(gasto, entities) {
-    return entities.filter(
-        (e) =>
-            e.id != gasto.financial_entity_id &&
-            e.id != gasto.linked_financial_entity_id &&
-            !e.linked_user_id,
-    );
+    return entities.filter((e) => e.id != gasto.financial_entity_id && !e.linked_user_id);
 }

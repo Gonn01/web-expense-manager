@@ -216,17 +216,13 @@ export function useCompartidos() {
     );
 
     const descartar = useCallback(
-        async (gastoId, deleteLinked) => {
+        async (gastoId) => {
             const finishAction = startAction(`gasto-${gastoId}`, 'descartar');
             try {
-                const result = await descartarCompartido(gastoId, deleteLinked, token);
+                await descartarCompartido(gastoId, token);
                 useSnackbarStore.getState().show(t('compartidos.expenseDiscarded'), 'success');
                 applyLocal(CompartidoAction.DESCARTAR, gastoId);
                 reloadInBackground();
-                if (result?.mirror_deleted) {
-                    useSettlementStore.getState().loadSession();
-                    useEntitiesStore.getState().loadEntities(token);
-                }
                 return true;
             } catch (err) {
                 console.error('Error descartando gasto', err);

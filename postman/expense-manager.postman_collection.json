@@ -930,7 +930,7 @@
                 }
               }
             },
-            "description": "Obligatorios: financial_entity_id, name, amount, currency_type. type: EGRESO o INGRESO. Máximo 360 cuotas si no es fijo."
+            "description": "Obligatorios: financial_entity_id, name, amount, currency_type. type: EGRESO o INGRESO. Máximo 360 cuotas si no es fijo. payment_entity_id (opcional): crea además en esa entidad propia un gasto independiente del tipo opuesto, devuelto en payment_expense."
           },
           "response": []
         },
@@ -1233,16 +1233,7 @@
                 "{{gastoId}}"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"delete_linked\": false\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "description": "Baja lógica. delete_linked: true también elimina el gasto vinculado."
+            "description": "Baja lógica. Alcanza solo a este gasto, aunque se haya creado junto con otro mediante payment_entity_id."
           },
           "response": []
         },
@@ -1754,16 +1745,7 @@
                     "descartar"
                   ]
                 },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"delete_linked\": false\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "delete_linked es obligatorio si hay un espejo activo."
+                "description": "Sin body. Descarta solo el gasto rechazado; el gasto creado con payment_entity_id, si lo hay, sigue activo."
               },
               "response": []
             }
