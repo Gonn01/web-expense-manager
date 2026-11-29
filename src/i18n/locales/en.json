@@ -97,6 +97,9 @@
             "CONTRASENA_INCORRECTA": {
                 "message": "The password is incorrect."
             },
+            "REAUTENTICACION_REQUERIDA": {
+                "message": "Sign in with Google again to confirm it's you."
+            },
             "DEMASIADOS_INTENTOS": {
                 "message": "Too many attempts. Wait a few minutes and try again."
             },
@@ -434,6 +437,18 @@
         "revokeSessionsAction": "Sign out everywhere",
         "revokeSessionsConfirmTitle": "Sign out everywhere?",
         "revokeSessionsConfirmMessage": "You will need to sign in again on all your devices.",
+        "deleteAccountTitle": "Delete account",
+        "deleteAccountHint": "Deletes your account and all your data. This cannot be undone.",
+        "deleteAccountAction": "Delete my account",
+        "deleteAccountLearnMore": "What is deleted and what is kept",
+        "deleteAccountDialogTitle": "Delete your account?",
+        "deleteAccountDialogMessage": "Your entities, expenses, payments, categories, settlement sessions and notifications are deleted forever. People you shared expenses with keep their copy, no longer linked to you.",
+        "deleteAccountPasswordHint": "To confirm, enter your password.",
+        "deleteAccountGoogleHint": "To confirm, sign in with your Google account again.",
+        "deleteAccountGoogleUnavailable": "Google sign-in is not available on this site. Delete the account from the app.",
+        "deleteAccountConfirm": "Delete permanently",
+        "deleteAccountGoogleConfirm": "Confirm with Google and delete",
+        "deleteAccountDone": "Your account and your data were deleted.",
         "passwordTitle": "Password",
         "passwordDefineHint": "Your account signs in with Google. Set a password to also sign in with your email.",
         "passwordChangeHint": "You can sign in with your email and password, and also with Google.",
@@ -1111,20 +1126,69 @@
                 "items": {
                     "logical": "When you delete an entity or an expense it is not erased: it is kept so you can restore it. Payment history and settlement session summaries are not erased either.",
                     "shared": "What you shared with another person stays in their copy even if you delete it from yours.",
-                    "account": "For now you cannot delete your account from the app. If you want us to erase it along with your data, ask the Expense Manager team."
+                    "account": "You can delete your account from Settings: your account and all your data are deleted right away, except what is kept in other people's accounts. The details are on the \"Delete your account\" page."
                 }
             },
             "rights": {
                 "title": "Your rights",
                 "items": {
                     "access": "You can see your data in the app and change your preferred currency, your salary and your password from Settings.",
-                    "request": "You can ask the Expense Manager team for access to, correction or deletion of your personal data."
+                    "request": "You can delete your account and your data from Settings, and ask the Expense Manager team for access to or correction of your personal data."
                 }
             },
             "changes": {
                 "title": "Changes to this policy",
                 "items": {
                     "update": "If what we do with your data changes, we update this page and its date."
+                }
+            }
+        }
+    },
+    "accountDeletion": {
+        "title": "Delete your Expense Manager account",
+        "link": "Delete your account",
+        "intro": "Expense Manager, on the web and in the Android app, lets you delete your account and your data at any time from the app itself. Deletion is immediate and cannot be undone.",
+        "sections": {
+            "steps": {
+                "title": "How to delete your account",
+                "items": {
+                    "signIn": "Sign in to Expense Manager, in the app or on the web.",
+                    "settings": "Go to Settings and, in the \"Delete account\" card, choose \"Delete my account\".",
+                    "confirm": "Confirm it's you: with your password or, if you only sign in with Google, by signing in with Google again.",
+                    "done": "The account is deleted right away and you are signed out on all your devices."
+                }
+            },
+            "noAccess": {
+                "title": "If you can't access your account",
+                "items": {
+                    "forgot": "If you forgot your password, request a new one with \"Forgot your password?\" on the sign-in screen and then follow the steps above.",
+                    "google": "If you sign in with Google, sign in with that same Google account."
+                }
+            },
+            "deleted": {
+                "title": "What is deleted",
+                "items": {
+                    "account": "Your account: name, email, profile picture, preferred currency, salary and notification language.",
+                    "login": "Your access in Firebase Authentication: your password and Google sign-in.",
+                    "finances": "All your entities, expenses, installments, payments, categories and settlement sessions with their summaries, with their history, including the ones you had deleted and could still restore.",
+                    "notifications": "Your notifications and the registration of your devices for push notifications.",
+                    "links": "Your links with other people: their entities are no longer linked to you."
+                }
+            },
+            "retained": {
+                "title": "What is kept",
+                "items": {
+                    "shared": "People you shared an expense with keep their own copy, with its payments, because it is part of their accounts. It is no longer linked to you and its owner decides whether to delete it.",
+                    "history": "The history of those copies and of their entities records that the expense stopped being shared and that the entity was unlinked from you, with your name and email.",
+                    "notices": "The notices those people already received about your activity, with your name and the shared expense name, stay in their account.",
+                    "analytics": "Mobile app error logs that Firebase Analytics stored with your user ID are deleted automatically when the Firebase Analytics retention period ends.",
+                    "backups": "If a database backup from before the deletion exists, your data stays in it until that backup expires. It is only used to restore the service after a failure."
+                }
+            },
+            "partial": {
+                "title": "Deleting only some data",
+                "items": {
+                    "logical": "Deleting an entity or an expense in the app does not erase it: it is kept so you can restore it. To erase your data permanently you have to delete the account."
                 }
             }
         }

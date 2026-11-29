@@ -130,6 +130,14 @@ export const revokeAllSessions = async (token) => {
     return data.data;
 };
 
+export const deleteAccount = async ({ password, idToken }, token) => {
+    const { data } = await api.delete('/user', {
+        data: { password, id_token: idToken },
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    return data.data;
+};
+
 export const authorizeRealtimeChannel = async (socketId, channelName, token) => {
     const { data } = await api.post(
         '/user/realtime-auth',

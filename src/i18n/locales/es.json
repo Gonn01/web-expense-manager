@@ -97,6 +97,9 @@
             "CONTRASENA_INCORRECTA": {
                 "message": "La contraseña es incorrecta."
             },
+            "REAUTENTICACION_REQUERIDA": {
+                "message": "Volvé a iniciar sesión con Google para confirmar que sos vos."
+            },
             "DEMASIADOS_INTENTOS": {
                 "message": "Demasiados intentos. Esperá unos minutos y volvé a probar."
             },
@@ -434,6 +437,18 @@
         "revokeSessionsAction": "Cerrar todas las sesiones",
         "revokeSessionsConfirmTitle": "¿Cerrar todas las sesiones?",
         "revokeSessionsConfirmMessage": "Vas a tener que volver a iniciar sesión en todos tus dispositivos.",
+        "deleteAccountTitle": "Eliminar cuenta",
+        "deleteAccountHint": "Borra tu cuenta y todos tus datos. No se puede deshacer.",
+        "deleteAccountAction": "Eliminar mi cuenta",
+        "deleteAccountLearnMore": "Qué se borra y qué se conserva",
+        "deleteAccountDialogTitle": "¿Eliminar tu cuenta?",
+        "deleteAccountDialogMessage": "Se borran para siempre tus entidades, gastos, pagos, categorías, sesiones de cuentas y notificaciones. Las personas con las que compartiste gastos conservan su copia, ya sin vínculo con vos.",
+        "deleteAccountPasswordHint": "Para confirmar, ingresá tu contraseña.",
+        "deleteAccountGoogleHint": "Para confirmar, volvé a iniciar sesión con tu cuenta de Google.",
+        "deleteAccountGoogleUnavailable": "El inicio de sesión con Google no está disponible en esta web. Eliminá la cuenta desde la app.",
+        "deleteAccountConfirm": "Eliminar definitivamente",
+        "deleteAccountGoogleConfirm": "Confirmar con Google y eliminar",
+        "deleteAccountDone": "Tu cuenta y tus datos fueron eliminados.",
         "passwordTitle": "Contraseña",
         "passwordDefineHint": "Tu cuenta entra con Google. Definí una contraseña para entrar también con tu email.",
         "passwordChangeHint": "Podés entrar con tu email y contraseña, y también con Google.",
@@ -1111,20 +1126,69 @@
                 "items": {
                     "logical": "Cuando eliminás una entidad o un gasto no se borra: queda guardado para que puedas restaurarlo. El historial de pagos y los resúmenes de las sesiones de cuentas tampoco se borran.",
                     "shared": "Lo que compartiste con otra persona sigue en su copia aunque lo elimines de la tuya.",
-                    "account": "Por ahora no podés eliminar tu cuenta desde la aplicación. Si querés que la borremos junto con tus datos, pedíselo al equipo de Expense Manager."
+                    "account": "Podés eliminar tu cuenta desde Configuración: en ese momento se borran tu cuenta y todos tus datos, salvo lo que se conserva en las cuentas de otras personas. El detalle está en la página «Eliminar tu cuenta»."
                 }
             },
             "rights": {
                 "title": "Tus derechos",
                 "items": {
                     "access": "Podés ver tus datos en la aplicación y cambiar tu moneda preferida, tu sueldo y tu contraseña desde Configuración.",
-                    "request": "Podés pedirle al equipo de Expense Manager acceso, corrección o eliminación de tus datos personales."
+                    "request": "Podés eliminar tu cuenta y tus datos desde Configuración, y pedirle al equipo de Expense Manager acceso o corrección de tus datos personales."
                 }
             },
             "changes": {
                 "title": "Cambios en esta política",
                 "items": {
                     "update": "Si cambia lo que hacemos con tus datos, actualizamos esta página y su fecha."
+                }
+            }
+        }
+    },
+    "accountDeletion": {
+        "title": "Eliminar tu cuenta de Expense Manager",
+        "link": "Eliminar tu cuenta",
+        "intro": "Expense Manager, en la web y en la app para Android, te permite eliminar tu cuenta y tus datos en cualquier momento desde la propia aplicación. La eliminación es inmediata y no se puede deshacer.",
+        "sections": {
+            "steps": {
+                "title": "Cómo eliminar tu cuenta",
+                "items": {
+                    "signIn": "Iniciá sesión en Expense Manager, en la app o en la web.",
+                    "settings": "Entrá a Configuración y, en la tarjeta «Eliminar cuenta», elegí «Eliminar mi cuenta».",
+                    "confirm": "Confirmá que sos vos: con tu contraseña o, si entrás solo con Google, volviendo a iniciar sesión con Google.",
+                    "done": "La cuenta se borra en ese momento y la sesión se cierra en todos tus dispositivos."
+                }
+            },
+            "noAccess": {
+                "title": "Si no podés entrar a tu cuenta",
+                "items": {
+                    "forgot": "Si olvidaste la contraseña, pedí una nueva con «¿Olvidaste tu contraseña?» en la pantalla de inicio de sesión y después seguí los pasos de arriba.",
+                    "google": "Si entrás con Google, iniciá sesión con esa misma cuenta de Google."
+                }
+            },
+            "deleted": {
+                "title": "Qué se elimina",
+                "items": {
+                    "account": "Tu cuenta: nombre, email, foto de perfil, moneda preferida, sueldo e idioma de las notificaciones.",
+                    "login": "Tu acceso en Firebase Authentication: la contraseña y el inicio de sesión con Google.",
+                    "finances": "Todas tus entidades, gastos, cuotas, pagos, categorías y sesiones de cuentas con sus resúmenes, con su historial, incluidos los que habías eliminado y se podían restaurar.",
+                    "notifications": "Tus notificaciones y el registro de tus dispositivos para las notificaciones push.",
+                    "links": "Los vínculos con otras personas: sus entidades dejan de estar vinculadas a vos."
+                }
+            },
+            "retained": {
+                "title": "Qué se conserva",
+                "items": {
+                    "shared": "Las personas con las que compartiste un gasto conservan su propia copia, con sus pagos, porque es parte de sus cuentas. Deja de estar vinculada a vos y su dueño decide si la borra.",
+                    "history": "En el historial de esas copias y de sus entidades queda registrado que el gasto dejó de ser compartido y que la entidad se desvinculó de vos, con tu nombre y email.",
+                    "notices": "Los avisos que esas personas ya recibieron sobre tu actividad, con tu nombre y el del gasto compartido, siguen en su cuenta.",
+                    "analytics": "Los registros de errores de la app móvil que Firebase Analytics guardó con tu identificador de usuario se borran solos cuando vence el plazo de retención de Firebase Analytics.",
+                    "backups": "Si existe una copia de seguridad de la base de datos anterior a la eliminación, tus datos siguen en ella hasta que esa copia vence. Solo se usa para recuperar el servicio ante una falla."
+                }
+            },
+            "partial": {
+                "title": "Eliminar solo algunos datos",
+                "items": {
+                    "logical": "Eliminar una entidad o un gasto desde la aplicación no borra el dato: queda guardado para que puedas restaurarlo. Para borrar tus datos de forma definitiva hay que eliminar la cuenta."
                 }
             }
         }

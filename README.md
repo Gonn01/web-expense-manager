@@ -14,7 +14,7 @@ Funcionalidades principales:
 - **Entidades financieras** (personas, tarjetas, bancos, comercios), con favoritos y vinculación con otro usuario.
 - **Gastos compartidos**: al vincular una entidad con otro usuario, la contraparte aprueba o rechaza los gastos y confirma los pagos. Los cambios llegan en tiempo real (Pusher).
 - **Modo "hacer cuentas"**: sesión de cierre periódico en la que se marcan los pagos; al finalizarla se registran todos juntos y queda un snapshot inmutable que se puede compartir.
-- **Configuración**: perfil, moneda preferida, sueldo, tema claro/oscuro y política de privacidad (también pública, en `/privacidad`).
+- **Configuración**: perfil, moneda preferida, sueldo, tema claro/oscuro, política de privacidad (también pública, en `/privacidad`) y eliminación de la cuenta con todos sus datos (explicada en la página pública `/eliminar-cuenta`).
 
 ## Requisitos previos
 

@@ -1,5 +1,7 @@
 import Snackbar from '@/components/Snackbar';
 import { AparienciaCard } from './components/AparienciaCard';
+import { EliminarCuentaCard } from './components/EliminarCuentaCard';
+import EliminarCuentaDialog from './components/EliminarCuentaDialog';
 import { IdiomaCard } from './components/IdiomaCard';
 import { PasswordCard } from './components/PasswordCard';
 import { PerfilCard } from './components/PerfilCard';
@@ -33,6 +35,9 @@ export default function Configuracion() {
         loadingPassword,
         onSavePassword,
         onRevokeSessions,
+
+        deleteAccountDialog,
+        onOpenDeleteAccount,
 
         themeMode,
 
@@ -100,7 +105,14 @@ export default function Configuracion() {
                 <TutorialCard onOpenTutorial={onOpenTutorial} />
 
                 <PrivacidadCard />
+
+                <EliminarCuentaCard
+                    onDeleteAccount={onOpenDeleteAccount}
+                    disabled={hasPassword === null}
+                />
             </section>
+
+            <EliminarCuentaDialog {...deleteAccountDialog} />
         </div>
     );
 }

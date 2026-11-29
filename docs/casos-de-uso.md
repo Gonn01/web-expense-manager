@@ -12,10 +12,10 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 
 | Actor | Tipo | Descripción |
 | --- | --- | --- |
-| **Visitante** | Primario | Persona sin sesión iniciada. Solo puede registrarse, iniciar sesión, recuperar su contraseña o leer la política de privacidad. |
+| **Visitante** | Primario | Persona sin sesión iniciada. Solo puede registrarse, iniciar sesión, recuperar su contraseña, o leer la política de privacidad y cómo eliminar la cuenta. |
 | **Usuario** | Primario | Persona con sesión iniciada. Gestiona sus entidades, gastos, pagos y sesiones de cuentas. |
 | **Contraparte** | Primario | Otro usuario de la plataforma vinculado a una entidad del Usuario. Aprueba o rechaza los gastos que le comparten y confirma o rechaza los pagos. Es un Usuario visto desde el otro lado de la relación. |
-| **Firebase** | Sistema externo | Autentica la identidad de Google del visitante. |
+| **Firebase** | Sistema externo | Autentica la identidad de Google del visitante y confirma la del usuario que elimina su cuenta; guarda las contraseñas y borra la cuenta eliminada. |
 | **Pusher** | Sistema externo | Entrega las notificaciones en tiempo real a los clientes (Channels) y las push a la app Android (Beams). |
 
 ## Diagrama general
@@ -78,6 +78,8 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 | CU-50 | Verificar email | Visitante, Firebase | 01 |
 | CU-51 | Recuperar contraseña | Visitante, Firebase | 01 |
 | CU-52 | Consultar política de privacidad | Visitante, Usuario | 01 |
+| CU-53 | Eliminar cuenta | Usuario, Firebase | 01 |
+| CU-54 | Consultar cómo eliminar la cuenta | Visitante, Usuario | 01 |
 
 **Precondición común**: salvo CU-01, CU-02, CU-03, CU-50, CU-51 y CU-52, todos los casos de uso requieren que el actor tenga una sesión iniciada. No se repite en cada especificación.
 
@@ -286,6 +288,36 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     3. El actor vuelve a la pantalla anterior.
 - **Flujos alternativos**
     - 1a. En la web, el actor abre directamente la dirección `/privacidad`: la página se muestra sin pedir sesión y "Volver" lleva al inicio de sesión.
+- **Postcondición**: no cambia ningún dato.
+
+### CU-53 — Eliminar cuenta
+
+- **Actores**: Usuario, Firebase
+- **Requerimientos**: RF-CFG-09, RF-ENT-05, RF-AUT-12
+- **Flujo principal**
+    1. El usuario abre Configuración y elige "Eliminar mi cuenta" en la tarjeta "Eliminar cuenta".
+    2. El cliente explica que se borran para siempre sus entidades, gastos, pagos, categorías, sesiones de cuentas y notificaciones, y que las personas con las que compartió gastos conservan su copia.
+    3. El usuario confirma su identidad: ingresa su contraseña o, si su cuenta solo entra con Google, vuelve a iniciar sesión con Google.
+    4. El sistema verifica la identidad, elimina sus entidades activas cerrando los compartidos, desvincula los gastos y entidades de otras personas, borra todos sus datos y su cuenta de Firebase, y deja sin efecto sus tokens y sus dispositivos de notificaciones push.
+    5. El cliente cierra la sesión, vuelve al inicio de sesión e informa que la cuenta se eliminó.
+- **Flujos alternativos**
+    - 2a. El usuario cancela: no cambia nada.
+    - 3a. La contraseña no coincide: el sistema muestra el error y no borra nada.
+    - 3b. Se superó el límite de intentos: el sistema indica esperar y no borra nada.
+    - 3c. El usuario cancela el inicio de sesión con Google: no se envía nada y el diálogo sigue abierto.
+    - 3d. El inicio de sesión con Google es de otra cuenta o tiene más de 5 minutos: el sistema pide volver a iniciar sesión con Google y no borra nada.
+    - 3e. En la web sin Firebase configurado, una cuenta que solo entra con Google no puede confirmar: el cliente lo indica y sugiere hacerlo desde la app.
+    - 4a. Falla el borrado en Firebase o en la base: no se borra nada y el sistema muestra el error.
+- **Postcondición**: el usuario y todos sus datos dejan de existir. Las personas vinculadas reciben el aviso `entidad.eliminada` y conservan sus copias, ya desvinculadas.
+
+### CU-54 — Consultar cómo eliminar la cuenta
+
+- **Actor**: Visitante o Usuario
+- **Requerimientos**: RF-CFG-10
+- **Flujo principal**
+    1. El actor abre en la web la dirección `/eliminar-cuenta`, o elige "Eliminar tu cuenta" en la política de privacidad o "Qué se borra y qué se conserva" en Configuración.
+    2. El cliente muestra los pasos para eliminar la cuenta, qué hacer sin acceso, qué datos se eliminan y cuáles se conservan, en el idioma de la interfaz y con su fecha de última actualización.
+    3. El actor vuelve a la pantalla anterior, o al inicio de sesión si abrió la dirección directamente.
 - **Postcondición**: no cambia ningún dato.
 
 ### CU-08 — Consultar dashboard

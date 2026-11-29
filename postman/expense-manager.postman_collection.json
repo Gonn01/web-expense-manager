@@ -494,6 +494,49 @@
             "description": "Valores: es, en."
           },
           "response": []
+        },
+        {
+          "name": "Eliminar cuenta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) pm.collectionVariables.set('token', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Elimina la cuenta y todos sus datos; no se puede deshacer. Una cuenta con contraseña envía password (429 DEMASIADOS_INTENTOS tras 5 intentos fallidos en 15 minutos). Una cuenta solo con Google envía id_token: un ID token de Firebase de un inicio de sesión con Google de los últimos 5 minutos, de la misma cuenta; si falta, es viejo o es de otra cuenta responde 400 REAUTENTICACION_REQUERIDA. Responde { deleted: true }; el token queda sin efecto y la colección lo borra."
+          },
+          "response": []
         }
       ]
     },
