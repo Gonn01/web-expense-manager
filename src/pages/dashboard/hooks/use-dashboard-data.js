@@ -20,6 +20,8 @@ import {
     buildDashboardGroups,
     changePendingCount,
     keepsGroupOnDashboard,
+    replaceDashboardGroup,
+    totalPendingCount,
 } from '../utils/dashboard-groups';
 
 const getEntityById = (id) => useEntitiesStore.getState().getEntityById(id);
@@ -257,15 +259,52 @@ export function useDashboardData() {
         loadDashboard();
     }, [loadDashboard]);
 
-    const onCompartidoRespondido = useCallback(
-        ({ entityId } = {}) => {
-            if (entityId != null) {
-                setGroups((prev) => changePendingCount(prev, entityId, -1));
-                setPendingTotal((t) => Math.max(0, t - 1));
+    const reloadEntity = useCallback(
+        async (entityId) => {
+            if (!token) return;
+            const isLatest = beginScreenRequest(`${GROUPS_CACHE_KEY}.${entityId}`);
+            try {
+                const entities = await fetchDashboardData(token, { entityId });
+                if (!isLatest()) return;
+                let next = null;
+                setGroups((prev) => (next = replaceDashboardGroup(prev, entityId, entities)));
+                if (next) setPendingTotal(totalPendingCount(next));
+            } catch (err) {
+                console.error('Error recargando entidad del dashboard:', err);
             }
-            reloadSilently();
         },
-        [reloadSilently, setGroups, setPendingTotal],
+        [token, setGroups, setPendingTotal],
+    );
+
+    const descontarPendiente = useCallback(
+        (entityId) => {
+            setGroups((prev) => changePendingCount(prev, entityId, -1));
+            setPendingTotal((t) => Math.max(0, t - 1));
+        },
+        [setGroups, setPendingTotal],
+    );
+
+    const onCompartidoAprobado = useCallback(
+        ({ entityId } = {}) => {
+            if (entityId == null) {
+                reloadSilently();
+                return;
+            }
+            descontarPendiente(entityId);
+            reloadEntity(entityId);
+        },
+        [descontarPendiente, reloadEntity, reloadSilently],
+    );
+
+    const onCompartidoRechazado = useCallback(
+        ({ entityId } = {}) => {
+            if (entityId == null) {
+                reloadSilently();
+                return;
+            }
+            descontarPendiente(entityId);
+        },
+        [descontarPendiente, reloadSilently],
     );
 
     const onPagoPendiente = useCallback(
@@ -300,8 +339,8 @@ export function useDashboardData() {
     const pusherEvents = useMemo(
         () => ({
             'compartido.nuevo': reloadSilently,
-            'compartido.aprobado': onCompartidoRespondido,
-            'compartido.rechazado': onCompartidoRespondido,
+            'compartido.aprobado': onCompartidoAprobado,
+            'compartido.rechazado': onCompartidoRechazado,
             'compartido.descartado': reloadSilently,
             'compartido.desvinculado': reloadSilently,
             'entidad.eliminada': reloadSilently,
@@ -312,7 +351,7 @@ export function useDashboardData() {
             'pago.reversion_aceptada': reloadSilently,
             'edicion.aprobada': reloadSilently,
         }),
-        [onCompartidoRespondido, onPagoPendiente, reloadSilently],
+        [onCompartidoAprobado, onCompartidoRechazado, onPagoPendiente, reloadSilently],
     );
 
     usePusherChannel(userRealtimeChannel(user?.id), pusherEvents);

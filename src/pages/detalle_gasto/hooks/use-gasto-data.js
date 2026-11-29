@@ -141,11 +141,13 @@ export function useGastoData() {
         }
     }
 
-    async function settleQuota() {
+    async function settleQuota({ comment = null } = {}) {
         if (!gasto) return;
         const deferred = isSettlementActive();
         try {
-            const updated = await settleQuotaApi(gasto.id, token);
+            const updated = await settleQuotaApi(gasto.id, token, {
+                comment: deferred ? null : comment,
+            });
             if (deferred) useSettlementStore.getState().applyMarked([gasto.id]);
             setGasto(updated);
             useSnackbarStore

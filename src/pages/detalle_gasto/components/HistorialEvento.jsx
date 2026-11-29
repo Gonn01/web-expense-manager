@@ -4,6 +4,7 @@ import { formatMoney } from '@/utils/FormatMoney';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { TONES } from '@/utils/movement-styles';
 import {
+    eventComment,
     eventConfig,
     eventDate,
     eventTitle,
@@ -46,6 +47,7 @@ export default function HistorialEvento({
         type === 'PAYMENT_REJECTED' || type === 'PAYMENT_WITHDRAWN' || type === 'PAYMENT_REVERTED';
     const showAmount = isPaymentEvent(movement) && movement.amount != null;
     const date = formatEventDate(eventDate(movement));
+    const comment = eventComment(movement);
 
     const handleRevert = () => {
         const dialog = revertDialog({
@@ -103,6 +105,16 @@ export default function HistorialEvento({
                         currentUserId,
                     })}
                 </p>
+                {comment && (
+                    <p className="flex items-start gap-1.5 text-sm italic text-slate-700 dark:text-slate-200 break-words">
+                        <Icon
+                            name="chat_bubble"
+                            className="text-base shrink-0 mt-px not-italic text-slate-400 dark:text-slate-500"
+                        />
+                        <span className="sr-only">{t('history.paymentComment')}</span>
+                        <span className="min-w-0 whitespace-pre-line">{comment}</span>
+                    </p>
+                )}
                 {date && <p className="text-sm text-slate-500 dark:text-[#9eb7a8]">{date}</p>}
 
                 {reversalPending && (

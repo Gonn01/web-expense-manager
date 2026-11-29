@@ -381,6 +381,7 @@ export default function EntidadDetalle() {
                 loading={Boolean(settleModalItem && loadingSettleIds.has(settleModalItem.id))}
                 settlementActive={false}
                 showSettlementWarning={false}
+                allowComment
             />
             {openEditEntity && (
                 <EditEntityModal

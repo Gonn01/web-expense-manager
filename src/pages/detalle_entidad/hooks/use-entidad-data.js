@@ -235,9 +235,9 @@ export function useEntidadData() {
     }, [id, token]);
 
     const settleQuota = useCallback(
-        async (gasto) => {
+        async (gasto, { comment = null } = {}) => {
             try {
-                const updated = await settleQuotaApi(gasto.id, token, { direct: true });
+                const updated = await settleQuotaApi(gasto.id, token, { direct: true, comment });
                 const isFinished =
                     !updated.fixed_expense &&
                     Number(updated.payed_quotas) >= Number(updated.number_of_quotas);

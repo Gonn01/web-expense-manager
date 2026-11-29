@@ -780,6 +780,7 @@
         "thisUser": "this user"
     },
     "history": {
+        "paymentComment": "Payment comment",
         "editRequestedBy": "Edit requested by {{actor}}",
         "editApprovedBy": "Edit approved by {{actor}}",
         "editRejectedBy": "Edit rejected by {{actor}}",
@@ -999,7 +1000,9 @@
         "sharedPaidQuotasStayPending": "This entity is linked to another person: the installments you mark as paid will stay pending until they accept the expense and confirm each payment.",
         "ofAmount": "of {{amount}}",
         "amountToPay": "Amount to pay ({{currency}})",
-        "inCurrency": "In {{currency}}"
+        "inCurrency": "In {{currency}}",
+        "commentLabel": "Comment (optional)",
+        "commentPlaceholder": "For example: bank transfer on 12/5 or paid in cash"
     },
     "shared": {
         "rejectConfirm": "Reject \"{{name}}\"? This cannot be undone: only {{sender}} can send it to you again.",
@@ -1076,7 +1079,7 @@
                 "title": "What data we keep",
                 "items": {
                     "account": "Your account details: name, email and, if you sign in with Google, your profile picture.",
-                    "finances": "What you enter: entities, expenses, installments, categories, payments, settlement sessions with their summaries, and the history of each entity and expense.",
+                    "finances": "What you enter: entities, expenses, installments, categories, payments (with any comment you add to them), settlement sessions with their summaries, and the history of each entity and expense.",
                     "preferences": "Your preferred currency and, if you enter it, your salary and the currency you are paid in.",
                     "notifications": "The activity notifications you receive and how you answered them.",
                     "password": "Your password is kept by Firebase Authentication (Google), not by our database. If an older account still has it in our database, it is only stored as a hash, never readable."

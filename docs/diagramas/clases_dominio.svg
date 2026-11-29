@@ -269,12 +269,13 @@
 <text x="270.0" y="1077" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">MovimientoEntidad</text>
 <line x1="150" y1="1086" x2="390" y2="1086" stroke="#1F4E79"/>
 <text x="157" y="1101" font-size="11" fill="#1E293B">(hereda los atributos)</text>
-<rect x="960" y="1040" width="340" height="79" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="960" y="1040" width="340" height="94" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
 <text x="1130.0" y="1057" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">MovimientoGasto</text>
 <line x1="960" y1="1066" x2="1300" y2="1066" stroke="#1F4E79"/>
 <text x="967" y="1081" font-size="11" fill="#1E293B">monto: Decimal [0..1]</text>
 <text x="967" y="1096" font-size="11" fill="#1E293B">fechaPago: FechaHora [0..1]</text>
 <text x="967" y="1111" font-size="11" fill="#1E293B">reversionSolicitadaEn: FechaHora [0..1]</text>
+<text x="967" y="1126" font-size="11" fill="#1E293B">comentario: String [0..1]</text>
 <rect x="70" y="1420" width="150" height="63" fill="#FEF3C7" stroke="#92400E" stroke-width="1.5"/>
 <text x="145.0" y="1434" font-size="10" text-anchor="middle" fill="#92400E">«enumeration»</text>
 <text x="145.0" y="1451" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">TipoGasto</text>

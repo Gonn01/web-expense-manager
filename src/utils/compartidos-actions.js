@@ -104,6 +104,38 @@ export function applyCompartidoAction(state, kind, id) {
     }
 }
 
+const purchaseIdsOfPago = (pago) =>
+    [pago.purchase_id, pago.sibling_purchase_id].filter((id) => id != null).map(String);
+
+function otroPagoDelMismoGasto(state, purchaseIds, movementId) {
+    const ids = new Set(purchaseIds.map(String));
+    return [...(state.pagos?.porConfirmar ?? []), ...(state.pagos?.esperando ?? [])].some(
+        (pago) =>
+            pago.movement_id !== movementId && purchaseIdsOfPago(pago).some((id) => ids.has(id)),
+    );
+}
+
+export function needsRevalidation(state, kind, id) {
+    switch (kind) {
+        case CompartidoAction.APROBAR:
+        case CompartidoAction.APROBAR_EDICION:
+            return true;
+        case CompartidoAction.CONFIRMAR_PAGO:
+        case CompartidoAction.RECHAZAR_PAGO: {
+            const pago = state.pagos?.porConfirmar?.find((p) => p.movement_id === id);
+            if (!pago) return true;
+            return otroPagoDelMismoGasto(state, purchaseIdsOfPago(pago), id);
+        }
+        case CompartidoAction.ACEPTAR_REVERSION: {
+            const reversion = state.reversiones?.porConfirmar?.find((r) => r.movement_id === id);
+            if (!reversion) return true;
+            return otroPagoDelMismoGasto(state, [reversion.purchase_id], id);
+        }
+        default:
+            return false;
+    }
+}
+
 export function compartidosCounters({ compartidos, pagos, reversiones, ediciones }) {
     return {
         gastos: countGastosPorResolver(compartidos),

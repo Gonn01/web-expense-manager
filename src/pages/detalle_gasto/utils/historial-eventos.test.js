@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+    eventComment,
     eventConfig,
     eventDate,
     eventTitle,
@@ -169,5 +170,29 @@ describe('dejó de ser compartido', () => {
     it('tiene etiqueta y título propios', () => {
         expect(eventConfig(movimiento, gasto).label).toBe('Individual');
         expect(eventTitle(movimiento, gasto, {})).toBe('Dejó de ser compartido');
+    });
+});
+
+describe('eventComment', () => {
+    it('devuelve el comentario de un pago', () => {
+        expect(eventComment({ ...pago, comment: '  pagado en efectivo ' })).toBe(
+            'pagado en efectivo',
+        );
+        expect(
+            eventComment({
+                id: 9,
+                movement_type: 'PAYMENT_RECEIVED',
+                comment: 'transferencia del 5/12',
+            }),
+        ).toBe('transferencia del 5/12');
+    });
+
+    it('no devuelve nada si el pago no tiene comentario', () => {
+        expect(eventComment(pago)).toBeNull();
+        expect(eventComment({ ...pago, comment: '   ' })).toBeNull();
+    });
+
+    it('ignora el comentario de un evento que no es un pago', () => {
+        expect(eventComment({ ...edicion, comment: 'x' })).toBeNull();
     });
 });

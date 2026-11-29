@@ -334,7 +334,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 5a. *Cambiar moneda de visualización* («extend»): el usuario elige una moneda; el sistema muestra solo los gastos y totales de esa moneda.
     - 5b. El usuario filtra por texto, por tipo o por gasto fijo: el sistema muestra solo los gastos que coinciden. Una entidad con gastos esperando respuesta sigue visible con cualquier filtro de moneda, tipo o frecuencia; con el filtro por texto, solo si coincide su nombre.
     - 5e. Una entidad solo tiene gastos esperando respuesta: el sistema la muestra con una tarjeta que lo indica, sin balance ni acciones de pago.
-    - 5f. La otra persona aprueba o rechaza un gasto compartido mientras el dashboard está abierto: el sistema actualiza el contador y los gastos sin recargar (CU-38).
+    - 5f. La otra persona aprueba o rechaza un gasto compartido mientras el dashboard está abierto: el sistema actualiza el contador y, si lo aprobó, pide solo esa entidad para mostrar el gasto nuevo, sin recargar el dashboard (CU-38).
     - 5c. El usuario abre los gráficos: el sistema muestra cuotas, montos y la distribución por categoría de los egresos de la próxima sesión de pago, con el porcentaje del sueldo que representan si el usuario lo cargó. Con un único selector, el usuario puede avanzar a las sesiones siguientes con cuotas pendientes o retroceder a las sesiones pasadas del historial de cuentas, que se cargan a medida que las pide y muestran solo los pagos y cobros confirmados; los tres gráficos se mueven con el selector, y tocar un punto de los gráficos de evolución elige esa sesión.
     - 5d. El usuario oculta o muestra la columna de balances: el cliente recuerda la preferencia (solo en la web).
     - 4a. No se pudo obtener la cotización: el dashboard se muestra sin equivalencias.
@@ -533,12 +533,12 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-21 — Pagar o cobrar cuota
 
 - **Actores**: Usuario; Contraparte (si el gasto es compartido)
-- **Requerimientos**: RF-PAG-01 a RF-PAG-08, RF-CMP-17
+- **Requerimientos**: RF-PAG-01 a RF-PAG-08, RF-PAG-11, RF-CMP-17
 - **Precondición**: el gasto está activo y, si no es fijo, tiene cuotas sin pagar.
 - **Flujo principal (pago directo)**
     1. El usuario elige pagar (egreso) o registrar cobro (ingreso) desde el detalle de una entidad, o desde el detalle de un gasto sin sesión de cuentas abierta.
-    2. El sistema pide confirmación mostrando el gasto y el monto de la cuota.
-    3. El sistema registra el pago de una cuota con la fecha actual.
+    2. El sistema pide confirmación mostrando el gasto y el monto de la cuota, con un campo opcional para un comentario de hasta 200 caracteres.
+    3. El sistema registra el pago de una cuota con la fecha actual y, si lo hay, el comentario, que se ve en el historial del gasto.
     4. Si con ese pago el gasto queda saldado, deja de ser favorito.
     5. El sistema actualiza el progreso del gasto.
 - **Flujos alternativos**
@@ -550,8 +550,10 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 1f. El gasto es compartido y las cuotas que quedan ya están cubiertas por pagos propios pendientes de confirmación: el sistema lo impide (`GASTO_CUOTAS_CUBIERTAS`).
     - 1g. El gasto es compartido y fue rechazado: el sistema lo impide (`GASTO_NO_ACTIVO`).
     - 1h. El gasto es compartido y la otra persona todavía no lo aprobó: el sistema avisa que el pago va a quedar pendiente hasta que lo acepte y lo confirme; si el usuario sigue, continúa como en 3b, pero sin notificar a la contraparte hasta que apruebe el gasto.
+    - 2a. El comentario supera los 200 caracteres: el sistema lo rechaza sin registrar el pago (`VALIDATION_ERROR`).
+    - 2b. Se abrió una sesión de cuentas mientras el usuario confirmaba un pago con comentario desde el detalle del gasto: el pago pasaría a ser diferido, así que el sistema lo rechaza (`VALIDATION_ERROR`) en lugar de perder el comentario.
     - 3a. Pago directo de un gasto postergado: el sistema quita la postergación, lo registra en el historial y continúa.
-    - 3b. *Registrar pago pendiente de confirmación* («extend»): el gasto es compartido. El pago se registra como pendiente, se notifica a la contraparte (CU-38) y la cuota no cuenta como paga hasta que la confirme (CU-36).
+    - 3b. *Registrar pago pendiente de confirmación* («extend»): el gasto es compartido. El pago se registra como pendiente, con su comentario, se notifica a la contraparte (CU-38) y la cuota no cuenta como paga hasta que la confirme (CU-36). La contraparte ve el comentario en el pago recibido y en el pago registrado en su copia al confirmarlo.
     - 3c. El gasto es compartido y la contraparte ya registró un pago pendiente sobre él: en lugar de crear otro pendiente, el sistema confirma el más antiguo de la contraparte, como en CU-36, y se lo notifica.
 - **Postcondición**: en el pago directo, la cuota queda paga o pendiente de confirmación y el pago no integra ningún snapshot.
 
