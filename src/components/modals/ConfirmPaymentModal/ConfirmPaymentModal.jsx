@@ -7,9 +7,12 @@ import ModalHeader from './components/ModalHeader';
 import SinglePaymentSection from './components/SinglePaymentSection';
 import MultiPaymentSection from './components/MultiPaymentSection';
 import ModalActions from './components/ModalActions';
+import PaymentCommentField from './components/PaymentCommentField';
 import { t } from '@/i18n';
 import { Trans } from 'react-i18next';
 import { isAwaitingApproval } from '@/utils/expense-approval';
+import { normalizePaymentComment } from '@/utils/payment-comment';
+import { useDiscardGuard } from '@/hooks/use-discard-guard';
 
 export default function ConfirmInstallmentPaymentModal({
     open,
@@ -20,8 +23,11 @@ export default function ConfirmInstallmentPaymentModal({
     loading = false,
     settlementActive = true,
     showSettlementWarning = true,
+    allowComment = false,
 }) {
     const [removedIds, setRemovedIds] = useState(() => new Set());
+    const [comment, setComment] = useState('');
+    const requestClose = useDiscardGuard(Boolean(comment.trim()), onCancel, { busy: loading });
 
     useEffect(() => {
         if (!open) return;
@@ -29,18 +35,19 @@ export default function ConfirmInstallmentPaymentModal({
         const prev = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
 
-        const onKey = (e) => e.key === 'Escape' && !loading && onCancel?.();
+        const onKey = (e) => e.key === 'Escape' && requestClose();
         document.addEventListener('keydown', onKey);
 
         return () => {
             document.body.style.overflow = prev;
             document.removeEventListener('keydown', onKey);
         };
-    }, [open, loading, onCancel]);
+    }, [open, requestClose]);
 
     const itemsKey = items.map((it) => it.id).join(',');
     useEffect(() => {
         setRemovedIds(new Set());
+        setComment('');
     }, [open, itemsKey]);
 
     const activeItems = useMemo(
@@ -71,9 +78,13 @@ export default function ConfirmInstallmentPaymentModal({
             return next;
         });
 
+    const showComment = allowComment && isSingle && !settlementActive;
+
     const handleConfirm = () => {
         if (!activeItems.length) return;
-        onConfirm?.(activeItems);
+        onConfirm?.(activeItems, {
+            comment: showComment ? normalizePaymentComment(comment) : null,
+        });
     };
 
     const verbo = settlementActive ? t('payment.verbMark') : t('payment.verbRecord');
@@ -82,7 +93,7 @@ export default function ConfirmInstallmentPaymentModal({
         : t('modals.itSRecordedNowInThisExpense');
 
     return createPortal(
-        <ModalOverlay onClose={loading ? undefined : onCancel}>
+        <ModalOverlay onClose={loading ? undefined : requestClose}>
             <ModalContainer>
                 <ModalHeader
                     icon="payments"
@@ -92,23 +103,23 @@ export default function ConfirmInstallmentPaymentModal({
                                 ? t('modals.markInstallmentPayment')
                                 : t('modals.markInstallmentPayments')
                             : isSingle
-                                ? t('modals.recordInstallmentPayment')
-                                : t('modals.recordInstallmentPayments')
+                              ? t('modals.recordInstallmentPayment')
+                              : t('modals.recordInstallmentPayments')
                     }
                     description={
                         isSingle
                             ? t('payment.singleDescription', {
-                                verb: verbo,
-                                name: single.name,
-                                entity: entityName,
-                                detail: registraMsg,
-                            })
+                                  verb: verbo,
+                                  name: single.name,
+                                  entity: entityName,
+                                  detail: registraMsg,
+                              })
                             : t('payment.multiDescription', {
-                                count: activeItems.length,
-                                verb: verbo,
-                                entity: entityName,
-                                detail: registraMsg,
-                            })
+                                  count: activeItems.length,
+                                  verb: verbo,
+                                  entity: entityName,
+                                  detail: registraMsg,
+                              })
                     }
                 />
 
@@ -155,8 +166,12 @@ export default function ConfirmInstallmentPaymentModal({
                     />
                 )}
 
+                {showComment && (
+                    <PaymentCommentField value={comment} onChange={setComment} disabled={loading} />
+                )}
+
                 <ModalActions
-                    onCancel={onCancel}
+                    onCancel={requestClose}
                     onConfirm={handleConfirm}
                     loading={loading}
                     disabled={!activeItems.length}

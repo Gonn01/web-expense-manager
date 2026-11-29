@@ -154,10 +154,10 @@ export default function DetalleGasto() {
             <ConfirmInstallmentPaymentModal
                 open={confirmOpen}
                 onCancel={() => setConfirmOpen(false)}
-                onConfirm={async () => {
+                onConfirm={async (_items, { comment } = {}) => {
                     setConfirmLoading(true);
                     try {
-                        await settleQuota();
+                        await settleQuota({ comment });
                     } finally {
                         setConfirmLoading(false);
                         setConfirmOpen(false);
@@ -167,6 +167,7 @@ export default function DetalleGasto() {
                 items={gasto ? [gasto] : []}
                 entityName={getEntityById(gasto?.financial_entity_id)?.name ?? ''}
                 settlementActive={settlementActive}
+                allowComment
             />
 
             <DeleteExpenseModal

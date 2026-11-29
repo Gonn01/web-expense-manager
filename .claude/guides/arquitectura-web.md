@@ -108,6 +108,7 @@ Flujo transversal, no una pantalla: `store/use-settlement-store.js` (caché del 
 - Desde el dashboard no se puede pagar sin sesión: `ensureSettlementActive()` lo frena en el cliente y la API responde 409 `SETTLEMENT_REQUIRED` en el pago en lote.
 - No se puede terminar una sesión sin gastos marcados: `SettlementBar` muestra un snackbar en vez de confirmar, y si la API responde 409 `SETTLEMENT_EMPTY` (porque al cerrar descartó todos los marcados), el store vuelve a cargar la sesión.
 - Desde el detalle de un gasto, sin sesión, el pago es directo. Desde el detalle de una entidad es siempre directo (`settleQuota(id, token, { direct: true })`).
+- Comentario del pago directo (RF-PAG-11): `ConfirmPaymentModal` recibe `allowComment` (lo pasan el detalle del gasto y el de la entidad, no el dashboard) y muestra `PaymentCommentField` solo con un único gasto y sin sesión. Llama a `onConfirm(items, { comment })` con el texto ya pasado por `normalizePaymentComment` (`utils/payment-comment.js`, mismo máximo que la API). Con texto escrito, cerrar el modal pide confirmación (`useDiscardGuard`). `settleQuota(id, token, { comment })` lo manda en el body. El historial lo muestra con `eventComment` (`pages/detalle_gasto/utils/historial-eventos.js`), solo en los movimientos de pago.
 
 Las reglas completas están en `docs/requerimientos-funcionales.md` (módulos PAG y CTA).
 

@@ -79,6 +79,12 @@ export function isPaymentEvent(movement) {
     return PAYMENT_TYPES.has(movement.movement_type);
 }
 
+export function eventComment(movement) {
+    if (!isPaymentEvent(movement)) return null;
+    const comment = movement.comment?.trim();
+    return comment || null;
+}
+
 export function eventDate(movement) {
     if (!isPaymentEvent(movement) || isDatedByResolution(movement)) return movement.created_at;
     return movement.payment_date ?? movement.created_at;

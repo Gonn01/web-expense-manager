@@ -780,6 +780,7 @@
         "thisUser": "este usuario"
     },
     "history": {
+        "paymentComment": "Comentario del pago",
         "editRequestedBy": "Edición pedida por {{actor}}",
         "editApprovedBy": "Edición aprobada por {{actor}}",
         "editRejectedBy": "Edición rechazada por {{actor}}",
@@ -999,7 +1000,9 @@
         "sharedPaidQuotasStayPending": "Esta entidad está vinculada a otra persona: las cuotas que marques como pagadas van a quedar pendientes hasta que acepte el gasto y confirme cada pago.",
         "ofAmount": "de {{amount}}",
         "amountToPay": "Monto a pagar ({{currency}})",
-        "inCurrency": "En {{currency}}"
+        "inCurrency": "En {{currency}}",
+        "commentLabel": "Comentario (opcional)",
+        "commentPlaceholder": "Por ejemplo: transferencia del 5/12 o pagado en efectivo"
     },
     "shared": {
         "rejectConfirm": "¿Rechazar \"{{name}}\"? No lo vas a poder deshacer: solo {{sender}} puede volver a enviártelo.",
@@ -1076,7 +1079,7 @@
                 "title": "Qué datos guardamos",
                 "items": {
                     "account": "Los datos de tu cuenta: nombre, email y, si entrás con Google, tu foto de perfil.",
-                    "finances": "Lo que cargás: entidades, gastos, cuotas, categorías, pagos, sesiones de cuentas con sus resúmenes y el historial de cada entidad y gasto.",
+                    "finances": "Lo que cargás: entidades, gastos, cuotas, categorías, pagos (con el comentario que les agregues), sesiones de cuentas con sus resúmenes y el historial de cada entidad y gasto.",
                     "preferences": "Tu moneda preferida y, si lo cargás, tu sueldo y la moneda en la que lo cobrás.",
                     "notifications": "Las notificaciones de actividad que recibís y lo que respondiste en ellas.",
                     "password": "Tu contraseña la guarda Firebase Authentication (Google), no nuestra base de datos. Si una cuenta anterior todavía la tiene en nuestra base, es solo como hash, nunca legible."
