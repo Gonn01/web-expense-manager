@@ -16,7 +16,7 @@ Documentación funcional del sistema completo. Aunque vive en el repo de la web,
 | [mision-vision-valores.md](mision-vision-valores.md) | Misión, visión y valores centrales de la organización, y cómo se reflejan en el sistema |
 | [requerimientos-funcionales.md](requerimientos-funcionales.md) | Qué hace el sistema, por módulo (`RF-<módulo>-NN`) |
 | [requerimientos-no-funcionales.md](requerimientos-no-funcionales.md) | Atributos de calidad y restricciones (`RNF-<categoría>-NN`) |
-| [casos-de-uso.md](casos-de-uso.md) | Actores, diagramas y especificación de los casos de uso `CU-01` a `CU-51` |
+| [casos-de-uso.md](casos-de-uso.md) | Actores, diagramas y especificación de los casos de uso `CU-01` a `CU-52` |
 | [limitaciones-y-trabajo-futuro.md](limitaciones-y-trabajo-futuro.md) | Limitaciones conocidas con su riesgo, su mitigación y cómo se resolverían, y la funcionalidad planeada que todavía no existe |
 | [evidencias/](evidencias/README.md) | Resultados medidos de carga, recuperación ante fallos y pruebas automatizadas |
 | [diagramas/](diagramas/) | Diagramas de casos de uso (`.svg` es la fuente, `.png` es la exportación) |

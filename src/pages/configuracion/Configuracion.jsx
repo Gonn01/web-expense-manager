@@ -4,6 +4,7 @@ import { IdiomaCard } from './components/IdiomaCard';
 import { PasswordCard } from './components/PasswordCard';
 import { PerfilCard } from './components/PerfilCard';
 import { PreferenciasCard } from './components/PreferenciasCard';
+import { PrivacidadCard } from './components/PrivacidadCard';
 import { SesionesCard } from './components/SesionesCard';
 import { SueldoCard } from './components/SueldoCard';
 import { TutorialCard } from './components/TutorialCard';
@@ -97,6 +98,8 @@ export default function Configuracion() {
                 />
 
                 <TutorialCard onOpenTutorial={onOpenTutorial} />
+
+                <PrivacidadCard />
             </section>
         </div>
     );

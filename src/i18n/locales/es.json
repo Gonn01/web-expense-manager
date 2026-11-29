@@ -1047,5 +1047,86 @@
         "system": "Sistema",
         "spanish": "Español",
         "english": "English"
+    },
+    "privacy": {
+        "title": "Política de privacidad",
+        "link": "Política de privacidad",
+        "settingsSubtitle": "Qué datos guardamos, para qué y con quién se comparten.",
+        "open": "Ver política de privacidad",
+        "back": "Volver",
+        "updatedAt": "Última actualización: {{date}}",
+        "intro": "Esta política explica qué datos guarda Expense Manager, en la web y en la app móvil, para qué los usa y con quién los comparte. Al crear una cuenta o usar la aplicación aceptás lo que se describe acá.",
+        "sections": {
+            "data": {
+                "title": "Qué datos guardamos",
+                "items": {
+                    "account": "Los datos de tu cuenta: nombre, email y, si entrás con Google, tu foto de perfil.",
+                    "finances": "Lo que cargás: entidades, gastos, cuotas, categorías, pagos, sesiones de cuentas con sus resúmenes y el historial de cada entidad y gasto.",
+                    "preferences": "Tu moneda preferida y, si lo cargás, tu sueldo y la moneda en la que lo cobrás.",
+                    "notifications": "Las notificaciones de actividad que recibís y lo que respondiste en ellas.",
+                    "password": "Tu contraseña la guarda Firebase Authentication (Google), no nuestra base de datos. Si una cuenta anterior todavía la tiene en nuestra base, es solo como hash, nunca legible."
+                }
+            },
+            "use": {
+                "title": "Para qué los usamos",
+                "items": {
+                    "service": "Para mostrarte tus gastos, saldos, equivalencias entre monedas y gráficos.",
+                    "shared": "Para compartir gastos y pagos con las personas con las que vinculaste una entidad, y avisarte de su actividad.",
+                    "account": "Para verificar tu email, recuperar tu contraseña y proteger tu cuenta.",
+                    "noAds": "No vendemos tus datos ni los usamos para publicidad."
+                }
+            },
+            "sharing": {
+                "title": "Con quién se comparten",
+                "items": {
+                    "people": "Con las personas con las que vinculás una entidad o compartís un gasto: ven tu nombre, tu email y los gastos y pagos que compartís con ellas. Nada más de tu cuenta.",
+                    "firebase": "Firebase Authentication (Google), para el registro, el inicio de sesión, la verificación del email y la recuperación de la contraseña.",
+                    "pusher": "Pusher, para los avisos en tiempo real. Los eventos solo llevan identificadores, nunca montos ni nombres.",
+                    "push": "Pusher Beams y Firebase Cloud Messaging, para las notificaciones push en Android, sin montos ni nombres de gastos.",
+                    "analytics": "Firebase Analytics, solo en la app móvil: registra los errores que ocurren (código, operación y mensaje) junto con tu identificador de usuario, para poder corregirlos, y datos de uso que Firebase toma por su cuenta, como el modelo del dispositivo y la versión del sistema.",
+                    "hosting": "Vercel, donde funcionan la web y el servidor, y Supabase, donde está la base de datos.",
+                    "rates": "Las cotizaciones se consultan a la API pública del Banco Central de la República Argentina, sin enviarle ningún dato tuyo."
+                }
+            },
+            "device": {
+                "title": "Qué se guarda en tu dispositivo",
+                "items": {
+                    "web": "En la web, el navegador guarda tu sesión (un token y los datos de tu cuenta) y tus preferencias de interfaz: tema, idioma, barra lateral, balances ocultos, vista en lista o grilla y si ya viste el tutorial.",
+                    "app": "En la app móvil, la sesión se guarda en el almacenamiento seguro del dispositivo, y el tema, el idioma y el tutorial, en sus preferencias.",
+                    "logout": "Al cerrar sesión se borra la sesión guardada en ese dispositivo.",
+                    "noTracking": "No usamos cookies de publicidad ni de seguimiento."
+                }
+            },
+            "security": {
+                "title": "Cómo protegemos tus datos",
+                "items": {
+                    "https": "La comunicación con el servidor viaja cifrada (HTTPS y TLS).",
+                    "isolation": "Cada usuario solo puede ver y modificar sus propios datos.",
+                    "session": "La sesión vence a los 7 días, y desde Configuración podés cerrarla en todos tus dispositivos.",
+                    "attempts": "Los intentos de inicio de sesión, registro y recuperación de la contraseña están limitados para frenar ataques."
+                }
+            },
+            "retention": {
+                "title": "Cuánto tiempo los conservamos",
+                "items": {
+                    "logical": "Cuando eliminás una entidad o un gasto no se borra: queda guardado para que puedas restaurarlo. El historial de pagos y los resúmenes de las sesiones de cuentas tampoco se borran.",
+                    "shared": "Lo que compartiste con otra persona sigue en su copia aunque lo elimines de la tuya.",
+                    "account": "Por ahora no podés eliminar tu cuenta desde la aplicación. Si querés que la borremos junto con tus datos, pedíselo al equipo de Expense Manager."
+                }
+            },
+            "rights": {
+                "title": "Tus derechos",
+                "items": {
+                    "access": "Podés ver tus datos en la aplicación y cambiar tu moneda preferida, tu sueldo y tu contraseña desde Configuración.",
+                    "request": "Podés pedirle al equipo de Expense Manager acceso, corrección o eliminación de tus datos personales."
+                }
+            },
+            "changes": {
+                "title": "Cambios en esta política",
+                "items": {
+                    "update": "Si cambia lo que hacemos con tus datos, actualizamos esta página y su fecha."
+                }
+            }
+        }
     }
 }

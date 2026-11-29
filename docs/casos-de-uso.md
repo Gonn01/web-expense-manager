@@ -12,7 +12,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 
 | Actor | Tipo | Descripción |
 | --- | --- | --- |
-| **Visitante** | Primario | Persona sin sesión iniciada. Solo puede registrarse o iniciar sesión. |
+| **Visitante** | Primario | Persona sin sesión iniciada. Solo puede registrarse, iniciar sesión, recuperar su contraseña o leer la política de privacidad. |
 | **Usuario** | Primario | Persona con sesión iniciada. Gestiona sus entidades, gastos, pagos y sesiones de cuentas. |
 | **Contraparte** | Primario | Otro usuario de la plataforma vinculado a una entidad del Usuario. Aprueba o rechaza los gastos que le comparten y confirma o rechaza los pagos. Es un Usuario visto desde el otro lado de la relación. |
 | **Firebase** | Sistema externo | Autentica la identidad de Google del visitante. |
@@ -77,8 +77,9 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 | CU-49 | Definir o cambiar contraseña | Usuario | 01 |
 | CU-50 | Verificar email | Visitante, Firebase | 01 |
 | CU-51 | Recuperar contraseña | Visitante, Firebase | 01 |
+| CU-52 | Consultar política de privacidad | Visitante, Usuario | 01 |
 
-**Precondición común**: salvo CU-01, CU-02, CU-03, CU-50 y CU-51, todos los casos de uso requieren que el actor tenga una sesión iniciada. No se repite en cada especificación.
+**Precondición común**: salvo CU-01, CU-02, CU-03, CU-50, CU-51 y CU-52, todos los casos de uso requieren que el actor tenga una sesión iniciada. No se repite en cada especificación.
 
 ---
 
@@ -274,6 +275,18 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 1a. El usuario elige Sistema: el cliente usa el primer idioma soportado del navegador o del dispositivo y, si no hay ninguno, inglés.
 - **Postcondición**: el cliente abre con el idioma elegido en ese dispositivo; otros dispositivos de la misma cuenta conservan el suyo.
+
+### CU-52 — Consultar política de privacidad
+
+- **Actor**: Visitante o Usuario
+- **Requerimientos**: RF-CFG-08
+- **Flujo principal**
+    1. El actor elige "Política de privacidad" en el inicio de sesión o en el registro, o "Ver política de privacidad" en Configuración.
+    2. El cliente muestra la política en el idioma de la interfaz, con su fecha de última actualización.
+    3. El actor vuelve a la pantalla anterior.
+- **Flujos alternativos**
+    - 1a. En la web, el actor abre directamente la dirección `/privacidad`: la página se muestra sin pedir sesión y "Volver" lleva al inicio de sesión.
+- **Postcondición**: no cambia ningún dato.
 
 ### CU-08 — Consultar dashboard
 

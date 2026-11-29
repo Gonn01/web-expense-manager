@@ -1047,5 +1047,86 @@
         "system": "System",
         "spanish": "Español",
         "english": "English"
+    },
+    "privacy": {
+        "title": "Privacy policy",
+        "link": "Privacy policy",
+        "settingsSubtitle": "What data we keep, what for and who it is shared with.",
+        "open": "View privacy policy",
+        "back": "Back",
+        "updatedAt": "Last updated: {{date}}",
+        "intro": "This policy explains what data Expense Manager keeps, on the web and in the mobile app, what it uses it for and who it shares it with. By creating an account or using the app you accept what is described here.",
+        "sections": {
+            "data": {
+                "title": "What data we keep",
+                "items": {
+                    "account": "Your account details: name, email and, if you sign in with Google, your profile picture.",
+                    "finances": "What you enter: entities, expenses, installments, categories, payments, settlement sessions with their summaries, and the history of each entity and expense.",
+                    "preferences": "Your preferred currency and, if you enter it, your salary and the currency you are paid in.",
+                    "notifications": "The activity notifications you receive and how you answered them.",
+                    "password": "Your password is kept by Firebase Authentication (Google), not by our database. If an older account still has it in our database, it is only stored as a hash, never readable."
+                }
+            },
+            "use": {
+                "title": "What we use it for",
+                "items": {
+                    "service": "To show you your expenses, balances, currency equivalents and charts.",
+                    "shared": "To share expenses and payments with the people you linked an entity with, and to notify you of their activity.",
+                    "account": "To verify your email, recover your password and protect your account.",
+                    "noAds": "We do not sell your data or use it for advertising."
+                }
+            },
+            "sharing": {
+                "title": "Who it is shared with",
+                "items": {
+                    "people": "The people you link an entity with or share an expense with: they see your name, your email and the expenses and payments you share with them. Nothing else from your account.",
+                    "firebase": "Firebase Authentication (Google), for sign-up, sign-in, email verification and password recovery.",
+                    "pusher": "Pusher, for real-time notices. Events only carry identifiers, never amounts or names.",
+                    "push": "Pusher Beams and Firebase Cloud Messaging, for push notifications on Android, without amounts or expense names.",
+                    "analytics": "Firebase Analytics, only in the mobile app: it records the errors that happen (code, operation and message) along with your user identifier, so we can fix them, plus usage data Firebase collects on its own, such as the device model and the system version.",
+                    "hosting": "Vercel, where the web and the server run, and Supabase, where the database lives.",
+                    "rates": "Exchange rates are fetched from the public API of the Central Bank of Argentina, without sending it any of your data."
+                }
+            },
+            "device": {
+                "title": "What is stored on your device",
+                "items": {
+                    "web": "On the web, the browser keeps your session (a token and your account details) and your interface preferences: theme, language, sidebar, hidden balances, list or grid view and whether you already saw the tutorial.",
+                    "app": "In the mobile app, the session is kept in the secure storage of the device, and the theme, language and tutorial in its preferences.",
+                    "logout": "Signing out deletes the session stored on that device.",
+                    "noTracking": "We do not use advertising or tracking cookies."
+                }
+            },
+            "security": {
+                "title": "How we protect your data",
+                "items": {
+                    "https": "Communication with the server is encrypted (HTTPS and TLS).",
+                    "isolation": "Each user can only see and change their own data.",
+                    "session": "Your session expires after 7 days, and from Settings you can end it on all your devices.",
+                    "attempts": "Sign-in, sign-up and password recovery attempts are limited to stop attacks."
+                }
+            },
+            "retention": {
+                "title": "How long we keep it",
+                "items": {
+                    "logical": "When you delete an entity or an expense it is not erased: it is kept so you can restore it. Payment history and settlement session summaries are not erased either.",
+                    "shared": "What you shared with another person stays in their copy even if you delete it from yours.",
+                    "account": "For now you cannot delete your account from the app. If you want us to erase it along with your data, ask the Expense Manager team."
+                }
+            },
+            "rights": {
+                "title": "Your rights",
+                "items": {
+                    "access": "You can see your data in the app and change your preferred currency, your salary and your password from Settings.",
+                    "request": "You can ask the Expense Manager team for access to, correction or deletion of your personal data."
+                }
+            },
+            "changes": {
+                "title": "Changes to this policy",
+                "items": {
+                    "update": "If what we do with your data changes, we update this page and its date."
+                }
+            }
+        }
     }
 }

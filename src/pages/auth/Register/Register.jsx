@@ -1,6 +1,7 @@
 import BrandHeader from '../components/BrandHeader';
 import GoogleButton from '../components/GoogleButton';
 import GoogleLinkDialog from '../components/GoogleLinkDialog';
+import PrivacyLink from '../components/PrivacyLink';
 import RegisterForm from './components/RegisterForm';
 import { useRegister } from './hooks/use-register';
 import { useGoogleAuth } from '../hooks/use-google-auth';
@@ -47,6 +48,7 @@ export default function Register() {
                         {t('auth.signIn')}
                     </a>
                 </p>
+                <PrivacyLink />
             </div>
             <GoogleLinkDialog {...linkDialog} />
         </div>
