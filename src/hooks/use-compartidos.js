@@ -28,6 +28,7 @@ import {
     CompartidoAction,
     applyCompartidoAction,
     compartidosCounters,
+    needsRevalidation,
 } from '@/utils/compartidos-actions';
 import { t } from '@/i18n';
 
@@ -94,18 +95,17 @@ export function useCompartidos() {
 
     const applyLocal = useCallback(
         (kind, id) => {
+            let revalidate = true;
             setData((prev) => {
+                revalidate = needsRevalidation(prev, kind, id);
                 const next = applyCompartidoAction(prev, kind, id);
                 publishCounters(next);
                 return next;
             });
+            if (revalidate) load({ silent: true });
         },
-        [publishCounters, setData],
+        [load, publishCounters, setData],
     );
-
-    const reloadInBackground = useCallback(() => {
-        load({ silent: true });
-    }, [load]);
 
     useEffect(() => {
         load();
@@ -179,12 +179,11 @@ export function useCompartidos() {
                     updateEntity(entityId, senderLink);
                 }
                 applyLocal(CompartidoAction.APROBAR, gastoId);
-                reloadInBackground();
             } finally {
                 finishAction();
             }
         },
-        [token, startAction, applyLocal, reloadInBackground, compartidos.recibidos],
+        [token, startAction, applyLocal, compartidos.recibidos],
     );
 
     const rechazar = useCallback(
@@ -193,12 +192,11 @@ export function useCompartidos() {
             try {
                 await rechazarCompartido(gastoId, token);
                 applyLocal(CompartidoAction.RECHAZAR, gastoId);
-                reloadInBackground();
             } finally {
                 finishAction();
             }
         },
-        [token, startAction, applyLocal, reloadInBackground],
+        [token, startAction, applyLocal],
     );
 
     const reintentar = useCallback(
@@ -207,12 +205,11 @@ export function useCompartidos() {
             try {
                 await reintentarCompartido(gastoId, token);
                 applyLocal(CompartidoAction.REINTENTAR, gastoId);
-                reloadInBackground();
             } finally {
                 finishAction();
             }
         },
-        [token, startAction, applyLocal, reloadInBackground],
+        [token, startAction, applyLocal],
     );
 
     const descartar = useCallback(
@@ -222,7 +219,6 @@ export function useCompartidos() {
                 await descartarCompartido(gastoId, token);
                 useSnackbarStore.getState().show(t('compartidos.expenseDiscarded'), 'success');
                 applyLocal(CompartidoAction.DESCARTAR, gastoId);
-                reloadInBackground();
                 return true;
             } catch (err) {
                 console.error('Error descartando gasto', err);
@@ -231,7 +227,7 @@ export function useCompartidos() {
                 finishAction();
             }
         },
-        [token, startAction, applyLocal, reloadInBackground],
+        [token, startAction, applyLocal],
     );
 
     const responderPago = useCallback(
@@ -241,7 +237,6 @@ export function useCompartidos() {
                 await apiCall(movementId, token);
                 applyLocal(action, movementId);
                 useSnackbarStore.getState().show(successMessage, 'success');
-                reloadInBackground();
                 useSettlementStore.getState().loadSession();
             } catch (err) {
                 console.error(successMessage, err);
@@ -249,7 +244,7 @@ export function useCompartidos() {
                 finishAction();
             }
         },
-        [token, startAction, applyLocal, reloadInBackground],
+        [token, startAction, applyLocal],
     );
 
     const confirmarPago = useCallback(
@@ -283,14 +278,13 @@ export function useCompartidos() {
                 await apiCall(movementId, token);
                 applyLocal(action, movementId);
                 useSnackbarStore.getState().show(successMessage, 'success');
-                reloadInBackground();
             } catch (err) {
                 console.error(successMessage, err);
             } finally {
                 finishAction();
             }
         },
-        [token, startAction, applyLocal, reloadInBackground],
+        [token, startAction, applyLocal],
     );
 
     const retirarPago = useCallback(
@@ -348,14 +342,13 @@ export function useCompartidos() {
                 await apiCall(editId, token);
                 applyLocal(action, editId);
                 useSnackbarStore.getState().show(successMessage, 'success');
-                reloadInBackground();
             } catch (err) {
                 console.error(successMessage, err);
             } finally {
                 finishAction();
             }
         },
-        [token, startAction, applyLocal, reloadInBackground],
+        [token, startAction, applyLocal],
     );
 
     const aprobarEdicion = useCallback(

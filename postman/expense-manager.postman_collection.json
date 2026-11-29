@@ -842,8 +842,16 @@
               ],
               "path": [
                 "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "entity_id",
+                  "value": "{{entityId}}",
+                  "disabled": true
+                }
               ]
-            }
+            },
+            "description": "Devuelve las entidades del usuario con sus gastos activos y pending_count. Con entity_id (entero positivo, 400 si no lo es) devuelve solo esa entidad, en el mismo formato: lo usan los clientes cuando se aprueba un gasto compartido."
           },
           "response": []
         }

@@ -78,8 +78,9 @@ Categorías: [SEG](#seg--seguridad) · [CON](#con--consistencia-entre-clientes) 
 | RNF-REN-06 | La web descarga el código de cada pantalla de la aplicación recién cuando se navega a ella: las pantallas de inicio de sesión y registro no cargan el código del dashboard, los gráficos ni el resto de las pantallas privadas. | Web |
 | RNF-REN-07 | Al volver a un módulo principal (dashboard, entidades, compartidos, historial de cuentas) ya visitado en la sesión, sus datos se muestran de inmediato, sin el indicador de carga de pantalla completa, y se actualizan en segundo plano. Los datos guardados se conservan solo en memoria y se descartan al cambiar la sesión. | Web, App |
 | RNF-REN-08 | Con 25 conexiones simultáneas, las operaciones medidas de la API responden con un percentil 97,5 menor a 500 ms y sin errores. Evidencia local en [evidencias](evidencias/README.md); no mide Vercel ni Supabase. | API |
+| RNF-REN-09 | Después de una acción en Compartidos, la pantalla actualiza la tarjeta y los contadores con el resultado y vuelve a pedir el listado en segundo plano solo si la acción cambia datos que el cliente no puede calcular: aprobar un gasto o una edición, o confirmar o rechazar un pago o aceptar una reversión cuando quedan otros pagos pendientes del mismo gasto. Cuando la otra persona aprueba un gasto compartido, el dashboard pide solo esa entidad (`GET /dashboard?entity_id=`); cuando lo rechaza, descuenta el pendiente sin pedir nada. | Web, App, API |
 
-*Limitación conocida*: las acciones de compartidos actualizan la tarjeta afectada al instante, pero después vuelven a pedir todo el listado en segundo plano, sin el loader. Cuando la otra persona aprueba o rechaza un gasto, el dashboard también se vuelve a pedir completo en segundo plano. Plan en [limitaciones-y-trabajo-futuro.md](limitaciones-y-trabajo-futuro.md#rendimiento).
+*Limitación conocida*: en los casos de RNF-REN-09 que todavía recargan, se vuelve a pedir todo el listado de compartidos, no solo lo que cambió. Plan en [limitaciones-y-trabajo-futuro.md](limitaciones-y-trabajo-futuro.md#rendimiento).
 
 ## DIS — Disponibilidad y tolerancia a fallos
 

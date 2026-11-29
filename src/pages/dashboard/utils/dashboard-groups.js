@@ -100,6 +100,14 @@ export function addCreatedToGroups(groups, gasto, getEntityById) {
     return sortGroups([...groups, groupFromEntity(entity, [item], pendingCountOf(entity))]);
 }
 
+export function replaceDashboardGroup(groups, entityId, entities) {
+    const others = groups.filter((g) => String(g.id) !== String(entityId));
+    const fresh = buildDashboardGroups(entities.filter((e) => String(e.id) === String(entityId)));
+    return sortGroups([...others, ...fresh]);
+}
+
+export const totalPendingCount = (groups) => groups.reduce((sum, g) => sum + pendingCountOf(g), 0);
+
 export function changePendingCount(groups, entityId, delta) {
     return groups.map((g) =>
         String(g.id) === String(entityId)

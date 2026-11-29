@@ -3,6 +3,7 @@ import {
     CompartidoAction,
     applyCompartidoAction,
     compartidosCounters,
+    needsRevalidation,
 } from './compartidos-actions';
 
 const estado = () => ({
@@ -98,5 +99,58 @@ describe('compartidosCounters', () => {
             [CompartidoAction.RECHAZAR_EDICION, 9],
         ].reduce((s, [kind, id]) => applyCompartidoAction(s, kind, id), estado());
         expect(compartidosCounters(despues).pagos).toBe(1);
+    });
+});
+
+describe('needsRevalidation', () => {
+    const conPagos = () => ({
+        ...estado(),
+        pagos: {
+            porConfirmar: [
+                { movement_id: 500, purchase_id: 1, sibling_purchase_id: 2 },
+                { movement_id: 501, purchase_id: 1, sibling_purchase_id: 2 },
+                { movement_id: 502, purchase_id: 5, sibling_purchase_id: 6 },
+            ],
+            esperando: [{ movement_id: 600, purchase_id: 2, sibling_purchase_id: 1 }],
+        },
+        reversiones: {
+            porConfirmar: [
+                { movement_id: 700, purchase_id: 6 },
+                { movement_id: 701, purchase_id: 9 },
+            ],
+            esperando: [],
+        },
+    });
+
+    it('aprobar un gasto o una edición siempre revalida', () => {
+        expect(needsRevalidation(estado(), CompartidoAction.APROBAR, 30)).toBe(true);
+        expect(needsRevalidation(estado(), CompartidoAction.APROBAR_EDICION, 9)).toBe(true);
+    });
+
+    it('las acciones sin efectos fuera de su tarjeta no revalidan', () => {
+        [
+            [CompartidoAction.RECHAZAR, 31],
+            [CompartidoAction.REINTENTAR, 20],
+            [CompartidoAction.DESCARTAR, 20],
+            [CompartidoAction.RETIRAR_PAGO, 600],
+            [CompartidoAction.RECHAZAR_REVERSION, 700],
+            [CompartidoAction.CANCELAR_REVERSION, 800],
+            [CompartidoAction.RECHAZAR_EDICION, 9],
+            [CompartidoAction.CANCELAR_EDICION, 10],
+        ].forEach(([kind, id]) => expect(needsRevalidation(conPagos(), kind, id)).toBe(false));
+    });
+
+    it('responder un pago revalida solo si queda otro pago del mismo gasto', () => {
+        expect(needsRevalidation(conPagos(), CompartidoAction.CONFIRMAR_PAGO, 500)).toBe(true);
+        expect(needsRevalidation(conPagos(), CompartidoAction.RECHAZAR_PAGO, 502)).toBe(false);
+    });
+
+    it('aceptar una reversión revalida solo si hay pagos pendientes de ese gasto', () => {
+        expect(needsRevalidation(conPagos(), CompartidoAction.ACEPTAR_REVERSION, 700)).toBe(true);
+        expect(needsRevalidation(conPagos(), CompartidoAction.ACEPTAR_REVERSION, 701)).toBe(false);
+    });
+
+    it('si no encuentra el elemento respondido, revalida', () => {
+        expect(needsRevalidation(conPagos(), CompartidoAction.CONFIRMAR_PAGO, 999)).toBe(true);
     });
 });

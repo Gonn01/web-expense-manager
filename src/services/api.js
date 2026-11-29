@@ -147,9 +147,10 @@ export const authorizeRealtimeChannel = async (socketId, channelName, token) => 
     return data.data;
 };
 
-export const fetchDashboardData = async (token) => {
+export const fetchDashboardData = async (token, { entityId } = {}) => {
     const { data } = await api.get('/dashboard', {
         headers: { Authorization: `Bearer ${token}` },
+        params: entityId == null ? undefined : { entity_id: entityId },
     });
     return data.data;
 };

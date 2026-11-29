@@ -6,6 +6,8 @@ import {
     changePendingCount,
     filterDashboardGroups,
     keepsGroupOnDashboard,
+    replaceDashboardGroup,
+    totalPendingCount,
 } from './dashboard-groups';
 import { pendingApprovalLabel } from './pending-approval-text';
 
@@ -132,6 +134,33 @@ describe('changePendingCount', () => {
         const groups = buildDashboardGroups([soloPendientes]);
         expect(changePendingCount(groups, 1, -1)[0].pending_count).toBe(0);
         expect(changePendingCount(groups, 1, -5)[0].pending_count).toBe(0);
+    });
+});
+
+describe('replaceDashboardGroup', () => {
+    it('reemplaza solo el grupo de esa entidad con los datos nuevos', () => {
+        const groups = buildDashboardGroups([soloPendientes, conGastos]);
+        const aprobado = { ...soloPendientes, pending_count: 0, gastos: [gasto({ id: 11 })] };
+
+        const next = replaceDashboardGroup(groups, 1, [aprobado]);
+
+        expect(ids(next)).toEqual(expect.arrayContaining([1, 2]));
+        expect(next.find((g) => g.id === 1).items.map((it) => it.id)).toEqual([11]);
+        expect(next.find((g) => g.id === 1).pending_count).toBe(0);
+        expect(next.find((g) => g.id === 2)).toBe(groups.find((g) => g.id === 2));
+    });
+
+    it('quita el grupo si la entidad ya no tiene nada para mostrar', () => {
+        const groups = buildDashboardGroups([soloPendientes, conGastos]);
+        const sinNada = { ...soloPendientes, pending_count: 0 };
+
+        expect(ids(replaceDashboardGroup(groups, 1, [sinNada]))).toEqual([2]);
+        expect(ids(replaceDashboardGroup(groups, 1, []))).toEqual([2]);
+    });
+
+    it('totalPendingCount suma los pendientes de todos los grupos', () => {
+        const groups = buildDashboardGroups([soloPendientes, { ...conGastos, pending_count: 2 }]);
+        expect(totalPendingCount(groups)).toBe(3);
     });
 });
 
