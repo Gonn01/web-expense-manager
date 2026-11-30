@@ -11,7 +11,7 @@ const RATE_NAMES = {
     [Currency.UYU]: 'share.rateUyu',
 };
 
-function purchaseText(it, displayCur, rates) {
+function purchaseText(it, displayCur, rates, paid = false) {
     const original = Number(it.amount_per_quota ?? 0);
     const originalPart = `${original.toFixed(1)} ${it.currency_type}`;
     let amount;
@@ -25,17 +25,37 @@ function purchaseText(it, displayCur, rates) {
         ? it.type === 'INGRESO'
             ? t('common.fixedIncome')
             : t('common.fixedExpense')
-        : t('share.installmentProgress', { number: it.payed_quotas, total: it.number_of_quotas });
+        : t('share.installmentProgress', {
+              number: paid
+                  ? Math.min(Number(it.payed_quotas ?? 0) + 1, it.number_of_quotas)
+                  : it.payed_quotas,
+              total: it.number_of_quotas,
+          });
     return `${it.name}: ${amount}\n${cuota}\n\n`;
 }
 
-export function buildWhatsAppText(group, selectedCurrency, preferredCurrency, rates) {
+function pushPaidSection(buf, paidItems, displayCur, rates) {
+    if (paidItems.length === 0) return;
+    buf.push(`${t('share.paidInSession')}\n\n`);
+    for (const it of paidItems) buf.push(purchaseText(it, displayCur, rates, true));
+    buf.push('\n');
+}
+
+export function buildWhatsAppText(
+    group,
+    selectedCurrency,
+    preferredCurrency,
+    rates,
+    isPaid = () => false,
+) {
     const activeItems = group.items.filter((i) => !i.is_postponed);
+    const owedItems = activeItems.filter((i) => !isPaid(i));
+    const paidItems = activeItems.filter((i) => isPaid(i));
     const buf = [];
     buf.push(`${group.name}: \n`);
 
     if (selectedCurrency) {
-        const items = activeItems.filter((i) => i.currency_type === selectedCurrency);
+        const items = owedItems.filter((i) => i.currency_type === selectedCurrency);
         const egresos = items.filter((i) => i.type !== 'INGRESO');
         const ingresos = items.filter((i) => i.type === 'INGRESO');
         const totalDebtor = egresos.reduce((s, it) => s + Number(it.amount_per_quota ?? 0), 0);
@@ -55,6 +75,12 @@ export function buildWhatsAppText(group, selectedCurrency, preferredCurrency, ra
                 `${t('share.totalYouOweMe')} ${formatAmount(totalCreditor)} ${selectedCurrency}\n\n\n`,
             );
         }
+        pushPaidSection(
+            buf,
+            paidItems.filter((i) => i.currency_type === selectedCurrency),
+            selectedCurrency,
+            null,
+        );
 
         const balance = totalDebtor - totalCreditor;
         const label = balance < 0 ? t('share.summaryYouOweMe') : t('share.summaryIOweYou');
@@ -68,8 +94,8 @@ export function buildWhatsAppText(group, selectedCurrency, preferredCurrency, ra
     }
 
     const cur = preferredCurrency ?? Currency.ARS;
-    const egresos = activeItems.filter((i) => i.type !== 'INGRESO');
-    const ingresos = activeItems.filter((i) => i.type === 'INGRESO');
+    const egresos = owedItems.filter((i) => i.type !== 'INGRESO');
+    const ingresos = owedItems.filter((i) => i.type === 'INGRESO');
 
     const totalDebtor = egresos.reduce(
         (s, it) =>
@@ -94,6 +120,7 @@ export function buildWhatsAppText(group, selectedCurrency, preferredCurrency, ra
         for (const it of ingresos) buf.push(purchaseText(it, cur, rates));
         buf.push(`${t('share.totalYouOweMe')} ${formatAmount(totalCreditor)} ${cur}\n\n\n`);
     }
+    pushPaidSection(buf, paidItems, cur, rates);
 
     for (const code of Object.values(Currency)) {
         const used = activeItems.some((i) => i.currency_type === code);
