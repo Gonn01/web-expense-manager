@@ -7,6 +7,12 @@ import ModalHeader from './components/ModalHeader';
 import SinglePaymentSection from './components/SinglePaymentSection';
 import MultiPaymentSection from './components/MultiPaymentSection';
 import ModalActions from './components/ModalActions';
+import PaymentCommentField from './components/PaymentCommentField';
+import { t } from '@/i18n';
+import { Trans } from 'react-i18next';
+import { isAwaitingApproval } from '@/utils/expense-approval';
+import { normalizePaymentComment } from '@/utils/payment-comment';
+import { useDiscardGuard } from '@/hooks/use-discard-guard';
 
 export default function ConfirmInstallmentPaymentModal({
     open,
@@ -17,8 +23,11 @@ export default function ConfirmInstallmentPaymentModal({
     loading = false,
     settlementActive = true,
     showSettlementWarning = true,
+    allowComment = false,
 }) {
     const [removedIds, setRemovedIds] = useState(() => new Set());
+    const [comment, setComment] = useState('');
+    const requestClose = useDiscardGuard(Boolean(comment.trim()), onCancel, { busy: loading });
 
     useEffect(() => {
         if (!open) return;
@@ -26,18 +35,19 @@ export default function ConfirmInstallmentPaymentModal({
         const prev = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
 
-        const onKey = (e) => e.key === 'Escape' && onCancel?.();
+        const onKey = (e) => e.key === 'Escape' && requestClose();
         document.addEventListener('keydown', onKey);
 
         return () => {
             document.body.style.overflow = prev;
             document.removeEventListener('keydown', onKey);
         };
-    }, [open, onCancel]);
+    }, [open, requestClose]);
 
     const itemsKey = items.map((it) => it.id).join(',');
     useEffect(() => {
         setRemovedIds(new Set());
+        setComment('');
     }, [open, itemsKey]);
 
     const activeItems = useMemo(
@@ -68,36 +78,48 @@ export default function ConfirmInstallmentPaymentModal({
             return next;
         });
 
+    const showComment = allowComment && isSingle && !settlementActive;
+
     const handleConfirm = () => {
         if (!activeItems.length) return;
-        onConfirm?.(activeItems);
+        onConfirm?.(activeItems, {
+            comment: showComment ? normalizePaymentComment(comment) : null,
+        });
     };
 
-    const verbo = settlementActive ? 'marcar' : 'registrar';
+    const verbo = settlementActive ? t('payment.verbMark') : t('payment.verbRecord');
     const registraMsg = settlementActive
-        ? 'Se registra al terminar las cuentas.'
-        : 'Se registra ahora en el historial de este gasto.';
+        ? t('modals.itSRecordedWhenYouFinishThe')
+        : t('modals.itSRecordedNowInThisExpense');
 
     return createPortal(
-        <ModalOverlay onClose={onCancel}>
+        <ModalOverlay onClose={loading ? undefined : requestClose}>
             <ModalContainer>
                 <ModalHeader
                     icon="payments"
                     title={
                         settlementActive
                             ? isSingle
-                                ? 'Marcar Pago de Cuota'
-                                : 'Marcar Pago de Cuotas'
+                                ? t('modals.markInstallmentPayment')
+                                : t('modals.markInstallmentPayments')
                             : isSingle
-                              ? 'Registrar Pago de Cuota'
-                              : 'Registrar Pago de Cuotas'
+                              ? t('modals.recordInstallmentPayment')
+                              : t('modals.recordInstallmentPayments')
                     }
                     description={
                         isSingle
-                            ? `Vas a ${verbo} el pago de ${single.name} en ${entityName}. ${registraMsg}`
-                            : `Vas a ${verbo} el pago de ${activeItems.length} gasto${
-                                  activeItems.length === 1 ? '' : 's'
-                              } activo${activeItems.length === 1 ? '' : 's'} de ${entityName}. ${registraMsg}`
+                            ? t('payment.singleDescription', {
+                                  verb: verbo,
+                                  name: single.name,
+                                  entity: entityName,
+                                  detail: registraMsg,
+                              })
+                            : t('payment.multiDescription', {
+                                  count: activeItems.length,
+                                  verb: verbo,
+                                  entity: entityName,
+                                  detail: registraMsg,
+                              })
                     }
                 />
 
@@ -105,9 +127,22 @@ export default function ConfirmInstallmentPaymentModal({
                     <div className="mb-3 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left text-xs text-amber-300">
                         <Icon name="warning" className="text-base shrink-0 mt-px" />
                         <span>
-                            No hay una sesión de «Hacer cuentas» abierta. Este pago va a quedar en
-                            el <strong>historial del gasto</strong>, pero{' '}
-                            <strong>no en el historial de cuentas</strong>.
+                            <Trans
+                                i18nKey="payment.noSessionWarning"
+                                components={{ strong: <strong /> }}
+                            />
+                        </span>
+                    </div>
+                )}
+
+                {activeItems.some(isAwaitingApproval) && (
+                    <div className="mb-3 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left text-xs text-amber-700 dark:text-amber-300">
+                        <Icon name="hourglass_top" className="text-base shrink-0 mt-px" />
+                        <span>
+                            <Trans
+                                i18nKey="payment.awaitingApprovalWarning"
+                                components={{ strong: <strong /> }}
+                            />
                         </span>
                     </div>
                 )}
@@ -115,9 +150,7 @@ export default function ConfirmInstallmentPaymentModal({
                 {isSingle && single?.is_postponed && (
                     <div className="mb-3 flex items-start gap-2 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-left text-xs text-sky-300">
                         <Icon name="schedule" className="text-base shrink-0 mt-px" />
-                        <span>
-                            Este gasto está postergado. Al pagarlo se le quita la postergación.
-                        </span>
+                        <span>{t('modals.thisExpenseIsPostponedPayingItRemoves')}</span>
                     </div>
                 )}
 
@@ -133,8 +166,12 @@ export default function ConfirmInstallmentPaymentModal({
                     />
                 )}
 
+                {showComment && (
+                    <PaymentCommentField value={comment} onChange={setComment} disabled={loading} />
+                )}
+
                 <ModalActions
-                    onCancel={onCancel}
+                    onCancel={requestClose}
                     onConfirm={handleConfirm}
                     loading={loading}
                     disabled={!activeItems.length}

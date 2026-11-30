@@ -1,15 +1,19 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import Icon from './Icon';
 import useAuth from '@/store/use-auth-store';
 import { useCompartidosStore } from '@/store/use-compartidos-store';
+import { useEntitiesStore } from '@/store/use-entities-store';
+import { useNotificacionesStore } from '@/store/use-notificaciones-store';
 import { useUIStore } from '@/store/use-ui-store';
+import { buildNotification, takeAnnounceable } from '@/utils/notifications';
 import { usePusherChannel } from '@/hooks/use-pusher-channel';
+import { userRealtimeChannel } from '@/utils/realtime-channel';
 import { useMediaQuery, DESKTOP_QUERY } from '@/hooks/use-media-query';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
-import Snackbar from './Snackbar';
 import UserAvatar from './UserAvatar';
 import ConfirmDeleteModal from './modals/ConfirmDeleteModal';
+import { t } from '@/i18n';
 
 export default function Sidebar() {
     const base = 'flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium leading-normal';
@@ -25,6 +29,8 @@ export default function Sidebar() {
         setPendingPaymentsCount,
         loadPendingCount,
     } = useCompartidosStore();
+    const loadNotificaciones = useNotificacionesStore((s) => s.load);
+    const resetNotificaciones = useNotificacionesStore((s) => s.reset);
     const isDesktop = useMediaQuery(DESKTOP_QUERY);
     const collapsedPreference = useUIStore((s) => s.sidebarCollapsed);
     const collapsed = collapsedPreference && isDesktop;
@@ -32,12 +38,17 @@ export default function Sidebar() {
     const mobileOpen = useUIStore((s) => s.mobileSidebarOpen);
     const setMobileOpen = useUIStore((s) => s.setMobileSidebarOpen);
     const closeMobile = useCallback(() => setMobileOpen(false), [setMobileOpen]);
-    const [notification, setNotification] = useState(null);
+    const pendingNoticeIds = useRef(new Set());
     const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
 
     useEffect(() => {
         loadPendingCount(token);
     }, [token, loadPendingCount]);
+
+    useEffect(() => {
+        resetNotificaciones();
+        loadNotificaciones(token);
+    }, [token, resetNotificaciones, loadNotificaciones]);
 
     useEffect(() => {
         if (isDesktop) closeMobile();
@@ -50,117 +61,64 @@ export default function Sidebar() {
         return () => document.removeEventListener('keydown', onKey);
     }, [mobileOpen, closeMobile]);
 
-    const handleNuevo = useCallback(() => {
+    const increasePendingCount = useCallback(() => {
         setPendingCount((c) => c + 1);
-        setNotification('Recibiste un nuevo gasto compartido');
     }, [setPendingCount]);
 
-    const handleAprobado = useCallback(({ receiverName, gastoName } = {}) => {
-        const quien = receiverName || 'Un usuario';
-        const que = gastoName ? ` "${gastoName}"` : '';
-        useSnackbarStore.getState().show(`${quien} ha aceptado tu gasto${que}`, 'success');
-    }, []);
+    const increasePendingPayments = useCallback(() => {
+        setPendingPaymentsCount((c) => c + 1);
+    }, [setPendingPaymentsCount]);
 
-    const handleRechazado = useCallback(({ receiverName, gastoName } = {}) => {
-        const quien = receiverName || 'Un usuario';
-        const que = gastoName ? ` "${gastoName}"` : '';
-        useSnackbarStore.getState().show(`${quien} rechazó tu gasto${que}`, 'error');
-    }, []);
+    const reloadPendingCount = useCallback(() => {
+        loadPendingCount(token);
+    }, [loadPendingCount, token]);
 
-    const handlePagoPendiente = useCallback(
-        ({ actorName } = {}) => {
-            setPendingPaymentsCount((c) => c + 1);
-            const mensaje = actorName
-                ? `${actorName} registró un pago. Confirmalo en Compartidos`
-                : 'Tenés un pago para confirmar en Compartidos';
-            useSnackbarStore.getState().show(mensaje, 'success', 'pending_actions');
+    const reloadEntities = useCallback(() => {
+        useEntitiesStore.getState().loadEntities(token);
+    }, [token]);
+
+    const handleNotificacionNueva = useCallback(
+        async ({ id } = {}) => {
+            if (id != null) pendingNoticeIds.current.add(String(id));
+            await loadNotificaciones(token);
+            const { items } = useNotificacionesStore.getState();
+            for (const item of takeAnnounceable(pendingNoticeIds.current, items)) {
+                const notice = buildNotification(item.event, item.data);
+                if (notice) {
+                    useSnackbarStore.getState().show(notice.message, notice.tone, notice.icon);
+                }
+            }
         },
-        [setPendingPaymentsCount],
+        [loadNotificaciones, token],
     );
-
-    const handlePagoConfirmado = useCallback(({ actorName } = {}) => {
-        const quien = actorName || 'La otra persona';
-        useSnackbarStore.getState().show(`${quien} confirmó tu pago`, 'success');
-    }, []);
-
-    const handlePagoRechazado = useCallback(({ actorName } = {}) => {
-        const quien = actorName || 'La otra persona';
-        useSnackbarStore.getState().show(`${quien} rechazó tu pago`, 'error');
-    }, []);
-
-    const handlePagoRetirado = useCallback(
-        ({ actorName } = {}) => {
-            const quien = actorName || 'La otra persona';
-            loadPendingCount(token);
-            useSnackbarStore.getState().show(`${quien} retiró un pago que tenías para confirmar`);
-        },
-        [loadPendingCount, token],
-    );
-
-    const handleReversionSolicitada = useCallback(
-        ({ actorName } = {}) => {
-            const quien = actorName || 'La otra persona';
-            setPendingPaymentsCount((c) => c + 1);
-            useSnackbarStore
-                .getState()
-                .show(
-                    `${quien} pidió revertir un pago. Respondé en Compartidos`,
-                    'success',
-                    'undo',
-                );
-        },
-        [setPendingPaymentsCount],
-    );
-
-    const handleReversionCancelada = useCallback(
-        ({ actorName } = {}) => {
-            const quien = actorName || 'La otra persona';
-            loadPendingCount(token);
-            useSnackbarStore.getState().show(`${quien} canceló el pedido de reversión de un pago`);
-        },
-        [loadPendingCount, token],
-    );
-
-    const handleReversionAceptada = useCallback(({ actorName } = {}) => {
-        const quien = actorName || 'La otra persona';
-        useSnackbarStore.getState().show(`${quien} aceptó revertir el pago`, 'success');
-    }, []);
-
-    const handleReversionRechazada = useCallback(({ actorName } = {}) => {
-        const quien = actorName || 'La otra persona';
-        useSnackbarStore.getState().show(`${quien} rechazó revertir el pago`, 'error');
-    }, []);
 
     const pusherEvents = useMemo(
         () => ({
-            'compartido.nuevo': handleNuevo,
-            'compartido.aprobado': handleAprobado,
-            'compartido.rechazado': handleRechazado,
-            'pago.pendiente': handlePagoPendiente,
-            'pago.confirmado': handlePagoConfirmado,
-            'pago.rechazado': handlePagoRechazado,
-            'pago.retirado': handlePagoRetirado,
-            'pago.reversion_solicitada': handleReversionSolicitada,
-            'pago.reversion_cancelada': handleReversionCancelada,
-            'pago.reversion_aceptada': handleReversionAceptada,
-            'pago.reversion_rechazada': handleReversionRechazada,
+            'notificacion.nueva': handleNotificacionNueva,
+            'entidad.vinculada': reloadEntities,
+            'entidad.desvinculada': reloadEntities,
+            'entidad.eliminada': reloadEntities,
+            'compartido.nuevo': increasePendingCount,
+            'compartido.rechazado': reloadPendingCount,
+            'compartido.descartado': reloadPendingCount,
+            'compartido.desvinculado': reloadPendingCount,
+            'pago.pendiente': increasePendingPayments,
+            'pago.retirado': reloadPendingCount,
+            'pago.reversion_solicitada': increasePendingPayments,
+            'pago.reversion_cancelada': reloadPendingCount,
+            'edicion.solicitada': increasePendingPayments,
+            'edicion.cancelada': reloadPendingCount,
         }),
         [
-            handleNuevo,
-            handleAprobado,
-            handleRechazado,
-            handlePagoPendiente,
-            handlePagoConfirmado,
-            handlePagoRechazado,
-            handlePagoRetirado,
-            handleReversionSolicitada,
-            handleReversionCancelada,
-            handleReversionAceptada,
-            handleReversionRechazada,
+            handleNotificacionNueva,
+            reloadEntities,
+            increasePendingCount,
+            increasePendingPayments,
+            reloadPendingCount,
         ],
     );
 
-    usePusherChannel(user?.id ? `compartidos-${user.id}` : null, pusherEvents);
+    usePusherChannel(userRealtimeChannel(user?.id), pusherEvents);
 
     const handleLogout = () => {
         logout();
@@ -178,12 +136,12 @@ export default function Sidebar() {
 
     const navItems = [
         { to: '/app/dashboard', icon: 'dashboard', label: 'Dashboard' },
-        { to: '/app/entidades', icon: 'account_balance', label: 'Entidades Financieras' },
-        { to: '/app/settlement', icon: 'history', label: 'Historial de cuentas' },
+        { to: '/app/entidades', icon: 'account_balance', label: t('common.financialEntities') },
+        { to: '/app/settlement', icon: 'history', label: t('common.settlementHistory') },
         {
             to: '/app/compartidos',
             icon: 'group',
-            label: 'Compartidos',
+            label: t('common.shared'),
             badge: pendingCount + pendingPaymentsCount,
         },
     ];
@@ -192,9 +150,6 @@ export default function Sidebar() {
 
     return (
         <>
-            {notification && (
-                <Snackbar message={notification} onClose={() => setNotification(null)} />
-            )}
             {mobileOpen && (
                 <div
                     className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
@@ -211,8 +166,8 @@ export default function Sidebar() {
                     <button
                         type="button"
                         onClick={toggleSidebar}
-                        aria-label={collapsed ? 'Expandir menú' : 'Colapsar menú'}
-                        title={collapsed ? 'Expandir menú' : 'Colapsar menú'}
+                        aria-label={collapsed ? t('common.expandMenu') : t('common.collapseMenu')}
+                        title={collapsed ? t('common.expandMenu') : t('common.collapseMenu')}
                         className={`mb-5 flex size-7 shrink-0 self-end items-center justify-center rounded-full border border-black/10 dark:border-white/10 text-slate-500 dark:text-slate-300 hover:text-primary cursor-pointer transition-[margin] duration-200 ${
                             collapsed ? 'mr-2.5' : 'mr-0'
                         }`}
@@ -226,8 +181,8 @@ export default function Sidebar() {
                     <button
                         type="button"
                         onClick={closeMobile}
-                        aria-label="Cerrar menú"
-                        title="Cerrar menú"
+                        aria-label={t('common.closeMenu')}
+                        title={t('common.closeMenu')}
                         className="mb-5 flex size-9 shrink-0 self-end items-center justify-center rounded-full border border-black/10 dark:border-white/10 text-slate-500 dark:text-slate-300 hover:text-primary cursor-pointer"
                     >
                         <Icon name="close" className="text-xl" />
@@ -277,33 +232,33 @@ export default function Sidebar() {
                 <div className="mt-auto pt-6 flex flex-col gap-1 w-full">
                     <NavLink
                         to="/app/configuracion"
-                        title={collapsed ? 'Configuración' : undefined}
+                        title={collapsed ? t('common.settings') : undefined}
                         onClick={closeMobile}
                         className={({ isActive }) => linkClass(isActive)}
                     >
                         <Icon name="settings" className="text-2xl" />
-                        {!collapsed && <p>Configuración</p>}
+                        {!collapsed && <p>{t('common.settings')}</p>}
                     </NavLink>
                     <button
                         onClick={() => {
                             closeMobile();
                             setConfirmLogoutOpen(true);
                         }}
-                        title={collapsed ? 'Cerrar sesión' : undefined}
+                        title={collapsed ? t('common.signOut') : undefined}
                         className={`${linkClass(false)} text-left w-full`}
                     >
                         <Icon name="logout" className="text-2xl" />
-                        {!collapsed && <p>Cerrar sesión</p>}
+                        {!collapsed && <p>{t('common.signOut')}</p>}
                     </button>
                 </div>
             </aside>
 
             <ConfirmDeleteModal
                 open={confirmLogoutOpen}
-                title="¿Cerrar sesión?"
-                message="Vas a tener que volver a iniciar sesión para acceder a tu cuenta."
-                confirmLabel="Cerrar sesión"
-                cancelLabel="Cancelar"
+                title={t('common.signOut2')}
+                message={t('common.youLlNeedToSignInAgain')}
+                confirmLabel={t('common.signOut')}
+                cancelLabel={t('common.cancel')}
                 onConfirm={handleConfirmLogout}
                 onCancel={() => setConfirmLogoutOpen(false)}
             />

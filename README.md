@@ -1,4 +1,4 @@
-# Plataforma de Gestión de Deudas — Web
+# Expense Manager — Web
 
 Aplicación web para registrar y saldar deudas, créditos y gastos personales, organizados por persona o institución (**entidades financieras**) y compartidos con otros usuarios de la plataforma. Proyecto de la materia Plataformas de Desarrollo.
 
@@ -8,13 +8,13 @@ Single Page Application en React 19 + Vite que consume una API REST, la cual per
 
 Funcionalidades principales:
 
-- **Autenticación** con email y contraseña o con Google (Firebase).
+- **Autenticación** con email y contraseña o con Google (Firebase), con verificación del email y recuperación de la contraseña por mail.
 - **Dashboard**: gastos agrupados por entidad, filtros, totales y balance por moneda, equivalencia en la moneda preferida, gráficos y peso de los gastos sobre el sueldo.
-- **Gastos** (egresos o ingresos) de pago único, en cuotas o fijos, en ARS, USD, EUR, BRL, CLP y UYU, con categorías, historial y reversión de pagos.
+- **Gastos** (egresos o ingresos) de pago único, en cuotas o fijos, en ARS y las 35 monedas extranjeras con cotización del BCRA, con categorías, historial y reversión de pagos.
 - **Entidades financieras** (personas, tarjetas, bancos, comercios), con favoritos y vinculación con otro usuario.
 - **Gastos compartidos**: al vincular una entidad con otro usuario, la contraparte aprueba o rechaza los gastos y confirma los pagos. Los cambios llegan en tiempo real (Pusher).
 - **Modo "hacer cuentas"**: sesión de cierre periódico en la que se marcan los pagos; al finalizarla se registran todos juntos y queda un snapshot inmutable que se puede compartir.
-- **Configuración**: perfil, moneda preferida, sueldo, tema claro/oscuro.
+- **Configuración**: perfil, moneda preferida, sueldo, tema claro/oscuro, política de privacidad (también pública, en `/privacidad`) y eliminación de la cuenta con todos sus datos (explicada en la página pública `/eliminar-cuenta`).
 
 ## Requisitos previos
 
@@ -52,8 +52,8 @@ VITE_PUSHER_CLUSTER=sa1
 | Variable | Para qué se usa |
 | --- | --- |
 | `VITE_API_BASE_URL` | URL base de la API, incluido el prefijo `/api`. En local: `http://localhost:3000/api`. |
-| `VITE_FIREBASE_*` | Configuración web de Firebase (consola de Firebase → Configuración del proyecto → Tus apps). Se usa para el inicio de sesión con Google. |
-| `VITE_PUSHER_KEY`, `VITE_PUSHER_CLUSTER` | Key pública y cluster de la app de Pusher Channels. |
+| `VITE_FIREBASE_*` | Configuración web de Firebase (consola de Firebase → Configuración del proyecto → Tus apps). Se usa para el inicio de sesión con Google. Son opcionales: si falta `API_KEY`, `AUTH_DOMAIN`, `PROJECT_ID` o `APP_ID`, la web funciona con email y contraseña y el botón de Google queda deshabilitado. |
+| `VITE_PUSHER_KEY`, `VITE_PUSHER_CLUSTER` | Key pública y cluster de la app de Pusher Channels. Son opcionales: si falta alguna, la web funciona sin tiempo real, avisa en la consola del navegador y los datos se actualizan al recargar o navegar. |
 
 Después de cambiar el `.env` hay que reiniciar el servidor de desarrollo.
 
@@ -77,8 +77,10 @@ La app queda en `http://localhost:5173`.
 | `npm run preview` | Sirve el build de `dist/` para probarlo |
 | `npm run lint` / `npm run lint:fix` | ESLint (y corrección automática) |
 | `npm run format` | Formatea el código con Prettier |
+| `npm test` / `npm run test:watch` | Pruebas unitarias y de componentes con Vitest (una corrida / modo observador) |
+| `npm run test:e2e` | Flujos completos en navegador con Playwright. Requiere PostgreSQL y `E2E_API_DIR` con la carpeta del repo de la API |
 
-No hay framework de tests configurado.
+Las pruebas usan [Vitest](https://vitest.dev) y viven junto al archivo que prueban: `*.test.js` para lógica y `*.test.jsx` para componentes con Testing Library. Los flujos completos están en `e2e/` y levantan una API y una base temporales. Los resultados medidos están en [docs/evidencias](docs/evidencias/README.md).
 
 ### Despliegue
 
@@ -103,14 +105,16 @@ src/
   services/        api.js (instancia única de axios + todas las llamadas) y error-handler.js
   store/           stores de zustand, uno por dominio
   lib/             singletons de clientes de terceros (Pusher)
+  i18n/            configuración de i18next y traducciones (locales/es.json, locales/en.json)
   utils/           formateo, enums, catálogo de errores
 ```
 
 - **Capas por pantalla**: la página solo compone; `use-<feature>-data.js` pide datos y se conecta a los stores, y `use-<feature>-ui.js` maneja el estado de interfaz (modales, filtros, pestañas).
 - **Capa HTTP centralizada**: todas las llamadas pasan por `src/services/api.js`. Su interceptor normaliza los errores, los muestra como snackbar o diálogo y, ante un 401, cierra la sesión y redirige a `/login`.
 - **Estado global** con zustand (sesión, entidades, categorías, sesión de "hacer cuentas", preferencias de UI, feedback global).
-- **Tiempo real**: suscripción al canal de Pusher `compartidos-<userId>`, con conteo de referencias para compartir el canal entre componentes.
+- **Tiempo real**: suscripción al canal privado de Pusher `private-notificaciones-<userId>`, autorizada por la API, cuyos eventos solo llevan identificadores, con conteo de referencias para compartir el canal entre componentes.
 - **Responsive** desde 360 px de ancho; tema claro, oscuro o del sistema.
+- **Internacionalización** en español e inglés, a elección en Configuración o según el idioma del navegador; si no está soportado, usa inglés.
 
 ## Librerías principales
 
@@ -125,11 +129,14 @@ src/
 | [Firebase](https://firebase.google.com/docs/auth) | Inicio de sesión con Google |
 | [pusher-js](https://github.com/pusher/pusher-js) | Notificaciones en tiempo real |
 | [recharts](https://recharts.org) | Gráficos del dashboard |
+| [i18next](https://www.i18next.com) + [react-i18next](https://react.i18next.com) | Traducciones (español e inglés) |
+| [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com) | Pruebas unitarias y de componentes |
+| [Playwright](https://playwright.dev) | Pruebas de flujos completos |
 | ESLint + Prettier | Linting y formato |
 
 ## Seguimiento
 
-- [checklist_mis_cuentas.md](checklist_mis_cuentas.md) y [checklits_expense_manager.md](checklits_expense_manager.md): checklists informales de funcionalidades hechas y pendientes.
+- [docs/limitaciones-y-trabajo-futuro.md](docs/limitaciones-y-trabajo-futuro.md): limitaciones conocidas y funcionalidad planeada que todavía no existe.
 
 ## Autores
 

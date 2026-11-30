@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import useAuth from '@/store/use-auth-store';
 import { fetchSettlementSnapshots, fetchSettlementSnapshotById } from '@/services/api';
+import { beginScreenRequest, hasScreenCache, useCachedState } from '@/store/use-screen-cache-store';
 import { usePusherChannel } from '@/hooks/use-pusher-channel';
+import { userRealtimeChannel } from '@/utils/realtime-channel';
+import { getIntlLocale } from '@/i18n';
+
+const HISTORY_CACHE_KEY = 'settlementHistory';
+const NO_SNAPSHOTS = [];
 
 const PAYMENT_STATUS_EVENTS = [
     'pago.confirmado',
@@ -18,28 +24,30 @@ function usePaymentStatusEvents(userId, onEvent) {
         () => Object.fromEntries(PAYMENT_STATUS_EVENTS.map((name) => [name, onEvent])),
         [onEvent],
     );
-    usePusherChannel(userId ? `compartidos-${userId}` : null, events);
+    usePusherChannel(userRealtimeChannel(userId), events);
 }
 
 export function useSettlementHistoryList() {
     const { token, user } = useAuth();
-    const [snapshots, setSnapshots] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [snapshots, setSnapshots, cached] = useCachedState(HISTORY_CACHE_KEY, NO_SNAPSHOTS);
+    const [loading, setLoading] = useState(!cached);
 
     const load = useCallback(
         async ({ silent = false } = {}) => {
             if (!token) return;
-            if (!silent) setLoading(true);
+            const isLatest = beginScreenRequest(HISTORY_CACHE_KEY);
+            if (!silent && !hasScreenCache(HISTORY_CACHE_KEY)) setLoading(true);
             try {
                 const data = await fetchSettlementSnapshots(token);
+                if (!isLatest()) return;
                 setSnapshots(Array.isArray(data) ? data : []);
             } catch (err) {
                 console.error('Error cargando snapshots de cuentas:', err);
             } finally {
-                if (!silent) setLoading(false);
+                if (isLatest()) setLoading(false);
             }
         },
-        [token],
+        [token, setSnapshots],
     );
 
     useEffect(() => {
@@ -86,11 +94,11 @@ export function useSettlementDetail(id) {
     return { snapshot, loading, error };
 }
 
-const MONTH_FMT = new Intl.DateTimeFormat('es-AR', { month: 'long', year: 'numeric' });
-
 export function monthLabel(month) {
     if (!month) return '';
     const [y, m] = month.split('-').map(Number);
     if (!y || !m) return month;
-    return MONTH_FMT.format(new Date(y, m - 1, 1));
+    return new Intl.DateTimeFormat(getIntlLocale(), { month: 'long', year: 'numeric' }).format(
+        new Date(y, m - 1, 1),
+    );
 }

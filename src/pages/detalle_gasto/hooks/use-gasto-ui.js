@@ -12,11 +12,16 @@ export function useGastoUI() {
         setGasto,
         actualizar,
         transferir,
+        compartir,
         settleQuota,
         revertirPago,
         cancelarReversion,
+        cancelarEdicion,
         eliminar,
+        load,
         loading,
+        shared,
+        pendingResponses,
     } = useGastoData();
     const entities = useEntitiesStore((s) => s.entities);
 
@@ -56,11 +61,16 @@ export function useGastoUI() {
         actualizar,
         transferir,
         transferLock,
+        compartir,
         settleQuota,
         revertirPago,
         cancelarReversion,
+        cancelarEdicion,
         eliminar,
         onSeleccionAdjuntos,
         volverALista,
+        shared,
+        pendingResponses,
+        reloadSilently: () => load(true),
     };
 }

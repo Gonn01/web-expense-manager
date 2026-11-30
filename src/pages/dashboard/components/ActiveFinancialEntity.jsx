@@ -8,6 +8,12 @@ import GroupBalance from '@/pages/dashboard/components/GroupBalance';
 import Collapse from '@/components/Collapse';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { ExpenseType } from '@/utils/enums';
+import PendingApprovalNotice from './PendingApprovalNotice';
+import { ENTITY_STARTS_COLLAPSED, pendingCountOf } from '../utils/dashboard-groups';
+import { pendingApprovalLabel } from '../utils/pending-approval-text';
+import { filteredCopyWarning, hiddenSummaryCount } from '../utils/copy-summary';
+import { useSnackbarStore } from '@/store/use-snackbar-store';
+import { t } from '@/i18n';
 
 function EntityAvatar({ name, done }) {
     const initials =
@@ -34,11 +40,11 @@ function groupSettleLabel(items, settlementActive) {
     const hasIngreso = items.some((it) => it.type === ExpenseType.INGRESO);
 
     if (settlementActive) {
-        if (hasEgreso && hasIngreso) return 'Marcar pagos / cobros';
-        return hasIngreso ? 'Marcar cobros' : 'Marcar pagos';
+        if (hasEgreso && hasIngreso) return t('dashboard.markPaymentsCollections');
+        return hasIngreso ? t('dashboard.markCollections') : t('dashboard.markPayments');
     }
-    if (hasEgreso && hasIngreso) return 'Pagar / Cobrar';
-    return hasIngreso ? 'Cobrar' : 'Pagar';
+    if (hasEgreso && hasIngreso) return t('dashboard.payCollect');
+    return hasIngreso ? t('dashboard.collect') : t('dashboard.pay');
 }
 
 export default function ActiveFinancialEntity({
@@ -57,12 +63,13 @@ export default function ActiveFinancialEntity({
     busyKeys,
 }) {
     const navigate = useNavigate();
-    const [collapsed, setCollapsed] = useState(false);
+    const [collapsed, setCollapsed] = useState(ENTITY_STARTS_COLLAPSED);
 
     const settlementActive = useSettlementStore((s) => s.active);
     const checkedExpenses = useSettlementStore((s) => s.checkedExpenses);
     const setExpensesChecked = useSettlementStore((s) => s.setExpensesChecked);
 
+    const isPaidInSession = (it) => settlementActive && Boolean(checkedExpenses[String(it.id)]);
     const checkableItems = group.items.filter((it) => !it.is_postponed);
     const checkedInGroup = checkableItems.filter((it) => checkedExpenses[String(it.id)]).length;
     const allChecked = checkableItems.length > 0 && checkedInGroup === checkableItems.length;
@@ -73,6 +80,7 @@ export default function ActiveFinancialEntity({
     const groupBusy = group.items.some((it) => loadingIds?.has(it.id) || pendingIds[String(it.id)]);
 
     const count = group.items.length;
+    const pendingCount = pendingCountOf(group);
 
     return (
         <div
@@ -94,7 +102,9 @@ export default function ActiveFinancialEntity({
                         type="button"
                         onClick={() => setCollapsed((prev) => !prev)}
                         className="shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
-                        aria-label={collapsed ? 'Expandir entidad' : 'Colapsar entidad'}
+                        aria-label={
+                            collapsed ? t('dashboard.expandEntity') : t('dashboard.collapseEntity')
+                        }
                     >
                         <Icon
                             name="expand_more"
@@ -109,11 +119,13 @@ export default function ActiveFinancialEntity({
                             type="button"
                             aria-label={
                                 group.is_favorite
-                                    ? 'Quitar entidad de favoritos'
-                                    : 'Marcar entidad como favorita'
+                                    ? t('common.removeEntityFromFavorites')
+                                    : t('common.markEntityAsFavorite')
                             }
                             title={
-                                group.is_favorite ? 'Quitar de favoritos' : 'Marcar como favorita'
+                                group.is_favorite
+                                    ? t('common.removeFromFavorites')
+                                    : t('common.markAsFavorite')
                             }
                             disabled={favoriteBusy}
                             onClick={() => onToggleFavoriteEntity(group.id, !group.is_favorite)}
@@ -148,30 +160,32 @@ export default function ActiveFinancialEntity({
                         </button>
                         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
                             <Icon name="receipt_long" className="text-sm" />
-                            <span>
-                                {count} {count === 1 ? 'gasto' : 'gastos'}
-                            </span>
-                            {group.pending_count > 0 && (
+                            <span>{t('entity.activeExpenses', { count })}</span>
+                            {pendingCount > 0 && (
                                 <>
                                     <span className="text-slate-300 dark:text-slate-600">·</span>
                                     <span className="flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400">
-                                        <Icon name="hourglass_empty" className="text-sm" />
-                                        {group.pending_count}{' '}
-                                        {group.pending_count === 1 ? 'pendiente' : 'pendientes'}
+                                        <Icon name="hourglass_top" className="text-sm" />
+                                        {pendingApprovalLabel(pendingCount)}
                                     </span>
                                 </>
                             )}
-                            <span className="text-slate-300 dark:text-slate-600">·</span>
-                            <GroupBalance
-                                items={group.items}
-                                preferredCurrency={preferredCurrency}
-                                rates={rates}
-                            />
+                            {count > 0 && (
+                                <>
+                                    <span className="text-slate-300 dark:text-slate-600">·</span>
+                                    <GroupBalance
+                                        items={group.items}
+                                        preferredCurrency={preferredCurrency}
+                                        rates={rates}
+                                        isPaid={isPaidInSession}
+                                    />
+                                </>
+                            )}
                             {entityDone && (
                                 <>
                                     <span className="text-slate-300 dark:text-slate-600">·</span>
                                     <span className="font-semibold text-emerald-500">
-                                        Pagado en esta sesión
+                                        {t('dashboard.paidInThisSession')}
                                     </span>
                                 </>
                             )}
@@ -179,61 +193,77 @@ export default function ActiveFinancialEntity({
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0 ml-auto">
-                    <CopyButton
-                        size="sm"
-                        title={`Copiar resumen de ${group.name}`}
-                        getText={() =>
-                            buildWhatsAppText(
-                                groups.find((g) => g.id === group.id) ?? group,
-                                currency,
-                                preferredCurrency,
-                                rates,
-                            )
-                        }
-                    />
-                    {entityDone ? (
-                        <button
-                            className="relative text-xs cursor-pointer font-bold leading-normal tracking-wide bg-primary/20 text-primary px-2.5 py-1.5 rounded-lg hover:bg-primary/30 transition-colors flex items-center disabled:cursor-wait"
-                            disabled={groupBusy}
-                            onClick={() => setExpensesChecked(group.items, group.name, false)}
-                            type="button"
-                        >
-                            <span
-                                className={`flex items-center gap-1.5 ${groupBusy ? 'invisible' : ''}`}
-                            >
-                                <Icon name="undo" className="text-sm" />
-                                Revertir
-                            </span>
-                            {groupBusy && <ButtonSpinner />}
-                        </button>
-                    ) : (
-                        <button
-                            className={`relative text-xs cursor-pointer font-bold leading-normal tracking-wide bg-primary/20 text-primary px-3 py-1.5 rounded-md hover:bg-primary/30 transition-colors flex items-center shrink-0 disabled:cursor-wait ${
-                                settlementActive ? '' : 'opacity-50'
-                            }`}
-                            disabled={groupBusy}
-                            title={
-                                settlementActive
-                                    ? undefined
-                                    : 'Activá el modo "Hacer cuentas" para registrar pagos'
+                {count > 0 && (
+                    <div className="flex items-center gap-2 shrink-0 ml-auto">
+                        <CopyButton
+                            size="sm"
+                            title={t('dashboard.copyEntity', { name: group.name })}
+                            getText={() =>
+                                buildWhatsAppText(
+                                    group,
+                                    currency,
+                                    preferredCurrency,
+                                    rates,
+                                    isPaidInSession,
+                                )
                             }
-                            onClick={() => onOpenGroup?.(group)}
-                            type="button"
-                        >
-                            <span className={groupBusy ? 'invisible' : ''}>
-                                {groupSettleLabel(group.items, settlementActive)}
-                            </span>
-                            {groupBusy && <ButtonSpinner />}
-                        </button>
-                    )}
-                </div>
+                            onCopied={() => {
+                                const warning = filteredCopyWarning(
+                                    hiddenSummaryCount(
+                                        groups.find((g) => g.id === group.id) ?? group,
+                                        group,
+                                    ),
+                                );
+                                if (warning) {
+                                    useSnackbarStore.getState().show(warning, 'info', 'filter_alt');
+                                }
+                            }}
+                        />
+                        {entityDone ? (
+                            <button
+                                className="relative text-xs cursor-pointer font-bold leading-normal tracking-wide bg-primary/20 text-primary px-2.5 py-1.5 rounded-lg hover:bg-primary/30 transition-colors flex items-center disabled:cursor-wait"
+                                disabled={groupBusy}
+                                onClick={() => setExpensesChecked(group.items, group.name, false)}
+                                type="button"
+                            >
+                                <span
+                                    className={`flex items-center gap-1.5 ${groupBusy ? 'invisible' : ''}`}
+                                >
+                                    <Icon name="undo" className="text-sm" />
+                                    {t('common.revert')}
+                                </span>
+                                {groupBusy && <ButtonSpinner />}
+                            </button>
+                        ) : (
+                            <button
+                                className={`relative text-xs cursor-pointer font-bold leading-normal tracking-wide bg-primary/20 text-primary px-3 py-1.5 rounded-md hover:bg-primary/30 transition-colors flex items-center shrink-0 disabled:cursor-wait ${
+                                    settlementActive ? '' : 'opacity-50'
+                                }`}
+                                disabled={groupBusy}
+                                title={
+                                    settlementActive
+                                        ? undefined
+                                        : t('common.turnOnSettleModeToRecordPayments')
+                                }
+                                onClick={() => onOpenGroup?.(group)}
+                                type="button"
+                            >
+                                <span className={groupBusy ? 'invisible' : ''}>
+                                    {groupSettleLabel(group.items, settlementActive)}
+                                </span>
+                                {groupBusy && <ButtonSpinner />}
+                            </button>
+                        )}
+                    </div>
+                )}
             </div>
 
             <Collapse open={!collapsed}>
-                {count === 0 ? (
+                {count === 0 && pendingCount > 0 ? (
+                    <PendingApprovalNotice count={pendingCount} />
+                ) : count === 0 ? (
                     <p className="px-4 py-3 text-xs text-slate-400 dark:text-slate-500">
-                        Sin gastos que coincidan con el filtro.
+                        {t('dashboard.noExpensesMatchTheFilter')}
                     </p>
                 ) : (
                     <ul className="divide-y divide-slate-100 dark:divide-white/5 px-0.5 sm:px-1.5 py-1.5">

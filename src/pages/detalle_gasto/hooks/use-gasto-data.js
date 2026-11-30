@@ -8,11 +8,19 @@ import {
     fetchGastoById,
     updateGasto,
     deleteGasto,
+    compartirGasto,
+    solicitarEdicionCompartida,
+    cancelarEdicionCompartida,
 } from '@/services/api';
+import { sharedEditChanges } from '@/utils/shared-edit';
+import { pendingResponsesForGasto } from '@/utils/pending-responses';
 import { isSettlementActive } from '@/hooks/use-settlements';
+import { useCompartidos } from '@/hooks/use-compartidos';
 import { usePusherChannel } from '@/hooks/use-pusher-channel';
+import { userRealtimeChannel } from '@/utils/realtime-channel';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
+import { t } from '@/i18n';
 
 export function useGastoData() {
     const { id } = useParams();
@@ -20,6 +28,8 @@ export function useGastoData() {
     const navigate = useNavigate();
     const [gasto, setGasto] = useState(null);
     const [loading, setLoading] = useState(false);
+    const shared = useCompartidos();
+    const pendingResponses = pendingResponsesForGasto(shared, gasto);
 
     useEffect(() => {
         load();
@@ -28,7 +38,7 @@ export function useGastoData() {
     const sharedRef = useRef(false);
 
     useEffect(() => {
-        sharedRef.current = Boolean(gasto?.shared_counterparty);
+        sharedRef.current = Boolean(gasto?.was_shared);
     }, [gasto]);
 
     const pusherEvents = useMemo(() => {
@@ -41,6 +51,11 @@ export function useGastoData() {
             }
         };
         return {
+            'compartido.nuevo': refreshIfShared,
+            'compartido.aprobado': refreshIfShared,
+            'compartido.rechazado': refreshIfShared,
+            'compartido.desvinculado': refreshIfShared,
+            'entidad.eliminada': refreshIfShared,
             'pago.pendiente': refreshIfShared,
             'pago.confirmado': refreshIfShared,
             'pago.rechazado': refreshIfShared,
@@ -49,10 +64,14 @@ export function useGastoData() {
             'pago.reversion_cancelada': refreshIfShared,
             'pago.reversion_aceptada': refreshIfShared,
             'pago.reversion_rechazada': refreshIfShared,
+            'edicion.solicitada': refreshIfShared,
+            'edicion.aprobada': refreshIfShared,
+            'edicion.rechazada': refreshIfShared,
+            'edicion.cancelada': refreshIfShared,
         };
     }, [id, token]);
 
-    usePusherChannel(user?.id ? `compartidos-${user.id}` : null, pusherEvents);
+    usePusherChannel(userRealtimeChannel(user?.id), pusherEvents);
 
     async function load(silent = false) {
         try {
@@ -69,8 +88,33 @@ export function useGastoData() {
 
     async function actualizar(payload) {
         if (!gasto) return;
-        const updated = await updateGasto(gasto.id, payload, token);
+        const vigente = await fetchGastoById(gasto.id, token);
+        const changes = vigente.shared_edit_locks ? sharedEditChanges(gasto, payload) : null;
+        if (!changes) {
+            const updated = await updateGasto(gasto.id, payload, token);
+            setGasto(updated);
+            return;
+        }
+        await solicitarEdicionCompartida(gasto.id, changes, token);
+        const { image_url, category_ids } = payload;
+        const updated = await updateGasto(gasto.id, { image_url, category_ids }, token);
         setGasto(updated);
+        const otra = gasto.shared_counterparty?.name ?? t('people.otherPerson');
+        useSnackbarStore
+            .getState()
+            .show(t('detail.editRequestSent', { name: otra }), 'success', 'pending_actions');
+    }
+
+    async function cancelarEdicion() {
+        const request = gasto?.pending_edit_request;
+        if (!request) return;
+        try {
+            await cancelarEdicionCompartida(request.id, token);
+            await load(true);
+            useSnackbarStore.getState().show(t('detalleGasto.editRequestCancelled'), 'success');
+        } catch (err) {
+            console.error('Error cancelando la edición', err);
+        }
     }
 
     async function transferir(entityId, entityName) {
@@ -79,22 +123,39 @@ export function useGastoData() {
         setGasto(updated);
         useSnackbarStore
             .getState()
-            .show(`Gasto transferido a "${entityName}".`, 'success', 'swap_horiz');
+            .show(t('detail.transferred', { name: entityName }), 'success', 'swap_horiz');
     }
 
-    async function settleQuota() {
+    async function compartir() {
+        if (!gasto) return;
+        try {
+            const updated = await compartirGasto(gasto.id, token);
+            setGasto(updated);
+            useSettlementStore.getState().applyUnmarked([gasto.id]);
+            const destinatario = gasto.share_target_name ?? t('people.otherPerson');
+            useSnackbarStore
+                .getState()
+                .show(t('detalleGasto.expenseShared', { name: destinatario }), 'success', 'group');
+        } catch (err) {
+            console.error('Error compartiendo gasto', err);
+        }
+    }
+
+    async function settleQuota({ comment = null } = {}) {
         if (!gasto) return;
         const deferred = isSettlementActive();
         try {
-            const updated = await settleQuotaApi(gasto.id, token);
+            const updated = await settleQuotaApi(gasto.id, token, {
+                comment: deferred ? null : comment,
+            });
             if (deferred) useSettlementStore.getState().applyMarked([gasto.id]);
             setGasto(updated);
             useSnackbarStore
                 .getState()
                 .show(
                     deferred
-                        ? 'Gasto marcado. Se registra al terminar las cuentas.'
-                        : 'Pago registrado en el historial del gasto.',
+                        ? t('common.expenseMarkedItSRecordedWhenYou')
+                        : t('common.paymentRecordedInTheExpenseHistory'),
                     'success',
                     deferred ? 'playlist_add_check' : 'check_circle',
                 );
@@ -106,9 +167,9 @@ export function useGastoData() {
     async function revertirPago(movement) {
         if (!gasto || !movement) return;
         const mensajes = {
-            revertido: 'Pago revertido en el historial del gasto.',
-            retirado: 'Pago retirado. La cuota vuelve a quedar sin pagar.',
-            solicitada: 'Le pedimos a la otra persona que confirme la reversión.',
+            revertido: t('detalleGasto.paymentRevertedInTheExpenseHistory'),
+            retirado: t('detalleGasto.paymentWithdrawnTheInstallmentIsUnpaidAgain'),
+            solicitada: t('detalleGasto.weAskedTheOtherPersonToConfirm'),
         };
         try {
             const { resultado, gasto: updated } = await revertirPagoApi(
@@ -128,22 +189,19 @@ export function useGastoData() {
         try {
             await cancelarReversionApi(movement.id, token);
             await load(true);
-            useSnackbarStore.getState().show('Pedido de reversión cancelado.', 'success');
+            useSnackbarStore.getState().show(t('detalleGasto.reversalRequestCancelled'), 'success');
         } catch (err) {
             console.error('Error cancelando la reversión', err);
         }
     }
 
-    async function eliminar(deleteLinked = false) {
+    async function eliminar() {
         if (!gasto) return false;
-        setLoading(true);
         try {
-            await deleteGasto(gasto.id, token, { deleteLinked });
+            await deleteGasto(gasto.id, token);
             return true;
         } catch {
             return false;
-        } finally {
-            setLoading(false);
         }
     }
 
@@ -151,11 +209,15 @@ export function useGastoData() {
         gasto,
         actualizar,
         transferir,
+        compartir,
         settleQuota,
         revertirPago,
         cancelarReversion,
+        cancelarEdicion,
         eliminar,
         load,
         loading,
+        shared,
+        pendingResponses,
     };
 }

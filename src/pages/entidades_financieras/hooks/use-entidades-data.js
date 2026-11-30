@@ -3,31 +3,39 @@ import {
     fetchFinancialEntities,
     createEntity,
     deleteFinancialEntity,
+    favoritoEntidad,
     restoreEntity,
     vincularUsuarioEntidad,
 } from '@/services/api';
 import useAuth from '@/store/use-auth-store';
 import { useEntitiesStore } from '@/store/use-entities-store';
 import { useSettlementStore } from '@/store/use-settlement-store';
+import { beginScreenRequest, hasScreenCache, useCachedState } from '@/store/use-screen-cache-store';
+import { Currency } from '@/utils/enums';
+
+const CACHE_KEY = 'entidades';
+const NO_ENTITIES = [];
 
 export function useEntidadesData() {
     const { token } = useAuth();
-    const [allEntities, setAllEntities] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [allEntities, setAllEntities, cached] = useCachedState(CACHE_KEY, NO_ENTITIES);
+    const [loading, setLoading] = useState(!cached);
     const { addEntity, removeEntity } = useEntitiesStore();
 
     const entities = useMemo(() => allEntities.filter((e) => !e.deleted), [allEntities]);
     const deletedEntities = useMemo(() => allEntities.filter((e) => e.deleted), [allEntities]);
 
     const loadEntities = useCallback(async () => {
+        const isLatest = beginScreenRequest(CACHE_KEY);
         try {
-            setLoading(true);
+            if (!hasScreenCache(CACHE_KEY)) setLoading(true);
 
             const data = await fetchFinancialEntities(token);
+            if (!isLatest()) return;
 
             const normalized = data.map((e) => ({
                 ...e,
-                balances: e.balances ?? [{ currency: 'ARS', amount: 0 }],
+                balances: e.balances ?? [{ currency: Currency.ARS, amount: 0 }],
                 activeExpenses: e.activeExpenses ?? 0,
                 type: e.type ?? 'bank',
             }));
@@ -36,9 +44,9 @@ export function useEntidadesData() {
         } catch (err) {
             console.error('Error fetching entities:', err);
         } finally {
-            setLoading(false);
+            if (isLatest()) setLoading(false);
         }
-    }, [token]);
+    }, [token, setAllEntities]);
 
     useEffect(() => {
         if (!token) return;
@@ -67,8 +75,29 @@ export function useEntidadesData() {
     async function eliminarEntidad(id) {
         const deleted = await deleteFinancialEntity(id, token);
         useSettlementStore.getState().applyUnmarked(deleted?.deleted_purchase_ids);
-        setAllEntities((prev) => prev.map((e) => (e.id === id ? { ...e, deleted: true } : e)));
+        setAllEntities((prev) =>
+            prev.map((e) =>
+                e.id === id
+                    ? {
+                          ...e,
+                          deleted: true,
+                          linked_user_id: null,
+                          linked_user_name: null,
+                          linked_user_email: null,
+                      }
+                    : e,
+            ),
+        );
         removeEntity(id);
+    }
+
+    async function toggleFavorito(entity) {
+        const favorite = !entity.is_favorite;
+        await favoritoEntidad(entity.id, favorite, token);
+        setAllEntities((prev) =>
+            prev.map((e) => (e.id === entity.id ? { ...e, is_favorite: favorite } : e)),
+        );
+        useEntitiesStore.getState().updateEntity(entity.id, { is_favorite: favorite });
     }
 
     async function restaurarEntidad(id) {
@@ -85,5 +114,6 @@ export function useEntidadesData() {
         crearEntidad,
         eliminarEntidad,
         restaurarEntidad,
+        toggleFavorito,
     };
 }

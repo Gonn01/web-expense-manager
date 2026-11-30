@@ -1,9 +1,11 @@
-import { useCompartidos } from './hooks/use-compartidos';
-import RecibidoCard from './components/RecibidoCard';
+import { useCompartidos } from '@/hooks/use-compartidos';
+import RecibidoCard from '@/components/compartidos/RecibidoCard';
 import EmitidoCard from './components/EmitidoCard';
-import PagoCompartidoCard from './components/PagoCompartidoCard';
-import ReversionCard from './components/ReversionCard';
-import AprobarModal from './components/AprobarModal';
+import PagoCompartidoCard from '@/components/compartidos/PagoCompartidoCard';
+import ReversionCard from '@/components/compartidos/ReversionCard';
+import EdicionCard from '@/components/compartidos/EdicionCard';
+import AprobarModal from '@/components/compartidos/AprobarModal';
+import DescartarModal from './components/DescartarModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
 import Loader from '@/components/Loader';
 import Icon from '@/components/Icon';
@@ -12,24 +14,33 @@ import InfoTooltip from '@/components/InfoTooltip';
 import { useState } from 'react';
 import useAuth from '@/store/use-auth-store';
 import { useEntitiesStore } from '@/store/use-entities-store';
+import { useDialogStore } from '@/store/use-dialog-store';
 import {
+    edicionGroup,
     emitidoGroup,
     groupByEntity,
     pagoGroup,
     recibidoGroup,
     reversionGroup,
 } from './utils/group-by-entity';
+import { countPagosByPurchase } from '@/utils/compartidos-pending';
+import { t } from '@/i18n';
 
 export default function Compartidos() {
     const {
         compartidos,
         pagos,
         reversiones,
+        ediciones,
+        aprobarEdicion,
+        rechazarEdicion,
+        cancelarEdicion,
         loading,
-        loadingAction,
+        loadingActions,
         aprobar,
         rechazar,
         reintentar,
+        descartar,
         confirmarPago,
         rechazarPago,
         retirarPago,
@@ -39,14 +50,33 @@ export default function Compartidos() {
         crearGasto,
     } = useCompartidos();
     const [aprobarTarget, setAprobarTarget] = useState(null);
+    const [descartarTarget, setDescartarTarget] = useState(null);
     const { user } = useAuth();
     const entities = useEntitiesStore((s) => s.entities);
     const [openNewExpense, setOpenNewExpense] = useState(false);
     const [savingExpense, setSavingExpense] = useState(false);
+    const actionFor = (key) => loadingActions.find((action) => action.id === key);
 
     const handleAprobar = async (entityId, newEntityName) => {
         await aprobar(aprobarTarget.id, entityId, newEntityName);
         setAprobarTarget(null);
+    };
+
+    const handleRechazar = (item) =>
+        useDialogStore.getState().confirm({
+            title: t('compartidos.rejectExpense'),
+            message: t('shared.rejectConfirm', {
+                name: item.name,
+                sender: item.sender_name ?? t('people.otherPerson'),
+            }),
+            tone: 'danger',
+            confirmLabel: t('compartidos.reject'),
+            onConfirm: () => rechazar(item.id),
+        });
+
+    const handleDescartar = async () => {
+        const done = await descartar(descartarTarget.id);
+        if (done) setDescartarTarget(null);
     };
 
     const handleCreateExpense = async (payload) => {
@@ -69,6 +99,8 @@ export default function Compartidos() {
         (e) => e.copy_status === 'PENDING_APPROVAL',
     );
     const emitidosRechazados = compartidos.emitidos.filter((e) => e.copy_status === 'REJECTED');
+    const porConfirmarByPurchase = countPagosByPurchase(pagos.porConfirmar);
+    const esperandoByPurchase = countPagosByPurchase(pagos.esperando);
 
     const needsAction = [
         ...pagos.porConfirmar.map((p) => ({
@@ -78,7 +110,8 @@ export default function Compartidos() {
                 <PagoCompartidoCard
                     pago={p}
                     variant="porConfirmar"
-                    loading={loadingAction}
+                    pendingCount={porConfirmarByPurchase.get(p.purchase_id)}
+                    loading={actionFor(`movement-${p.movement_id}`)}
                     onConfirmar={(id) => confirmarPago(id)}
                     onRechazar={(id) => rechazarPago(id)}
                 />
@@ -91,9 +124,22 @@ export default function Compartidos() {
                 <ReversionCard
                     reversion={r}
                     variant="porConfirmar"
-                    loading={loadingAction}
+                    loading={actionFor(`movement-${r.movement_id}`)}
                     onAceptar={(id) => aceptarReversion(id)}
                     onRechazar={(id) => rechazarReversion(id)}
+                />
+            ),
+        })),
+        ...ediciones.porConfirmar.map((e) => ({
+            key: `edicion-${e.id}`,
+            group: edicionGroup(e, entities, user?.id),
+            element: (
+                <EdicionCard
+                    edicion={e}
+                    variant="porConfirmar"
+                    loading={actionFor(`edicion-${e.id}`)}
+                    onAprobar={aprobarEdicion}
+                    onRechazar={rechazarEdicion}
                 />
             ),
         })),
@@ -103,9 +149,9 @@ export default function Compartidos() {
             element: (
                 <RecibidoCard
                     item={item}
-                    loading={loadingAction}
+                    loading={actionFor(`gasto-${item.id}`)}
                     onAprobar={(g) => setAprobarTarget(g)}
-                    onRechazar={(id) => rechazar(id)}
+                    onRechazar={() => handleRechazar(item)}
                 />
             ),
         })),
@@ -115,8 +161,9 @@ export default function Compartidos() {
             element: (
                 <EmitidoCard
                     item={item}
-                    loading={loadingAction}
+                    loading={actionFor(`gasto-${item.id}`)}
                     onReintentar={(id) => reintentar(id)}
+                    onDescartar={(g) => setDescartarTarget(g)}
                 />
             ),
         })),
@@ -129,8 +176,9 @@ export default function Compartidos() {
             element: (
                 <EmitidoCard
                     item={item}
-                    loading={loadingAction}
+                    loading={actionFor(`gasto-${item.id}`)}
                     onReintentar={(id) => reintentar(id)}
+                    onDescartar={(g) => setDescartarTarget(g)}
                 />
             ),
         })),
@@ -141,7 +189,8 @@ export default function Compartidos() {
                 <PagoCompartidoCard
                     pago={p}
                     variant="esperando"
-                    loading={loadingAction}
+                    pendingCount={esperandoByPurchase.get(p.purchase_id)}
+                    loading={actionFor(`movement-${p.movement_id}`)}
                     onRetirar={(id) => retirarPago(id)}
                 />
             ),
@@ -153,8 +202,20 @@ export default function Compartidos() {
                 <ReversionCard
                     reversion={r}
                     variant="esperando"
-                    loading={loadingAction}
+                    loading={actionFor(`movement-${r.movement_id}`)}
                     onCancelar={(id) => cancelarReversion(id)}
+                />
+            ),
+        })),
+        ...ediciones.esperando.map((e) => ({
+            key: `edicion-${e.id}`,
+            group: edicionGroup(e, entities, user?.id),
+            element: (
+                <EdicionCard
+                    edicion={e}
+                    variant="esperando"
+                    loading={actionFor(`edicion-${e.id}`)}
+                    onCancelar={cancelarEdicion}
                 />
             ),
         })),
@@ -166,9 +227,9 @@ export default function Compartidos() {
         element: (
             <RecibidoCard
                 item={item}
-                loading={loadingAction}
+                loading={actionFor(`gasto-${item.id}`)}
                 onAprobar={(g) => setAprobarTarget(g)}
-                onRechazar={(id) => rechazar(id)}
+                onRechazar={() => handleRechazar(item)}
             />
         ),
     }));
@@ -181,18 +242,11 @@ export default function Compartidos() {
         <>
             <div className="mb-6">
                 <h1 className="text-3xl sm:text-4xl font-black dark:text-white flex items-center gap-2">
-                    Compartidos
-                    <InfoTooltip
-                        align="start"
-                        text={
-                            'Esto aparece cuando vinculás una entidad a otra persona: los ' +
-                            'gastos y pagos que registra esa entidad le llegan acá para que ' +
-                            'los apruebe o confirme, y viceversa con los suyos.'
-                        }
-                    />
+                    {t('common.shared')}
+                    <InfoTooltip align="start" text={t('shared.info')} />
                 </h1>
                 <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-                    Gastos y pagos compartidos que todavía están pendientes
+                    {t('notifications.sharedSubtitle')}
                 </p>
             </div>
 
@@ -201,13 +255,13 @@ export default function Compartidos() {
             ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                     <SubSection
-                        title="Necesita tu acción"
+                        title={t('compartidos.needsYourAction')}
                         icon="priority_high"
                         items={needsAction}
                     />
 
                     <SubSection
-                        title="Esperando a la otra persona"
+                        title={t('compartidos.waitingOnTheOtherPerson')}
                         icon="hourglass_top"
                         items={waitingOther}
                     />
@@ -224,7 +278,11 @@ export default function Compartidos() {
 
             {rejected.length > 0 && (
                 <div className="mt-6">
-                    <SubSection title="Rechazados por vos" icon="block" items={rejected} />
+                    <SubSection
+                        title={t('compartidos.rejectedByYou')}
+                        icon="block"
+                        items={rejected}
+                    />
                 </div>
             )}
 
@@ -232,11 +290,19 @@ export default function Compartidos() {
                 <AprobarModal
                     open={true}
                     gasto={aprobarTarget}
-                    loading={
-                        loadingAction?.id === aprobarTarget.id && loadingAction?.kind === 'aprobar'
-                    }
+                    loading={actionFor(`gasto-${aprobarTarget.id}`)?.kind === 'aprobar'}
                     onClose={() => setAprobarTarget(null)}
                     onConfirm={handleAprobar}
+                />
+            )}
+
+            {descartarTarget && (
+                <DescartarModal
+                    key={descartarTarget.id}
+                    item={descartarTarget}
+                    loading={actionFor(`gasto-${descartarTarget.id}`)?.kind === 'descartar'}
+                    onClose={() => setDescartarTarget(null)}
+                    onConfirm={handleDescartar}
                 />
             )}
         </>
@@ -248,19 +314,17 @@ function EmptyState({ onNewExpense }) {
         <div className="flex flex-col items-center text-center gap-3 rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700 px-6 py-10">
             <Icon name="group" className="text-4xl text-zinc-400 dark:text-zinc-500" />
             <p className="text-lg font-bold text-zinc-800 dark:text-white">
-                No tenés gastos compartidos pendientes
+                {t('compartidos.youHaveNoPendingSharedExpenses')}
             </p>
             <p className="max-w-md text-sm text-zinc-500 dark:text-zinc-400">
-                Para compartir un gasto con alguien, podés vincular una entidad a su usuario usando
-                su email, desde el detalle de la entidad. El gasto le va a llegar para su
-                aprobación.
+                {t('compartidos.toShareAnExpenseWithSomeoneLink')}
             </p>
             <button
                 onClick={onNewExpense}
                 className="cursor-pointer mt-2 flex items-center h-11 px-5 rounded-lg bg-primary text-background-dark font-bold"
             >
                 <Icon name="add_circle" className="mr-2" />
-                Crear Gasto / Deuda
+                {t('common.createExpenseDebt')}
             </button>
         </div>
     );
@@ -280,7 +344,9 @@ function SubSection({ title, icon, items }) {
             </div>
 
             {items.length === 0 ? (
-                <p className="text-sm text-zinc-400 dark:text-zinc-600 pl-6">Nada por acá.</p>
+                <p className="text-sm text-zinc-400 dark:text-zinc-600 pl-6">
+                    {t('compartidos.nothingHere')}
+                </p>
             ) : (
                 <div className="flex flex-col gap-2">
                     {groups.map((group) => (
@@ -313,8 +379,9 @@ function EntityGroup({ group }) {
                 </span>
                 <Icon
                     name="expand_more"
-                    className={`text-xl text-zinc-500 dark:text-zinc-400 transition-transform duration-300 ease-snappy ${open ? 'rotate-180' : ''
-                        }`}
+                    className={`text-xl text-zinc-500 dark:text-zinc-400 transition-transform duration-300 ease-snappy ${
+                        open ? 'rotate-180' : ''
+                    }`}
                 />
             </button>
             <Collapse open={open}>

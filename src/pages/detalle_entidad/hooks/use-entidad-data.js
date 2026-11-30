@@ -3,6 +3,7 @@ import {
     fetchFinancialEntityById,
     createGasto,
     updateFinancialEntity,
+    updateEntityMercadoPagoAlias,
     deleteFinancialEntity,
     vincularUsuarioEntidad,
     desvincularUsuarioEntidad,
@@ -15,6 +16,10 @@ import { useEntitiesStore } from '@/store/use-entities-store';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { useParams } from 'react-router-dom';
 import { usePusherChannel } from '@/hooks/use-pusher-channel';
+import { userRealtimeChannel } from '@/utils/realtime-channel';
+import { useCompartidos } from '@/hooks/use-compartidos';
+import { pendingResponsesForEntity } from '@/utils/pending-responses';
+import { t } from '@/i18n';
 
 export function useEntidadData() {
     const { id } = useParams();
@@ -22,6 +27,8 @@ export function useEntidadData() {
 
     const [entity, setEntity] = useState(null);
     const [loading, setLoading] = useState(true);
+    const shared = useCompartidos();
+    const pendingResponses = pendingResponsesForEntity(shared, entity);
 
     const loadEntity = useCallback(
         async ({ silent = false } = {}) => {
@@ -49,6 +56,9 @@ export function useEntidadData() {
             'compartido.nuevo': reloadSilently,
             'compartido.aprobado': reloadSilently,
             'compartido.rechazado': reloadSilently,
+            'compartido.descartado': reloadSilently,
+            'compartido.desvinculado': reloadSilently,
+            'entidad.eliminada': reloadSilently,
             'pago.pendiente': reloadSilently,
             'pago.confirmado': reloadSilently,
             'pago.rechazado': reloadSilently,
@@ -57,10 +67,11 @@ export function useEntidadData() {
             'pago.reversion_cancelada': reloadSilently,
             'pago.reversion_aceptada': reloadSilently,
             'pago.reversion_rechazada': reloadSilently,
+            'edicion.aprobada': reloadSilently,
         };
     }, [loadEntity]);
 
-    usePusherChannel(user?.id ? `compartidos-${user.id}` : null, pusherEvents);
+    usePusherChannel(userRealtimeChannel(user?.id), pusherEvents);
 
     const stats = useMemo(() => {
         if (!entity) return { amount: 0, debts: 0, fixed: 0, finalized: 0, pending: 0 };
@@ -150,6 +161,22 @@ export function useEntidadData() {
         [id, token],
     );
 
+    const actualizarAliasMercadoPago = useCallback(
+        async (alias) => {
+            const data = await updateEntityMercadoPagoAlias(id, alias, token);
+            setEntity((prev) =>
+                prev
+                    ? {
+                          ...prev,
+                          mercado_pago_alias: data.mercado_pago_alias ?? null,
+                          movements: data.movements ?? prev.movements,
+                      }
+                    : prev,
+            );
+        },
+        [id, token],
+    );
+
     const eliminarEntidad = useCallback(async () => {
         const deleted = await deleteFinancialEntity(id, token);
         useSettlementStore.getState().applyUnmarked(deleted?.deleted_purchase_ids);
@@ -208,9 +235,9 @@ export function useEntidadData() {
     }, [id, token]);
 
     const settleQuota = useCallback(
-        async (gasto) => {
+        async (gasto, { comment = null } = {}) => {
             try {
-                const updated = await settleQuotaApi(gasto.id, token, { direct: true });
+                const updated = await settleQuotaApi(gasto.id, token, { direct: true, comment });
                 const isFinished =
                     !updated.fixed_expense &&
                     Number(updated.payed_quotas) >= Number(updated.number_of_quotas);
@@ -239,7 +266,11 @@ export function useEntidadData() {
 
                 useSnackbarStore
                     .getState()
-                    .show('Pago registrado en el historial del gasto.', 'success', 'check_circle');
+                    .show(
+                        t('common.paymentRecordedInTheExpenseHistory'),
+                        'success',
+                        'check_circle',
+                    );
             } catch (err) {
                 console.error('Error registrando pago', err);
             }
@@ -253,6 +284,7 @@ export function useEntidadData() {
         loading,
         crearGastoEntidad,
         actualizarEntidad,
+        actualizarAliasMercadoPago,
         eliminarEntidad,
         vincularUsuario,
         desvincularUsuario,
@@ -260,5 +292,8 @@ export function useEntidadData() {
         setEntity,
         gastosEliminados: entity?.gastos_eliminados ?? [],
         restaurarGasto,
+        shared,
+        pendingResponses,
+        reloadSilently: () => loadEntity({ silent: true }),
     };
 }

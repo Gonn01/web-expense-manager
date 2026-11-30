@@ -1,0 +1,1200 @@
+{
+    "errors": {
+        "codes": {
+            "GASTO_NOT_FOUND": {
+                "message": "We couldn't find that expense."
+            },
+            "GASTO_POSTERGADO": {
+                "message": "That expense is postponed to the next settlement session."
+            },
+            "GASTO_PAGADO_NO_POSTERGABLE": {
+                "message": "An expense with all its installments paid can't be postponed."
+            },
+            "GASTO_NO_PENDIENTE_APROBACION": {
+                "message": "The expense is no longer pending approval."
+            },
+            "GASTO_COMPARTIDO_NO_ASOCIADO": {
+                "message": "There is no associated shared expense."
+            },
+            "GASTO_COMPARTIDO_NO_RECHAZADO": {
+                "message": "That shared expense hasn't been rejected."
+            },
+            "GASTO_COMPARTIDO_DESVINCULADO": {
+                "message": "The entity is no longer linked to that person: you can only discard the expense."
+            },
+            "GASTO_COMPARTIDO_NO_RESTAURABLE": {
+                "message": "A deleted shared expense can't be restored."
+            },
+            "GASTO_NO_COMPARTIBLE": {
+                "message": "This expense can't be shared: it must be active, in a linked entity and never shared before."
+            },
+            "GASTO_NO_ACTIVO": {
+                "message": "This expense isn't active: the other person rejected it."
+            },
+            "GASTO_YA_SALDADO": {
+                "message": "That expense already has all its installments paid."
+            },
+            "SIN_CUOTAS_PARA_REVERTIR": {
+                "message": "There are no paid installments to revert."
+            },
+            "LISTA_IDS_INVALIDA": {
+                "message": "The expense selection is not valid."
+            },
+            "GASTO_ENTIDAD_NO_EDITABLE": {
+                "title": "The expense can't be moved"
+            },
+            "GASTO_CAMPO_NO_EDITABLE": {
+                "title": "That field can't be changed"
+            },
+            "ENTIDAD_NOT_FOUND": {
+                "message": "We couldn't find that entity."
+            },
+            "ENTIDAD_FINANCIERA_NOT_FOUND": {
+                "message": "The financial entity doesn't exist or was deleted."
+            },
+            "ENTIDAD_PAGO_NOT_FOUND": {
+                "message": "The payment entity doesn't exist or was deleted."
+            },
+            "ENTIDAD_NOT_FOUND_O_AJENA": {
+                "message": "That entity doesn't exist or doesn't belong to you."
+            },
+            "ENTIDAD_YA_EXISTE": {
+                "message": "You already have an entity with that name."
+            },
+            "ENTIDAD_O_NOMBRE_REQUERIDO": {
+                "message": "Choose an entity or enter a name to create a new one."
+            },
+            "VINCULAR_CUENTA_PROPIA": {
+                "message": "You can't link your own account."
+            },
+            "USUARIO_NOT_FOUND": {
+                "message": "We couldn't find your user."
+            },
+            "USUARIO_EMAIL_NOT_FOUND": {
+                "message": "There is no user registered with that email."
+            },
+            "CREDENCIALES_INVALIDAS": {
+                "message": "Incorrect email or password."
+            },
+            "EMAIL_YA_REGISTRADO": {
+                "message": "An account with that email already exists."
+            },
+            "EMAIL_REGISTRADO_CON_GOOGLE": {
+                "message": "This email already has a Google account. Sign in with Google and set your password in Settings."
+            },
+            "GOOGLE_TOKEN_INVALIDO": {
+                "message": "We couldn't validate your Google sign-in. Try again."
+            },
+            "GOOGLE_EMAIL_NO_VERIFICADO": {
+                "message": "Your Google account doesn't have a verified email."
+            },
+            "GOOGLE_NO_CONFIGURADO": {
+                "message": "Google sign-in isn't available right now."
+            },
+            "VINCULACION_REQUIERE_CONTRASENA": {
+                "message": "You already have an account with this email. Enter your password to link Google."
+            },
+            "CONTRASENA_INCORRECTA": {
+                "message": "The password is incorrect."
+            },
+            "REAUTENTICACION_REQUERIDA": {
+                "message": "Sign in with Google again to confirm it's you."
+            },
+            "DEMASIADOS_INTENTOS": {
+                "message": "Too many attempts. Wait a few minutes and try again."
+            },
+            "NO_AUTORIZADO": {
+                "message": "You don't have permission to do this.",
+                "title": "Action not allowed"
+            },
+            "PAGO_PENDIENTE_NOT_FOUND": {
+                "message": "That pending payment no longer exists."
+            },
+            "PAGO_NOT_FOUND": {
+                "message": "That payment no longer exists."
+            },
+            "PAGO_REGISTRADO_POR_OTRO": {
+                "message": "The other person recorded this payment: confirm or reject it from Shared."
+            },
+            "GASTO_CUOTAS_CUBIERTAS": {
+                "message": "The remaining installments already have payments awaiting confirmation."
+            },
+            "REVERSION_YA_SOLICITADA": {
+                "message": "You already asked to revert this payment: the other person still has to respond."
+            },
+            "REVERSION_NOT_FOUND": {
+                "message": "That reversal request is no longer pending."
+            },
+            "EDICION_NOT_FOUND": {
+                "message": "That edit request is no longer pending."
+            },
+            "EDICION_YA_SOLICITADA": {
+                "message": "This expense already has a pending edit request."
+            },
+            "EDICION_SIN_CAMBIOS": {
+                "message": "The request doesn't change any expense data."
+            },
+            "SETTLEMENT_REQUIRED": {
+                "message": "You need an open \"Settle\" session for this."
+            },
+            "NO_OPEN_SESSION": {
+                "message": "You don't have an open settlement session."
+            },
+            "SETTLEMENT_EMPTY": {
+                "message": "Mark at least one expense to finish the settlement, or discard the session."
+            },
+            "SNAPSHOT_NOT_FOUND": {
+                "message": "We couldn't find that settlement session."
+            },
+            "NOTIFICACION_NOT_FOUND": {
+                "message": "We couldn't find that notification."
+            },
+            "NOTIFICACION_SIN_ACCION": {
+                "message": "This notification has nothing to reply to."
+            },
+            "PUSH_NO_CONFIGURADO": {
+                "message": "Push notifications are not configured."
+            },
+            "EMAIL_NO_VERIFICADO": {
+                "message": "You haven't verified your email yet. Open the link we sent you or ask for a new one."
+            },
+            "AUTH_EMAIL_NO_CONFIGURADO": {
+                "message": "Email verification and password recovery aren't available right now."
+            }
+        },
+        "status": {
+            "0": {
+                "message": "We couldn't connect. Check your internet connection.",
+                "title": "No connection"
+            },
+            "400": {
+                "message": "Check the data and try again."
+            },
+            "401": {
+                "message": "Your session expired. Sign in again.",
+                "title": "Session expired"
+            },
+            "403": {
+                "message": "You don't have permission to do this.",
+                "title": "Action not allowed"
+            },
+            "404": {
+                "message": "We couldn't find what you were looking for."
+            },
+            "409": {
+                "message": "The operation couldn't be completed due to a conflict."
+            },
+            "422": {
+                "message": "Check the data and try again."
+            },
+            "429": {
+                "message": "You're going too fast. Wait a few seconds and try again."
+            },
+            "500": {
+                "message": "We had a problem processing your request. Try again in a moment.",
+                "title": "Server error"
+            },
+            "503": {
+                "message": "The service is unavailable right now. Try again later.",
+                "title": "Service unavailable"
+            }
+        },
+        "generic": {
+            "message": "Something went wrong. Please try again.",
+            "title": "Error"
+        }
+    },
+    "modals": {
+        "createNewCategory": "+ Create new category",
+        "createNewEntity": "+ Create new entity",
+        "attachImages": "Attach images",
+        "addANewBankPersonOrService": "Add a new bank, person or service.",
+        "numberOfInstallments": "Number of installments",
+        "categoriesOptional": "Categories (optional)",
+        "confirmPayment": "Confirm payment",
+        "creating": "Creating...",
+        "create": "Create",
+        "createNewEntity2": "Create new entity",
+        "paidInstallments": "Paid installments",
+        "expense": "EXPENSE",
+        "editExpenseDebt": "Edit expense/debt",
+        "eG150000": "e.g. 150.000",
+        "eGGaliciaBank": "e.g. Galicia Bank",
+        "eGGaliciaBankJohnSmithEtc": "e.g. Galicia Bank, John Smith, etc.",
+        "eGPersonalLoan": "e.g. Personal loan",
+        "eGGroceries": "e.g. Groceries",
+        "eGJohnEmailComOptional": "e.g. john@email.com (optional)",
+        "theAmountMustBeGreaterThan0": "The amount must be greater than 0 (negative numbers aren't allowed).",
+        "theAmountMustBeGreaterThan02": "The amount must be greater than 0.",
+        "theAmountIsRequired": "The amount is required.",
+        "theNameIsRequired": "The name is required.",
+        "chooseTheEntityUsedToPay": "Choose the entity used to pay.",
+        "chooseTheFinancialEntity": "Choose the financial entity.",
+        "chooseAnEntity": "Choose an entity",
+        "currentEntity": "Current entity",
+        "destinationEntity": "Destination entity",
+        "paymentEntity": "Payment entity",
+        "financialEntity": "Financial entity",
+        "thisExpenseIsPostponedPayingItRemoves": "This expense is postponed. Paying it removes the postponement.",
+        "expensesAffected": "Expenses affected:",
+        "charts": "Charts",
+        "saveEntity": "Save entity",
+        "saveExpense": "Save expense",
+        "clickOrDrag": "Click or drag",
+        "income": "INCOME",
+        "theNumberOfInstallmentsMustBeA": "The number of installments must be a whole number greater than 0.",
+        "theNumberOfInstallmentsIsRequired": "The number of installments is required.",
+        "thePaymentEntityMustBeDifferentFrom": "The payment entity must be different from the expense's entity.",
+        "paymentsAreRecordedWithPayAndUndone": "Payments are recorded with Pay and undone with Revert.",
+        "paymentsAlreadyRecordedKeepTheirAmountThe": "Payments already recorded keep their amount: the change only affects the remaining installments.",
+        "markInstallmentPayment": "Mark installment payment",
+        "markInstallmentPayments": "Mark installment payments",
+        "amount": "Amount",
+        "totalAmount": "Total amount",
+        "totalAmountToPayCollect": "Total amount to pay/collect:",
+        "notAvailableAPaidExpenseHasNothing": "Not available: a paid expense has nothing to postpone.",
+        "noExpenseIsSelectedRestoreAtLeast": "No expense is selected. Restore at least one to continue.",
+        "youDonTHaveAnyCategoriesYet": "You don't have any categories yet",
+        "youDonTHaveAnyEntitiesYet": "You don't have any entities yet",
+        "youHaveNoOtherEntityThisExpense": "You have no other entity this expense can be transferred to.",
+        "entityName": "Entity name",
+        "expenseName": "Expense name",
+        "newExpenseDebt": "New expense/debt",
+        "pngJpgOrPdfMax5mb": "PNG, JPG or PDF (MAX 5MB)",
+        "paid": "Paid",
+        "payWithAnotherEntity": "Pay with another entity",
+        "installments": "Installments",
+        "itStaysOutOfTheCurrentSettlement": "It stays out of the current settlement session (or the next one you open). It's available again once you close it.",
+        "removedFromThisPayment": "Removed from this payment:",
+        "removeFromThisPayment": "Remove from this payment",
+        "recordInstallmentPayment": "Record installment payment",
+        "recordInstallmentPayments": "Record installment payments",
+        "check": "Check:",
+        "itSRecordedNowInThisExpense": "It's recorded now in this expense's history.",
+        "itSRecordedWhenYouFinishThe": "It's recorded when you finish the settlement.",
+        "selectCategories": "Select categories...",
+        "selectPaymentEntity": "Select payment entity...",
+        "select": "Select...",
+        "noInstallments": "No installments",
+        "transfer": "Transfer",
+        "transferTo": "Transfer to",
+        "transferExpense": "Transfer expense",
+        "linkToAUserOptional": "Link to a user (optional)",
+        "installmentsPaid": "installments paid",
+        "delete": "Delete?"
+    },
+    "common": {
+        "installment": "/ installment",
+        "arsArgentinePesos": "ARS (Argentine pesos)",
+        "openMenu": "Open menu",
+        "accept": "Accept",
+        "turnOnSettleModeToMarkPayments": "Turn on \"Settle\" mode to mark payments from here.",
+        "turnOnSettleModeToRecordPayments": "Turn on \"Settle\" mode to record payments",
+        "approved": "Approved",
+        "avatar": "Avatar",
+        "brlBrazilianReais": "BRL (Brazilian reais)",
+        "searchOption": "Search option",
+        "search": "Search...",
+        "clpChileanPesos": "CLP (Chilean pesos)",
+        "currencyLabel": "{{code}} ({{name}})",
+        "cancel": "Cancel",
+        "cancelRequest": "Cancel request",
+        "close": "Close",
+        "closeMenu": "Close menu",
+        "signOut": "Sign out",
+        "light": "Light",
+        "collection": "Collection",
+        "collapseMenu": "Collapse menu",
+        "shared": "Shared",
+        "share": "Share",
+        "shareWithAnotherApp": "Share with another app",
+        "settings": "Settings",
+        "confirm": "Confirm",
+        "copy": "Copy",
+        "copyToClipboard": "Copy to clipboard",
+        "created": "Created:",
+        "createExpenseDebt": "Create expense / debt",
+        "discard": "Discard",
+        "from": "From",
+        "eurEuros": "EUR (Euros)",
+        "edit": "Edit",
+        "editApproved": "Edit approved",
+        "editRejected": "Edit rejected",
+        "expense": "Expense",
+        "expenses": "Expenses",
+        "eGJohnEmailCom": "e.g. john@email.com",
+        "delete": "Delete",
+        "deleteEntity": "Delete entity",
+        "entity": "Entity",
+        "entityCreated": "Entity created",
+        "financialEntities": "Financial entities",
+        "thisActionCannotBeUndone": "This action cannot be undone.",
+        "expandMenu": "Expand menu",
+        "fixed": "Fixed",
+        "profilePicture": "Profile picture",
+        "expenseCreated": "Expense created",
+        "expenseDeleted": "Expense deleted",
+        "fixedExpense": "Fixed expense",
+        "expenseMarkedItSRecordedWhenYou": "Expense marked. It's recorded when you finish the settlement.",
+        "expenseRestored": "Expense restored",
+        "saving": "Saving...",
+        "saveChanges": "Save changes",
+        "settle": "Settle",
+        "to": "To",
+        "history": "History",
+        "settlementHistory": "Settlement history",
+        "income": "Income",
+        "fixedIncome": "Fixed income",
+        "income2": "Income",
+        "thisEntityIsLinkedToAnotherUser": "This entity is linked to another user: its expenses can't be transferred.",
+        "theOtherPerson": "The other person",
+        "clear": "Clear",
+        "theDataYouEnteredWillBeLost": "The data you entered will be lost.",
+        "markCollection": "Mark collection",
+        "markAsFavorite": "Mark as favorite",
+        "markAsFavorite2": "Mark as favorite",
+        "markEntityAsFavorite": "Mark entity as favorite",
+        "markExpenseAsFavorite": "Mark expense as favorite",
+        "markPayment": "Mark payment",
+        "settleModeOn": "Settle mode on.",
+        "currency": "Currency",
+        "moreInformation": "More information",
+        "nothingToRecord": "Nothing to record",
+        "theSummaryCouldnTBeSharedOr": "The summary couldn't be shared or copied.",
+        "couldnTCopyToClipboard": "Couldn't copy to clipboard.",
+        "name": "Name",
+        "options": "Options",
+        "dark": "Dark",
+        "payInstallment": "Pay installment",
+        "payment": "Payment",
+        "paymentRejected": "Payment rejected",
+        "paymentRecordedInTheExpenseHistory": "Payment recorded in the expense history.",
+        "paymentWithdrawn": "Payment withdrawn",
+        "paymentReverted": "Payment reverted",
+        "pending": "Pending",
+        "postponementRemoved": "Postponement removed",
+        "postponed": "Postponed",
+        "postponedItSNotPartOfThe": "Postponed: it's not part of the current settlement session",
+        "postpone": "Postpone",
+        "postponeToTheNextSettlementSession": "Postpone to the next settlement session",
+        "preparingInformation": "Preparing information...",
+        "progress": "Progress",
+        "removeFromFavorites": "Remove from favorites",
+        "removeEntityFromFavorites": "Remove entity from favorites",
+        "removeExpenseFromFavorites": "Remove expense from favorites",
+        "reactivate": "Reactivate",
+        "rejected": "Rejected",
+        "youReceivedANewSharedExpense": "You received a new shared expense",
+        "recordCollection": "Record collection",
+        "restore": "Restore",
+        "withdrawn": "Withdrawn",
+        "withdraw": "Withdraw",
+        "reversal": "Reversal",
+        "reversalPending": "Reversal pending",
+        "reversalRejected": "Reversal rejected",
+        "revert": "Revert",
+        "keepEditing": "Keep editing",
+        "noEntity": "No entity",
+        "noResults": "No results",
+        "system": "System",
+        "youHaveAPaymentToConfirmIn": "You have a payment to confirm in Shared",
+        "finish": "Finish",
+        "usdUsDollars": "USD (US dollars)",
+        "uyuUruguayanPesos": "UYU (Uruguayan pesos)",
+        "aUser": "A user",
+        "youLlNeedToSignInAgain": "You'll need to sign in again to access your account.",
+        "viewCharts": "View charts",
+        "includeInTheSettlementSessionAgain": "Include in the settlement session again",
+        "checkTheEmail": "check the email.",
+        "copied": "Copied!",
+        "fromIsAfterToShowingTheRange": "\"From\" is after \"To\": showing the range between both dates.",
+        "signOut2": "Sign out?",
+        "discardChanges": "Discard changes?",
+        "withdrawThePayment": "Withdraw the payment?",
+        "lastPayment": "Last payment:"
+    },
+    "onboarding": {
+        "logWhatYouBoughtInInstallmentsYour": "Log what you bought in installments, your fixed expenses and one-off ones. We keep track for you.",
+        "back": "Back",
+        "addYourExpenses": "Add your expenses",
+        "seeWhatYouOweTodayTheTotal": "See what you owe today, the total, how much of your salary it is and when you finish paying.",
+        "peopleAndSharedExpenses": "People and shared expenses",
+        "postponeWithoutLosingTrack": "Postpone without losing track",
+        "knowWhatYouOwe": "Know what you owe",
+        "skip": "Skip",
+        "next": "Next",
+        "addARelativeOrAFriendAnd": "Add a relative or a friend and know who you owe or who owes you.",
+        "yourInstallmentsClearAndInOnePlace": "Your installments, clear and in one place.",
+        "finish": "Finish",
+        "hiWelcomeToExpenseManager": "Hi! Welcome to Expense Manager",
+        "canTMakeItThisMonthPostpone": "Can't make it this month? Postpone a payment and pay it in the next settlement period.",
+        "stepOf": "Step {{step}} of {{total}}",
+        "goToStep": "Go to step {{step}} of {{total}}"
+    },
+    "configuracion": {
+        "revokeSessionsTitle": "Sessions",
+        "revokeSessionsHint": "Sign out on all your devices, including this one.",
+        "revokeSessionsAction": "Sign out everywhere",
+        "revokeSessionsConfirmTitle": "Sign out everywhere?",
+        "revokeSessionsConfirmMessage": "You will need to sign in again on all your devices.",
+        "deleteAccountTitle": "Delete account",
+        "deleteAccountHint": "Deletes your account and all your data. This cannot be undone.",
+        "deleteAccountAction": "Delete my account",
+        "deleteAccountLearnMore": "What is deleted and what is kept",
+        "deleteAccountDialogTitle": "Delete your account?",
+        "deleteAccountDialogMessage": "Your entities, expenses, payments, categories, settlement sessions and notifications are deleted forever. People you shared expenses with keep their copy, no longer linked to you.",
+        "deleteAccountPasswordHint": "To confirm, enter your password.",
+        "deleteAccountGoogleHint": "To confirm, sign in with your Google account again.",
+        "deleteAccountGoogleUnavailable": "Google sign-in is not available on this site. Delete the account from the app.",
+        "deleteAccountConfirm": "Delete permanently",
+        "deleteAccountGoogleConfirm": "Confirm with Google and delete",
+        "deleteAccountDone": "Your account and your data were deleted.",
+        "passwordTitle": "Password",
+        "passwordDefineHint": "Your account signs in with Google. Set a password to also sign in with your email.",
+        "passwordChangeHint": "You can sign in with your email and password, and also with Google.",
+        "passwordCurrent": "Current password",
+        "passwordNew": "New password",
+        "passwordConfirm": "Repeat new password",
+        "passwordDefineAction": "Set password",
+        "passwordChangeAction": "Change password",
+        "passwordUpdated": "Password updated.",
+        "passwordTooShort": "The password must be at least 6 characters.",
+        "passwordMismatch": "The passwords don't match.",
+        "passwordCurrentRequired": "Enter your current password.",
+        "appearance": "Appearance",
+        "apply": "Apply",
+        "applyRaise": "Apply raise (%)",
+        "accountSettings": "Account settings",
+        "userDetails": "User details",
+        "eG10": "e.g. 10",
+        "eG850000": "e.g. 850.000",
+        "chooseTheAppThemeItIsSaved": "Choose the app theme. It is saved in this browser.",
+        "email": "Email:",
+        "saveSalary": "Save salary",
+        "enterAValidSalaryANumberGreater": "Enter a valid salary (a number greater than or equal to 0).",
+        "salaryCurrency": "Salary currency",
+        "preferredCurrencyUpdated": "Preferred currency updated.",
+        "mainCurrency": "Main currency",
+        "userIdNotFound": "User ID not found.",
+        "name": "Name:",
+        "customizeYourDetailsAndBasicPreferences": "Customize your details and basic preferences.",
+        "preferences": "Preferences",
+        "recalculatesTheMonthlySalaryPressSaveSalary": "Recalculates the monthly salary; press \"Save salary\" to confirm the change.",
+        "goOverHowToUseTheApp": "Go over how to use the app in a few steps.",
+        "salary": "Salary",
+        "salaryUpdated": "Salary updated.",
+        "monthlySalary": "Monthly salary",
+        "theme": "Theme",
+        "tutorial": "Tutorial",
+        "user": "User",
+        "seeTheTutorialAgain": "See the tutorial again"
+    },
+    "compartidos": {
+        "approve": "Approve",
+        "approveSharedExpense": "Approve shared expense",
+        "assignedTo": "Assigned to:",
+        "createNew": "Create new",
+        "discardExpense": "Discard expense",
+        "existingEntity": "Existing entity",
+        "waitingOnTheOtherPerson": "Waiting on the other person",
+        "expense": "Expense",
+        "expenseDiscarded": "Expense discarded",
+        "sharedExpensesAndPaymentsThatAreStill": "Shared expenses and payments that are still pending",
+        "theEntityIsNoLongerLinkedTo": "The entity is no longer linked to this person: you can only discard it.",
+        "markedInYourSettlementSession": "Marked in your settlement session.",
+        "nothingHere": "Nothing here.",
+        "needsYourAction": "Needs your action",
+        "youHaveNoPendingSharedExpenses": "You have no pending shared expenses",
+        "entityName": "Entity name",
+        "paymentConfirmed": "Payment confirmed",
+        "toShareAnExpenseWithSomeoneLink": "To share an expense with someone, link an entity to their user with their email, from the entity's detail. The expense will be sent to them for approval.",
+        "reversalRequestCancelled": "Reversal request cancelled",
+        "youAskedToEditThisExpense": "You asked to edit this expense",
+        "rejectedByYou": "Rejected by you",
+        "reject": "Reject",
+        "rejectExpense": "Reject expense",
+        "retry": "Retry",
+        "withdrawPayment": "Withdraw payment",
+        "itSConfirmedWhenYouFinishThe": "It's confirmed when you finish the settlement.",
+        "selectAnEntity": "Select an entity",
+        "editRequestCancelled": "Edit request cancelled",
+        "rejectedThisExpense": "rejected this expense.",
+        "approveTheEdit": "Approve the edit?",
+        "revertThePayment": "Revert the payment?"
+    },
+    "detalleGasto": {
+        "attachments": "Attachments",
+        "addMore": "Add more",
+        "collectionReverted": "Collection reverted",
+        "created": "Created",
+        "installmentCollected": "Installment collected",
+        "installmentPaid": "Installment paid",
+        "editCancelled": "Edit cancelled",
+        "editRequested": "Edit requested",
+        "editExpense": "Edit expense",
+        "deleted": "Deleted",
+        "deleteExpense": "Delete expense",
+        "deleteRestorableHint": "You can restore it from Deleted, in the entity detail.",
+        "deleteSharedWarning": "This expense is shared with {{name}}. If you delete it, it can't be restored. {{name}} keeps their expense, which is no longer shared, their unconfirmed payments become confirmed and they get a notice asking whether they want to delete theirs too.",
+        "deleteUnacceptedWarning": "{{name}} hasn't accepted this expense yet. If you delete it, the request is withdrawn, they get a notice and it can't be restored.",
+        "deleteFormerlySharedWarning": "This expense was shared, so it can't be restored if you delete it.",
+        "syncExpense": "Sync",
+        "syncExpenseWith": "Sync with {{name}}",
+        "shareExpenseMessage": "{{name}} will receive a copy of \"{{expense}}\" with the same paid installments. Until they accept it, the expense stays pending and does not count in your balances.",
+        "expenseShared": "Expense sent to {{name}}",
+        "sent": "Sent",
+        "received": "Received",
+        "sharedEvent": "Shared",
+        "finishedTheExpense": "Finished the expense",
+        "expenseEdited": "Expense edited",
+        "expensePostponed": "Expense postponed",
+        "weAskedTheOtherPersonToConfirm": "We asked the other person to confirm the reversal.",
+        "markInstallmentAsCollected": "Mark installment as collected",
+        "markInstallmentAsPaid": "Mark installment as paid",
+        "totalAmount": "Total amount",
+        "noActivityInThatRange": "No activity in that range.",
+        "expenseOptions": "Expense options",
+        "paymentVoided": "Payment voided",
+        "paymentRecordedLaterReverted": "Payment recorded, later reverted",
+        "paymentWithdrawnBeforeItWasConfirmed": "Payment withdrawn before it was confirmed",
+        "paymentWithdrawnTheInstallmentIsUnpaidAgain": "Payment withdrawn. The installment is unpaid again.",
+        "paymentRevertedInTheExpenseHistory": "Payment reverted in the expense history.",
+        "reversalRequestCancelled": "Reversal request cancelled.",
+        "requestReversal": "Request reversal",
+        "requestReversalOfTheLastPayment": "Request reversal of the last payment",
+        "postponed": "Postponed",
+        "paymentProgress": "Payment progress",
+        "reactivated": "Reactivated",
+        "resent": "Resent",
+        "respondInShared2": "Respond in Shared.",
+        "restored": "Restored",
+        "unshared": "Individual",
+        "noLongerShared": "No longer shared",
+        "reversalCancelled": "Reversal cancelled",
+        "reversalRequested": "Reversal requested",
+        "revertLastPayment": "Revert last payment",
+        "noActivityRecorded": "No activity recorded.",
+        "noAttachments": "No attachments.",
+        "editRequestCancelled": "Edit request cancelled.",
+        "uploadFile": "Upload file",
+        "transferToAnotherEntity": "Transfer to another entity",
+        "viewEntity": "View entity",
+        "requestTheReversal": "Request the reversal?",
+        "revertPayment": "Revert payment?"
+    },
+    "entidadesFinancieras": {
+        "youDonTHaveAnyEntitiesYet": "You don't have any entities yet",
+        "searchEntityEGGaliciaBank": "Search entity... (e.g. Galicia Bank)",
+        "createFirstEntity": "Create first entity",
+        "createYourFirstEntityToStartRecording": "Create your first entity to start recording your expenses and payments there.",
+        "deletedEntities": "Deleted entities",
+        "myEntities": "My entities",
+        "youHaveNoDeletedEntities": "You have no deleted entities.",
+        "newEntity": "New entity",
+        "restoreEntity": "Restore entity",
+        "restoreAnEntityToBringItBack": "Restore an entity to bring it back to your list.",
+        "viewDeleted": "View deleted",
+        "linkedTo": "Linked to:",
+        "gridView": "Grid view",
+        "listView": "List view"
+    },
+    "dashboard": {
+        "balancePerInstallment": "Balance per installment ({{currency}})",
+        "balances": "Balances",
+        "searchExpenseEGPersonalLoan": "Search expense... (e.g. Personal loan)",
+        "collect": "Collect",
+        "collapseEntity": "Collapse entity",
+        "copiedWithActiveFilters1ExpenseWas": "Copied with active filters: 1 expense was left out.",
+        "settlementClosedWeSavedThisMonthS": "Settlement closed. We saved this month's summary.",
+        "discardSession": "Discard session",
+        "entities": "Entities",
+        "expandEntity": "Expand entity",
+        "fixed": "Fixed",
+        "frequency": "Frequency",
+        "theOtherPersonHasnTAcceptedIt": "The other person hasn't accepted it yet. In this entity, it counts toward balances once accepted.",
+        "theOtherPersonHasnTAcceptedThem": "The other person hasn't accepted them yet. In this entity, they count toward balances once accepted.",
+        "markCollections": "Mark collections",
+        "markPayments": "Mark payments",
+        "markPaymentsCollections": "Mark payments / collections",
+        "markAtLeastOneExpenseToFinish": "Mark at least one expense to finish the settlement, or discard the session.",
+        "settleMode": "Settle mode",
+        "showBalances": "Show balances",
+        "thereAreNoEntitiesWithActiveExpenses": "There are no entities with active expenses for this filter.",
+        "hideBalances": "Hide balances",
+        "paidInThisSession": "Paid in this session",
+        "pay": "Pay",
+        "payCollect": "Pay / Collect",
+        "noExpensesMatchTheFilter": "No expenses match the filter.",
+        "finishSettlement": "Finish settlement",
+        "type": "Type",
+        "all": "All",
+        "aSummaryOfYourPersonalFinances": "A summary of your personal finances.",
+        "variable": "Variable",
+        "marked": "marked",
+        "started": "· started",
+        "discardThisSessionTheMarksAreLost": "Discard this session? The marks are lost and no summary is saved.",
+        "postponeExpense": "Postpone expense?",
+        "reactivateExpense": "Reactivate expense?",
+        "finishThisMonthSSettlementPaymentsFor": "Finish this month's settlement? Payments for the marked expenses will be recorded and a summary will be saved.",
+        "expenseInstallment": "EXPENSE installment ({{currency}})",
+        "incomeInstallment": "INCOME installment ({{currency}})",
+        "balancePerInstallmentShort": "Balance per installment",
+        "expenseInstallmentShort": "EXPENSE installment",
+        "incomeInstallmentShort": "INCOME installment",
+        "totalIn": "Total in {{currency}}",
+        "allCount": "All ({{count}})",
+        "theExpense": "The expense",
+        "postponeMessage": "{{name}} stays out of the current settlement session (or the next one you open) until you close it.",
+        "postponeMarkedNote": " Since it's marked in the session, the mark will be removed.",
+        "reactivateMessage": "{{name}} can be marked in the settlement session again.",
+        "copyEntity": "Copy summary of {{name}}",
+        "copiedFilteredMany": "Copied with active filters: {{count}} expenses were left out.",
+        "pendingApproval_one": "{{count}} expense awaiting response",
+        "pendingApproval_other": "{{count}} expenses awaiting response",
+        "filters": "Filters",
+        "applyFilters": "Filter",
+        "filtersActive_one": "Filters: {{count}} active",
+        "filtersActive_other": "Filters: {{count}} active"
+    },
+    "cuentas": {
+        "eachTimeYouFinishASettlementWe": "Each time you finish a settlement we save a summary so you can compare months.",
+        "shareMonthSSummary": "Share month's summary",
+        "copyMonthSSummary": "Copy month's summary",
+        "thePaymentWasRevertedAfterTheSettlement": "The payment was reverted after the settlement was closed",
+        "thisSummaryHasNoMarkedExpenses": "This summary has no marked expenses.",
+        "export": "Export",
+        "theOtherPersonStillHasToConfirm": "The other person still has to confirm the payment",
+        "aReversalRequestForThisPaymentIs": "A reversal request for this payment is awaiting a response",
+        "theOtherPersonConfirmedThePayment": "The other person confirmed the payment",
+        "theOtherPersonRejectedThePaymentThe": "The other person rejected the payment: the installment is still unpaid",
+        "movements": "Movements",
+        "net": "Net",
+        "confirmedNet": "Confirmed net",
+        "noClosedSettlementsInThatDateRange": "No closed settlements in that date range.",
+        "summaryNotFound": "Summary not found.",
+        "youWithdrewThePaymentBeforeItWas": "You withdrew the payment before it was confirmed",
+        "reverted": "Reverted",
+        "noMovements": "No movements",
+        "youHavenTClosedAnySettlementSession": "You haven't closed any settlement session yet.",
+        "backToHistory": "Back to history",
+        "fixed": "· Fixed"
+    },
+    "auth": {
+        "linkGoogleTitle": "Link Google",
+        "linkGoogleMessage": "You already have an account with this email. Enter your password to link Google. We only ask this once.",
+        "linkGoogleAction": "Link",
+        "linkGoogleForgot": "I don't remember it",
+        "linkGoogleForgotTitle": "Link without the password?",
+        "linkGoogleForgotMessage": "You'll sign in with Google and your current password will stop working. You can create a new one in Settings.",
+        "linkGoogleForgotConfirm": "Link and remove it",
+        "continueWithGoogle": "Continue with Google",
+        "googleSignInUnavailable": "Google sign-in isn't available. You can use your email and password.",
+        "takeControlOfYourPersonalFinances": "Take control of your personal finances",
+        "createYourNewAccount": "Create your new account.",
+        "eGJohnSmith": "e.g. John Smith",
+        "eGMypassword123": "e.g. MyPassword123",
+        "theNameMustBeAtLeast2": "The name must be at least 2 characters long",
+        "invalidEmail": "Invalid email",
+        "authenticationError": "Authentication error",
+        "errorRegisteringUser": "Error registering user",
+        "signIn": "Sign in",
+        "signIn2": "Sign in",
+        "thePasswordMustBeAtLeast6": "The password must be at least 6 characters long",
+        "showPassword": "Show password",
+        "orContinueWith": "Or continue with",
+        "orSignUpWith": "Or sign up with",
+        "hidePassword": "Hide password",
+        "signUp": "Sign up",
+        "signUp2": "Sign up",
+        "yourSessionExpired": "Your session expired",
+        "signInAgainToContinue": "Sign in again to continue.",
+        "donTHaveAnAccount": "Don't have an account?",
+        "alreadyHaveAnAccount": "Already have an account?",
+        "forgotPasswordLink": "Forgot your password?",
+        "forgotPasswordTitle": "Reset password",
+        "forgotPasswordSubtitle": "Enter your email and we'll send you a link to create a new password.",
+        "forgotPasswordSubmit": "Send link",
+        "forgotPasswordSent": "If there is an account for {{email}}, you'll get an email to create a new password. Check your spam folder too.",
+        "backToSignIn": "Back to sign in",
+        "verifyEmailTitle": "Verify your email",
+        "verifyEmailMessage": "To sign in, open the link we sent to {{email}}.",
+        "resendVerification": "Resend email",
+        "verificationResent": "We sent another email to {{email}}.",
+        "alreadyVerified": "Your email is already verified. Sign in again.",
+        "accountCreatedCheckEmail": "Account created. We sent an email to {{email}}: open the link to verify it, then sign in.",
+        "accountCreated": "Account created. You can sign in now."
+    },
+    "detalleEntidad": {
+        "copySummary": "Copy summary",
+        "mercadoPagoAlias": "Mercado Pago alias",
+        "mercadoPagoNoAlias": "No alias added",
+        "mercadoPagoAddAlias": "Add alias",
+        "mercadoPagoEditAlias": "Edit",
+        "mercadoPagoTransfer": "Transfer",
+        "mercadoPagoAliasCopied": "Alias copied. Paste it in Mercado Pago to transfer.",
+        "mercadoPagoAliasHint": "6 to 20 letters, numbers, dots or hyphens. Leave it empty to remove it.",
+        "mercadoPagoInvalidAlias": "The alias must have 6 to 20 letters, numbers, dots or hyphens.",
+        "createExpense": "Create expense",
+        "unlink": "Unlink",
+        "unlinkUser": "Unlink user",
+        "edited": "Edited",
+        "editEntity": "Edit entity",
+        "editEntity2": "Edit entity",
+        "deleted": "Deleted",
+        "entityNotFound": "Entity not found",
+        "errorUnlinkingUser": "Error unlinking user",
+        "errorLinkingUser": "Error linking user",
+        "finished": "Finished",
+        "activeExpenses": "Active expenses",
+        "fixedExpenses": "Fixed expenses",
+        "finishedExpenses": "Finished expenses",
+        "activeExpenses2": "Active expenses",
+        "finishedExpenses2": "Finished expenses",
+        "savingChanges": "Saving changes…",
+        "save": "Save",
+        "enterTheUserSEmailThisEntity": "Enter the user's email. This entity's expenses will be shared with them automatically.",
+        "thereAreNoDeletedExpensesInThis": "There are no deleted expenses in this entity.",
+        "youCanTLinkYourOwnAccount": "You can't link your own account.",
+        "couldnTUpdateTheEntity": "Couldn't update the entity.",
+        "entityOptions": "Entity options",
+        "pendingPayment": "Pending payment",
+        "pending": "Pending",
+        "postponementAdded": "Postponement added",
+        "refund": "Refund",
+        "summaryCopiedToClipboard": "Summary copied to clipboard.",
+        "noActiveExpenses": "No active expenses.",
+        "noFinishedExpenses": "No finished expenses.",
+        "noPendingExpenses": "No pending expenses.",
+        "noRecordsInThatDateRange": "No records in that date range.",
+        "noRecords": "No records.",
+        "userUnlinked": "User unlinked",
+        "userLinked": "User linked",
+        "entityDeleted": "Entity deleted",
+        "entityRestored": "Entity restored",
+        "link": "Link",
+        "linkUser": "Link user",
+        "restoreExpense": "Restore expense?"
+    },
+    "people": {
+        "otherPerson": "the other person",
+        "thisUser": "this user"
+    },
+    "history": {
+        "paymentComment": "Payment comment",
+        "editRequestedBy": "Edit requested by {{actor}}",
+        "editApprovedBy": "Edit approved by {{actor}}",
+        "editRejectedBy": "Edit rejected by {{actor}}",
+        "editCancelledBy": "Edit cancelled by {{actor}}",
+        "paymentNumber": "Payment #{{number}}",
+        "installmentOf": "Installment {{number}} of {{total}}",
+        "actorYou": "you",
+        "thisPayment": "this payment",
+        "waitingConfirm": "{{payment}} · waiting for {{name}} to confirm",
+        "sentBy": "{{payment}} · sent by {{actor}}",
+        "receivedFrom": "{{payment}} · received from {{name}}",
+        "paymentReceivedFrom": "Payment received from {{name}}",
+        "reversalRequestedBy": "{{payment}} · reversal requested by {{actor}}",
+        "reversalCancelledBy": "{{payment}} · reversal cancelled by {{actor}}",
+        "reversalRejectedBy": "{{payment}} · reversal rejected by {{actor}}",
+        "sharedSentTo": "Expense shared with {{name}}",
+        "sharedReceivedFrom": "{{name}} shared this expense with you",
+        "sharedApprovedBy": "Shared expense approved by {{actor}}",
+        "sharedRejectedBy": "Shared expense rejected by {{actor}}",
+        "sharedResentBy": "Shared expense resent by {{actor}}",
+        "paymentRejectedBy": "Payment rejected by {{name}}",
+        "withdrawMessage": "The payment for {{which}} you sent to {{name}} is withdrawn. The installment goes back to unpaid.",
+        "requestReversalMessage": "{{name}} will be asked to confirm reverting the payment for {{which}}. Once accepted, the payment is reverted in both expenses.",
+        "revertMessage": "The payment for {{which}} will be reverted in the history and a refund will be recorded. This action cannot be undone.",
+        "noSessionRefund": " There's no open settlement session: the refund stays in the expense history, but not in the settlement history."
+    },
+    "realtime": {
+        "expenseAccepted": "{{who}} accepted your expense{{expense}}",
+        "expenseRejected": "{{who}} rejected your expense{{expense}}",
+        "expenseDiscarded": "{{who}} discarded an expense you had rejected",
+        "expenseUnshared": "{{who}} deleted {{expense}}: it is no longer a shared expense.",
+        "expenseUnsharedConfirmed": " Your pending payments were confirmed.",
+        "expenseDeletedOffer": "{{who}} deleted the shared expense {{expense}}. Do you want to delete it too?",
+        "paymentPending": "{{who}} recorded a payment. Confirm it in Shared",
+        "paymentConfirmed": "{{who}} confirmed your payment",
+        "paymentRejected": "{{who}} rejected your payment",
+        "paymentWithdrawn": "{{who}} withdrew a payment you had to confirm",
+        "reversalRequested": "{{who}} asked to revert a payment. Reply in Shared",
+        "reversalCancelled": "{{who}} cancelled a payment reversal request",
+        "reversalAccepted": "{{who}} agreed to revert the payment",
+        "reversalRejected": "{{who}} refused to revert the payment",
+        "anExpense": "an expense",
+        "editRequested": "{{who}} asked to edit{{expense}}. Reply in Shared",
+        "editCancelled": "{{who}} cancelled an edit request",
+        "ofExpense": " of \"{{expense}}\"",
+        "editApproved": "{{who}} approved the edit{{expense}}",
+        "editRejected": "{{who}} rejected the edit{{expense}}",
+        "newSharedFrom": "{{who}} shared {{expense}} with you",
+        "entityLinked": "{{who}} linked you to one of their entities",
+        "entityUnlinked": "{{who}} no longer has their entity linked to you",
+        "entityDeleted": "{{who}} deleted an entity that was linked to you.",
+        "entityDeletedOffer": "{{who}} deleted an entity shared with you. Do you want to delete your entity \"{{entity}}\" and its expenses too?",
+        "expensePostponed": "{{who}} postponed {{expense}}",
+        "expenseUnpostponed": "{{who}} removed the postponement of {{expense}}"
+    },
+    "notifications": {
+        "title": "Notifications",
+        "open": "Open notifications",
+        "sharedSubtitle": "What you need to resolve and what is waiting on the other person",
+        "emptyTitle": "You have no notifications",
+        "emptyHint": "You'll see here what the people you share expenses with do.",
+        "markAllRead": "Mark all as read",
+        "markRead": "Mark as read",
+        "loadMore": "Load more",
+        "unlinkToo": "Unlink too",
+        "unlinkTooTitle": "Unlink entity",
+        "unlinkTooMessage": "Your entity \"{{entity}}\" will no longer be linked to {{name}}. New expenses you add there will stop being shared.",
+        "unlinked": "Entity unlinked",
+        "deleteTooYes": "Yes, delete it",
+        "deleteTooNo": "No, keep it",
+        "deleteTooAnsweredDeleted": "You deleted it.",
+        "deleteTooAnsweredKept": "You kept it as an individual expense.",
+        "deleteEntityAnsweredDeleted": "You deleted them.",
+        "deleteEntityAnsweredKept": "You kept them; the expenses are now individual.",
+        "deleteEntityDone": "Deleted",
+        "deleteTooDone": "Expense deleted"
+    },
+    "share": {
+        "rateUsd": "USD",
+        "rateEur": "EUR",
+        "rateBrl": "BRL",
+        "rateClp": "CLP",
+        "rateUyu": "UYU",
+        "rateUsed": "{{name}} rate used: 1 {{code}} = {{rate}} ARS",
+        "rateUsedGeneric": "Rate used: 1 {{code}} = {{rate}} ARS",
+        "installmentProgress": "Installment {{number}}/{{total}}",
+        "installmentNumber": "Installment {{number}}",
+        "iOweYou": "*I owe you ({{currency}}):*",
+        "youOweMe": "*You owe me ({{currency}}):*",
+        "totalIOweYou": "*Total I owe you:*",
+        "totalYouOweMe": "*Total you owe me:*",
+        "summaryYouOweMe": "*Summary*: you owe me in total:",
+        "summaryIOweYou": "I owe you in total:",
+        "paid": "*Paid ({{currency}}):*",
+        "totalPaid": "*Total paid:*",
+        "collected": "*Collected ({{currency}}):*",
+        "totalCollected": "*Total collected:*",
+        "settlementOf": "*Settlement for {{month}}*",
+        "monthTotals": "*MONTH TOTALS*",
+        "currencyLine": "{{currency}}: paid {{paid}} · collected {{collected}} · net {{net}}",
+        "itemsEntities": "{{items}} expenses · {{entities}} entities",
+        "paidInSession": "*Already paid in this session:*"
+    },
+    "expense": {
+        "awaitingApprovalHint": "You created this expense in a linked entity: {{name}} has to approve it before it becomes active",
+        "awaitingApproval": "Waiting for {{name}} to approve it",
+        "pendingHint_one": "You recorded the payment: {{name}} has to confirm it for it to count",
+        "pendingHint_other": "You recorded the payments: {{name}} has to confirm them for them to count",
+        "pendingBadge_one": "Waiting for {{name}} to confirm the payment",
+        "pendingBadge_other": "Waiting for {{name}} to confirm {{count}} payments",
+        "counterpartyHint_one": "{{name}} already recorded a payment for this expense. If you mark it in your session, it's confirmed when you finish the settlement; you can also confirm it from Shared.",
+        "counterpartyHint_other": "{{name}} already recorded {{count}} payments for this expense. If you mark it in your session, it's confirmed when you finish the settlement; you can also confirm it from Shared.",
+        "counterpartyPaidMark": "{{name}} already paid it: mark it to confirm",
+        "counterpartyPaid": "{{name}} already recorded the payment",
+        "exhausted": "There are no installments left to record: {{paid}} paid + {{pending}} pending the other person's confirmation already cover all {{total}} installments.",
+        "timesPaid_one": "Paid {{count}} time",
+        "timesPaid_other": "Paid {{count}} times",
+        "installmentsProgress": "{{paid}}/{{total}} installments"
+    },
+    "entity": {
+        "deleteBase": "All its expenses are deleted too and removed from the settlement session.",
+        "deleteLinked": " The entity is unlinked from {{name}} and, if you restore it, comes back unlinked. Shared expenses are no longer linked to theirs and the payments they recorded without confirmation become confirmed. If you restore the entity, those expenses come back as individual expenses.",
+        "notRestorable": "Shared: can't be restored",
+        "deleteRestore": " You can restore it later from 'View deleted', in Financial entities: it comes back with the expenses deleted along with it.",
+        "unlinkName": "Unlink {{name}}",
+        "awaitingApprovalBy": "Waiting for {{name}} to approve them",
+        "receivedPendingBanner_one": "{{name}} sent you 1 expense to approve",
+        "receivedPendingBanner_other": "{{name}} sent you {{count}} expenses to approve",
+        "pendingExplain": "You created these expenses in a linked entity: they're waiting for {{name}} to approve them. They become active once approved.",
+        "restoreExpenseMessage": "\"{{name}}\" returns to the entity and appears again in active / finished / pending.",
+        "unlinkConfirm": "Are you sure you want to unlink <name>{{name}}</name>? New expenses will no longer be shared automatically.",
+        "emptyExplain": "An <strong>entity</strong> is any card, bank account, digital wallet or person you share expenses with — for example <em>“Visa card”</em>, <em>“Cash”</em> or <em>“Mom”</em>.",
+        "headingInfo": "An entity is any card, bank account, digital wallet or person you share expenses with. Create one for each place where you want to record your expenses and payments.",
+        "notFoundQuery": "No entities found for “{{query}}”.",
+        "confirmDelete": "Are you sure you want to delete \"{{name}}\"? All its expenses are deleted too; any shared one is no longer linked to the other person's. If the entity is linked, it gets unlinked. You can restore it later from \"View deleted\" and it comes back with those expenses, unlinked.",
+        "confirmRestore": "Are you sure you want to restore \"{{name}}\"?",
+        "activeExpenses_one": "{{count}} active expense",
+        "activeExpenses_other": "{{count}} active expenses",
+        "createdLinkFailed": "The entity was created, but the user couldn't be linked: {{reason}}",
+        "pendingBanner_one": "{{count}} expense you created is waiting for {{name}} to approve it",
+        "pendingBanner_other": "{{count}} expenses you created are waiting for {{name}} to approve them"
+    },
+    "charts": {
+        "noData": "There are no active expenses to chart.",
+        "percentOfTotal": "{{percent}} of total",
+        "percentOfSalary": "{{percent}} of salary",
+        "categoriesTitle": "Expenses by category for the session",
+        "loadSalary": "<salaryLink>Add your salary</salaryLink> to see how much of your income each category takes.",
+        "last": "LAST",
+        "installments_one": "{{count}} installment",
+        "installments_other": "{{count}} installments",
+        "installmentsPerSession": "Installments per payment session",
+        "amountPerSession": "Amount per payment session",
+        "sessionTotal": "Session total:",
+        "nextSession": "Next payment session",
+        "nextSessionShort": "Next",
+        "sessionAhead": "Payment session +{{count}}",
+        "sessionAheadShort": "+{{count}}",
+        "pastSession": "Session on {{date}}",
+        "previousSession": "Previous session",
+        "followingSession": "Following session",
+        "noExpensesInSession": "There are no expenses to pay in this session.",
+        "loadingSessions": "Loading sessions…",
+        "pastSessionsNote": "Each upcoming session adds one installment of every active expense. Past sessions come from your settlement history and only show confirmed payments and collections: reverted, rejected and pending ones are left out.",
+        "postponedNote_one": "There is 1 postponed expense: it is left out of the next session and counted from the one after.",
+        "postponedNote_other": "There are {{count}} postponed expenses: they are left out of the next session and counted from the one after.",
+        "incomeCategoriesTitle": "Income by category for the session",
+        "noIncomeInSession": "There is no income to collect in this session.",
+        "categoryType": "Movement type"
+    },
+    "settlement": {
+        "dateRange": "From {{from}} to {{to}}",
+        "viewEntity": "View {{name}}",
+        "copyEntity": "Copy summary of {{name}}",
+        "shareEntity": "Share summary of {{name}}",
+        "confirmedPaymentOf": "You confirmed {{name}}'s payment",
+        "sharedWith": "Shared with {{name}}",
+        "paymentNumber": "payment #{{number}}",
+        "installmentProgress": "installment {{number}}/{{total}}",
+        "installmentNumber": "installment {{number}}",
+        "emptyHint": "Turn on <strong>Settle</strong> on the dashboard and tap <strong>Finish</strong> when you're done.",
+        "expenses_one": "{{count}} expense",
+        "expenses_other": "{{count}} expenses",
+        "entities_one": "{{count}} entity",
+        "entities_other": "{{count}} entities",
+        "modeInfo": "With this mode on, paying or collecting an expense only marks it — the payment isn't recorded yet. When you tap \"Finish\", all marked payments are recorded at once and a monthly summary is saved. You can leave and come back anytime: the session stays saved until you finish it.",
+        "activeInfo": "\"Finish\" records all marked payments and saves a monthly summary. \"Discard\" closes the session without recording anything: the marks are lost and no summary is kept.",
+        "markedMany": "{{count}} expenses marked. They're recorded when you finish the settlement.",
+        "since": {
+            "now": "just now",
+            "minutes": "{{count}} min ago",
+            "hours": "{{count}} h ago",
+            "days_one": "{{count}} day ago",
+            "days_other": "{{count}} days ago"
+        },
+        "unconfirmed_one": "{{count}} unconfirmed payment",
+        "unconfirmed_other": "{{count}} unconfirmed payments"
+    },
+    "detail": {
+        "editRequestSent": "We asked {{name}} to approve the changes.",
+        "transferred": "Expense transferred to \"{{name}}\".",
+        "waitingEditApproval": "Waiting for {{name}} to approve the edit",
+        "editRequestedByName": "{{name}} asked to edit this expense",
+        "timesPaid": "Times paid: {{count}}",
+        "installmentsPaidAmount": "{{paid}} of {{total}} installments paid ({{paidAmount}} / {{totalAmount}})",
+        "installmentsShort": "Installments: {{paid}}/{{total}}",
+        "paidOf": "{{paid}} paid of {{total}}",
+        "perInstallment": "{{amount}} each"
+    },
+    "payment": {
+        "singleDescription": "You're going to {{verb}} the payment of {{name}} in {{entity}}. {{detail}}",
+        "multiDescription_one": "You're going to {{verb}} the payment of {{count}} active expense in {{entity}}. {{detail}}",
+        "multiDescription_other": "You're going to {{verb}} the payment of {{count}} active expenses in {{entity}}. {{detail}}",
+        "verbMark": "mark",
+        "verbRecord": "record",
+        "noSessionWarning": "There's no open settlement session. This payment will appear in the <strong>expense history</strong>, but <strong>not in the settlement history</strong>.",
+        "awaitingApprovalWarning": "The other person hasn't accepted this expense yet. The payment will stay <strong>pending</strong> until they accept and confirm it.",
+        "sharedPaidQuotasStayPending": "This entity is linked to another person: the installments you mark as paid will stay pending until they accept the expense and confirm each payment.",
+        "ofAmount": "of {{amount}}",
+        "amountToPay": "Amount to pay ({{currency}})",
+        "inCurrency": "In {{currency}}",
+        "commentLabel": "Comment (optional)",
+        "commentPlaceholder": "For example: bank transfer on 12/5 or paid in cash"
+    },
+    "shared": {
+        "rejectConfirm": "Reject \"{{name}}\"? This cannot be undone: only {{sender}} can send it to you again.",
+        "info": "This appears when you link an entity to another person: the expenses and payments recorded in that entity reach them here to approve or confirm, and vice versa with theirs.",
+        "withdrawMessage": "The payment of \"{{expense}}\" you sent to {{name}} is withdrawn. The installment goes back to unpaid.",
+        "paymentOf": "Payment of <amount>{{amount}}</amount>",
+        "quotaSuffix": " · installment {{number}}/{{total}}",
+        "oneOfPendingQuotas": " · one of {{total}} pending installments",
+        "revertMessage": "The payment of \"{{expense}}\" is reverted in both expenses, with a refund in each history.",
+        "reversalRequestedBy": "{{name}} asked to revert the payment of <amount>{{amount}}</amount>",
+        "reversalRequestedByYou": "You asked to revert the payment of <amount>{{amount}}</amount>",
+        "discardMessage": "\"{{name}}\" will no longer appear for you or for {{receiver}}.",
+        "approveEditMessage": "The changes to \"{{name}}\" apply to both expenses.\n{{changes}}",
+        "quotasSuffix_one": " · {{count}} installment",
+        "quotasSuffix_other": " · {{count}} installments"
+    },
+    "form": {
+        "paymentEntityIncome": "income",
+        "paymentEntityExpense": "expense",
+        "quotasBelowCommitted": "It can't be lower than the installments already paid or pending ({{count}}).",
+        "sharedEditNotice": "Changes to name, amount, currency, type, frequency or installments apply once {{name}} approves them.",
+        "selectedCount_one": "{{count}} selected",
+        "selectedCount_other": "{{count}} selected",
+        "paidProgress": "{{paid}} of {{total}} installments paid",
+        "paymentEntityInfo": "An {{type}} will be created in that entity, with the same amount, installments and payment status. After that they are separate expenses: editing or deleting one does not change the other.",
+        "createBelow": "{{error}} Create a new one below.",
+        "maxInstallments": "The maximum is {{max}} installments.",
+        "name": "Name"
+    },
+    "sharedEdit": {
+        "name": "Name",
+        "frequency": "Frequency",
+        "installments": "In installments ({{count}})",
+        "singlePayment": "Single payment",
+        "amount": "Amount",
+        "currency": "Currency",
+        "type": "Type"
+    },
+    "settings": {
+        "salaryInfo": "Used in \"View charts\" (dashboard and each entity's detail) to show what percentage of your salary goes to what you pay each month, in total and by category. It doesn't affect any payment or balance calculation."
+    },
+    "transfer": {
+        "description": "Move “{{name}}” to another entity. Its payments and history are kept."
+    },
+    "profile": {
+        "pictureOf": "Profile picture of {{name}}",
+        "avatarOf": "Avatar of {{name}}"
+    },
+    "dialog": {
+        "areYouSure": "Are you sure?",
+        "understood": "Got it",
+        "error": "Error"
+    },
+    "app": {
+        "documentTitle": "Expense Manager"
+    },
+    "language": {
+        "title": "Language",
+        "subtitle": "Choose the app language. It is saved in this browser.",
+        "system": "System",
+        "spanish": "Español",
+        "english": "English"
+    },
+    "privacy": {
+        "title": "Privacy policy",
+        "link": "Privacy policy",
+        "settingsSubtitle": "What data we keep, what for and who it is shared with.",
+        "open": "View privacy policy",
+        "back": "Back",
+        "updatedAt": "Last updated: {{date}}",
+        "intro": "This policy explains what data Expense Manager keeps, on the web and in the mobile app, what it uses it for and who it shares it with. By creating an account or using the app you accept what is described here.",
+        "sections": {
+            "data": {
+                "title": "What data we keep",
+                "items": {
+                    "account": "Your account details: name, email and, if you sign in with Google, your profile picture.",
+                    "finances": "What you enter: entities, expenses, installments, categories, payments (with any comment you add to them), settlement sessions with their summaries, and the history of each entity and expense.",
+                    "preferences": "Your preferred currency and, if you enter it, your salary and the currency you are paid in.",
+                    "notifications": "The activity notifications you receive and how you answered them.",
+                    "password": "Your password is kept by Firebase Authentication (Google), not by our database. If an older account still has it in our database, it is only stored as a hash, never readable."
+                }
+            },
+            "use": {
+                "title": "What we use it for",
+                "items": {
+                    "service": "To show you your expenses, balances, currency equivalents and charts.",
+                    "shared": "To share expenses and payments with the people you linked an entity with, and to notify you of their activity.",
+                    "account": "To verify your email, recover your password and protect your account.",
+                    "noAds": "We do not sell your data or use it for advertising."
+                }
+            },
+            "sharing": {
+                "title": "Who it is shared with",
+                "items": {
+                    "people": "The people you link an entity with or share an expense with: they see your name, your email and the expenses and payments you share with them. Nothing else from your account.",
+                    "firebase": "Firebase Authentication (Google), for sign-up, sign-in, email verification and password recovery.",
+                    "pusher": "Pusher, for real-time notices. Events only carry identifiers, never amounts or names.",
+                    "push": "Pusher Beams and Firebase Cloud Messaging, for push notifications on Android, without amounts or expense names.",
+                    "analytics": "Firebase Analytics, only in the mobile app: it records the errors that happen (code, operation and message) along with your user identifier, so we can fix them, plus usage data Firebase collects on its own, such as the device model and the system version.",
+                    "hosting": "Vercel, where the web and the server run, and Supabase, where the database lives.",
+                    "rates": "Exchange rates are fetched from the public API of the Central Bank of Argentina, without sending it any of your data."
+                }
+            },
+            "device": {
+                "title": "What is stored on your device",
+                "items": {
+                    "web": "On the web, the browser keeps your session (a token and your account details) and your interface preferences: theme, language, sidebar, hidden balances, list or grid view and whether you already saw the tutorial.",
+                    "app": "In the mobile app, the session is kept in the secure storage of the device, and the theme, language and tutorial in its preferences.",
+                    "logout": "Signing out deletes the session stored on that device.",
+                    "noTracking": "We do not use advertising or tracking cookies."
+                }
+            },
+            "security": {
+                "title": "How we protect your data",
+                "items": {
+                    "https": "Communication with the server is encrypted (HTTPS and TLS).",
+                    "isolation": "Each user can only see and change their own data.",
+                    "session": "Your session expires after 7 days, and from Settings you can end it on all your devices.",
+                    "attempts": "Sign-in, sign-up and password recovery attempts are limited to stop attacks."
+                }
+            },
+            "retention": {
+                "title": "How long we keep it",
+                "items": {
+                    "logical": "When you delete an entity or an expense it is not erased: it is kept so you can restore it. Payment history and settlement session summaries are not erased either.",
+                    "shared": "What you shared with another person stays in their copy even if you delete it from yours.",
+                    "account": "You can delete your account from Settings: your account and all your data are deleted right away, except what is kept in other people's accounts. The details are on the \"Delete your account\" page."
+                }
+            },
+            "rights": {
+                "title": "Your rights",
+                "items": {
+                    "access": "You can see your data in the app and change your preferred currency, your salary and your password from Settings.",
+                    "request": "You can delete your account and your data from Settings, and ask the Expense Manager team for access to or correction of your personal data."
+                }
+            },
+            "changes": {
+                "title": "Changes to this policy",
+                "items": {
+                    "update": "If what we do with your data changes, we update this page and its date."
+                }
+            }
+        }
+    },
+    "accountDeletion": {
+        "title": "Delete your Expense Manager account",
+        "link": "Delete your account",
+        "intro": "Expense Manager, on the web and in the Android app, lets you delete your account and your data at any time from the app itself. Deletion is immediate and cannot be undone.",
+        "sections": {
+            "steps": {
+                "title": "How to delete your account",
+                "items": {
+                    "signIn": "Sign in to Expense Manager, in the app or on the web.",
+                    "settings": "Go to Settings and, in the \"Delete account\" card, choose \"Delete my account\".",
+                    "confirm": "Confirm it's you: with your password or, if you only sign in with Google, by signing in with Google again.",
+                    "done": "The account is deleted right away and you are signed out on all your devices."
+                }
+            },
+            "noAccess": {
+                "title": "If you can't access your account",
+                "items": {
+                    "forgot": "If you forgot your password, request a new one with \"Forgot your password?\" on the sign-in screen and then follow the steps above.",
+                    "google": "If you sign in with Google, sign in with that same Google account."
+                }
+            },
+            "deleted": {
+                "title": "What is deleted",
+                "items": {
+                    "account": "Your account: name, email, profile picture, preferred currency, salary and notification language.",
+                    "login": "Your access in Firebase Authentication: your password and Google sign-in.",
+                    "finances": "All your entities, expenses, installments, payments, categories and settlement sessions with their summaries, with their history, including the ones you had deleted and could still restore.",
+                    "notifications": "Your notifications and the registration of your devices for push notifications.",
+                    "links": "Your links with other people: their entities are no longer linked to you."
+                }
+            },
+            "retained": {
+                "title": "What is kept",
+                "items": {
+                    "shared": "People you shared an expense with keep their own copy, with its payments, because it is part of their accounts. It is no longer linked to you and its owner decides whether to delete it.",
+                    "history": "The history of those copies and of their entities records that the expense stopped being shared and that the entity was unlinked from you, with your name and email.",
+                    "notices": "The notices those people already received about your activity, with your name and the shared expense name, stay in their account.",
+                    "analytics": "Mobile app error logs that Firebase Analytics stored with your user ID are deleted automatically when the Firebase Analytics retention period ends.",
+                    "backups": "If a database backup from before the deletion exists, your data stays in it until that backup expires. It is only used to restore the service after a failure."
+                }
+            },
+            "partial": {
+                "title": "Deleting only some data",
+                "items": {
+                    "logical": "Deleting an entity or an expense in the app does not erase it: it is kept so you can restore it. To erase your data permanently you have to delete the account."
+                }
+            }
+        }
+    }
+}

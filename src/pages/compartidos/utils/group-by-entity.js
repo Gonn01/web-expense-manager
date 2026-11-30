@@ -1,3 +1,6 @@
+import { getIntlLocale } from '@/i18n';
+import { t } from '@/i18n';
+
 function entityLinkedTo(entities, userId) {
     if (userId == null) return null;
     return entities.find((e) => String(e.linked_user_id) === String(userId)) ?? null;
@@ -13,7 +16,7 @@ function groupFor(entity, personName, fallbackEntity) {
     if (named) return { key: `entity-${named.id}`, name: named.name, isPerson: false };
     return {
         key: `person-${personName ?? '-'}`,
-        name: personName ?? 'Sin entidad',
+        name: personName ?? t('common.noEntity'),
         isPerson: true,
     };
 }
@@ -47,6 +50,13 @@ export function reversionGroup(reversion, entities, userId) {
     return groupFor(entityLinkedTo(entities, otherUserId), otherName);
 }
 
+export function edicionGroup(edicion, entities, userId) {
+    const iRequested = String(edicion.requested_by_user_id) === String(userId);
+    const otherUserId = iRequested ? edicion.counterparty_user_id : edicion.requested_by_user_id;
+    const otherName = iRequested ? edicion.counterparty_name : edicion.requester_name;
+    return groupFor(entityLinkedTo(entities, otherUserId), otherName);
+}
+
 export function groupByEntity(items) {
     const groups = new Map();
     for (const item of items) {
@@ -54,5 +64,5 @@ export function groupByEntity(items) {
         group.items.push(item);
         groups.set(item.group.key, group);
     }
-    return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, getIntlLocale()));
 }

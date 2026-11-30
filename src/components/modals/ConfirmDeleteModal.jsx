@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { t as translate } from '@/i18n';
 
 const TONE = {
     danger: 'bg-red-600 hover:bg-red-700',
@@ -8,13 +9,13 @@ const TONE = {
 
 export default function ConfirmDeleteModal({
     open,
-    title = '¿Eliminar?',
-    message = 'Esta acción no se puede deshacer.',
-    confirmLabel = 'Eliminar',
-    cancelLabel = 'Cancelar',
+    title = translate('modals.delete'),
+    message = translate('common.thisActionCannotBeUndone'),
+    confirmLabel = translate('common.delete'),
+    cancelLabel = translate('common.cancel'),
     tone = 'danger',
     loading = false,
-    loadingLabel = 'Procesando...',
+    confirmDisabled = false,
     onConfirm,
     onCancel,
 }) {
@@ -63,12 +64,18 @@ export default function ConfirmDeleteModal({
 
                     <button
                         onClick={onConfirm}
-                        disabled={loading}
-                        className={`cursor-pointer h-10 px-4 rounded-lg text-white text-sm font-bold transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${
+                        disabled={loading || confirmDisabled}
+                        aria-busy={loading}
+                        className={`relative cursor-pointer h-10 px-4 rounded-lg text-white text-sm font-bold transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${
                             TONE[tone] ?? TONE.danger
                         }`}
                     >
-                        {loading ? loadingLabel : confirmLabel}
+                        <span className={loading ? 'invisible' : ''}>{confirmLabel}</span>
+                        {loading && (
+                            <span className="absolute inset-0 flex items-center justify-center">
+                                <span className="w-4 h-4 border-2 border-current/40 border-t-current rounded-full animate-spin" />
+                            </span>
+                        )}
                     </button>
                 </div>
             </div>

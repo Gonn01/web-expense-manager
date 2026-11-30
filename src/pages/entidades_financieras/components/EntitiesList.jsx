@@ -1,20 +1,37 @@
 import { useState } from 'react';
 import EntityCard from '@/pages/entidades_financieras/components/EntityCard';
 import ConfirmDeleteModal from '@/components/modals/ConfirmDeleteModal';
+import { t } from '@/i18n';
 
-export default function EntitiesList({ filtered, query, navigate, onDelete, showEmpty, viewMode }) {
+export default function EntitiesList({
+    filtered,
+    query,
+    navigate,
+    onDelete,
+    onToggleFavorite,
+    favoriteBusyIds,
+    showEmpty,
+    viewMode,
+}) {
     const [modalOpen, setModalOpen] = useState(false);
     const [selected, setSelected] = useState(null);
+    const [deleting, setDeleting] = useState(false);
 
     const openDelete = (entity) => {
         setSelected(entity);
         setModalOpen(true);
     };
 
-    const confirmDelete = () => {
-        if (selected) onDelete(selected);
-        setModalOpen(false);
-        setSelected(null);
+    const confirmDelete = async () => {
+        if (!selected) return;
+        setDeleting(true);
+        try {
+            await onDelete(selected);
+        } finally {
+            setDeleting(false);
+            setModalOpen(false);
+            setSelected(null);
+        }
     };
 
     const containerClass =
@@ -31,21 +48,24 @@ export default function EntitiesList({ filtered, query, navigate, onDelete, show
                         entity={e}
                         onClick={() => navigate(`/app/entidades/${e.id}`)}
                         onDelete={openDelete}
+                        onToggleFavorite={onToggleFavorite}
+                        favoriteBusy={Boolean(favoriteBusyIds?.has(e.id))}
                     />
                 ))}
 
                 {filtered.length === 0 && !showEmpty && (
                     <div className="text-center text-sm text-slate-500 dark:text-slate-400 py-8">
-                        No se encontraron entidades para “{query}”.
+                        {t('entity.notFoundQuery', { query })}
                     </div>
                 )}
             </div>
 
             <ConfirmDeleteModal
                 open={modalOpen}
-                title="Eliminar entidad"
-                message={`¿Seguro que querés eliminar "${selected?.name}"? También se eliminan todos sus gastos; si alguno es compartido, deja de estar vinculado con el de la otra persona. Podés restaurarla más tarde desde "Ver eliminadas" y vuelve con esos gastos.`}
-                confirmLabel="Eliminar entidad"
+                title={t('common.deleteEntity')}
+                message={t('entity.confirmDelete', { name: selected?.name })}
+                confirmLabel={t('common.deleteEntity')}
+                loading={deleting}
                 onCancel={() => setModalOpen(false)}
                 onConfirm={confirmDelete}
             />

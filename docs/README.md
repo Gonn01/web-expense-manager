@@ -1,12 +1,12 @@
-# Documentación — Plataforma de Gestión de Deudas
+# Documentación — Expense Manager
 
 Documentación funcional del sistema completo. Aunque vive en el repo de la web, describe **los tres proyectos**, porque comparten un mismo comportamiento:
 
 | Proyecto | Ubicación | Rol |
 | --- | --- | --- |
 | Web (React) | `web-plataformas-de-desarrollo` (este repo) | Cliente web |
-| App móvil (Flutter) | `d:\proyectos_flutter\app_expense_manager` | Cliente Android / iOS |
-| API (Node/Express) | `d:\proyectos_node\api-plataformas-desarrollo` | Backend compartido por ambos clientes |
+| App móvil (Flutter) | `app_expense_manager` | Cliente Android / iOS |
+| API (Node/Express) | `api-plataformas-desarrollo` | Backend compartido por ambos clientes |
 
 ## Contenido
 
@@ -16,8 +16,15 @@ Documentación funcional del sistema completo. Aunque vive en el repo de la web,
 | [mision-vision-valores.md](mision-vision-valores.md) | Misión, visión y valores centrales de la organización, y cómo se reflejan en el sistema |
 | [requerimientos-funcionales.md](requerimientos-funcionales.md) | Qué hace el sistema, por módulo (`RF-<módulo>-NN`) |
 | [requerimientos-no-funcionales.md](requerimientos-no-funcionales.md) | Atributos de calidad y restricciones (`RNF-<categoría>-NN`) |
-| [casos-de-uso.md](casos-de-uso.md) | Actores, diagramas y especificación de los casos de uso `CU-01` a `CU-38` |
+| [casos-de-uso.md](casos-de-uso.md) | Actores, diagramas y especificación de los casos de uso `CU-01` a `CU-52` |
+| [limitaciones-y-trabajo-futuro.md](limitaciones-y-trabajo-futuro.md) | Limitaciones conocidas con su riesgo, su mitigación y cómo se resolverían, y la funcionalidad planeada que todavía no existe |
+| [evidencias/](evidencias/README.md) | Resultados medidos de carga, recuperación ante fallos y pruebas automatizadas |
 | [diagramas/](diagramas/) | Diagramas de casos de uso (`.svg` es la fuente, `.png` es la exportación) |
+| [diagramas/der.svg](diagramas/der.svg) | Diagrama entidad-relación de la base de datos: tablas, columnas, claves foráneas y relaciones lógicas sin FK ([PNG](diagramas/der.png)) |
+| [diagramas/clases_dominio.svg](diagramas/clases_dominio.svg) | Diagrama de clases de dominio: conceptos del negocio, atributos, multiplicidades y enumeraciones ([PNG](diagramas/clases_dominio.png)) |
+| [diagramas/clases_diseno_api.svg](diagramas/clases_diseno_api.svg) | Diagrama de clases de diseño de la API: controllers, services, repositories e infraestructura ([PNG](diagramas/clases_diseno_api.png)) |
+| [diagramas/clases_diseno_web.svg](diagramas/clases_diseno_web.svg) | Diagrama de clases de diseño de la web: páginas, hooks, stores y módulos ([PNG](diagramas/clases_diseno_web.png)) |
+| [diagramas/clases_diseno_flutter.svg](diagramas/clases_diseno_flutter.svg) | Diagrama de clases de diseño de la app: Cubits, repositories, providers y core ([PNG](diagramas/clases_diseno_flutter.png)) |
 
 Las guías de arquitectura para desarrollar (cómo se construye una feature en cada proyecto) no están acá: cada proyecto tiene la suya en `.claude/guides/` de su propio repo. La de la web y el índice de las tres están en [../.claude/guides/](../.claude/guides/).
 
@@ -31,10 +38,10 @@ Las guías de arquitectura para desarrollar (cómo se construye una feature en c
 | **Gasto fijo** | Gasto recurrente sin cantidad de cuotas (alquiler, suscripción). Nunca se finaliza. |
 | **Cuota** | Cada pago de un gasto. `monto por cuota = monto / cantidad de cuotas`. |
 | **Gasto finalizado** | Gasto no fijo con todas sus cuotas pagas. Deja de aparecer en el dashboard. |
-| **Movimiento** | Registro de historial de un gasto o de una entidad (creación, pago, reembolso, edición, etc.). |
-| **Gasto espejo** | Copia de un gasto con el tipo opuesto, creada en otra entidad propia al usar "pagar con otra entidad". |
+| **Movimiento** | Registro de historial de un gasto o de una entidad (creación, pago, reembolso, edición, etc.). Algunos solo registran un paso del historial, como el envío o la reversión de un pago compartido, y no cuentan como cuotas. |
+| **Pagar con otra entidad** | Atajo al crear un gasto: crea además, en otra entidad propia, un gasto con los mismos datos y el tipo opuesto. Después son dos gastos independientes, sin enlace entre sí. |
 | **Entidad vinculada** | Entidad asociada a otro usuario de la plataforma (la *contraparte*) mediante su email. |
-| **Gasto compartido** | Gasto creado en una entidad vinculada: genera una copia para la contraparte, que debe aprobarla. |
+| **Gasto compartido** | Gasto creado en una entidad vinculada, o compartido después desde su detalle: genera una copia con el tipo opuesto para la contraparte, que debe aprobarla. |
 | **Pago pendiente** | Pago de un gasto compartido que espera la confirmación de la contraparte. |
 | **Pago vinculado** | Al confirmarse un pago compartido, el pago que se registra en la copia de la contraparte. Los dos se revierten juntos. |
 | **Solicitud de reversión** | Pedido de una de las partes para revertir un pago compartido ya confirmado; la otra parte lo acepta o lo rechaza. |

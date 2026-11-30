@@ -1,0 +1,2141 @@
+{
+  "info": {
+    "name": "Expense Manager API",
+    "description": "Todos los endpoints de la API. Configurar baseUrl, email y password en las variables de la colección, ejecutar Auth > Iniciar sesión y el token se aplica a todas las demás requests. Las requests de creación y listado guardan los ids en variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "01 Health",
+      "description": "Comprueba que la API y la base de datos respondan. Público.",
+      "item": [
+        {
+          "name": "Estado de la API",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Responde 200 con status, database, uptime y timestamp, o 503 si la base no responde."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 Auth",
+      "description": "Registro e inicio de sesión. Públicos. Los dos login guardan token y userId en las variables de la colección.",
+      "item": [
+        {
+          "name": "Registrar usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Usuario Demo\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"es\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Obligatorios: name, email, password. Opcional: language (es o en, por defecto es), idioma del mail de verificación. Responde data.verification_sent: con Firebase configurado en la API crea la cuenta en Firebase y manda el mail de verificación (true); sin Firebase guarda la contraseña en la base (false)."
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const data = body && body.data;",
+                  "if (pm.response.code < 300 && data && data.token !== undefined && data.token !== null) pm.collectionVariables.set('token', String(data.token));",
+                  "if (pm.response.code < 300 && data && data.user && data.user.id !== undefined && data.user && data.user.id !== null) pm.collectionVariables.set('userId', String(data.user && data.user.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Devuelve user y un token JWT válido por 7 días, hasta que se revoque. Con Firebase configurado en la API valida la contraseña contra Firebase y responde 403 EMAIL_NO_VERIFICADO si el email no está verificado; una cuenta con la contraseña todavía en la base se pasa a Firebase. Responde 429 DEMASIADOS_INTENTOS al superar el límite de intentos."
+          },
+          "response": []
+        },
+        {
+          "name": "Reenviar verificación de email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/resend-verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "resend-verification"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"es\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Obligatorios: email, password (los del intento de inicio de sesión). Opcional: language (es o en). Responde data.verification_sent y data.already_verified. 401 CREDENCIALES_INVALIDAS si la contraseña no coincide, 429 DEMASIADOS_INTENTOS y 503 AUTH_EMAIL_NO_CONFIGURADO sin Firebase en la API."
+          },
+          "response": []
+        },
+        {
+          "name": "Recuperar contraseña",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "forgot-password"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"language\": \"es\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Obligatorio: email. Opcional: language (es o en). Firebase manda el mail para crear una contraseña nueva. Responde data.sent: true exista o no la cuenta. 429 DEMASIADOS_INTENTOS y 503 AUTH_EMAIL_NO_CONFIGURADO sin Firebase en la API."
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar sesión con Firebase",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const data = body && body.data;",
+                  "if (pm.response.code < 300 && data && data.token !== undefined && data.token !== null) pm.collectionVariables.set('token', String(data.token));",
+                  "if (pm.response.code < 300 && data && data.user && data.user.id !== undefined && data.user && data.user.id !== null) pm.collectionVariables.set('userId', String(data.user && data.user.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/firebase-login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "firebase-login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"{{firebaseIdToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Obligatorio: idToken, el ID token de Firebase de un login real con Google. La API lo verifica y toma de él la identidad. Opcionales para vincular una cuenta que ya tiene contraseña: password, o discardPassword: true para eliminarla. Sin ellos responde 409 VINCULACION_REQUIERE_CONTRASENA."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 Usuario",
+      "item": [
+        {
+          "name": "Actualizar moneda preferida",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user/preferred-currency",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "preferred-currency"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferred_currency\": \"ARS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar sueldo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user/sueldo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "sueldo"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sueldo\": 1000000,\n  \"sueldo_currency\": \"ARS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "sueldo debe ser un número mayor o igual a 0. sueldo_currency es opcional."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar si tiene contraseña",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/user/password-status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "password-status"
+              ]
+            },
+            "description": "Responde { has_password }: true si la cuenta tiene contraseña en Firebase o, sin migrar, en la base."
+          },
+          "response": []
+        },
+        {
+          "name": "Definir o cambiar contraseña",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const data = body && body.data;",
+                  "if (pm.response.code < 300 && data && data.token) pm.collectionVariables.set('token', String(data.token));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"actual\",\n  \"new_password\": \"nueva123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "new_password: mínimo 6 caracteres. current_password es obligatorio solo si la cuenta ya tiene contraseña. Con Firebase configurado en la API, la actual se valida contra Firebase (o la base si todavía estaba ahí) y la nueva se guarda en Firebase. Responde { has_password, token }: el token nuevo reemplaza al anterior, que queda revocado. Responde 429 DEMASIADOS_INTENTOS tras 5 intentos fallidos en 15 minutos."
+          },
+          "response": []
+        },
+        {
+          "name": "Cerrar todas las sesiones",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/user/sessions/revoke",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "sessions",
+                "revoke"
+              ]
+            },
+            "description": "Invalida todos los tokens del usuario, incluido el usado en esta petición. Después hay que volver a iniciar sesión."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener token de push",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/user/push-token?user_id={{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "push-token"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "description": "Responde { token } sin envolver en data. user_id debe ser el de la sesión."
+          },
+          "response": []
+        },
+        {
+          "name": "Autorizar canal de tiempo real",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"socket_id\": \"123.456\",\n  \"channel_name\": \"private-notificaciones-{{userId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/user/realtime-auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "realtime-auth"
+              ]
+            },
+            "description": "Responde { data: { auth } }. Solo firma el canal privado del usuario de la sesión; otro canal responde 403."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar idioma de push",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user/push-language",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "push-language"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"language\": \"es\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Valores: es, en."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar cuenta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) pm.collectionVariables.set('token', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Elimina la cuenta y todos sus datos; no se puede deshacer. Una cuenta con contraseña envía password (429 DEMASIADOS_INTENTOS tras 5 intentos fallidos en 15 minutos). Una cuenta solo con Google envía id_token: un ID token de Firebase de un inicio de sesión con Google de los últimos 5 minutos, de la misma cuenta; si falta, es viejo o es de otra cuenta responde 400 REAUTENTICACION_REQUERIDA. Responde { deleted: true }; el token queda sin efecto y la colección lo borra."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 Entidades financieras",
+      "item": [
+        {
+          "name": "Listar entidades",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const data = body && body.data;",
+                  "if (pm.response.code < 300 && data && (Array.isArray(data) && data[0] ? data[0].id : undefined) !== undefined && (Array.isArray(data) && data[0] ? data[0].id : undefined) !== null) pm.collectionVariables.set('entityId', String((Array.isArray(data) && data[0] ? data[0].id : undefined)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras"
+              ]
+            },
+            "description": "Devuelve activas y eliminadas con el campo deleted. Guarda la primera en entityId."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear entidad",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const data = body && body.data;",
+                  "if (pm.response.code < 300 && data && data.id !== undefined && data.id !== null) pm.collectionVariables.set('entityId', String(data.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Banco Demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener entidad",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras/{{entityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras",
+                "{{entityId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar entidad",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras/{{entityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras",
+                "{{entityId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Banco Demo editado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar alias de Mercado Pago",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras/{{entityId}}/alias-mercado-pago",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras",
+                "{{entityId}}",
+                "alias-mercado-pago"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alias\": \"banco.demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar entidad favorita",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras/{{entityId}}/favorito",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras",
+                "{{entityId}}",
+                "favorito"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"favorite\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Vincular usuario",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras/{{entityId}}/vincular-usuario",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras",
+                "{{entityId}}",
+                "vincular-usuario"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{linkedUserEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Desvincular usuario",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras/{{entityId}}/vincular-usuario",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras",
+                "{{entityId}}",
+                "vincular-usuario"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar entidad",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras/{{entityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras",
+                "{{entityId}}"
+              ]
+            },
+            "description": "Baja lógica. También da de baja sus gastos y quita el vínculo con otro usuario."
+          },
+          "response": []
+        },
+        {
+          "name": "Restaurar entidad",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras/{{entityId}}/restaurar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras",
+                "{{entityId}}",
+                "restaurar"
+              ]
+            },
+            "description": "Restaura solo los gastos dados de baja con la entidad que nunca fueron compartidos. No recupera el vínculo."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 Dashboard",
+      "item": [
+        {
+          "name": "Obtener dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "entity_id",
+                  "value": "{{entityId}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Devuelve las entidades del usuario con sus gastos activos y pending_count. Con entity_id (entero positivo, 400 si no lo es) devuelve solo esa entidad, en el mismo formato: lo usan los clientes cuando se aprueba un gasto compartido."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 Categorías",
+      "item": [
+        {
+          "name": "Listar categorías",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const data = body && body.data;",
+                  "if (pm.response.code < 300 && data && (Array.isArray(data) && data[0] ? data[0].id : undefined) !== undefined && (Array.isArray(data) && data[0] ? data[0].id : undefined) !== null) pm.collectionVariables.set('categoryId', String((Array.isArray(data) && data[0] ? data[0].id : undefined)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear categoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const data = body && body.data;",
+                  "if (pm.response.code < 300 && data && data.id !== undefined && data.id !== null) pm.collectionVariables.set('categoryId', String(data.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Supermercado\",\n  \"color\": \"#22C55E\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 Gastos",
+      "description": "Requieren entityId. Crear gasto guarda gastoId.",
+      "item": [
+        {
+          "name": "Crear gasto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const data = body && body.data;",
+                  "if (pm.response.code < 300 && data && data.id !== undefined && data.id !== null) pm.collectionVariables.set('gastoId', String(data.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/gastos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"financial_entity_id\": {{entityId}},\n  \"name\": \"Heladera\",\n  \"amount\": 300000,\n  \"number_of_quotas\": 3,\n  \"currency_type\": \"ARS\",\n  \"fixed_expense\": false,\n  \"image_url\": null,\n  \"type\": \"EGRESO\",\n  \"payed_quotas\": 0,\n  \"category_ids\": [],\n  \"payment_entity_id\": null,\n  \"postponed\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Obligatorios: financial_entity_id, name, amount, currency_type. type: EGRESO o INGRESO. Máximo 360 cuotas si no es fijo. payment_entity_id (opcional): crea además en esa entidad propia un gasto independiente del tipo opuesto, devuelto en payment_expense."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener gasto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}"
+              ]
+            },
+            "description": "Incluye movements, categories y edit_locks."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar gasto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Heladera nueva\",\n  \"amount\": 320000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Los campos omitidos no cambian. Un campo bloqueado responde 409 GASTO_CAMPO_NO_EDITABLE."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar categorías del gasto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}",
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_ids\": [\n    {{categoryId}}\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Postergar gasto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}/postergar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}",
+                "postergar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"postponed\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar gasto favorito",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}/favorito",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}",
+                "favorito"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"favorite\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pagar cuota",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}/settle-quota",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}",
+                "settle-quota"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"direct\": true,\n  \"comment\": \"transferencia del 5/12\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "direct: true registra el pago en el momento. Con {} y una sesión de cuentas abierta, solo marca el gasto. comment es opcional (hasta 200 caracteres) y solo se acepta en un pago directo: si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR."
+          },
+          "response": []
+        },
+        {
+          "name": "Pagar cuotas en lote",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/settle-lote",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "settle-lote"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"purchase_ids\": [\n    {{gastoId}}\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Requiere una sesión de cuentas abierta. Sin ella responde 409 SETTLEMENT_REQUIRED."
+          },
+          "response": []
+        },
+        {
+          "name": "Revertir última cuota",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}/refund-cuota",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}",
+                "refund-cuota"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revertir pago",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}/pagos/{{movementId}}/revertir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}",
+                "pagos",
+                "{{movementId}}",
+                "revertir"
+              ]
+            },
+            "description": "Según el pago, lo revierte, lo retira o pide la reversión a la otra persona."
+          },
+          "response": []
+        },
+        {
+          "name": "Compartir gasto",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}/compartir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}",
+                "compartir"
+              ]
+            },
+            "description": "Requiere una entidad vinculada. Si no cumple las condiciones responde GASTO_NO_COMPARTIBLE."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar gasto",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}"
+              ]
+            },
+            "description": "Baja lógica. Alcanza solo a este gasto, aunque se haya creado junto con otro mediante payment_entity_id."
+          },
+          "response": []
+        },
+        {
+          "name": "Restaurar gasto",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}/restaurar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}",
+                "restaurar"
+              ]
+            },
+            "description": "Un gasto que fue compartido no se puede restaurar."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 Modo hacer cuentas",
+      "item": [
+        {
+          "name": "Obtener sesión",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/settlement/session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "settlement",
+                "session"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar sesión de cuentas",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/settlement/session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "settlement",
+                "session"
+              ]
+            },
+            "description": "Responde 201 si la crea y 200 si ya había una abierta."
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar un gasto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/settlement/session/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "settlement",
+                "session",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"purchase_id\": {{gastoId}},\n  \"checked\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar varios gastos",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/settlement/session/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "settlement",
+                "session",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"purchase_ids\": [\n    {{gastoId}}\n  ],\n  \"checked\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Finalizar sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const data = body && body.data;",
+                  "if (pm.response.code < 300 && data && data.id !== undefined && data.id !== null) pm.collectionVariables.set('snapshotId', String(data.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/settlement/session/finish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "settlement",
+                "session",
+                "finish"
+              ]
+            },
+            "description": "Registra los pagos reales y genera un snapshot."
+          },
+          "response": []
+        },
+        {
+          "name": "Descartar sesión",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/settlement/session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "settlement",
+                "session"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar snapshots",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const data = body && body.data;",
+                  "if (pm.response.code < 300 && data && (Array.isArray(data) && data[0] ? data[0].id : undefined) !== undefined && (Array.isArray(data) && data[0] ? data[0].id : undefined) !== null) pm.collectionVariables.set('snapshotId', String((Array.isArray(data) && data[0] ? data[0].id : undefined)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/settlement/snapshots",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "settlement",
+                "snapshots"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener snapshot",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/settlement/snapshots/{{snapshotId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "settlement",
+                "snapshots",
+                "{{snapshotId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Historial para gráficos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/settlement/chart-history?limit=6",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "settlement",
+                "chart-history"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "6"
+                },
+                {
+                  "key": "before",
+                  "value": "",
+                  "disabled": true,
+                  "description": "id de la sesión más vieja de la página anterior (next_before)"
+                },
+                {
+                  "key": "entity_id",
+                  "value": "{{entityId}}",
+                  "disabled": true,
+                  "description": "Solo los gastos de esa entidad"
+                }
+              ]
+            },
+            "description": "Sesiones de cuentas terminadas, de la más nueva a la más vieja, para los gráficos por sesión de pago. limit: de 1 a 24 (por defecto 6). Responde { sessions: [{ id, month, finished_at, items: [{ purchase_id, entity_id, type, currency, amount_per_quota, fixed_expense, categories }] }], next_before }. Cada sesión trae solo los pagos y cobros confirmados. Las categorías son las guardadas en el snapshot o, en sesiones viejas que no las guardaban, las actuales del gasto. 400 si limit, before o entity_id no son enteros positivos."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09 Notificaciones",
+      "item": [
+        {
+          "name": "Listar notificaciones",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const data = body && body.data;",
+                  "if (pm.response.code < 300 && data && (data.items && data.items[0] ? data.items[0].id : undefined) !== undefined && (data.items && data.items[0] ? data.items[0].id : undefined) !== null) pm.collectionVariables.set('notificationId', String((data.items && data.items[0] ? data.items[0].id : undefined)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notificaciones?limit=30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notificaciones"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "30"
+                },
+                {
+                  "key": "before",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Devuelve items, unread_count y next_before. limit: 30 por defecto, 100 como máximo."
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar notificación leída",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notificaciones/{{notificationId}}/leer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notificaciones",
+                "{{notificationId}}",
+                "leer"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Responder: eliminar gasto propio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eliminar\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/notificaciones/{{notificationId}}/eliminar-gasto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notificaciones",
+                "{{notificationId}}",
+                "eliminar-gasto"
+              ]
+            },
+            "description": "Solo para una notificación con offerDelete: compartido.desvinculado (eliminar: true da de baja el gasto propio, ownGastoId) o entidad.eliminada (da de baja la entidad propia entityId con sus gastos, sin avisar a quien la eliminó primero). false conserva todo. Guarda deleteAnswer (DELETED o KEPT), la marca leída y devuelve { notification, unread_count }. Una ya respondida se devuelve sin cambios."
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar todas como leídas",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notificaciones/leer-todas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notificaciones",
+                "leer-todas"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10 Compartidos",
+      "description": "Acciones entre dos usuarios vinculados. Cada una debe ejecutarla la parte que corresponde, con su propio token.",
+      "item": [
+        {
+          "name": "Solicitudes",
+          "item": [
+            {
+              "name": "Listar pendientes",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Aprobar gasto compartido",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/{{sharedGastoId}}/aprobar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "{{sharedGastoId}}",
+                    "aprobar"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"financial_entity_id\": {{entityId}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Enviar financial_entity_id o new_entity_name."
+              },
+              "response": []
+            },
+            {
+              "name": "Rechazar gasto compartido",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/{{sharedGastoId}}/rechazar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "{{sharedGastoId}}",
+                    "rechazar"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Reintentar gasto rechazado",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/{{sharedGastoId}}/reintentar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "{{sharedGastoId}}",
+                    "reintentar"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Descartar gasto rechazado",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/{{sharedGastoId}}/descartar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "{{sharedGastoId}}",
+                    "descartar"
+                  ]
+                },
+                "description": "Sin body. Descarta solo el gasto rechazado; el gasto creado con payment_entity_id, si lo hay, sigue activo."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Pagos",
+          "item": [
+            {
+              "name": "Confirmar pago",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/pagos/{{movementId}}/confirmar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "pagos",
+                    "{{movementId}}",
+                    "confirmar"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Rechazar pago",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/pagos/{{movementId}}/rechazar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "pagos",
+                    "{{movementId}}",
+                    "rechazar"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Retirar pago",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/pagos/{{movementId}}/retirar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "pagos",
+                    "{{movementId}}",
+                    "retirar"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Reversiones",
+          "item": [
+            {
+              "name": "Aceptar reversión",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/pagos/{{movementId}}/reversion/aceptar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "pagos",
+                    "{{movementId}}",
+                    "reversion",
+                    "aceptar"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Rechazar reversión",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/pagos/{{movementId}}/reversion/rechazar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "pagos",
+                    "{{movementId}}",
+                    "reversion",
+                    "rechazar"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cancelar reversión",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/pagos/{{movementId}}/reversion/cancelar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "pagos",
+                    "{{movementId}}",
+                    "reversion",
+                    "cancelar"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Ediciones",
+          "item": [
+            {
+              "name": "Solicitar edición",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json();",
+                      "const data = body && body.data;",
+                      "if (pm.response.code < 300 && data && data.id !== undefined && data.id !== null) pm.collectionVariables.set('editId', String(data.id));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/gastos/{{gastoId}}/edicion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "gastos",
+                    "{{gastoId}}",
+                    "edicion"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Heladera compartida\",\n  \"amount\": 350000,\n  \"currency_type\": \"ARS\",\n  \"type\": \"EGRESO\",\n  \"fixed_expense\": false,\n  \"number_of_quotas\": 3\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Enviar solo los campos que cambian."
+              },
+              "response": []
+            },
+            {
+              "name": "Aprobar edición",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/ediciones/{{editId}}/aprobar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "ediciones",
+                    "{{editId}}",
+                    "aprobar"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Rechazar edición",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/ediciones/{{editId}}/rechazar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "ediciones",
+                    "{{editId}}",
+                    "rechazar"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cancelar edición",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/ediciones/{{editId}}/cancelar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "ediciones",
+                    "{{editId}}",
+                    "cancelar"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "usuario@example.com",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "CambiarEsta123",
+      "type": "string"
+    },
+    {
+      "key": "firebaseIdToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "linkedUserEmail",
+      "value": "otro.usuario@example.com",
+      "type": "string"
+    },
+    {
+      "key": "entityId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "gastoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sharedGastoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "movementId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "editId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "snapshotId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "notificationId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

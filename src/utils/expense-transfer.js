@@ -1,5 +1,6 @@
-export const SHARED_ENTITY_TRANSFER_REASON =
-    'La entidad está vinculada con otro usuario: sus gastos no se pueden transferir.';
+import { t } from '@/i18n';
+
+export const SHARED_ENTITY_TRANSFER_REASON = t('common.thisEntityIsLinkedToAnotherUser');
 
 export function transferBlockReason(gasto, entities) {
     if (!gasto) return null;
@@ -11,10 +12,5 @@ export function transferBlockReason(gasto, entities) {
 }
 
 export function transferTargets(gasto, entities) {
-    return entities.filter(
-        (e) =>
-            e.id != gasto.financial_entity_id &&
-            e.id != gasto.linked_financial_entity_id &&
-            !e.linked_user_id,
-    );
+    return entities.filter((e) => e.id != gasto.financial_entity_id && !e.linked_user_id);
 }

@@ -1,6 +1,14 @@
 import EntityIcon from './EntityIcon';
+import Icon from '@/components/Icon';
+import { t } from '@/i18n';
 
-export default function EntityCard({ entity, onClick, onDelete }) {
+export default function EntityCard({
+    entity,
+    onClick,
+    onDelete,
+    onToggleFavorite,
+    favoriteBusy = false,
+}) {
     return (
         <div
             className="group relative w-full text-left flex gap-4 bg-white dark:bg-slate-800/50 
@@ -9,7 +17,32 @@ export default function EntityCard({ entity, onClick, onDelete }) {
                        transition-all cursor-pointer"
             onClick={() => onClick?.(entity)}
         >
-            <div className="flex items-center gap-4 min-w-0 pr-8">
+            <div className="flex items-center gap-3 min-w-0 pr-8">
+                <button
+                    type="button"
+                    disabled={favoriteBusy}
+                    aria-label={
+                        entity.is_favorite
+                            ? t('common.removeEntityFromFavorites')
+                            : t('common.markEntityAsFavorite')
+                    }
+                    title={
+                        entity.is_favorite
+                            ? t('common.removeFromFavorites')
+                            : t('common.markAsFavorite')
+                    }
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleFavorite?.(entity);
+                    }}
+                    className={`shrink-0 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-wait ${
+                        entity.is_favorite
+                            ? 'text-amber-400 hover:text-amber-500'
+                            : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'
+                    }`}
+                >
+                    <Icon name="star" className="text-xl" filled={Boolean(entity.is_favorite)} />
+                </button>
                 <EntityIcon type={entity.type} />
 
                 <div className="flex flex-1 flex-col justify-center min-w-0">
@@ -18,14 +51,13 @@ export default function EntityCard({ entity, onClick, onDelete }) {
                     </p>
 
                     <p className="mt-1 text-slate-500 dark:text-slate-400 text-xs font-normal leading-normal">
-                        {entity.cantidad == undefined ? 0 : entity.cantidad} gasto
-                        {entity.cantidad === 1 ? ' activo' : 's activos'}
+                        {t('entity.activeExpenses', { count: entity.cantidad ?? 0 })}
                     </p>
 
                     {entity.linked_user_name && (
                         <p className="mt-1 flex items-center gap-1 text-slate-500 dark:text-slate-400 text-xs font-normal leading-normal">
                             <span className="material-symbols-outlined text-sm">person</span>
-                            Vinculada a: {entity.linked_user_name}
+                            {t('entidadesFinancieras.linkedTo')} {entity.linked_user_name}
                         </p>
                     )}
                 </div>
@@ -43,7 +75,7 @@ export default function EntityCard({ entity, onClick, onDelete }) {
                     transition-all duration-200
                     text-red-500 hover:text-red-600
                 "
-                title="Eliminar entidad"
+                title={t('common.deleteEntity')}
             >
                 <span className="material-symbols-outlined text-2xl">delete</span>
             </button>

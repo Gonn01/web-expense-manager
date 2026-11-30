@@ -11,12 +11,16 @@ export function useEntidadUI() {
         loading,
         crearGastoEntidad,
         actualizarEntidad,
+        actualizarAliasMercadoPago,
         eliminarEntidad,
         vincularUsuario,
         desvincularUsuario,
         settleQuota,
         gastosEliminados,
         restaurarGasto,
+        shared,
+        pendingResponses,
+        reloadSilently,
     } = useEntidadData();
 
     const [tab, setTab] = useState('activos');
@@ -42,6 +46,8 @@ export function useEntidadUI() {
     const [loadingCreatingExpense, setLoadingCreatingExpense] = useState(false);
     const [loadingUpdatingEntity, setLoadingUpdatingEntity] = useState(false);
     const [loadingVincular, setLoadingVincular] = useState(false);
+    const [openMercadoPagoAlias, setOpenMercadoPagoAlias] = useState(false);
+    const [savingMercadoPagoAlias, setSavingMercadoPagoAlias] = useState(false);
 
     const [settleModalOpen, setSettleModalOpen] = useState(false);
     const [settleModalItem, setPayModalItem] = useState(null);
@@ -52,19 +58,21 @@ export function useEntidadUI() {
         setSettleModalOpen(true);
     }
 
-    async function onConfirmSettle() {
+    async function onConfirmSettle(_items, { comment = null } = {}) {
         if (!settleModalItem) return;
-        setSettleModalOpen(false);
         setLoadingPayIds((prev) => new Set([...prev, settleModalItem.id]));
 
-        await settleQuota(settleModalItem);
-
-        setLoadingPayIds((prev) => {
-            const next = new Set(prev);
-            next.delete(settleModalItem.id);
-            return next;
-        });
-        setPayModalItem(null);
+        try {
+            await settleQuota(settleModalItem, { comment });
+        } finally {
+            setLoadingPayIds((prev) => {
+                const next = new Set(prev);
+                next.delete(settleModalItem.id);
+                return next;
+            });
+            setSettleModalOpen(false);
+            setPayModalItem(null);
+        }
     }
 
     async function onCreateExpense(payload) {
@@ -86,6 +94,18 @@ export function useEntidadUI() {
             setOpenEditEntity(false);
         } finally {
             setLoadingUpdatingEntity(false);
+        }
+    }
+
+    async function onSaveMercadoPagoAlias(alias) {
+        setSavingMercadoPagoAlias(true);
+        try {
+            await actualizarAliasMercadoPago(alias);
+            setOpenMercadoPagoAlias(false);
+        } catch (err) {
+            console.error('Error guardando alias de Mercado Pago', err);
+        } finally {
+            setSavingMercadoPagoAlias(false);
         }
     }
 
@@ -131,6 +151,11 @@ export function useEntidadUI() {
         onUpdateEntity,
         loadingUpdatingEntity,
 
+        openMercadoPagoAlias,
+        setOpenMercadoPagoAlias,
+        onSaveMercadoPagoAlias,
+        savingMercadoPagoAlias,
+
         onVincular,
         onDesvincular,
         loadingVincular,
@@ -147,6 +172,10 @@ export function useEntidadUI() {
         gastosEliminados,
         onRestaurarGasto,
         restoringIds,
+
+        shared,
+        pendingResponses,
+        reloadSilently,
 
         navigate,
     };

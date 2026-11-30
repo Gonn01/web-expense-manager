@@ -7,6 +7,7 @@ import NewEntityModal from '@/components/modals/NewEntityModal';
 import Loader from '@/components/Loader';
 
 import { useEntidadesUI } from './hooks/use-entidades-ui';
+import { t } from '@/i18n';
 
 export default function EntidadesFinancieras() {
     const {
@@ -24,12 +25,14 @@ export default function EntidadesFinancieras() {
         loading,
         handleSaveNew,
         handleDelete,
+        handleToggleFavorite,
+        favoriteBusyIds,
         restaurarEntidad,
         navigate,
     } = useEntidadesUI();
 
     if (loading) {
-        return <Loader label="Preparando información..." />;
+        return <Loader label={t('common.preparingInformation')} />;
     }
 
     return (
@@ -48,6 +51,8 @@ export default function EntidadesFinancieras() {
                 query={query}
                 navigate={navigate}
                 onDelete={handleDelete}
+                onToggleFavorite={handleToggleFavorite}
+                favoriteBusyIds={favoriteBusyIds}
                 showEmpty={showEmpty}
                 viewMode={viewMode}
             />

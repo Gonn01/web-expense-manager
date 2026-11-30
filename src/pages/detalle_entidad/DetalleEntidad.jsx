@@ -1,11 +1,14 @@
 import ChartsModal from '@/components/modals/ChartsModal';
 import { useMemo, useState } from 'react';
 import Icon from '@/components/Icon';
-import DateRangeFilter, { inDateRange } from '@/components/DateRangeFilter';
+import { TONES, movementStyle } from '@/utils/movement-styles';
+import DateRangeFilter from '@/components/DateRangeFilter';
+import { inDateRange } from '@/utils/date-range';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
 import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentModal/ConfirmPaymentModal';
 import ConfirmDeleteModal from '@/components/modals/ConfirmDeleteModal';
 import ExpenseCard from '@/components/ExpenseCard';
+import PendingResponsesSection from '@/components/compartidos/PendingResponsesSection';
 
 import { TabHeader } from './components/TabHeader';
 import { ListContainer } from './components/ListContainer';
@@ -13,6 +16,8 @@ import GastoItem from './components/GastoItem';
 import { StatCard } from './components/StatCard';
 import EditEntityModal from './components/EditEntityModal';
 import LinkUserDialog from './components/LinkUserDialog';
+import MercadoPagoCard from './components/MercadoPagoCard';
+import MercadoPagoAliasModal from './components/MercadoPagoAliasModal';
 import ActionsMenu from '@/components/ActionsMenu';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
 
@@ -21,10 +26,12 @@ import Loader from '@/components/Loader';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { ChipTipoGasto } from '@/components/ChipTipoGasto';
 import { formatMoney } from '@/utils/FormatMoney';
-import { Currency } from '@/utils/enums';
+import { Currency, MovementType } from '@/utils/enums';
 import { buildWhatsAppText } from '@/utils/build-whats-app-text';
 import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import useAuth from '@/store/use-auth-store';
+import { getIntlLocale } from '@/i18n';
+import { t } from '@/i18n';
 
 export default function EntidadDetalle() {
     const {
@@ -40,6 +47,11 @@ export default function EntidadDetalle() {
         onCreateExpense,
         loadingCreatingExpense,
         onUpdateEntity,
+        loadingUpdatingEntity,
+        openMercadoPagoAlias,
+        setOpenMercadoPagoAlias,
+        onSaveMercadoPagoAlias,
+        savingMercadoPagoAlias,
         onVincular,
         onDesvincular,
         loadingVincular,
@@ -54,6 +66,9 @@ export default function EntidadDetalle() {
         gastosEliminados,
         onRestaurarGasto,
         restoringIds,
+        shared,
+        pendingResponses,
+        reloadSilently,
     } = useEntidadUI();
 
     const [showCharts, setShowCharts] = useState(false);
@@ -86,23 +101,27 @@ export default function EntidadDetalle() {
     if (loading) return <Loader />;
 
     if (!entity) {
-        return <div className="text-center p-10 text-red-500">Entidad no encontrada</div>;
+        return (
+            <div className="text-center p-10 text-red-500">
+                {t('detalleEntidad.entityNotFound')}
+            </div>
+        );
     }
 
-    const counterparty = entity.linked_user_name || entity.linked_user_email || 'la otra persona';
+    const counterparty =
+        entity.linked_user_name || entity.linked_user_email || t('people.otherPerson');
     const isLinked = !!entity.linked_user_id;
+    const receivedPending = pendingResponses.recibidos.length;
 
     const confirmDeleteEntity = () =>
         useDialogStore.getState().confirm({
-            title: 'Eliminar entidad',
+            title: t('common.deleteEntity'),
             message:
-                'También se eliminan todos sus gastos y se quitan de la sesión de cuentas.' +
-                (isLinked
-                    ? ` Los gastos compartidos dejan de estar vinculados con los de ${counterparty}, y los pagos que registró sin confirmar quedan rechazados.`
-                    : '') +
-                " Podés restaurarla más tarde desde 'Ver eliminadas', dentro de Entidades Financieras: vuelve con los gastos que se eliminaron con ella.",
+                t('entity.deleteBase') +
+                (isLinked ? t('entity.deleteLinked', { name: counterparty }) : '') +
+                t('entity.deleteRestore'),
             tone: 'error',
-            confirmLabel: 'Eliminar',
+            confirmLabel: t('common.delete'),
             onConfirm: onDeleteEntity,
         });
 
@@ -111,9 +130,11 @@ export default function EntidadDetalle() {
             await navigator.clipboard.writeText(
                 buildWhatsAppText(whatsappGroup, null, preferredCurrency, rates),
             );
-            useSnackbarStore.getState().show('Resumen copiado al portapapeles.', 'success');
+            useSnackbarStore
+                .getState()
+                .show(t('detalleEntidad.summaryCopiedToClipboard'), 'success');
         } catch {
-            useSnackbarStore.getState().show('No se pudo copiar al portapapeles.', 'error');
+            useSnackbarStore.getState().show(t('common.couldnTCopyToClipboard'), 'error');
         }
     };
 
@@ -128,43 +149,43 @@ export default function EntidadDetalle() {
                         className="flex h-10 items-center gap-2 bg-primary/20 hover:bg-primary/30 px-4 rounded-lg text-primary font-bold cursor-pointer"
                         onClick={() => setOpenNewExpense(true)}
                     >
-                        <Icon name="add" /> Crear Gasto
+                        <Icon name="add" /> {t('detalleEntidad.createExpense')}
                     </button>
                     <ActionsMenu
-                        label="Opciones de la entidad"
+                        label={t('detalleEntidad.entityOptions')}
                         items={[
                             {
                                 icon: 'bar_chart',
-                                label: 'Ver gráficos',
+                                label: t('common.viewCharts'),
                                 onClick: () => setShowCharts(true),
                             },
                             {
                                 icon: 'content_copy',
-                                label: 'Copiar resumen',
+                                label: t('detalleEntidad.copySummary'),
                                 onClick: copySummary,
                             },
                             {
                                 icon: 'edit',
-                                label: 'Editar entidad',
+                                label: t('detalleEntidad.editEntity2'),
                                 onClick: () => setOpenEditEntity(true),
                             },
                             isLinked
                                 ? {
                                       icon: 'link_off',
-                                      label: `Desvincular a ${counterparty}`,
+                                      label: t('entity.unlinkName', { name: counterparty }),
                                       disabled: loadingVincular,
                                       tone: 'danger',
                                       onClick: () => setLinkDialog('unlink'),
                                   }
                                 : {
                                       icon: 'person_add',
-                                      label: 'Vincular usuario',
+                                      label: t('detalleEntidad.linkUser'),
                                       disabled: loadingVincular,
                                       onClick: () => setLinkDialog('link'),
                                   },
                             {
                                 icon: 'delete',
-                                label: 'Eliminar entidad',
+                                label: t('common.deleteEntity'),
                                 tone: 'danger',
                                 onClick: confirmDeleteEntity,
                             },
@@ -182,25 +203,56 @@ export default function EntidadDetalle() {
                 loading={loadingVincular}
             />
 
+            <MercadoPagoCard
+                alias={entity.mercado_pago_alias}
+                onEdit={() => setOpenMercadoPagoAlias(true)}
+            />
+
+            {openMercadoPagoAlias && (
+                <MercadoPagoAliasModal
+                    initialAlias={entity.mercado_pago_alias}
+                    onClose={() => setOpenMercadoPagoAlias(false)}
+                    onSave={onSaveMercadoPagoAlias}
+                    saving={savingMercadoPagoAlias}
+                />
+            )}
+
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
                 <StatCard
-                    label="Gastos activos"
+                    label={t('detalleEntidad.activeExpenses2')}
                     value={stats.debts}
                     onClick={() => setTab('activos')}
                 />
                 <StatCard
-                    label="Gastos finalizados"
+                    label={t('detalleEntidad.finishedExpenses2')}
                     value={stats.finalized}
                     onClick={() => setTab('finalizados')}
                 />
                 {stats.pending > 0 && (
                     <StatCard
-                        label={`Esperan que los apruebe ${counterparty}`}
+                        label={t('entity.awaitingApprovalBy', { name: counterparty })}
                         value={stats.pending}
                         onClick={() => setTab('pendientes')}
                     />
                 )}
             </div>
+
+            {receivedPending > 0 && (
+                <button
+                    type="button"
+                    onClick={() => setTab('pendientes')}
+                    className="mb-3 flex w-full items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-4 py-2.5 text-left text-sm font-medium text-emerald-800 dark:text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+                >
+                    <Icon name="priority_high" className="text-base" />
+                    <span className="flex-1">
+                        {t('entity.receivedPendingBanner', {
+                            count: receivedPending,
+                            name: counterparty,
+                        })}
+                    </span>
+                    <Icon name="chevron_right" className="text-base" />
+                </button>
+            )}
 
             {stats.pending > 0 && (
                 <button
@@ -210,20 +262,18 @@ export default function EntidadDetalle() {
                 >
                     <Icon name="hourglass_empty" className="text-base" />
                     <span className="flex-1">
-                        {stats.pending === 1
-                            ? `1 gasto que creaste espera que lo apruebe ${counterparty}`
-                            : `${stats.pending} gastos que creaste esperan que los apruebe ${counterparty}`}
+                        {t('entity.pendingBanner', { count: stats.pending, name: counterparty })}
                     </span>
                     <Icon name="chevron_right" className="text-base" />
                 </button>
             )}
 
-            <TabHeader tab={tab} setTab={setTab} pendingCount={stats.pending} />
+            <TabHeader tab={tab} setTab={setTab} pendingCount={stats.pending + receivedPending} />
 
             {tab === 'activos' && (
                 <ListContainer
                     empty={entity.gastos_activos.length === 0}
-                    emptyLabel="Sin gastos activos."
+                    emptyLabel={t('detalleEntidad.noActiveExpenses')}
                 >
                     {[...entity.gastos_activos]
                         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
@@ -243,7 +293,7 @@ export default function EntidadDetalle() {
             {tab === 'finalizados' && (
                 <ListContainer
                     empty={entity.gastos_inactivos.length === 0}
-                    emptyLabel="Sin gastos finalizados."
+                    emptyLabel={t('detalleEntidad.noFinishedExpenses')}
                 >
                     {[...entity.gastos_inactivos]
                         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
@@ -259,31 +309,39 @@ export default function EntidadDetalle() {
             )}
 
             {tab === 'pendientes' && (
-                <ListContainer
-                    empty={(entity.gastos_pendientes ?? []).length === 0}
-                    emptyLabel="Sin gastos pendientes."
-                >
-                    <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">
-                        Creaste estos gastos en una entidad vinculada: esperan que los apruebe{' '}
-                        {counterparty}. Pasan a activos cuando se aprueban.
-                    </p>
-                    {[...(entity.gastos_pendientes ?? [])]
-                        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-                        .map((g) => (
-                            <ExpenseCard
-                                counterpartyName={counterparty}
-                                key={g.id}
-                                gasto={g}
-                                onClick={() => navigate(`/app/gastos/${g.id}`)}
-                            />
-                        ))}
-                </ListContainer>
+                <div className="flex flex-col gap-4">
+                    <PendingResponsesSection
+                        shared={shared}
+                        responses={pendingResponses}
+                        onResolved={reloadSilently}
+                    />
+                    {(stats.pending > 0 || receivedPending === 0) && (
+                        <ListContainer
+                            empty={stats.pending === 0}
+                            emptyLabel={t('detalleEntidad.noPendingExpenses')}
+                        >
+                            <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">
+                                {t('entity.pendingExplain', { name: counterparty })}
+                            </p>
+                            {[...(entity.gastos_pendientes ?? [])]
+                                .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+                                .map((g) => (
+                                    <ExpenseCard
+                                        counterpartyName={counterparty}
+                                        key={g.id}
+                                        gasto={g}
+                                        onClick={() => navigate(`/app/gastos/${g.id}`)}
+                                    />
+                                ))}
+                        </ListContainer>
+                    )}
+                </div>
             )}
 
             {tab === 'eliminados' && (
                 <ListContainer
                     empty={gastosEliminados.length === 0}
-                    emptyLabel="No hay gastos eliminados en esta entidad."
+                    emptyLabel={t('detalleEntidad.thereAreNoDeletedExpensesInThis')}
                 >
                     {gastosEliminados.map((g) => (
                         <DeletedGastoRow
@@ -303,8 +361,8 @@ export default function EntidadDetalle() {
                         empty={filteredMovements.length === 0}
                         emptyLabel={
                             entity.movements.length === 0
-                                ? 'Sin registros.'
-                                : 'Sin registros en ese rango de fechas.'
+                                ? t('detalleEntidad.noRecords')
+                                : t('detalleEntidad.noRecordsInThatDateRange')
                         }
                     >
                         {filteredMovements.map((l, i) => (
@@ -320,8 +378,10 @@ export default function EntidadDetalle() {
                 items={settleModalItem ? [settleModalItem] : []}
                 onCancel={() => setSettleModalOpen(false)}
                 onConfirm={onConfirmSettle}
+                loading={Boolean(settleModalItem && loadingSettleIds.has(settleModalItem.id))}
                 settlementActive={false}
                 showSettlementWarning={false}
+                allowComment
             />
             {openEditEntity && (
                 <EditEntityModal
@@ -329,7 +389,7 @@ export default function EntidadDetalle() {
                     entity={entity}
                     onClose={() => setOpenEditEntity(false)}
                     onSave={onUpdateEntity}
-                    saving={loadingCreatingExpense}
+                    saving={loadingUpdatingEntity}
                     onVincular={onVincular}
                     onDesvincular={onDesvincular}
                     loadingVincular={loadingVincular}
@@ -346,38 +406,49 @@ export default function EntidadDetalle() {
             )}
 
             {showCharts && (
-                <ChartsModal gastos={entity.gastos_activos} onClose={() => setShowCharts(false)} />
+                <ChartsModal
+                    gastos={entity.gastos_activos}
+                    entityId={entity.id}
+                    onClose={() => setShowCharts(false)}
+                />
             )}
         </>
     );
 }
 
-const MOVEMENT_META = {
-    CREATION: { icon: 'add_circle', label: 'Entidad creada' },
-    PURCHASE_CREATED: { icon: 'shopping_cart', label: 'Gasto creado' },
-    EDITED: { icon: 'edit', label: 'Editado' },
-    DELETE: { icon: 'delete', label: 'Gasto eliminado' },
-    RESTORE: { icon: 'restore_from_trash', label: 'Gasto restaurado' },
-    LINK: { icon: 'link', label: 'Usuario vinculado' },
-    UNLINK: { icon: 'link_off', label: 'Usuario desvinculado' },
-    POSTPONED: { icon: 'schedule', label: 'Postergación agregada' },
-    UNPOSTPONED: { icon: 'event_available', label: 'Postergación quitada' },
-    PAYMENT: { icon: 'payments', label: 'Pago' },
-    REFUND: { icon: 'undo', label: 'Reembolso' },
-    PENDING_PAYMENT: { icon: 'hourglass_empty', label: 'Pago pendiente' },
+const MOVEMENT_LABELS = {
+    [MovementType.CREATION]: t('common.entityCreated'),
+    [MovementType.PURCHASE_CREATED]: t('common.expenseCreated'),
+    [MovementType.EDITED]: t('detalleEntidad.edited'),
+    [MovementType.DELETE]: t('common.expenseDeleted'),
+    [MovementType.RESTORE]: t('common.expenseRestored'),
+    [MovementType.LINK]: t('detalleEntidad.userLinked'),
+    [MovementType.UNLINK]: t('detalleEntidad.userUnlinked'),
+    [MovementType.ENTITY_DELETED]: t('detalleEntidad.entityDeleted'),
+    [MovementType.ENTITY_RESTORED]: t('detalleEntidad.entityRestored'),
+    [MovementType.POSTPONED]: t('detalleEntidad.postponementAdded'),
+    [MovementType.UNPOSTPONED]: t('common.postponementRemoved'),
+    [MovementType.PAYMENT]: t('common.payment'),
+    [MovementType.REFUND]: t('detalleEntidad.refund'),
+    [MovementType.PENDING_PAYMENT]: t('detalleEntidad.pendingPayment'),
+    [MovementType.PAYMENT_REJECTED]: t('common.paymentRejected'),
+    [MovementType.PAYMENT_WITHDRAWN]: t('common.paymentWithdrawn'),
 };
 
 function MovementRow({ mov }) {
-    const meta = MOVEMENT_META[mov.movement_type] ?? { icon: 'history', label: mov.movement_type };
+    const style = movementStyle(mov.movement_type);
+    const meta = { ...style, label: MOVEMENT_LABELS[mov.movement_type] ?? mov.movement_type };
+    const tone = TONES[style.tone];
 
     return (
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-3 py-3">
-            <div className="flex items-start gap-2.5 min-w-0">
-                <Icon
-                    name={meta.icon}
-                    className="text-base text-zinc-400 dark:text-zinc-500 mt-0.5 shrink-0"
-                />
-                <div className="min-w-0">
+            <div className="flex items-start gap-3 min-w-0">
+                <span
+                    className={`shrink-0 flex items-center justify-center size-8 rounded-full ${tone.badge}`}
+                >
+                    <Icon name={meta.icon} className="text-lg" />
+                </span>
+                <div className="min-w-0 pt-0.5">
                     <p className="text-sm text-zinc-700 dark:text-zinc-200">{meta.label}</p>
                     {mov.detail && (
                         <p className="text-xs text-zinc-500 dark:text-zinc-400 break-words">
@@ -386,8 +457,8 @@ function MovementRow({ mov }) {
                     )}
                 </div>
             </div>
-            <span className="text-xs text-zinc-400 dark:text-zinc-500 shrink-0 pl-7 sm:pl-0">
-                {new Date(mov.created_at).toLocaleString()}
+            <span className="text-xs text-zinc-400 dark:text-zinc-500 shrink-0 pl-11 sm:pl-0">
+                {new Date(mov.created_at).toLocaleString(getIntlLocale())}
             </span>
         </div>
     );
@@ -411,25 +482,32 @@ function DeletedGastoRow({ gasto, restoring, onRestore }) {
                 </div>
             </div>
 
-            <button
-                type="button"
-                onClick={() => setConfirmOpen(true)}
-                disabled={restoring}
-                className="shrink-0 ml-auto flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-            >
-                <Icon
-                    name={restoring ? 'progress_activity' : 'restore_from_trash'}
-                    className={`text-base ${restoring ? 'animate-spin' : ''}`}
-                />
-                Restaurar
-            </button>
+            {gasto.can_restore === false ? (
+                <span className="shrink-0 ml-auto flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
+                    <Icon name="lock" className="text-base" />
+                    {t('entity.notRestorable')}
+                </span>
+            ) : (
+                <button
+                    type="button"
+                    onClick={() => setConfirmOpen(true)}
+                    disabled={restoring}
+                    className="shrink-0 ml-auto flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
+                    <Icon
+                        name={restoring ? 'progress_activity' : 'restore_from_trash'}
+                        className={`text-base ${restoring ? 'animate-spin' : ''}`}
+                    />
+                    {t('common.restore')}
+                </button>
+            )}
 
             <ConfirmDeleteModal
                 open={confirmOpen}
-                title="¿Restaurar gasto?"
-                message={`"${gasto.name}" vuelve a la entidad y aparece de nuevo en activos / finalizados / pendientes.`}
-                confirmLabel="Restaurar"
-                cancelLabel="Cancelar"
+                title={t('detalleEntidad.restoreExpense')}
+                message={t('entity.restoreExpenseMessage', { name: gasto.name })}
+                confirmLabel={t('common.restore')}
+                cancelLabel={t('common.cancel')}
                 tone="primary"
                 loading={restoring}
                 onConfirm={async () => {

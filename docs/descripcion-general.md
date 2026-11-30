@@ -1,6 +1,6 @@
 # Descripción general del sistema
 
-**Plataforma de Gestión de Deudas** — sistema para registrar y saldar deudas, créditos y gastos personales, organizados por persona o institución, y compartidos con otros usuarios de la plataforma.
+**Expense Manager** — sistema para registrar y saldar deudas, créditos y gastos personales, organizados por persona o institución, y compartidos con otros usuarios de la plataforma.
 
 Este documento es la puerta de entrada a la documentación: dice qué es el sistema, para qué existe y hasta dónde llega. El detalle de cada comportamiento está en [requerimientos-funcionales.md](requerimientos-funcionales.md), las restricciones de calidad en [requerimientos-no-funcionales.md](requerimientos-no-funcionales.md) y los flujos en [casos-de-uso.md](casos-de-uso.md). Los términos del dominio se definen en el glosario de [README.md](README.md). La misión, la visión y los valores de la organización están en [mision-vision-valores.md](mision-vision-valores.md).
 
@@ -15,10 +15,10 @@ Las deudas cotidianas de una persona están dispersas: cuotas de una tarjeta, un
 El sistema centraliza esas deudas en un único lugar:
 
 - Cada deuda o crédito es un **gasto** (egreso o ingreso), que pertenece a una **entidad financiera**: una persona, una tarjeta, un banco, un comercio.
-- Un gasto puede ser de pago único, en cuotas o fijo (recurrente), en cualquiera de las monedas soportadas (ARS, USD, EUR, BRL, CLP, UYU).
+- Un gasto puede ser de pago único, en cuotas o fijo (recurrente), en cualquiera de las 36 monedas soportadas: ARS y las 35 extranjeras con cotización en pesos del BCRA (AUD, AWG, BOB, BRL, CAD, CHF, CLP, CNH, CNY, COP, CZK, DKK, EUR, GBP, HKD, ILS, INR, JPY, MXN, NIO, NOK, NZD, PEN, PYG, RSD, RUB, SEK, SGD, TRY, USD, UYU, VES, VND, XDR, ZAR). Quedan fuera `REF` (dólar de referencia) y los metales `XAU` y `XAG`, que el BCRA publica sin cotización en pesos.
 - El usuario registra los pagos y cobros cuota por cuota, y el sistema calcula saldos, totales por moneda, equivalencias en su moneda preferida y qué proporción de su sueldo representan sus gastos.
 - El **modo hacer cuentas** permite el cierre periódico (típicamente mensual): el usuario marca qué va a pagar o cobrar, y al finalizar la sesión se registran todos los pagos juntos y queda un snapshot inmutable del cierre.
-- Una entidad puede **vincularse** con otro usuario de la plataforma. Los gastos de esa entidad se comparten: la contraparte los aprueba o rechaza, y confirma los pagos, de modo que ambos ven la misma deuda. Los cambios se notifican en tiempo real.
+- Una entidad puede **vincularse** con otro usuario de la plataforma. Los gastos de esa entidad se comparten: la contraparte los aprueba o rechaza, y confirma los pagos, de modo que ambos ven la misma deuda. Los cambios se notifican en tiempo real y quedan guardados en el historial de notificaciones.
 
 ### Componentes
 
@@ -30,7 +30,7 @@ El sistema está formado por tres proyectos sobre un mismo modelo de datos:
 | Web | React (SPA) | Cliente para navegador. |
 | App móvil | Flutter | Cliente para Android e iOS. |
 
-Ambos clientes ofrecen la misma funcionalidad y solo difieren en lo visual (RNF-CON-01). Servicios externos: Firebase Authentication (inicio con Google), Pusher Channels (tiempo real) y dolarapi.com (cotizaciones); qué pasa si alguno falta está en [RNF — POR](requerimientos-no-funcionales.md#por--portabilidad-y-entorno).
+Ambos clientes ofrecen la misma funcionalidad y solo difieren en lo visual (RNF-CON-01). Servicios externos: Firebase Authentication (contraseñas, verificación del email, recuperación de la contraseña e inicio con Google), Pusher Channels (tiempo real), Pusher Beams con Firebase Cloud Messaging (push en Android) y la API de Estadísticas Cambiarias del BCRA (cotizaciones); qué pasa si alguno falta está en [RNF — POR](requerimientos-no-funcionales.md#por--portabilidad-y-entorno).
 
 ### Usuarios
 
@@ -59,18 +59,18 @@ Brindar a cada persona una visión única, actualizada y confiable de lo que deb
 
 | Módulo | Qué cubre |
 | --- | --- |
-| AUT — Autenticación | Registro e inicio de sesión con email y contraseña o con Google; sesión persistente; cierre de sesión y expiración. |
-| CFG — Configuración | Perfil, moneda preferida, sueldo y tema de la interfaz (claro, oscuro o el del sistema). |
+| AUT — Autenticación | Registro e inicio de sesión con email y contraseña o con Google, sobre una sola cuenta por email; verificación del email por mail antes del primer ingreso y recuperación de la contraseña; sesión persistente; cierre de sesión y expiración. |
+| CFG — Configuración | Perfil, moneda preferida, sueldo, tema de la interfaz (claro, oscuro o el del sistema), idioma (español, inglés o el del sistema), política de privacidad, que también se puede leer sin sesión, y eliminación de la cuenta con todos sus datos, con una página pública que explica qué se borra y qué se conserva. |
 | DSH — Dashboard | Gastos activos por entidad, totales y balance por moneda, filtros, equivalencias, gráficos y resumen para WhatsApp. |
-| ENT — Entidades | Alta, renombrado, baja lógica, favoritas, detalle con historial, vinculación con otro usuario, gastos eliminados y su restauración, entidades eliminadas y su restauración (solo web). |
-| GAS — Gastos | Alta (con entidad nueva, gasto espejo o cuotas ya pagas), detalle, edición, baja lógica, postergación, favoritos e historial. |
+| ENT — Entidades | Alta, renombrado, baja lógica, favoritas, detalle con historial, vinculación con otro usuario, gastos eliminados y su restauración, entidades eliminadas y su restauración. |
+| GAS — Gastos | Alta (con entidad nueva, pago con otra entidad propia o cuotas ya pagas), detalle, edición, baja lógica, postergación, favoritos e historial. |
 | PAG — Pagos y cobros | Pago directo o diferido de una cuota, pago en lote por entidad, reversión de cualquier pago, pagos pendientes de confirmación en gastos compartidos. |
 | CAT — Categorías | Categorías propias con nombre y color, asignables a los gastos. |
 | CTA — Hacer cuentas | Sesión de cierre persistida en el servidor, marcado de gastos, finalización con registro de pagos y snapshot, descarte, historial de cierres con el estado actual de cada pago compartido, y resumen para WhatsApp. |
-| CMP — Compartidos | Gastos compartidos recibidos y emitidos: aprobar, rechazar y reintentar; confirmar, rechazar o retirar pagos pendientes; pedir, responder o cancelar la reversión de un pago confirmado. |
-| NOT — Notificaciones | Avisos en tiempo real de los eventos de gastos y pagos compartidos, con actualización automática de las pantallas afectadas. |
+| CMP — Compartidos | Gastos compartidos recibidos y emitidos: compartir un gasto existente de una entidad vinculada, aprobar, rechazar, reintentar y descartar; confirmar, rechazar o retirar pagos pendientes; pedir, responder o cancelar la reversión de un pago confirmado. |
+| NOT — Notificaciones | Campana con historial persistente de actividad (gastos, pagos, ediciones, vínculos y cambios de la otra persona), separada de las acciones pendientes de la sección Compartidos; avisos en tiempo real, actualización automática de las pantallas afectadas y push en la app Android. |
 
-**Plataformas**: navegadores modernos (web) y Android / iOS (app móvil). **Idioma**: español rioplatense; la app móvil además en inglés.
+**Plataformas**: navegadores modernos (web) y Android / iOS (app móvil). **Idiomas**: español rioplatense e inglés en ambos clientes, a elección del usuario o según el idioma del navegador o del dispositivo.
 
 ### Fuera de alcance
 
@@ -78,8 +78,8 @@ Brindar a cada persona una visión única, actualizada y confiable de lo que deb
 - **Importar movimientos.** Los gastos se cargan a mano; no se leen resúmenes de tarjeta ni extractos bancarios.
 - **Contabilidad o finanzas de empresas.** Es una herramienta personal: no hay organizaciones, roles, permisos compartidos ni facturación.
 - **Uso sin conexión.** Los clientes necesitan la API para operar.
-- **Funcionalidad conversada pero no implementada** (imágenes adjuntas, recordatorios de vencimientos, integración con Mercado Pago, entre otras): se listan en [Pendiente / fuera de alcance](requerimientos-funcionales.md#pendiente--fuera-de-alcance). Hasta que se implementen no forman parte del alcance.
+- **Funcionalidad conversada pero no implementada** (imágenes adjuntas, integración con la API de Mercado Pago para ejecutar o conciliar transferencias, entre otras): se listan en [Pendiente / fuera de alcance](requerimientos-funcionales.md#pendiente--fuera-de-alcance) y, con más detalle, en [limitaciones-y-trabajo-futuro.md](limitaciones-y-trabajo-futuro.md#trabajo-futuro). Hasta que se implementen no forman parte del alcance.
 
 ### Diferencias y limitaciones actuales
 
-El alcance de arriba describe lo que ofrecen los clientes. Si una función existe en un solo cliente (por ejemplo, RF-ENT-13: ver y restaurar entidades eliminadas, que hoy solo ofrece la web), el `RF` correspondiente lo aclara. Los incumplimientos conocidos de calidad (canales públicos de Pusher, pruebas automatizadas) figuran como *Limitación conocida* en [requerimientos-no-funcionales.md](requerimientos-no-funcionales.md).
+El alcance de arriba describe lo que ofrecen los clientes. Si una función existe en un solo cliente o se cumple solo en parte, el `RF` correspondiente lo aclara. Los incumplimientos conocidos de calidad figuran como *Limitación conocida* en [requerimientos-no-funcionales.md](requerimientos-no-funcionales.md). [limitaciones-y-trabajo-futuro.md](limitaciones-y-trabajo-futuro.md) las reúne con su riesgo, cómo se mitigan hoy y cómo se resolverían.

@@ -8,7 +8,7 @@ import { useEntitiesStore } from '@/store/use-entities-store';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { vincularUsuarioEntidad } from '@/services/api';
-import { ExpenseType } from '@/utils/enums';
+import { Currency, ExpenseType } from '@/utils/enums';
 import { useCategoriesStore } from '@/store/use-categories-store';
 import ExpenseTypeSelector from '../components/ExpenseTypeSelector';
 import EntitySelector from '../components/EntitySelector';
@@ -19,6 +19,8 @@ import ExpenseModeSelector from '../components/ExpenseModeSelector';
 import PaymentEntitySection from '../components/PaymentEntitySection';
 import ExpenseFormErrors from '../components/ExpenseFormErrors';
 import { validateExpenseForm, focusFirstError, exceedsMaxInstallments } from '../validate-expense';
+import { t } from '@/i18n';
+import { paidQuotasStayPending } from '@/utils/expense-approval';
 
 export default function NewExpenseModal({
     onClose,
@@ -33,7 +35,7 @@ export default function NewExpenseModal({
     const [entity, setEntity] = useState(defaultEntityId || '');
 
     const [amount, setAmount] = useState('');
-    const [currency, setCurrency] = useState('ARS');
+    const [currency, setCurrency] = useState(Currency.ARS);
 
     const [installments, setInstallments] = useState('');
 
@@ -76,6 +78,9 @@ export default function NewExpenseModal({
         ? totalInstallments > 0 && paid >= totalInstallments
         : !isFixed && isPaid;
     const postponed = isPostponed && !fullyPaid;
+    const registeredPaidQuotas = isInstallment ? paid : !isFixed && isPaid ? 1 : 0;
+    const selectedEntity = entities.find((e) => String(e.id) === String(entity));
+    const showSharedPaidNote = paidQuotasStayPending(selectedEntity, registeredPaidQuotas);
 
     const containerRef = useRef(null);
 
@@ -117,11 +122,11 @@ export default function NewExpenseModal({
                 } catch (linkErr) {
                     console.error('Error vinculando usuario:', linkErr);
                     useDialogStore.getState().alert({
-                        title: 'Entidad creada',
+                        title: t('common.entityCreated'),
                         tone: 'warning',
-                        message: `Se creó la entidad, pero no se pudo vincular el usuario: ${
-                            linkErr.message ?? 'revisá el email.'
-                        }`,
+                        message: t('entity.createdLinkFailed', {
+                            reason: linkErr.message ?? t('common.checkTheEmail'),
+                        }),
                     });
                 }
             }
@@ -137,9 +142,9 @@ export default function NewExpenseModal({
         name.trim() !== '' ||
         String(entity) !== String(defaultEntityId || '') ||
         amount !== '' ||
-        currency !== 'ARS' ||
+        currency !== Currency.ARS ||
         installments !== '' ||
-        paidInstallments !== '0' ||
+        paidInstallments !== '' ||
         isFixed ||
         isInstallment ||
         isPaid ||
@@ -205,13 +210,13 @@ export default function NewExpenseModal({
                     <div className="flex items-center gap-3 text-slate-900 dark:text-white">
                         <Icon name="add_circle" className="text-primary" />
                         <h2 className="text-slate-900 dark:text-white text-lg font-bold">
-                            Nuevo Gasto/Deuda
+                            {t('modals.newExpenseDebt')}
                         </h2>
                     </div>
 
                     <button
                         onClick={requestClose}
-                        aria-label="Cerrar"
+                        aria-label={t('common.close')}
                         className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 dark:bg-[#29382f] text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-[#3d5245] cursor-pointer"
                     >
                         <Icon name="close" className="text-xl" />
@@ -223,8 +228,8 @@ export default function NewExpenseModal({
 
                     <div data-field="name">
                         <TextInput
-                            label="Nombre del gasto"
-                            placeholder="Ej: Préstamo personal"
+                            label={t('modals.expenseName')}
+                            placeholder={t('modals.eGPersonalLoan')}
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             error={visibleErrors.name}
@@ -302,9 +307,16 @@ export default function NewExpenseModal({
                                 {isPaid && <span className="text-black text-xs font-bold">✓</span>}
                             </div>
                             <span className="text-slate-900 dark:text-white text-sm font-medium">
-                                Pagado
+                                {t('modals.paid')}
                             </span>
                         </label>
+                    )}
+
+                    {showSharedPaidNote && (
+                        <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+                            <Icon name="hourglass_top" className="text-base shrink-0 mt-px" />
+                            <span>{t('payment.sharedPaidQuotasStayPending')}</span>
+                        </div>
                     )}
 
                     <PaymentEntitySection
@@ -323,7 +335,11 @@ export default function NewExpenseModal({
                         setNewEntityEmail={setNewEntityEmail}
                         handleCreateEntity={handleCreateEntity}
                         loadingNewEntity={loadingNewEntity}
-                        oppositeTypeLabel={type === ExpenseType.EGRESO ? 'ingreso' : 'egreso'}
+                        oppositeTypeLabel={
+                            type === ExpenseType.EGRESO
+                                ? t('form.paymentEntityIncome')
+                                : t('form.paymentEntityExpense')
+                        }
                     />
 
                     <label
@@ -340,11 +356,11 @@ export default function NewExpenseModal({
                             {postponed && <span className="text-black text-xs font-bold">✓</span>}
                         </div>
                         <span className="text-slate-900 dark:text-white text-sm font-medium">
-                            Postergar para la próxima sesión de cuentas
+                            {t('common.postponeToTheNextSettlementSession')}
                             <span className="block text-xs font-normal text-slate-500 dark:text-[#9eb7a8]">
                                 {fullyPaid
-                                    ? 'No disponible: un gasto pagado no tiene nada para postergar.'
-                                    : 'Queda fuera de la sesión de cuentas actual (o de la próxima que abras). Se habilita cuando la cierres.'}
+                                    ? t('modals.notAvailableAPaidExpenseHasNothing')
+                                    : t('modals.itStaysOutOfTheCurrentSettlement')}
                             </span>
                         </span>
                     </label>
@@ -356,7 +372,7 @@ export default function NewExpenseModal({
                         onClick={requestClose}
                         className="h-11 px-4 text-sm font-bold text-slate-500 dark:text-[#9eb7a8] hover:bg-slate-100 dark:hover:bg-[#29382f] rounded-lg cursor-pointer"
                     >
-                        Cancelar
+                        {t('common.cancel')}
                     </button>
 
                     <button
@@ -367,10 +383,10 @@ export default function NewExpenseModal({
                         {saving ? (
                             <>
                                 <Icon name="progress_activity" className="animate-spin" />
-                                Guardando...
+                                {t('common.saving')}
                             </>
                         ) : (
-                            'Guardar gasto'
+                            t('modals.saveExpense')
                         )}
                     </button>
                 </footer>

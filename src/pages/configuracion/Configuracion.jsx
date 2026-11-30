@@ -1,9 +1,17 @@
 import Snackbar from '@/components/Snackbar';
 import { AparienciaCard } from './components/AparienciaCard';
+import { EliminarCuentaCard } from './components/EliminarCuentaCard';
+import EliminarCuentaDialog from './components/EliminarCuentaDialog';
+import { IdiomaCard } from './components/IdiomaCard';
+import { PasswordCard } from './components/PasswordCard';
 import { PerfilCard } from './components/PerfilCard';
 import { PreferenciasCard } from './components/PreferenciasCard';
+import { PrivacidadCard } from './components/PrivacidadCard';
+import { SesionesCard } from './components/SesionesCard';
 import { SueldoCard } from './components/SueldoCard';
+import { TutorialCard } from './components/TutorialCard';
 import { useConfiguracionUI } from './hooks/use-configuracion-ui';
+import { t } from '@/i18n';
 
 export default function Configuracion() {
     const {
@@ -23,9 +31,22 @@ export default function Configuracion() {
         loadingSueldo,
         onSaveSueldo,
 
+        hasPassword,
+        loadingPassword,
+        onSavePassword,
+        onRevokeSessions,
+
+        deleteAccountDialog,
+        onOpenDeleteAccount,
+
         themeMode,
 
         setThemeMode,
+
+        languagePreference,
+        onChangeLanguage,
+
+        onOpenTutorial,
 
         snackbar,
 
@@ -40,10 +61,10 @@ export default function Configuracion() {
 
             <header>
                 <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
-                    Configuración de la cuenta
+                    {t('configuracion.accountSettings')}
                 </h1>
                 <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-                    Personalizá tus datos y preferencias básicas.
+                    {t('configuracion.customizeYourDetailsAndBasicPreferences')}
                 </p>
             </header>
 
@@ -57,7 +78,20 @@ export default function Configuracion() {
                     onSave={onSaveMoneda}
                 />
 
+                <PasswordCard
+                    hasPassword={hasPassword}
+                    loading={loadingPassword}
+                    onSave={onSavePassword}
+                />
+
+                <SesionesCard onRevokeSessions={onRevokeSessions} />
+
                 <AparienciaCard themeMode={themeMode} setThemeMode={setThemeMode} />
+
+                <IdiomaCard
+                    languagePreference={languagePreference}
+                    onChangeLanguage={onChangeLanguage}
+                />
 
                 <SueldoCard
                     sueldo={sueldo}
@@ -67,7 +101,18 @@ export default function Configuracion() {
                     loading={loadingSueldo}
                     onSave={onSaveSueldo}
                 />
+
+                <TutorialCard onOpenTutorial={onOpenTutorial} />
+
+                <PrivacidadCard />
+
+                <EliminarCuentaCard
+                    onDeleteAccount={onOpenDeleteAccount}
+                    disabled={hasPassword === null}
+                />
             </section>
+
+            <EliminarCuentaDialog {...deleteAccountDialog} />
         </div>
     );
 }

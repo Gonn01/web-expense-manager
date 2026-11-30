@@ -71,7 +71,7 @@ body {
     }
 }
 
-.btn-save:disabled {
+.btn-save:disabled:not([aria-busy='true'], :has(.animate-spin)) {
     background-color: transparent;
     color: #94a3b8;
     outline: 1px dashed #cbd5e1;
@@ -81,9 +81,14 @@ body {
     cursor: not-allowed;
 }
 
-:root.dark .btn-save:disabled {
+:root.dark .btn-save:disabled:not([aria-busy='true'], :has(.animate-spin)) {
     color: #6b8576;
     outline-color: #3d5245;
+}
+
+.btn-save:disabled:is([aria-busy='true'], :has(.animate-spin)) {
+    opacity: 1;
+    cursor: progress;
 }
 
 [role='combobox']:focus,
@@ -140,4 +145,41 @@ textarea:focus-visible {
 }
 .animate-slide-in {
     animation: slide-in 0.2s ease-out forwards;
+}
+
+@keyframes onboarding-next {
+    from {
+        opacity: 0;
+        transform: translateX(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes onboarding-prev {
+    from {
+        opacity: 0;
+        transform: translateX(-16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.animate-onboarding-next {
+    animation: onboarding-next 0.25s var(--ease-snappy) both;
+}
+
+.animate-onboarding-prev {
+    animation: onboarding-prev 0.25s var(--ease-snappy) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-onboarding-next,
+    .animate-onboarding-prev {
+        animation: none;
+    }
 }

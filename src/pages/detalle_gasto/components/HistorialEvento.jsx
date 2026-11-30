@@ -2,19 +2,22 @@ import { useState } from 'react';
 import Icon from '@/components/Icon';
 import { formatMoney } from '@/utils/FormatMoney';
 import { useDialogStore } from '@/store/use-dialog-store';
+import { TONES } from '@/utils/movement-styles';
 import {
-    TONES,
+    eventComment,
     eventConfig,
+    eventDate,
     eventTitle,
     formatEventDate,
     isFinalizationPayment,
     isPaymentEvent,
     revertDialog,
 } from '../utils/historial-eventos';
+import { t } from '@/i18n';
 
 function revertLabel(movement, gasto) {
-    if (movement.movement_type === 'PENDING_PAYMENT') return 'Retirar';
-    return gasto.shared_counterparty ? 'Pedir reversión' : 'Revertir';
+    if (movement.movement_type === 'PENDING_PAYMENT') return t('common.withdraw');
+    return gasto.shared_counterparty ? t('detalleGasto.requestReversal') : t('common.revert');
 }
 
 export default function HistorialEvento({
@@ -27,7 +30,7 @@ export default function HistorialEvento({
     onCancelReversion,
 }) {
     const [cancelling, setCancelling] = useState(false);
-    const counterpartyName = gasto.shared_counterparty?.name ?? null;
+    const counterpartyName = gasto.shared_counterparty?.name ?? gasto.shared_partner_name ?? null;
     const config = eventConfig(movement, gasto);
     const tone = TONES[config.tone];
     const type = movement.movement_type;
@@ -40,13 +43,11 @@ export default function HistorialEvento({
         (type === 'PENDING_PAYMENT' &&
             String(movement.created_by_user_id) === String(currentUserId));
 
-    const closed = type === 'PAYMENT_REJECTED' || type === 'PAYMENT_WITHDRAWN';
+    const closed =
+        type === 'PAYMENT_REJECTED' || type === 'PAYMENT_WITHDRAWN' || type === 'PAYMENT_REVERTED';
     const showAmount = isPaymentEvent(movement) && movement.amount != null;
-    const date = formatEventDate(
-        isPaymentEvent(movement)
-            ? (movement.payment_date ?? movement.created_at)
-            : movement.created_at,
-    );
+    const date = formatEventDate(eventDate(movement));
+    const comment = eventComment(movement);
 
     const handleRevert = () => {
         const dialog = revertDialog({
@@ -93,31 +94,41 @@ export default function HistorialEvento({
                         <span
                             className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${TONES.success.badge}`}
                         >
-                            Finalizó el gasto
+                            {t('detalleGasto.finishedTheExpense')}
                         </span>
                     )}
                 </div>
                 <p className="font-medium text-slate-900 dark:text-white whitespace-pre-line break-words">
-                    {eventTitle(movement, gasto, { number, counterpartyName })}
+                    {eventTitle(movement, gasto, {
+                        number,
+                        counterpartyName,
+                        currentUserId,
+                    })}
                 </p>
+                {comment && (
+                    <p className="flex items-start gap-1.5 text-sm italic text-slate-700 dark:text-slate-200 break-words">
+                        <Icon
+                            name="chat_bubble"
+                            className="text-base shrink-0 mt-px not-italic text-slate-400 dark:text-slate-500"
+                        />
+                        <span className="sr-only">{t('history.paymentComment')}</span>
+                        <span className="min-w-0 whitespace-pre-line">{comment}</span>
+                    </p>
+                )}
                 {date && <p className="text-sm text-slate-500 dark:text-[#9eb7a8]">{date}</p>}
 
                 {reversalPending && (
                     <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 flex flex-wrap items-center gap-x-2">
-                        Reversión pendiente
-                        {reversalIsMine ? (
+                        {t('common.reversalPending')}
+                        {reversalIsMine && (
                             <button
                                 type="button"
                                 disabled={cancelling}
                                 onClick={handleCancelReversion}
                                 className="underline cursor-pointer text-slate-600 dark:text-slate-300 disabled:opacity-50"
                             >
-                                {cancelling ? 'Cancelando…' : 'Cancelar pedido'}
+                                {cancelling ? 'Cancelando…' : t('common.cancelRequest')}
                             </button>
-                        ) : (
-                            <span className="font-normal text-slate-500 dark:text-[#9eb7a8]">
-                                Respondé en Compartidos
-                            </span>
                         )}
                     </p>
                 )}
