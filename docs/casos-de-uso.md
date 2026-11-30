@@ -729,7 +729,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Requerimientos**: RF-CMP-02, RF-CMP-11, RF-DSH-08
 - **Flujo principal**
     1. El usuario abre Compartidos.
-    2. El sistema muestra los gastos recibidos y los emitidos, con su estado, los pagos "por confirmar" y "esperando", y las solicitudes de reversión por responder y las propias.
+    2. El sistema muestra los gastos recibidos y los emitidos, con su estado, los pagos "por confirmar" y "esperando", y las solicitudes de reversión por responder y las propias, cada uno con su tipo (egreso o ingreso) visto desde el lado del usuario.
     3. El sistema actualiza los contadores de pendientes de la navegación.
 
 ### CU-33 — Aprobar gasto compartido
