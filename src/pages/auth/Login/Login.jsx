@@ -6,7 +6,7 @@ import RegistrationNotice from './components/RegistrationNotice';
 import VerificationNotice from './components/VerificationNotice';
 import GoogleButton from '../components/GoogleButton';
 import GoogleLinkDialog from '../components/GoogleLinkDialog';
-import PrivacyLink from '../components/PrivacyLink';
+import LegalLinks from '../components/LegalLinks';
 import { useLogin } from './hooks/use-login';
 import { useGoogleAuth } from '../hooks/use-google-auth';
 import { t } from '@/i18n';
@@ -84,6 +84,11 @@ export default function Login() {
                         available={googleAvailable}
                         onClick={loginGoogle}
                     />
+                    {googleAvailable && (
+                        <p className="mt-3 text-center text-xs text-slate-500 dark:text-gray-400">
+                            {t('auth.googleTermsNotice')}
+                        </p>
+                    )}
                 </div>
 
                 <p className="mt-6 text-center text-sm text-emerald-700 dark:text-emerald-300/70">
@@ -95,7 +100,7 @@ export default function Login() {
                         {t('auth.signUp2')}
                     </a>
                 </p>
-                <PrivacyLink />
+                <LegalLinks />
             </div>
             <GoogleLinkDialog {...linkDialog} />
         </div>

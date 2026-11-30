@@ -12,7 +12,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 
 | Actor | Tipo | Descripción |
 | --- | --- | --- |
-| **Visitante** | Primario | Persona sin sesión iniciada. Solo puede registrarse, iniciar sesión, recuperar su contraseña, o leer la política de privacidad y cómo eliminar la cuenta. |
+| **Visitante** | Primario | Persona sin sesión iniciada. Solo puede registrarse, iniciar sesión, recuperar su contraseña, o leer los términos y condiciones, la política de privacidad y cómo eliminar la cuenta. |
 | **Usuario** | Primario | Persona con sesión iniciada. Gestiona sus entidades, gastos, pagos y sesiones de cuentas. |
 | **Contraparte** | Primario | Otro usuario de la plataforma vinculado a una entidad del Usuario. Aprueba o rechaza los gastos que le comparten y confirma o rechaza los pagos. Es un Usuario visto desde el otro lado de la relación. |
 | **Firebase** | Sistema externo | Autentica la identidad de Google del visitante y confirma la del usuario que elimina su cuenta; guarda las contraseñas y borra la cuenta eliminada. |
@@ -80,8 +80,9 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 | CU-52 | Consultar política de privacidad | Visitante, Usuario | 01 |
 | CU-53 | Eliminar cuenta | Usuario, Firebase | 01 |
 | CU-54 | Consultar cómo eliminar la cuenta | Visitante, Usuario | 01 |
+| CU-55 | Consultar términos y condiciones | Visitante, Usuario | 01 |
 
-**Precondición común**: salvo CU-01, CU-02, CU-03, CU-50, CU-51 y CU-52, todos los casos de uso requieren que el actor tenga una sesión iniciada. No se repite en cada especificación.
+**Precondición común**: salvo CU-01, CU-02, CU-03, CU-50, CU-51, CU-52, CU-54 y CU-55, todos los casos de uso requieren que el actor tenga una sesión iniciada. No se repite en cada especificación.
 
 ---
 
@@ -92,16 +93,18 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-01 — Registrarse
 
 - **Actores**: Visitante, Firebase
-- **Requerimientos**: RF-AUT-01, RF-AUT-02, RF-AUT-10, RF-AUT-12
+- **Requerimientos**: RF-AUT-01, RF-AUT-02, RF-AUT-10, RF-AUT-12, RF-AUT-16
 - **Precondición**: el visitante no tiene sesión iniciada.
 - **Flujo principal**
     1. El visitante abre la pantalla de registro.
-    2. Ingresa nombre, email y contraseña y confirma.
+    2. Ingresa nombre, email y contraseña, marca la casilla «Acepto los términos y condiciones y la política de privacidad» y confirma.
     3. El sistema verifica que el email no esté registrado.
     4. El sistema crea la cuenta en Firebase, que guarda la contraseña, y Firebase manda un mail para verificar el email.
     5. El sistema lleva al visitante al inicio de sesión y le indica que abra el enlace del mail antes de entrar (CU-50).
 - **Flujos alternativos**
     - 2a. El nombre tiene menos de 2 caracteres, el email no es válido o la contraseña tiene menos de 6 caracteres: el cliente muestra el error en el formulario y no envía nada.
+    - 2b. El visitante no marcó la casilla: los botones de registrarse y de continuar con Google están deshabilitados. Puede abrir los términos y condiciones (CU-55) o la política de privacidad (CU-52) desde los enlaces de la casilla.
+    - 2c. Con la casilla marcada, el visitante elige "Continuar con Google": sigue CU-03.
     - 3a. El email ya pertenece a una cuenta con contraseña: el sistema muestra el error en el formulario y no crea la cuenta.
     - 3b. El email pertenece a una cuenta que solo entra con Google: el sistema no le agrega la contraseña e indica entrar con Google y definirla en Configuración (CU-49).
     - 3c. Se superó el límite de registros desde esa IP: el sistema indica esperar y no crea la cuenta.
@@ -129,9 +132,9 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-03 — Iniciar sesión con Google
 
 - **Actores**: Visitante, Firebase
-- **Requerimientos**: RF-AUT-04, RF-AUT-05, RF-AUT-06, RF-AUT-10, RF-AUT-12
+- **Requerimientos**: RF-AUT-04, RF-AUT-05, RF-AUT-06, RF-AUT-10, RF-AUT-12, RF-AUT-16
 - **Flujo principal**
-    1. El visitante elige "Continuar con Google".
+    1. El visitante elige "Continuar con Google". En el inicio de sesión, un aviso debajo del botón indica que entrar por primera vez crea la cuenta y acepta los términos y condiciones y la política de privacidad; en el registro, el botón requiere la casilla de CU-01.
     2. Firebase autentica al visitante y entrega un ID token, que el cliente envía a la API.
     3. La API verifica el token, toma de él la identidad, y encuentra la cuenta asociada a esa identidad de Google.
     4. El sistema emite el token y devuelve los datos del usuario, incluida su foto; el cliente los guarda y muestra el dashboard.
@@ -283,11 +286,14 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Actor**: Visitante o Usuario
 - **Requerimientos**: RF-CFG-08
 - **Flujo principal**
-    1. El actor elige "Política de privacidad" en el inicio de sesión o en el registro, o "Ver política de privacidad" en Configuración.
+    1. El actor elige "Política de privacidad" en el inicio de sesión, en el registro (también en la casilla de aceptación) o en los términos y condiciones, o "Ver política de privacidad" en Configuración.
     2. El cliente muestra la política en el idioma de la interfaz, con su fecha de última actualización.
     3. El actor vuelve a la pantalla anterior.
 - **Flujos alternativos**
     - 1a. En la web, el actor abre directamente la dirección `/privacidad`: la página se muestra sin pedir sesión y "Volver" lleva al inicio de sesión.
+    - 3a. El actor elige "Términos y condiciones" al final de la política: sigue CU-55.
+    - 3b. En la web, el actor elige "Eliminar tu cuenta": sigue CU-54.
+    - 3c. En la app, con una sesión iniciada, el actor elige "Eliminar tu cuenta en Configuración": el cliente cierra la política y abre Configuración, donde está la tarjeta "Eliminar cuenta" (CU-53). Sin sesión, la opción no aparece.
 - **Postcondición**: no cambia ningún dato.
 
 ### CU-53 — Eliminar cuenta
@@ -315,9 +321,23 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Actor**: Visitante o Usuario
 - **Requerimientos**: RF-CFG-10
 - **Flujo principal**
-    1. El actor abre en la web la dirección `/eliminar-cuenta`, o elige "Eliminar tu cuenta" en la política de privacidad o "Qué se borra y qué se conserva" en Configuración.
+    1. El actor abre en la web la dirección `/eliminar-cuenta`, o elige "Eliminar tu cuenta" en la política de privacidad o en los términos y condiciones, o "Qué se borra y qué se conserva" en Configuración.
     2. El cliente muestra los pasos para eliminar la cuenta, qué hacer sin acceso, qué datos se eliminan y cuáles se conservan, en el idioma de la interfaz y con su fecha de última actualización.
     3. El actor vuelve a la pantalla anterior, o al inicio de sesión si abrió la dirección directamente.
+- **Postcondición**: no cambia ningún dato.
+
+### CU-55 — Consultar términos y condiciones
+
+- **Actor**: Visitante o Usuario
+- **Requerimientos**: RF-CFG-11, RF-AUT-16
+- **Flujo principal**
+    1. El actor elige "Términos y condiciones" en el inicio de sesión, en el registro (también en la casilla de aceptación) o en la política de privacidad, o "Ver términos y condiciones" en Configuración.
+    2. El cliente muestra los términos en el idioma de la interfaz, con su fecha de última actualización.
+    3. El actor vuelve a la pantalla anterior.
+- **Flujos alternativos**
+    - 1a. En la web, el actor abre directamente la dirección `/terminos`: la página se muestra sin pedir sesión y "Volver" lleva al inicio de sesión.
+    - 3a. El actor elige "Política de privacidad" al final de los términos: sigue CU-52.
+    - 3b. El actor elige la baja de la cuenta: sigue como en CU-52 (3b en la web, 3c en la app).
 - **Postcondición**: no cambia ningún dato.
 
 ### CU-08 — Consultar dashboard

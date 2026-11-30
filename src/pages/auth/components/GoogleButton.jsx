@@ -1,12 +1,12 @@
 import { t } from '@/i18n';
 
-export default function GoogleButton({ loading, available = true, onClick }) {
+export default function GoogleButton({ loading, available = true, disabled = false, onClick }) {
     return (
         <>
             <button
                 type="button"
                 onClick={onClick}
-                disabled={!available}
+                disabled={!available || disabled}
                 className="flex w-full justify-center items-center gap-3 rounded-lg border border-slate-300 dark:border-gray-700 px-3 py-2.5 text-sm text-slate-700 dark:text-gray-300 disabled:cursor-not-allowed disabled:opacity-50"
             >
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24">

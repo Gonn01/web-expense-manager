@@ -10,6 +10,6 @@ export const PRIVACY_SECTIONS = [
     { id: 'device', items: ['web', 'app', 'logout', 'noTracking'] },
     { id: 'security', items: ['https', 'isolation', 'session', 'attempts'] },
     { id: 'retention', items: ['logical', 'shared', 'account'] },
-    { id: 'rights', items: ['access', 'request'] },
+    { id: 'rights', items: ['access', 'request', 'law', 'authority'] },
     { id: 'changes', items: ['update'] },
 ];

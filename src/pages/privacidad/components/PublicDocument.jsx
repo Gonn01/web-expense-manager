@@ -4,7 +4,7 @@ import { getIntlLocale, t } from '@/i18n';
 import BrandHeader from '../../auth/components/BrandHeader';
 import PrivacySection from './PrivacySection';
 
-export default function PublicDocument({ namespace, sections, updatedAt, related }) {
+export default function PublicDocument({ namespace, sections, updatedAt, links = [] }) {
     const navigate = useNavigate();
     const location = useLocation();
     const cameFromApp = location.key !== 'default';
@@ -45,13 +45,18 @@ export default function PublicDocument({ namespace, sections, updatedAt, related
                             items={section.items}
                         />
                     ))}
-                    {related && (
-                        <Link
-                            to={related.to}
-                            className="self-start text-sm font-medium text-emerald-700 hover:text-emerald-600 dark:text-primary dark:hover:text-primary/80 underline-offset-2 hover:underline"
-                        >
-                            {related.label}
-                        </Link>
+                    {links.length > 0 && (
+                        <div className="flex flex-wrap gap-x-6 gap-y-2">
+                            {links.map((link) => (
+                                <Link
+                                    key={link.to}
+                                    to={link.to}
+                                    className="text-sm font-medium text-emerald-700 hover:text-emerald-600 dark:text-primary dark:hover:text-primary/80 underline-offset-2 hover:underline"
+                                >
+                                    {link.label}
+                                </Link>
+                            ))}
+                        </div>
                     )}
                 </div>
             </article>
