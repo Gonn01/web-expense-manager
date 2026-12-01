@@ -640,8 +640,8 @@
 <text x="1815" y="1778" font-size="11" fill="#1E293B">+ formatAmount()  + formatMoney()  + parseAmountInput()</text>
 <text x="1815" y="1793" font-size="11" fill="#1E293B">+ formatAmountInput()  + countSignificantChars()  + caretAfterSignificantChars()</text>
 <text x="1815" y="1808" font-size="11" fill="#1E293B">+ buildSettlementEntityText()  + buildSettlementSnapshotText()  - shortDate()</text>
-<text x="1815" y="1823" font-size="11" fill="#1E293B">- itemLine()  - groupByCurrency()  - sum()</text>
-<text x="1815" y="1838" font-size="11" fill="#1E293B">+ buildWhatsAppText()  - purchaseText()  + currentMonthIndex()</text>
+<text x="1815" y="1823" font-size="11" fill="#1E293B">- itemLine()  - groupByCurrency()  - sum()  - sectionText()</text>
+<text x="1815" y="1838" font-size="11" fill="#1E293B">+ buildWhatsAppText()  - purchaseLine()  + currentMonthIndex()</text>
 <text x="1815" y="1853" font-size="11" fill="#1E293B">+ monthIndexFromDateString()  + keyFromMonthIndex()  + labelFromKey()</text>
 <text x="1815" y="1868" font-size="11" fill="#1E293B">+ labelFromMonthIndex()  + pendingQuotaMonths()  + hasChartData()</text>
 <text x="1815" y="1883" font-size="11" fill="#1E293B">+ fixedExpenseStartMonth()  - postponedShift()  + applyCompartidoAction()</text>

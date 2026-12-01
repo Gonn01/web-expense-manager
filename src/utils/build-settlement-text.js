@@ -27,7 +27,7 @@ function itemLine(it) {
         sub = it.type === 'INGRESO' ? t('common.collection') : t('common.payment');
     }
 
-    return `${it.name}: ${amount}\n${sub}\n`;
+    return `• ${it.name}: ${amount} · ${sub}`;
 }
 
 function groupByCurrency(items) {
@@ -40,39 +40,52 @@ function groupByCurrency(items) {
     return map;
 }
 
+const DIVIDER = '────────';
+
 const sum = (arr) => arr.reduce((s, it) => s + Number(it.amount_per_quota ?? 0), 0);
 
+function sectionText(title, items, totalLabel, cur) {
+    return [title, ...items.map(itemLine), `${totalLabel} ${formatAmount(sum(items))} ${cur}`].join(
+        '\n',
+    );
+}
+
 export function buildSettlementEntityText(entityName, items = []) {
-    const buf = [`${entityName}:\n`];
+    const blocks = [`*${entityName}*`];
 
     for (const [cur, curItems] of groupByCurrency(items)) {
         const egresos = curItems.filter((i) => i.type !== 'INGRESO');
         const ingresos = curItems.filter((i) => i.type === 'INGRESO');
 
         if (egresos.length) {
-            buf.push(`\n${t('share.paid', { currency: cur })}\n\n`);
-            for (const it of egresos) buf.push(itemLine(it) + '\n');
-            buf.push(`${t('share.totalPaid')} ${formatAmount(sum(egresos))} ${cur}\n`);
+            blocks.push(
+                sectionText(t('share.paid', { currency: cur }), egresos, t('share.totalPaid'), cur),
+            );
         }
         if (ingresos.length) {
-            buf.push(`\n${t('share.collected', { currency: cur })}\n\n`);
-            for (const it of ingresos) buf.push(itemLine(it) + '\n');
-            buf.push(`${t('share.totalCollected')} ${formatAmount(sum(ingresos))} ${cur}\n`);
+            blocks.push(
+                sectionText(
+                    t('share.collected', { currency: cur }),
+                    ingresos,
+                    t('share.totalCollected'),
+                    cur,
+                ),
+            );
         }
     }
 
-    return buf.join('').trimEnd();
+    return blocks.join('\n\n');
 }
 
 export function buildSettlementSnapshotText(snapshot, monthLabelText) {
     const items = Array.isArray(snapshot?.items) ? snapshot.items : [];
     const totals = snapshot?.totals ?? {};
-    const buf = [];
 
-    buf.push(`${t('share.settlementOf', { month: monthLabelText })}\n`);
+    let header = t('share.settlementOf', { month: monthLabelText });
     if (snapshot?.started_at && snapshot?.finished_at) {
-        buf.push(`${shortDate(snapshot.started_at)} → ${shortDate(snapshot.finished_at)}\n`);
+        header += `\n_${shortDate(snapshot.started_at)} → ${shortDate(snapshot.finished_at)}_`;
     }
+    const blocks = [header];
 
     const groups = new Map();
     for (const it of items) {
@@ -80,23 +93,22 @@ export function buildSettlementSnapshotText(snapshot, monthLabelText) {
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(it);
     }
-    for (const [name, its] of groups) {
-        buf.push('\n' + buildSettlementEntityText(name, its) + '\n');
-    }
+    const entityTexts = [...groups].map(([name, its]) => buildSettlementEntityText(name, its));
+    blocks.push(DIVIDER);
+    blocks.push(entityTexts.join(`\n\n${DIVIDER}\n\n`));
+    blocks.push(DIVIDER);
 
     const byCurrency = totals.byCurrency ?? {};
     if (Object.keys(byCurrency).length) {
-        buf.push(`\n────────\n${t('share.monthTotals')}\n`);
-        for (const [cur, b] of Object.entries(byCurrency)) {
+        const lines = Object.entries(byCurrency).map(([cur, b]) => {
             const net = Number(b.ingreso ?? 0) - Number(b.egreso ?? 0);
-            buf.push(
-                `${t('share.currencyLine', { currency: cur, paid: formatAmount(b.egreso), collected: formatAmount(b.ingreso), net: formatAmount(net) })}\n`,
-            );
-        }
+            return `• ${t('share.currencyLine', { currency: cur, paid: formatAmount(b.egreso), collected: formatAmount(b.ingreso), net: formatAmount(net) })}`;
+        });
+        blocks.push([t('share.monthTotals'), ...lines].join('\n'));
     }
-    buf.push(
-        `\n${t('share.itemsEntities', { items: totals.items ?? items.length, entities: totals.entities ?? groups.size })}`,
+    blocks.push(
+        `_${t('share.itemsEntities', { items: totals.items ?? items.length, entities: totals.entities ?? groups.size })}_`,
     );
 
-    return buf.join('').trim();
+    return blocks.join('\n\n');
 }

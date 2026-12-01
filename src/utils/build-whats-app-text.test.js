@@ -21,7 +21,7 @@ describe('buildWhatsAppText', () => {
         const text = build([gasto({ name: 'Luz' }), gasto({ name: 'Gas', amount_per_quota: 50 })]);
 
         expect(text).not.toContain('En total te debo');
-        expect(text).toMatch(/Te debo en total: 150([.,]0+)? ARS$/);
+        expect(text).toMatch(/Te debo en total: 150([.,]0+)? ARS\*$/);
     });
 
     it('con solo ingresos no repite el total antes del resumen final', () => {
@@ -47,10 +47,10 @@ describe('buildWhatsAppText', () => {
         ]);
 
         expect(text).toContain('Postergados, te debo (ARS)');
-        expect(text).toContain('Viaje: 900.0 ARS');
+        expect(text).toContain('• Viaje: 900.00 ARS');
         expect(text).toContain('Postergados, me debés (ARS)');
-        expect(text).toContain('Cena: 40.0 ARS');
-        expect(text).toMatch(/Te debo en total: 100([.,]0+)? ARS$/);
+        expect(text).toContain('• Cena: 40.00 ARS');
+        expect(text).toMatch(/Te debo en total: 100([.,]0+)? ARS\*$/);
     });
 
     it('con una moneda elegida incluye solo los postergados de esa moneda', () => {
@@ -64,5 +64,27 @@ describe('buildWhatsAppText', () => {
 
         expect(text).not.toContain('Hotel');
         expect(text).not.toContain('Postergados');
+    });
+
+    it('muestra la cuota que se va a pagar, no la última pagada', () => {
+        const text = build([
+            gasto({ name: 'Tele', payed_quotas: 1, number_of_quotas: 3 }),
+            gasto({ name: 'Heladera', payed_quotas: 0, number_of_quotas: 12 }),
+        ]);
+
+        expect(text).toContain('• Tele: 100.00 ARS · Cuota 2/3');
+        expect(text).toContain('• Heladera: 100.00 ARS · Cuota 1/12');
+    });
+
+    it('no pasa de la última cuota', () => {
+        const text = build([gasto({ payed_quotas: 3, number_of_quotas: 3 })]);
+
+        expect(text).toContain('Cuota 3/3');
+    });
+
+    it('los gastos fijos muestran su tipo en lugar de una cuota', () => {
+        const text = build([gasto({ name: 'Alquiler', fixed_expense: true })]);
+
+        expect(text).toContain('• Alquiler: 100.00 ARS · Gasto fijo');
     });
 });
