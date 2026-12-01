@@ -34,6 +34,10 @@ export default function Dashboard() {
 
     const summary = data.getSummaryForCurrency(ui.currency);
     const allItems = useMemo(() => data.groups.flatMap((g) => g.items), [data.groups]);
+    const postponedCount = useMemo(
+        () => allItems.filter((it) => it.is_postponed).length,
+        [allItems],
+    );
     const [showCharts, setShowCharts] = useState(false);
 
     if (data.loading) {
@@ -71,7 +75,7 @@ export default function Dashboard() {
                 </div>
             </div>
 
-            <SettlementBar totalItems={allItems.length} />
+            <SettlementBar totalItems={allItems.length} postponedItems={postponedCount} />
 
             <div className="lg:hidden mb-4">
                 <StatCards

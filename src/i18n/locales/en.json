@@ -642,6 +642,8 @@
         "aSummaryOfYourPersonalFinances": "A summary of your personal finances.",
         "variable": "Variable",
         "marked": "marked",
+        "postponedCount_one": "{{count}} postponed",
+        "postponedCount_other": "{{count}} postponed",
         "started": "· started",
         "discardThisSessionTheMarksAreLost": "Discard this session? The marks are lost and no summary is saved.",
         "postponeExpense": "Postpone expense?",

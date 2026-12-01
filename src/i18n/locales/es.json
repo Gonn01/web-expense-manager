@@ -642,6 +642,8 @@
         "aSummaryOfYourPersonalFinances": "Un resumen de tus finanzas personales.",
         "variable": "Variables",
         "marked": "marcados",
+        "postponedCount_one": "{{count}} postergado",
+        "postponedCount_other": "{{count}} postergados",
         "started": "· iniciado",
         "discardThisSessionTheMarksAreLost": "¿Descartar esta sesión? Se pierden las marcas y no se guarda resumen.",
         "postponeExpense": "¿Postergar gasto?",

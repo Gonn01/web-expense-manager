@@ -591,7 +591,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 1a. El usuario quita la postergación: el sistema la revierte y lo registra.
     - 3a. El sistema rechaza el cambio: el gasto no se posterga y el cliente muestra el error.
     - 3b. El gasto ya tiene todas sus cuotas pagas: el sistema rechaza la postergación (`GASTO_PAGADO_NO_POSTERGABLE`).
-- **Postcondición**: el gasto sigue visible pero no puede marcarse en la sesión. La postergación termina sola al finalizar la sesión (CU-28) o al pagarlo de forma directa (CU-21).
+- **Postcondición**: el gasto sigue visible pero no puede marcarse en la sesión; cuenta como decidido en la barra de progreso de la sesión (RF-CTA-04). La postergación termina sola al finalizar la sesión (CU-28) o al pagarlo de forma directa (CU-21).
 
 ### CU-24 — Marcar gasto como favorito
 
@@ -643,7 +643,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     1. El usuario marca un gasto del dashboard.
     2. El cliente envía la marca al sistema.
     3. El sistema guarda la marca en la sesión y devuelve el estado actualizado.
-    4. El cliente muestra la marca y la barra de la sesión actualiza el contador de marcados.
+    4. El cliente muestra la marca y la barra de la sesión actualiza el contador de marcados. Los postergados también avanzan la barra, en su propio color.
 - **Flujos alternativos**
     - 1a. El usuario desmarca un gasto: el sistema quita la marca.
     - 1b. *Marcar gastos en lote* («extend»): el usuario marca o desmarca todos los gastos de una entidad; el sistema procesa todos juntos. Los postergados quedan fuera de la selección.
