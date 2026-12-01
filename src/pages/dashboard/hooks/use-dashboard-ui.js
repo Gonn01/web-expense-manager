@@ -3,6 +3,7 @@ import useAuth from '@/store/use-auth-store';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { Currency } from '@/utils/enums';
+import { EMPTY_EXPENSE_FILTERS, countActiveExpenseFilters } from '@/utils/expense-filters';
 import { filterDashboardGroups } from '../utils/dashboard-groups';
 import { t } from '@/i18n';
 
@@ -11,12 +12,10 @@ const CURRENCY_VALUES = Object.values(Currency);
 export function useDashboardUI(groups = [], settleQuotas, postergarGasto) {
     const { user } = useAuth();
 
-    const [currency, setCurrency] = useState(null);
+    const [filters, setFilters] = useState(EMPTY_EXPENSE_FILTERS);
     const [query, setQuery] = useState('');
     const [openNewExpense, setOpenNewExpense] = useState(false);
     const [loadingCreatingExpense, setLoadingCreatingExpense] = useState(false);
-    const [typeFilter, setTypeFilter] = useState(null);
-    const [fixedFilter, setFixedFilter] = useState(null);
     const [openFilters, setOpenFilters] = useState(false);
     const [loadingSettleIds, setLoadingPayIds] = useState(new Set());
 
@@ -30,25 +29,19 @@ export function useDashboardUI(groups = [], settleQuotas, postergarGasto) {
     const filteredGroups = useMemo(
         () =>
             filterDashboardGroups(groups, {
+                ...filters,
                 query,
-                currency,
-                typeFilter,
-                fixedFilter,
                 settlementActive,
             }),
-        [groups, currency, query, typeFilter, fixedFilter, settlementActive],
+        [groups, filters, query, settlementActive],
     );
 
-    const activeFiltersCount = [currency, typeFilter, fixedFilter].filter(
-        (value) => value !== null,
-    ).length;
+    const activeFiltersCount = countActiveExpenseFilters(filters);
 
     const closeFilters = useCallback(() => setOpenFilters(false), []);
 
-    const applyFilters = useCallback((filters) => {
-        setCurrency(filters.currency);
-        setTypeFilter(filters.typeFilter);
-        setFixedFilter(filters.fixedFilter);
+    const applyFilters = useCallback((nextFilters) => {
+        setFilters(nextFilters);
         setOpenFilters(false);
     }, []);
 
@@ -117,7 +110,7 @@ export function useDashboardUI(groups = [], settleQuotas, postergarGasto) {
 
     return {
         requestTogglePostpone,
-        currency,
+        currency: filters.currency,
         preferredCurrency,
         query,
         setQuery,
@@ -126,8 +119,7 @@ export function useDashboardUI(groups = [], settleQuotas, postergarGasto) {
         loadingCreatingExpense,
         setLoadingCreatingExpense,
 
-        typeFilter,
-        fixedFilter,
+        filters,
         filteredGroups,
         activeFiltersCount,
         openFilters,

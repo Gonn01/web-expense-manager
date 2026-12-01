@@ -332,7 +332,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     5. El sistema muestra los balances, los gastos agrupados por entidad y, si corresponde, cuántos gastos compartidos esperan respuesta en cada entidad. Esos gastos no cuentan en balances, totales ni contadores.
 - **Flujos alternativos**
     - 5a. *Cambiar moneda de visualización* («extend»): el usuario elige una moneda; el sistema muestra solo los gastos y totales de esa moneda.
-    - 5b. El usuario filtra por texto, por tipo o por gasto fijo: el sistema muestra solo los gastos que coinciden. Una entidad con gastos esperando respuesta sigue visible con cualquier filtro de moneda, tipo o frecuencia; con el filtro por texto, solo si coincide su nombre.
+    - 5b. El usuario filtra por texto, por moneda, por tipo, por gasto fijo o por fecha de creación (desde / hasta): el sistema muestra solo los gastos que coinciden. Si la fecha inicial es posterior a la final, lo avisa y usa el rango entre las dos. No deja elegir fechas posteriores a hoy. Una entidad con gastos esperando respuesta sigue visible con cualquier filtro de moneda, tipo, frecuencia o fecha; con el filtro por texto, solo si coincide su nombre.
     - 5e. Una entidad solo tiene gastos esperando respuesta: el sistema la muestra con una tarjeta que lo indica, sin balance ni acciones de pago.
     - 5f. La otra persona aprueba o rechaza un gasto compartido mientras el dashboard está abierto: el sistema actualiza el contador y, si lo aprobó, pide solo esa entidad para mostrar el gasto nuevo, sin recargar el dashboard (CU-38).
     - 5c. El usuario abre los gráficos: el sistema muestra cuotas, montos y la distribución por categoría de los egresos de la próxima sesión de pago, con el porcentaje del sueldo que representan si el usuario lo cargó. Con un único selector, el usuario puede avanzar a las sesiones siguientes con cuotas pendientes o retroceder a las sesiones pasadas del historial de cuentas, que se cargan a medida que las pide y muestran solo los pagos y cobros confirmados; los tres gráficos se mueven con el selector, y tocar un punto de los gráficos de evolución elige esa sesión.
@@ -411,15 +411,16 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-14 — Ver detalle de entidad
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-07, RF-ENT-08, RF-ENT-14, RF-CMP-20
+- **Requerimientos**: RF-ENT-07, RF-ENT-08, RF-ENT-14, RF-ENT-15, RF-CMP-20
 - **Precondición**: la entidad pertenece al usuario.
 - **Flujo principal**
     1. El usuario abre una entidad.
     2. El sistema muestra sus totales, a quién está vinculada y sus gastos separados en activos, finalizados y pendientes de aprobación.
     3. El usuario abre el historial; el sistema muestra los movimientos de la entidad.
 - **Flujos alternativos**
-    - 3a. *Filtrar por rango de fechas* («extend»): el usuario indica desde y hasta; el sistema muestra solo los movimientos de ese período.
+    - 3a. *Filtrar por rango de fechas* («extend»): el usuario indica desde y hasta (hasta el día de hoy como máximo); el sistema muestra solo los movimientos de ese período.
     - 2a. El usuario copia el resumen de la entidad (CU-31), agrega un gasto (CU-17) o paga una cuota (CU-21, siempre directo).
+    - 2e. El usuario filtra los gastos por moneda, tipo, gasto fijo o fecha de creación: el sistema muestra en las pestañas de activos, finalizados, pendientes y eliminados solo los gastos que coinciden, y avisa si en la pestaña abierta no coincide ninguno. Los totales no cambian.
     - 2b. El usuario carga, cambia o quita el alias de Mercado Pago: el sistema valida el formato, lo guarda y registra el cambio en el historial. Si el formato es inválido, lo informa y no cambia nada.
     - 2d. La persona vinculada envió gastos pendientes: el usuario los aprueba (CU-33) o rechaza (CU-34) desde la pestaña Pendientes.
     - 2c. Con un alias cargado, el usuario elige **Transferir**: el sistema copia el alias y abre Mercado Pago, donde el usuario completa la transferencia. Si no puede copiarlo, lo informa y no abre Mercado Pago en la web. En la app, si no puede abrir Mercado Pago, avisa que el alias quedó copiado. La transferencia no registra un pago.
@@ -447,7 +448,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-16 — Ver gastos eliminados
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-11, RF-GAS-10
+- **Requerimientos**: RF-ENT-11, RF-ENT-15, RF-GAS-10
 - **Precondición**: la entidad pertenece al usuario.
 - **Flujo principal**
     1. En el detalle de la entidad, el usuario abre "Eliminados".
@@ -455,6 +456,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 2a. *Restaurar gasto eliminado* («extend»): el usuario elige restaurar uno; el sistema lo vuelve a activar, lo registra en el historial de la entidad y el gasto reaparece entre los activos o finalizados.
     - 2b. El gasto es o fue compartido: se muestra sin la opción de restaurar y el sistema rechaza el intento (`GASTO_COMPARTIDO_NO_RESTAURABLE`).
+    - 2c. El usuario filtra los eliminados con los filtros del detalle (CU-14, 2e): el sistema muestra solo los que coinciden.
 
 ---
 
@@ -493,7 +495,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 2a. El gasto es fijo: el progreso muestra cuántas veces se pagó.
     - 2c. El gasto es compartido: el historial muestra cada paso de sus pagos y de su aprobación como una línea propia, con quién lo hizo y cuándo.
-    - 2b. El usuario filtra el historial por rango de fechas: el sistema muestra solo los movimientos de ese rango, incluido todo el día final; si la fecha inicial es posterior a la final, lo avisa y usa el rango entre las dos. Si no hay movimientos, informa que no hay actividad en ese rango.
+    - 2b. El usuario filtra el historial por rango de fechas: el sistema muestra solo los movimientos de ese rango, incluido todo el día final; si la fecha inicial es posterior a la final, lo avisa y usa el rango entre las dos. No deja elegir fechas posteriores a hoy. Si no hay movimientos, informa que no hay actividad en ese rango.
     - 1a. El gasto no existe o fue eliminado: el sistema lo informa.
     - 1b. El gasto no es del usuario: el sistema lo impide.
 
@@ -697,7 +699,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     3. El usuario abre una; el sistema muestra el detalle agrupado por entidad, con el estado actual de cada pago compartido (pendiente, aprobado, rechazado, retirado, reversión pendiente o revertido) y, por moneda, el neto marcado y el neto confirmado.
     4. Opcionalmente, el usuario elige una entidad o un gasto del detalle; el sistema abre el detalle de esa entidad o de ese gasto.
 - **Flujos alternativos**
-    - 2a. *Filtrar por rango de fechas* («extend»): el sistema muestra solo las sesiones finalizadas en ese período, incluido todo el día final; si la fecha inicial es posterior a la final, lo avisa y usa el rango entre las dos. Si no hay ninguna, informa que no hay cuentas cerradas en ese rango.
+    - 2a. *Filtrar por rango de fechas* («extend»): el sistema muestra solo las sesiones finalizadas en ese período, incluido todo el día final; si la fecha inicial es posterior a la final, lo avisa y usa el rango entre las dos. No deja elegir fechas posteriores a hoy. Si no hay ninguna, informa que no hay cuentas cerradas en ese rango.
     - 2b. No hay sesiones finalizadas: el sistema muestra un estado vacío.
     - 2c. Un snapshot tiene pagos compartidos sin confirmar: el listado lo indica con la cantidad.
     - 3a. El snapshot no existe o no es del usuario: el sistema lo informa.

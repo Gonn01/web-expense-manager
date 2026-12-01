@@ -653,6 +653,7 @@
         "pendingApproval_other": "{{count}} gastos esperando respuesta",
         "filters": "Filtros",
         "applyFilters": "Filtrar",
+        "creationDate": "Fecha de creación",
         "filtersActive_one": "Filtros: {{count}} activo",
         "filtersActive_other": "Filtros: {{count}} activos"
     },

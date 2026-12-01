@@ -1,4 +1,9 @@
 import { ExpenseStatus } from '@/utils/enums';
+import {
+    EMPTY_EXPENSE_FILTERS,
+    countActiveExpenseFilters,
+    matchesExpenseFilters,
+} from '@/utils/expense-filters';
 
 export const ENTITY_STARTS_COLLAPSED = true;
 
@@ -118,25 +123,17 @@ export function changePendingCount(groups, entityId, delta) {
 
 export function filterDashboardGroups(
     groups,
-    {
-        query = '',
-        currency = null,
-        typeFilter = null,
-        fixedFilter = null,
-        settlementActive = false,
-    } = {},
+    { query = '', settlementActive = false, ...filterValues } = {},
 ) {
+    const filters = { ...EMPTY_EXPENSE_FILTERS, ...filterValues };
     const q = query.trim().toLowerCase();
-    const sinFiltros = !q && currency === null && typeFilter === null && fixedFilter === null;
+    const sinFiltros = !q && countActiveExpenseFilters(filters) === 0;
 
     return groups.flatMap((g) => {
         const matchEntityName = q ? g.name.toLowerCase().includes(q) : false;
         const items = g.items.filter((it) => {
             const matchTitle = q ? matchEntityName || it.name.toLowerCase().includes(q) : true;
-            const matchCurrency = currency === null || it.currency_type === currency;
-            const matchType = typeFilter === null || it.type === typeFilter;
-            const matchFixed = fixedFilter === null || it.fixed_expense === fixedFilter;
-            return matchTitle && matchCurrency && matchType && matchFixed;
+            return matchTitle && matchesExpenseFilters(it, filters);
         });
         const visible =
             items.length > 0 ||

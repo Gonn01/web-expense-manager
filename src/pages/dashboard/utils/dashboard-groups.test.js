@@ -83,13 +83,31 @@ describe('filterDashboardGroups', () => {
         expect(ids(filterDashboardGroups(groups))).toEqual(expect.arrayContaining([1, 2]));
     });
 
-    it('los filtros de moneda, tipo y frecuencia no la ocultan', () => {
+    it('los filtros de moneda, tipo, frecuencia y fecha de creación no la ocultan', () => {
         const visibles = filterDashboardGroups(groups, {
             currency: 'USD',
             typeFilter: 'INGRESO',
             fixedFilter: true,
+            createdFrom: '2027-01-01',
         });
         expect(ids(visibles)).toEqual([1]);
+    });
+
+    it('el filtro por fecha de creación deja solo los gastos creados en el rango', () => {
+        const dentro = filterDashboardGroups(groups, {
+            createdFrom: '2026-02-01',
+            createdTo: '2026-03-31',
+        });
+        expect(dentro.find((g) => g.id === 2).items).toHaveLength(1);
+
+        const fuera = filterDashboardGroups(groups, { createdTo: '2026-02-01' });
+        expect(ids(fuera)).toEqual([1]);
+    });
+
+    it('una favorita sin gastos se oculta con un rango de fechas aplicado', () => {
+        const conFavorita = buildDashboardGroups([favoritaVacia]);
+        expect(ids(filterDashboardGroups(conFavorita))).toEqual([4]);
+        expect(ids(filterDashboardGroups(conFavorita, { createdFrom: '2026-01-01' }))).toEqual([]);
     });
 
     it('el modo hacer cuentas no la oculta', () => {

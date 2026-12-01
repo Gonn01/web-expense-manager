@@ -653,6 +653,7 @@
         "pendingApproval_other": "{{count}} expenses awaiting response",
         "filters": "Filters",
         "applyFilters": "Filter",
+        "creationDate": "Creation date",
         "filtersActive_one": "Filters: {{count}} active",
         "filtersActive_other": "Filters: {{count}} active"
     },

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import Icon from '@/components/Icon';
 import StatCards from './components/StatCards';
 import ActiveExpenses from './components/ActiveExpenses';
-import DashboardFiltersModal from './components/DashboardFiltersModal';
+import ExpenseFiltersModal from '@/components/modals/ExpenseFiltersModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
 import { SettlementToggle, SettlementBar } from './components/SettlementBar';
 import { useDashboardUI } from './hooks/use-dashboard-ui';
@@ -164,13 +164,9 @@ export default function Dashboard() {
             )}
 
             {ui.openFilters && (
-                <DashboardFiltersModal
-                    groups={data.groups}
-                    filters={{
-                        currency: ui.currency,
-                        typeFilter: ui.typeFilter,
-                        fixedFilter: ui.fixedFilter,
-                    }}
+                <ExpenseFiltersModal
+                    items={allItems}
+                    filters={ui.filters}
                     onApply={ui.applyFilters}
                     onClose={ui.closeFilters}
                 />
