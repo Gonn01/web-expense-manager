@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
     ENTITY_STARTS_COLLAPSED,
     addCreatedToGroups,
+    allMarked,
     buildDashboardGroups,
     changePendingCount,
     filterDashboardGroups,
     keepsGroupOnDashboard,
     replaceDashboardGroup,
     totalPendingCount,
+    unmarkedItems,
 } from './dashboard-groups';
 import { pendingApprovalLabel } from './pending-approval-text';
 
@@ -192,5 +194,28 @@ describe('pendingApprovalLabel', () => {
 describe('estado inicial de las entidades del dashboard', () => {
     it('arrancan cerradas al entrar', () => {
         expect(ENTITY_STARTS_COLLAPSED).toBe(true);
+    });
+});
+
+describe('allMarked', () => {
+    const items = [gasto({ id: 1 }), gasto({ id: 2 }), gasto({ id: 3, is_postponed: true })];
+
+    it('is true when every non-postponed expense is marked', () => {
+        expect(allMarked(items, { 1: {}, 2: {} })).toBe(true);
+    });
+
+    it('is false when an expense is still unmarked', () => {
+        expect(allMarked(items, { 1: {} })).toBe(false);
+    });
+
+    it('is false when there are only postponed expenses', () => {
+        expect(allMarked([gasto({ id: 3, is_postponed: true })], {})).toBe(false);
+    });
+});
+
+describe('unmarkedItems', () => {
+    it('leaves out the expenses already marked in the session', () => {
+        const items = [gasto({ id: 1 }), gasto({ id: 2 })];
+        expect(unmarkedItems(items, { 1: { checked_at: null } }).map((it) => it.id)).toEqual([2]);
     });
 });

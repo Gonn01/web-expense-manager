@@ -4,7 +4,7 @@ import { useSettlementStore } from '@/store/use-settlement-store';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { Currency } from '@/utils/enums';
 import { EMPTY_EXPENSE_FILTERS, countActiveExpenseFilters } from '@/utils/expense-filters';
-import { filterDashboardGroups } from '../utils/dashboard-groups';
+import { filterDashboardGroups, unmarkedItems } from '../utils/dashboard-groups';
 import { t } from '@/i18n';
 
 const CURRENCY_VALUES = Object.values(Currency);
@@ -50,8 +50,11 @@ export function useDashboardUI(groups = [], settleQuotas, postergarGasto) {
     const [modalItems, setModalItems] = useState([]);
 
     const openGroup = useCallback((group) => {
+        const { active, checkedExpenses } = useSettlementStore.getState();
+        const items = active ? unmarkedItems(group.items, checkedExpenses) : group.items;
+        if (!items.length) return;
         setModalEntity(group.name);
-        setModalItems(group.items);
+        setModalItems(items);
         setModalOpen(true);
     }, []);
 

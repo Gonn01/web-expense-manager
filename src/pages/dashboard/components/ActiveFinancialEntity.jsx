@@ -9,7 +9,7 @@ import Collapse from '@/components/Collapse';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { ExpenseType } from '@/utils/enums';
 import PendingApprovalNotice from './PendingApprovalNotice';
-import { ENTITY_STARTS_COLLAPSED, pendingCountOf } from '../utils/dashboard-groups';
+import { ENTITY_STARTS_COLLAPSED, allMarked, pendingCountOf } from '../utils/dashboard-groups';
 import { pendingApprovalLabel } from '../utils/pending-approval-text';
 import { filteredCopyWarning, hiddenSummaryCount } from '../utils/copy-summary';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
@@ -69,10 +69,9 @@ export default function ActiveFinancialEntity({
     const checkedExpenses = useSettlementStore((s) => s.checkedExpenses);
     const setExpensesChecked = useSettlementStore((s) => s.setExpensesChecked);
 
-    const checkableItems = group.items.filter((it) => !it.is_postponed);
-    const checkedInGroup = checkableItems.filter((it) => checkedExpenses[String(it.id)]).length;
-    const allChecked = checkableItems.length > 0 && checkedInGroup === checkableItems.length;
-    const entityDone = settlementActive && allChecked;
+    const fullGroup = groups?.find((g) => g.id === group.id) ?? group;
+    const entityDone = settlementActive && allMarked(fullGroup.items, checkedExpenses);
+    const visibleDone = settlementActive && allMarked(group.items, checkedExpenses);
 
     const pendingIds = useSettlementStore((s) => s.pendingIds);
     const favoriteBusy = Boolean(busyKeys?.has(`favEntidad:${group.id}`));
@@ -211,7 +210,7 @@ export default function ActiveFinancialEntity({
                                 }
                             }}
                         />
-                        {entityDone ? (
+                        {entityDone || visibleDone ? (
                             <button
                                 className="relative text-xs cursor-pointer font-bold leading-normal tracking-wide bg-primary/20 text-primary px-2.5 py-1.5 rounded-lg hover:bg-primary/30 transition-colors flex items-center disabled:cursor-wait"
                                 disabled={groupBusy}

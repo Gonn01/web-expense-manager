@@ -142,3 +142,13 @@ export function filterDashboardGroups(
         return visible ? [{ ...g, items }] : [];
     });
 }
+
+const isMarked = (item, checkedExpenses) => Boolean(checkedExpenses?.[String(item.id)]);
+
+export function allMarked(items = [], checkedExpenses = {}) {
+    const markable = items.filter((it) => !it.is_postponed);
+    return markable.length > 0 && markable.every((it) => isMarked(it, checkedExpenses));
+}
+
+export const unmarkedItems = (items = [], checkedExpenses = {}) =>
+    items.filter((it) => !isMarked(it, checkedExpenses));
