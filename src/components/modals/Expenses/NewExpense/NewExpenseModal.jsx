@@ -30,7 +30,7 @@ export default function NewExpenseModal({
 }) {
     const { token } = useAuth();
 
-    const [type, setType] = useState(ExpenseType.EGRESO);
+    const [type, setType] = useState(null);
     const [name, setName] = useState('');
     const [entity, setEntity] = useState(defaultEntityId || '');
 
@@ -87,6 +87,8 @@ export default function NewExpenseModal({
     const errors = useMemo(
         () =>
             validateExpenseForm({
+                type,
+                requireType: true,
                 entity,
                 name,
                 amount,
@@ -95,7 +97,7 @@ export default function NewExpenseModal({
                 payWithEntity,
                 paymentEntity,
             }),
-        [entity, name, amount, isInstallment, installments, payWithEntity, paymentEntity],
+        [type, entity, name, amount, isInstallment, installments, payWithEntity, paymentEntity],
     );
     const [submitted, setSubmitted] = useState(false);
     const visibleErrors = submitted ? errors : {};
@@ -138,7 +140,7 @@ export default function NewExpenseModal({
     };
 
     const dirty =
-        type !== ExpenseType.EGRESO ||
+        type !== null ||
         name.trim() !== '' ||
         String(entity) !== String(defaultEntityId || '') ||
         amount !== '' ||
@@ -224,7 +226,7 @@ export default function NewExpenseModal({
                 </header>
 
                 <div className="p-4 sm:p-6 space-y-6">
-                    <ExpenseTypeSelector type={type} setType={setType} />
+                    <ExpenseTypeSelector type={type} setType={setType} error={visibleErrors.type} />
 
                     <div data-field="name">
                         <TextInput
@@ -338,7 +340,9 @@ export default function NewExpenseModal({
                         oppositeTypeLabel={
                             type === ExpenseType.EGRESO
                                 ? t('form.paymentEntityIncome')
-                                : t('form.paymentEntityExpense')
+                                : type === ExpenseType.INGRESO
+                                  ? t('form.paymentEntityExpense')
+                                  : null
                         }
                     />
 

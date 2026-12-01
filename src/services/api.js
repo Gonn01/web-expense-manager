@@ -105,6 +105,13 @@ export const updateSueldo = async (sueldo, sueldoCurrency, token) => {
     return data.data;
 };
 
+export const clearSueldo = async (token) => {
+    const { data } = await api.delete('/user/sueldo', {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    return data.data;
+};
+
 export const fetchPasswordStatus = async (token) => {
     const { data } = await api.get('/user/password-status', {
         headers: { Authorization: `Bearer ${token}` },

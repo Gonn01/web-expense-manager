@@ -85,10 +85,12 @@ export default function PaymentEntitySection({
 
                     {error && <FieldError message={error} />}
 
-                    <p className="flex items-start gap-2 text-xs text-slate-500 dark:text-[#9eb7a8]">
-                        <Icon name="info" className="text-sm mt-0.5" />
-                        {t('form.paymentEntityInfo', { type: oppositeTypeLabel })}
-                    </p>
+                    {oppositeTypeLabel && (
+                        <p className="flex items-start gap-2 text-xs text-slate-500 dark:text-[#9eb7a8]">
+                            <Icon name="info" className="text-sm mt-0.5" />
+                            {t('form.paymentEntityInfo', { type: oppositeTypeLabel })}
+                        </p>
+                    )}
                 </div>
             )}
         </div>

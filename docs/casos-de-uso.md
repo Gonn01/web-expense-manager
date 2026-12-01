@@ -470,7 +470,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Requerimientos**: RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-CAT-03, RF-CMP-01
 - **Flujo principal**
     1. El usuario elige "Crear gasto" (desde el dashboard o desde una entidad).
-    2. Indica tipo (egreso o ingreso), nombre, entidad, monto, moneda y modalidad: pago único, en cuotas o gasto fijo.
+    2. Elige el tipo (egreso o ingreso), que no viene marcado de antemano, e indica nombre, entidad, monto, moneda y modalidad: pago único, en cuotas o gasto fijo.
     3. Opcionalmente indica cuotas ya pagas, categorías y si queda postergado. Si el gasto queda con todas sus cuotas pagas, la opción de postergar se deshabilita.
     4. El sistema verifica que la entidad exista y sea del usuario.
     5. El sistema crea el gasto como activo, registra su creación y un pago por cada cuota indicada como paga.
@@ -715,7 +715,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     3. El sistema confirma que se copió; el usuario lo pega donde quiera.
 - **Flujos alternativos**
     - 1a. El usuario elige "Copiar" en una entidad del snapshot: el texto incluye solo esa entidad.
-    - 1b. El usuario elige "Copiar" en una entidad del dashboard o en el detalle de una entidad: el texto resume los gastos activos de esa entidad, sin los postergados.
+    - 1b. El usuario elige "Copiar" en una entidad del dashboard o en el detalle de una entidad: el texto resume los gastos activos de esa entidad y lista aparte los postergados, que no suman al total.
     - 1c. En la app, o en la web si el navegador soporta compartir, el usuario elige "Compartir" en el snapshot o en una de sus entidades: el sistema abre el menú nativo para compartir con el mismo texto y el usuario elige la app (por ejemplo WhatsApp). Si cierra el menú, no pasa nada; si compartir falla, el sistema copia el texto al portapapeles y confirma que se copió.
 - **Nota**: el sistema no envía mensajes por su cuenta: deja el texto en el portapapeles o lo entrega al menú de compartir del sistema.
 

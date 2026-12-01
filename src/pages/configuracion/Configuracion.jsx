@@ -30,6 +30,8 @@ export default function Configuracion() {
         setSueldoMoneda,
         loadingSueldo,
         onSaveSueldo,
+        hasSueldo,
+        onClearSueldo,
 
         hasPassword,
         loadingPassword,
@@ -100,6 +102,8 @@ export default function Configuracion() {
                     setMoneda={setSueldoMoneda}
                     loading={loadingSueldo}
                     onSave={onSaveSueldo}
+                    canClear={hasSueldo}
+                    onClear={onClearSueldo}
                 />
 
                 <TutorialCard onOpenTutorial={onOpenTutorial} />

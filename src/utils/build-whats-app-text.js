@@ -29,91 +29,80 @@ function purchaseText(it, displayCur, rates) {
     return `${it.name}: ${amount}\n${cuota}\n\n`;
 }
 
+const isIncome = (it) => it.type === 'INGRESO';
+
 export function buildWhatsAppText(group, selectedCurrency, preferredCurrency, rates) {
-    const activeItems = group.items.filter((i) => !i.is_postponed);
-    const buf = [];
-    buf.push(`${group.name}: \n`);
+    const cur = selectedCurrency ?? preferredCurrency ?? Currency.ARS;
+    const itemRates = selectedCurrency ? null : rates;
+    const items = selectedCurrency
+        ? group.items.filter((i) => i.currency_type === selectedCurrency)
+        : group.items;
+    const activeItems = items.filter((i) => !i.is_postponed);
+    const postponedItems = items.filter((i) => i.is_postponed);
 
-    if (selectedCurrency) {
-        const items = activeItems.filter((i) => i.currency_type === selectedCurrency);
-        const egresos = items.filter((i) => i.type !== 'INGRESO');
-        const ingresos = items.filter((i) => i.type === 'INGRESO');
-        const totalDebtor = egresos.reduce((s, it) => s + Number(it.amount_per_quota ?? 0), 0);
-        const totalCreditor = ingresos.reduce((s, it) => s + Number(it.amount_per_quota ?? 0), 0);
+    const egresos = activeItems.filter((i) => !isIncome(i));
+    const ingresos = activeItems.filter(isIncome);
+    const amountOf = (it) =>
+        selectedCurrency
+            ? Number(it.amount_per_quota ?? 0)
+            : (convertCurrency(Number(it.amount_per_quota ?? 0), it.currency_type, cur, rates) ??
+              0);
+    const totalDebtor = egresos.reduce((s, it) => s + amountOf(it), 0);
+    const totalCreditor = ingresos.reduce((s, it) => s + amountOf(it), 0);
+    const showSectionTotals = egresos.length > 0 && ingresos.length > 0;
 
-        if (egresos.length > 0) {
-            buf.push(`\n${t('share.iOweYou', { currency: selectedCurrency })}\n\n`);
-            for (const it of egresos) buf.push(purchaseText(it, selectedCurrency, null));
-            buf.push(
-                `${t('share.totalIOweYou')} ${formatAmount(totalDebtor)} ${selectedCurrency}\n\n\n`,
-            );
-        }
-        if (ingresos.length > 0) {
-            buf.push(`${t('share.youOweMe', { currency: selectedCurrency })}\n\n`);
-            for (const it of ingresos) buf.push(purchaseText(it, selectedCurrency, null));
-            buf.push(
-                `${t('share.totalYouOweMe')} ${formatAmount(totalCreditor)} ${selectedCurrency}\n\n\n`,
-            );
-        }
-
-        const balance = totalDebtor - totalCreditor;
-        const label = balance < 0 ? t('share.summaryYouOweMe') : t('share.summaryIOweYou');
-        buf.push(`${label} ${formatAmount(Math.abs(balance))} ${selectedCurrency}`);
-        if (totalDebtor > 0 && totalCreditor > 0) {
-            buf.push(
-                ` (${formatAmount(Math.max(totalDebtor, totalCreditor))} - ${formatAmount(Math.min(totalDebtor, totalCreditor))})`,
-            );
-        }
-        return buf.join('');
-    }
-
-    const cur = preferredCurrency ?? Currency.ARS;
-    const egresos = activeItems.filter((i) => i.type !== 'INGRESO');
-    const ingresos = activeItems.filter((i) => i.type === 'INGRESO');
-
-    const totalDebtor = egresos.reduce(
-        (s, it) =>
-            s +
-            (convertCurrency(Number(it.amount_per_quota ?? 0), it.currency_type, cur, rates) ?? 0),
-        0,
-    );
-    const totalCreditor = ingresos.reduce(
-        (s, it) =>
-            s +
-            (convertCurrency(Number(it.amount_per_quota ?? 0), it.currency_type, cur, rates) ?? 0),
-        0,
-    );
+    const buf = [`${group.name}: \n`];
 
     if (egresos.length > 0) {
         buf.push(`\n${t('share.iOweYou', { currency: cur })}\n\n`);
-        for (const it of egresos) buf.push(purchaseText(it, cur, rates));
-        buf.push(`${t('share.totalIOweYou')} ${formatAmount(totalDebtor)} ${cur}\n\n\n`);
+        for (const it of egresos) buf.push(purchaseText(it, cur, itemRates));
+        if (showSectionTotals) {
+            buf.push(`${t('share.totalIOweYou')} ${formatAmount(totalDebtor)} ${cur}\n\n`);
+        }
+        buf.push('\n');
     }
     if (ingresos.length > 0) {
         buf.push(`${t('share.youOweMe', { currency: cur })}\n\n`);
-        for (const it of ingresos) buf.push(purchaseText(it, cur, rates));
-        buf.push(`${t('share.totalYouOweMe')} ${formatAmount(totalCreditor)} ${cur}\n\n\n`);
+        for (const it of ingresos) buf.push(purchaseText(it, cur, itemRates));
+        if (showSectionTotals) {
+            buf.push(`${t('share.totalYouOweMe')} ${formatAmount(totalCreditor)} ${cur}\n\n`);
+        }
+        buf.push('\n');
     }
 
-    for (const code of Object.values(Currency)) {
-        const used = activeItems.some((i) => i.currency_type === code);
-        if (used && rates?.[code]) {
-            const rate = rates[code];
-            const line = RATE_NAMES[code]
-                ? t('share.rateUsed', { name: t(RATE_NAMES[code]), code, rate })
-                : t('share.rateUsedGeneric', { code, rate });
-            buf.push(`${line}\n\n\n`);
+    const postponedEgresos = postponedItems.filter((i) => !isIncome(i));
+    const postponedIngresos = postponedItems.filter(isIncome);
+    if (postponedEgresos.length > 0) {
+        buf.push(`${t('share.postponedIOweYou', { currency: cur })}\n\n`);
+        for (const it of postponedEgresos) buf.push(purchaseText(it, cur, itemRates));
+        buf.push('\n');
+    }
+    if (postponedIngresos.length > 0) {
+        buf.push(`${t('share.postponedYouOweMe', { currency: cur })}\n\n`);
+        for (const it of postponedIngresos) buf.push(purchaseText(it, cur, itemRates));
+        buf.push('\n');
+    }
+
+    if (!selectedCurrency) {
+        for (const code of Object.values(Currency)) {
+            const used = items.some((i) => i.currency_type === code);
+            if (used && rates?.[code]) {
+                const rate = rates[code];
+                const line = RATE_NAMES[code]
+                    ? t('share.rateUsed', { name: t(RATE_NAMES[code]), code, rate })
+                    : t('share.rateUsedGeneric', { code, rate });
+                buf.push(`${line}\n\n\n`);
+            }
         }
     }
 
     const balance = totalDebtor - totalCreditor;
     const label = balance < 0 ? t('share.summaryYouOweMe') : t('share.summaryIOweYou');
     buf.push(`${label} ${formatAmount(Math.abs(balance))} ${cur}`);
-    if (totalDebtor > 0 && totalCreditor > 0) {
+    if (showSectionTotals) {
         buf.push(
             ` (${formatAmount(Math.max(totalDebtor, totalCreditor))} - ${formatAmount(Math.min(totalDebtor, totalCreditor))})`,
         );
     }
-
     return buf.join('');
 }

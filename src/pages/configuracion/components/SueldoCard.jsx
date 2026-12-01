@@ -5,7 +5,16 @@ import AmountInput from '@/components/AmountInput';
 import Select from '@/components/Select';
 import { t } from '@/i18n';
 
-export function SueldoCard({ sueldo, setSueldo, moneda, setMoneda, loading, onSave }) {
+export function SueldoCard({
+    sueldo,
+    setSueldo,
+    moneda,
+    setMoneda,
+    loading,
+    onSave,
+    canClear,
+    onClear,
+}) {
     const [aumento, setAumento] = useState('');
 
     const porcentaje = Number(aumento);
@@ -86,14 +95,24 @@ export function SueldoCard({ sueldo, setSueldo, moneda, setMoneda, loading, onSa
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    className="mt-2 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-bold bg-primary text-background-dark hover:bg-primary/90 transition disabled:opacity-60 disabled:cursor-not-allowed"
-                    onClick={onSave}
-                    disabled={loading}
-                >
-                    {loading ? t('common.saving') : t('configuracion.saveSalary')}
-                </button>
+                <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                        type="button"
+                        className="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-bold bg-primary text-background-dark hover:bg-primary/90 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                        onClick={onSave}
+                        disabled={loading}
+                    >
+                        {loading ? t('common.saving') : t('configuracion.saveSalary')}
+                    </button>
+                    <button
+                        type="button"
+                        className="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium border border-red-500/60 text-red-600 dark:text-red-400 hover:bg-red-500/10 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                        onClick={onClear}
+                        disabled={loading || !canClear}
+                    >
+                        {t('configuracion.clearSalary')}
+                    </button>
+                </div>
             </form>
         </div>
     );
