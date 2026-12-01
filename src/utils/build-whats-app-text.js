@@ -38,17 +38,25 @@ function purchaseLine(it, displayCur, rates) {
     return `• ${it.name}: ${amount} · ${cuota}\n`;
 }
 
-export function buildWhatsAppText(group, selectedCurrency, preferredCurrency, rates) {
+export function buildWhatsAppText(
+    group,
+    selectedCurrency,
+    preferredCurrency,
+    rates,
+    isPaid = () => false,
+) {
     const cur = selectedCurrency ?? preferredCurrency ?? Currency.ARS;
     const itemRates = selectedCurrency ? null : rates;
     const items = selectedCurrency
         ? group.items.filter((i) => i.currency_type === selectedCurrency)
         : group.items;
     const activeItems = items.filter((i) => !i.is_postponed);
+    const owedItems = activeItems.filter((i) => !isPaid(i));
+    const paidItems = activeItems.filter((i) => isPaid(i));
     const postponedItems = items.filter((i) => i.is_postponed);
 
-    const egresos = activeItems.filter((i) => !isIncome(i));
-    const ingresos = activeItems.filter(isIncome);
+    const egresos = owedItems.filter((i) => !isIncome(i));
+    const ingresos = owedItems.filter(isIncome);
     const amountOf = (it) =>
         selectedCurrency
             ? Number(it.amount_per_quota ?? 0)
@@ -77,6 +85,7 @@ export function buildWhatsAppText(group, selectedCurrency, preferredCurrency, ra
         ingresos,
         showSectionTotals && `${t('share.totalYouOweMe')} ${formatAmount(totalCreditor)} ${cur}`,
     );
+    section(t('share.paidInSession'), paidItems);
     section(
         t('share.postponedIOweYou', { currency: cur }),
         postponedItems.filter((i) => !isIncome(i)),

@@ -2,10 +2,10 @@ import { convertCurrency } from '@/utils/convert-currency';
 import { Currency } from '@/utils/enums';
 import { formatMoney } from '@/utils/FormatMoney';
 
-export default function GroupBalance({ items, preferredCurrency, rates }) {
+export default function GroupBalance({ items, preferredCurrency, rates, isPaid = () => false }) {
     const cur = preferredCurrency ?? Currency.ARS;
     const balance = items.reduce((sum, it) => {
-        if (it.is_postponed) return sum;
+        if (it.is_postponed || isPaid(it)) return sum;
         const quota =
             convertCurrency(Number(it.amount_per_quota ?? 0), it.currency_type, cur, rates) ?? 0;
         return sum + (it.type === 'INGRESO' ? quota : -quota);

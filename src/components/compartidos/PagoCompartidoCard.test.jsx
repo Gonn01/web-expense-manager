@@ -61,6 +61,18 @@ describe('PagoCompartidoCard', () => {
         ).toBeInTheDocument();
     });
 
+    it('muestra si el pago es de un egreso o de un ingreso', () => {
+        render(
+            <PagoCompartidoCard
+                pago={{ ...PAGO, type: 'INGRESO' }}
+                variant="esperando"
+                onRetirar={vi.fn()}
+            />,
+        );
+
+        expect(screen.getByText('INGRESO')).toBeInTheDocument();
+    });
+
     it('retirar el pago pide confirmación antes de ejecutarse', async () => {
         const user = userEvent.setup();
         const onRetirar = vi.fn().mockResolvedValue();

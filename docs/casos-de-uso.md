@@ -717,7 +717,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     3. El sistema confirma que se copió; el usuario lo pega donde quiera.
 - **Flujos alternativos**
     - 1a. El usuario elige "Copiar" en una entidad del snapshot: el texto incluye solo esa entidad.
-    - 1b. El usuario elige "Copiar" en una entidad del dashboard o en el detalle de una entidad: el texto resume los gastos activos de esa entidad y lista aparte los postergados, que no suman al total.
+    - 1b. El usuario elige "Copiar" en una entidad del dashboard o en el detalle de una entidad: el texto resume los gastos activos de esa entidad y lista aparte los postergados, que no suman al total. En el dashboard, con una sesión de cuentas abierta, los gastos ya marcados en la sesión aparecen aparte como «Ya pagado en esta sesión» y no cuentan en los totales.
     - 1c. En la app, o en la web si el navegador soporta compartir, el usuario elige "Compartir" en el snapshot o en una de sus entidades: el sistema abre el menú nativo para compartir con el mismo texto y el usuario elige la app (por ejemplo WhatsApp). Si cierra el menú, no pasa nada; si compartir falla, el sistema copia el texto al portapapeles y confirma que se copió.
 - **Nota**: el sistema no envía mensajes por su cuenta: deja el texto en el portapapeles o lo entrega al menú de compartir del sistema.
 
@@ -733,7 +733,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Requerimientos**: RF-CMP-02, RF-CMP-11, RF-DSH-08
 - **Flujo principal**
     1. El usuario abre Compartidos.
-    2. El sistema muestra los gastos recibidos y los emitidos, con su estado, los pagos "por confirmar" y "esperando", y las solicitudes de reversión por responder y las propias.
+    2. El sistema muestra los gastos recibidos y los emitidos, con su estado, los pagos "por confirmar" y "esperando", y las solicitudes de reversión por responder y las propias, cada uno con su tipo (egreso o ingreso) visto desde el lado del usuario.
     3. El sistema actualiza los contadores de pendientes de la navegación.
 
 ### CU-33 — Aprobar gasto compartido

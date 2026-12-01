@@ -1,4 +1,5 @@
 import Icon from '@/components/Icon';
+import { ChipTipoGasto } from '@/components/ChipTipoGasto';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { describeSharedEdit } from '@/utils/shared-edit';
 import TypeBadge from './TypeBadge';
@@ -37,6 +38,7 @@ export default function EdicionCard({
                 <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                         <TypeBadge type="edicion" />
+                        {edicion.type && <ChipTipoGasto tipo={edicion.type} />}
                     </div>
                     <p className="font-semibold dark:text-white truncate">{edicion.gasto_name}</p>
                     <p className="text-sm text-zinc-500 dark:text-zinc-400">
