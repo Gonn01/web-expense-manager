@@ -17,6 +17,10 @@ import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import ExpenseFormErrors from '../components/ExpenseFormErrors';
 import { validateExpenseForm, focusFirstError, exceedsMaxInstallments } from '../validate-expense';
 import { t } from '@/i18n';
+import {
+    installmentAmountFromTotal,
+    totalFromInstallmentAmount,
+} from '@/utils/installment-amounts';
 
 export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
     const { token } = useAuth();
@@ -50,6 +54,31 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
     const [installments, setInstallments] = useState(
         gasto.number_of_quotas > 1 ? String(gasto.number_of_quotas) : '',
     );
+    const [installmentAmount, setInstallmentAmount] = useState(() =>
+        installmentAmountFromTotal(String(gasto.amount), installments),
+    );
+    const [installmentAmountDrivesTotal, setInstallmentAmountDrivesTotal] = useState(false);
+
+    const handleTotalAmountChange = (value) => {
+        setAmount(value);
+        setInstallmentAmountDrivesTotal(false);
+        if (isInstallment) setInstallmentAmount(installmentAmountFromTotal(value, installments));
+    };
+
+    const handleInstallmentAmountChange = (value) => {
+        setInstallmentAmount(value);
+        setInstallmentAmountDrivesTotal(true);
+        setAmount(totalFromInstallmentAmount(value, installments));
+    };
+
+    const handleInstallmentsChange = (value) => {
+        setInstallments(value);
+        if (installmentAmountDrivesTotal) {
+            setAmount(totalFromInstallmentAmount(installmentAmount, value));
+        } else {
+            setInstallmentAmount(installmentAmountFromTotal(amount, value));
+        }
+    };
 
     const paidQuotas = Number(gasto.payed_quotas) || 0;
     const committedQuotas = paidQuotas + (Number(gasto.pending_quotas) || 0);
@@ -247,9 +276,24 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
                         </div>
                     </LockedField>
 
+                    <LockedField reason={locks.mode}>
+                        <ExpenseModeSelector
+                            isInstallment={isInstallment}
+                            isFixed={isFixed}
+                            onChange={({ isInstallment: i, isFixed: f }) => {
+                                setIsInstallment(i);
+                                setIsFixed(f);
+                                setInstallmentAmountDrivesTotal(false);
+                                setInstallmentAmount(
+                                    i ? installmentAmountFromTotal(amount, installments) : '',
+                                );
+                            }}
+                        />
+                    </LockedField>
+
                     <ExpenseAmountSection
                         amount={amount}
-                        setAmount={setAmount}
+                        setAmount={handleTotalAmountChange}
                         currency={currency}
                         setCurrency={setCurrency}
                         amountLock={locks.amount}
@@ -257,6 +301,31 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
                         amountNote={amountNote}
                         error={visibleErrors.amount}
                     />
+
+                    {isInstallment && (
+                        <div className="space-y-1.5">
+                            <ExpenseInstallmentsSection
+                                installments={installments}
+                                setInstallments={handleInstallmentsChange}
+                                installmentAmount={installmentAmount}
+                                setInstallmentAmount={handleInstallmentAmountChange}
+                                paidInstallments={String(paidQuotas)}
+                                setPaidInstallments={() => {}}
+                                paid={paid}
+                                totalInstallments={totalInstallments}
+                                progressPct={progressPct}
+                                installmentsLock={locks.number_of_quotas}
+                                installmentAmountLock={locks.amount}
+                                error={installmentsFieldError}
+                                paidLock={paidLock}
+                            />
+                            {installmentsError && (
+                                <p className="text-red-600 dark:text-red-400 text-sm">
+                                    {installmentsError}
+                                </p>
+                            )}
+                        </div>
+                    )}
 
                     <LockedField reason={locks.financial_entity_id}>
                         <EntitySelector
@@ -271,39 +340,6 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
                             error={visibleErrors.entity}
                         />
                     </LockedField>
-
-                    <LockedField reason={locks.mode}>
-                        <ExpenseModeSelector
-                            isInstallment={isInstallment}
-                            isFixed={isFixed}
-                            onChange={({ isInstallment: i, isFixed: f }) => {
-                                setIsInstallment(i);
-                                setIsFixed(f);
-                            }}
-                        />
-                    </LockedField>
-
-                    {isInstallment && (
-                        <div className="space-y-1.5">
-                            <ExpenseInstallmentsSection
-                                installments={installments}
-                                setInstallments={setInstallments}
-                                paidInstallments={String(paidQuotas)}
-                                setPaidInstallments={() => {}}
-                                paid={paid}
-                                totalInstallments={totalInstallments}
-                                progressPct={progressPct}
-                                installmentsLock={locks.number_of_quotas}
-                                error={installmentsFieldError}
-                                paidLock={paidLock}
-                            />
-                            {installmentsError && (
-                                <p className="text-red-600 dark:text-red-400 text-sm">
-                                    {installmentsError}
-                                </p>
-                            )}
-                        </div>
-                    )}
 
                     <CategorySelector
                         categories={categories}

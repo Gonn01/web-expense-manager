@@ -21,6 +21,10 @@ import ExpenseFormErrors from '../components/ExpenseFormErrors';
 import { validateExpenseForm, focusFirstError, exceedsMaxInstallments } from '../validate-expense';
 import { t } from '@/i18n';
 import { paidQuotasStayPending } from '@/utils/expense-approval';
+import {
+    installmentAmountFromTotal,
+    totalFromInstallmentAmount,
+} from '@/utils/installment-amounts';
 
 export default function NewExpenseModal({
     onClose,
@@ -38,6 +42,29 @@ export default function NewExpenseModal({
     const [currency, setCurrency] = useState(Currency.ARS);
 
     const [installments, setInstallments] = useState('');
+    const [installmentAmount, setInstallmentAmount] = useState('');
+    const [installmentAmountDrivesTotal, setInstallmentAmountDrivesTotal] = useState(false);
+
+    const handleTotalAmountChange = (value) => {
+        setAmount(value);
+        setInstallmentAmountDrivesTotal(false);
+        if (isInstallment) setInstallmentAmount(installmentAmountFromTotal(value, installments));
+    };
+
+    const handleInstallmentAmountChange = (value) => {
+        setInstallmentAmount(value);
+        setInstallmentAmountDrivesTotal(true);
+        setAmount(totalFromInstallmentAmount(value, installments));
+    };
+
+    const handleInstallmentsChange = (value) => {
+        setInstallments(value);
+        if (installmentAmountDrivesTotal) {
+            setAmount(totalFromInstallmentAmount(installmentAmount, value));
+        } else {
+            setInstallmentAmount(installmentAmountFromTotal(amount, value));
+        }
+    };
 
     const [newEntityFor, setNewEntityFor] = useState(null);
     const [newEntityName, setNewEntityName] = useState('');
@@ -238,13 +265,46 @@ export default function NewExpenseModal({
                         />
                     </div>
 
+                    <ExpenseModeSelector
+                        isInstallment={isInstallment}
+                        isFixed={isFixed}
+                        onChange={({ isInstallment: i, isFixed: f }) => {
+                            setIsInstallment(i);
+                            setIsFixed(f);
+                            setInstallmentAmountDrivesTotal(false);
+                            setInstallmentAmount(
+                                i ? installmentAmountFromTotal(amount, installments) : '',
+                            );
+                            if (!i) {
+                                setInstallments('');
+                                setPaidInstallments('');
+                            }
+                            setIsPaid(false);
+                        }}
+                    />
+
                     <ExpenseAmountSection
                         amount={amount}
-                        setAmount={setAmount}
+                        setAmount={handleTotalAmountChange}
                         currency={currency}
                         setCurrency={setCurrency}
                         error={visibleErrors.amount}
                     />
+
+                    {isInstallment && (
+                        <ExpenseInstallmentsSection
+                            error={installmentsFieldError}
+                            installments={installments}
+                            setInstallments={handleInstallmentsChange}
+                            installmentAmount={installmentAmount}
+                            setInstallmentAmount={handleInstallmentAmountChange}
+                            paidInstallments={paidInstallments}
+                            setPaidInstallments={setPaidInstallments}
+                            paid={paid}
+                            totalInstallments={totalInstallments}
+                            progressPct={progressPct}
+                        />
+                    )}
 
                     <EntitySelector
                         entity={entity}
@@ -261,33 +321,6 @@ export default function NewExpenseModal({
                         handleCreateEntity={handleCreateEntity}
                         error={visibleErrors.entity}
                     />
-
-                    <ExpenseModeSelector
-                        isInstallment={isInstallment}
-                        isFixed={isFixed}
-                        onChange={({ isInstallment: i, isFixed: f }) => {
-                            setIsInstallment(i);
-                            setIsFixed(f);
-                            if (!i) {
-                                setInstallments('');
-                                setPaidInstallments('');
-                            }
-                            setIsPaid(false);
-                        }}
-                    />
-
-                    {isInstallment && (
-                        <ExpenseInstallmentsSection
-                            error={installmentsFieldError}
-                            installments={installments}
-                            setInstallments={setInstallments}
-                            paidInstallments={paidInstallments}
-                            setPaidInstallments={setPaidInstallments}
-                            paid={paid}
-                            totalInstallments={totalInstallments}
-                            progressPct={progressPct}
-                        />
-                    )}
 
                     <CategorySelector
                         categories={categories}
