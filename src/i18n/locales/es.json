@@ -67,6 +67,9 @@
             "VINCULAR_CUENTA_PROPIA": {
                 "message": "No podés vincular tu propia cuenta."
             },
+            "ENTIDAD_YA_VINCULADA": {
+                "message": "Ya tenés la entidad «{{name}}» vinculada a ese usuario."
+            },
             "USUARIO_NOT_FOUND": {
                 "message": "No encontramos tu usuario."
             },
@@ -405,7 +408,6 @@
         "youLlNeedToSignInAgain": "Vas a tener que volver a iniciar sesión para acceder a tu cuenta.",
         "viewCharts": "Ver gráficos",
         "includeInTheSettlementSessionAgain": "Volver a incluir en la sesión de cuentas",
-        "checkTheEmail": "revisá el email.",
         "copied": "¡Copiado!",
         "fromIsAfterToShowingTheRange": "«Desde» es posterior a «Hasta»: se muestra el rango entre las dos fechas.",
         "signOut2": "¿Cerrar sesión?",
@@ -920,7 +922,9 @@
         "confirmRestore": "¿Seguro que querés restaurar \"{{name}}\"?",
         "activeExpenses_one": "{{count}} gasto activo",
         "activeExpenses_other": "{{count}} gastos activos",
-        "createdLinkFailed": "Se creó la entidad, pero no se pudo vincular el usuario: {{reason}}",
+        "linkFailedNotCreated": "No se creó la entidad: {{reason}}. Podés vincularla con otro usuario o crearla sin vincular.",
+        "useAnotherEmail": "Usar otro email",
+        "createWithoutLinking": "Crear sin vincular",
         "pendingBanner_one": "{{count}} gasto que creaste espera que lo apruebe {{name}}",
         "pendingBanner_other": "{{count}} gastos que creaste esperan que los apruebe {{name}}"
     },

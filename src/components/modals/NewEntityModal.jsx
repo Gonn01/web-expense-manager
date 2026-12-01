@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icon';
+import EntityLinkFailedNotice from '../EntityLinkFailedNotice';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { t } from '@/i18n';
 
@@ -8,6 +9,8 @@ export default function NewEntityModal({ open, onClose, onSave }) {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [saving, setSaving] = useState(false);
+    const [linkError, setLinkError] = useState(null);
+    const emailRef = useRef(null);
 
     useEffect(() => {
         if (!open) return;
@@ -22,6 +25,7 @@ export default function NewEntityModal({ open, onClose, onSave }) {
     const discardAndClose = useCallback(() => {
         setName('');
         setEmail('');
+        setLinkError(null);
         onClose?.();
     }, [onClose]);
     const requestClose = useDiscardGuard(dirty, discardAndClose, { busy: saving });
@@ -35,16 +39,33 @@ export default function NewEntityModal({ open, onClose, onSave }) {
 
     const canSave = useMemo(() => name.trim().length > 0, [name]);
 
-    const handleSave = async () => {
+    const save = async ({ withoutLinking = false } = {}) => {
         if (!canSave || saving) return;
         setSaving(true);
+        setLinkError(null);
         try {
-            await onSave?.({ name: name.trim(), email: email.trim() || undefined });
+            const result = await onSave?.({
+                name: name.trim(),
+                email: withoutLinking ? undefined : email.trim() || undefined,
+            });
+            if (result?.linkError) {
+                setLinkError(result.linkError);
+                return;
+            }
+            if (result?.created === false) return;
             setName('');
             setEmail('');
         } finally {
             setSaving(false);
         }
+    };
+
+    const handleSave = () => save();
+
+    const focusAnotherEmail = () => {
+        setLinkError(null);
+        emailRef.current?.focus();
+        emailRef.current?.select();
     };
 
     if (!open) return null;
@@ -106,13 +127,27 @@ export default function NewEntityModal({ open, onClose, onSave }) {
                                     {t('modals.linkToAUserOptional')}
                                 </p>
                                 <input
+                                    ref={emailRef}
                                     type="email"
+                                    aria-invalid={linkError ? true : undefined}
                                     className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-slate-900 dark:text-white border border-slate-300 dark:border-[#3d5245] bg-slate-50 dark:bg-[#1c2620] h-12 placeholder:text-slate-400 dark:placeholder:text-[#9eb7a8] px-4 py-3 text-base font-normal"
                                     placeholder={t('common.eGJohnEmailCom')}
                                     value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
+                                    onChange={(e) => {
+                                        setEmail(e.target.value);
+                                        setLinkError(null);
+                                    }}
                                 />
                             </label>
+
+                            {linkError && (
+                                <EntityLinkFailedNotice
+                                    message={linkError}
+                                    busy={saving}
+                                    onUseAnotherEmail={focusAnotherEmail}
+                                    onCreateWithoutLinking={() => save({ withoutLinking: true })}
+                                />
+                            )}
                         </div>
                     </div>
 
@@ -127,7 +162,7 @@ export default function NewEntityModal({ open, onClose, onSave }) {
                         </button>
                         <button
                             type="button"
-                            disabled={!canSave || saving}
+                            disabled={!canSave || saving || Boolean(linkError)}
                             className="btn-save flex w-full sm:w-auto min-w-[84px] cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-lg h-11 px-5 bg-primary text-[#111714] text-sm font-bold tracking-wide transition-opacity duration-200 hover:opacity-80"
                             onClick={handleSave}
                         >

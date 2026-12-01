@@ -95,7 +95,7 @@ src/
 - Auto-logs out and redirects to `/login` on 401 (guarded by a `sessionExpiredHandled` flag to avoid double-handling).
 - Auth token is passed explicitly as `Authorization: Bearer <token>` per call (no axios default header) — it's threaded through hooks/stores as an argument.
 
-Never bypass this interceptor with ad hoc error handling outside `SILENT_PATHS`.
+Never bypass this interceptor with ad hoc error handling outside `SILENT_PATHS`. A call whose form shows a specific error itself can silence just those codes with `meta: { silentCodes: [...] }` (e.g. `createEntity` with the entity-link codes).
 
 **Global feedback singletons**: `src/components/GlobalFeedback.jsx` mounts a snackbar/dialog once at the app root. Trigger them from anywhere with `useSnackbarStore.getState().show(...)` / `useDialogStore.getState().alert(...)` — no prop drilling needed. For yes/no confirmations use `await useDialogStore.getState().confirm({ title, message, tone, confirmLabel })` (resolves `true`/`false`); never use native `window.alert`/`window.confirm`. For a slow confirmed action pass it as `onConfirm: async () => …`: the dialog stays open and locked, with the spinner on its confirm button, until it finishes.
 

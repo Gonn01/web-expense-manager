@@ -5,9 +5,8 @@ import useAuth from '@/store/use-auth-store';
 import Icon from '@/components/Icon';
 import TextInput from '@/components/TextInput';
 import { useEntitiesStore } from '@/store/use-entities-store';
-import { useDialogStore } from '@/store/use-dialog-store';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
-import { vincularUsuarioEntidad } from '@/services/api';
+import { entityLinkFailedMessage, isEntityLinkError } from '@/utils/entity-link';
 import { Currency, ExpenseType } from '@/utils/enums';
 import { useCategoriesStore } from '@/store/use-categories-store';
 import ExpenseTypeSelector from '../components/ExpenseTypeSelector';
@@ -42,6 +41,7 @@ export default function NewExpenseModal({
     const [newEntityFor, setNewEntityFor] = useState(null);
     const [newEntityName, setNewEntityName] = useState('');
     const [newEntityEmail, setNewEntityEmail] = useState('');
+    const [newEntityLinkError, setNewEntityLinkError] = useState(null);
     const [isFixed, setIsFixed] = useState(false);
     const [isInstallment, setIsInstallment] = useState(false);
     const [isPaid, setIsPaid] = useState(false);
@@ -49,7 +49,7 @@ export default function NewExpenseModal({
     const [paidInstallments, setPaidInstallments] = useState('');
     const [payWithEntity, setPayWithEntity] = useState(false);
     const [paymentEntity, setPaymentEntity] = useState('');
-    const { entities, loading, createEntity, updateEntity } = useEntitiesStore();
+    const { entities, loading, createEntity } = useEntitiesStore();
     const [loadingNewEntity, setLoadingNewEntity] = useState(false);
 
     const { categories, loading: loadingCategories, createCategory } = useCategoriesStore();
@@ -103,38 +103,40 @@ export default function NewExpenseModal({
         visibleErrors.installments ??
         (isInstallment && exceedsMaxInstallments(installments) ? errors.installments : undefined);
 
-    const handleCreateEntity = async () => {
+    const handleCreateEntity = async ({ withoutLinking = false } = {}) => {
         if (!newEntityName.trim()) return;
         setLoadingNewEntity(true);
+        setNewEntityLinkError(null);
         try {
-            const created = await createEntity(newEntityName.trim(), token);
+            const email = withoutLinking ? '' : newEntityEmail.trim();
+            const created = await createEntity(newEntityName.trim(), token, email || undefined);
             if (newEntityFor === 'payment') setPaymentEntity(created.id);
             else setEntity(created.id);
             setNewEntityFor(null);
             setNewEntityName('');
-
-            const email = newEntityEmail.trim();
             setNewEntityEmail('');
-            if (email) {
-                try {
-                    const linked = await vincularUsuarioEntidad(created.id, email, token);
-                    updateEntity(created.id, linked);
-                } catch (linkErr) {
-                    console.error('Error vinculando usuario:', linkErr);
-                    useDialogStore.getState().alert({
-                        title: t('common.entityCreated'),
-                        tone: 'warning',
-                        message: t('entity.createdLinkFailed', {
-                            reason: linkErr.message ?? t('common.checkTheEmail'),
-                        }),
-                    });
-                }
-            }
         } catch (err) {
-            console.error('Error creando entidad', err);
+            if (isEntityLinkError(err)) setNewEntityLinkError(entityLinkFailedMessage(err));
+            else console.error('Error creando entidad', err);
         } finally {
             setLoadingNewEntity(false);
         }
+    };
+
+    const changeNewEntityEmail = (value) => {
+        setNewEntityEmail(value);
+        setNewEntityLinkError(null);
+    };
+
+    const changeNewEntityFor = (target) => {
+        setNewEntityFor(target);
+        setNewEntityLinkError(null);
+    };
+
+    const newEntityLinkProps = {
+        linkError: newEntityLinkError,
+        onUseAnotherEmail: () => setNewEntityLinkError(null),
+        onCreateWithoutLinking: () => handleCreateEntity({ withoutLinking: true }),
     };
 
     const dirty =
@@ -251,12 +253,13 @@ export default function NewExpenseModal({
                         loadingNewEntity={loadingNewEntity}
                         entities={entities}
                         showNewEntity={newEntityFor === 'main'}
-                        setShowNewEntity={(show) => setNewEntityFor(show ? 'main' : null)}
+                        setShowNewEntity={(show) => changeNewEntityFor(show ? 'main' : null)}
                         newEntityName={newEntityName}
                         setNewEntityName={setNewEntityName}
                         newEntityEmail={newEntityEmail}
-                        setNewEntityEmail={setNewEntityEmail}
-                        handleCreateEntity={handleCreateEntity}
+                        setNewEntityEmail={changeNewEntityEmail}
+                        handleCreateEntity={() => handleCreateEntity()}
+                        newEntityLink={newEntityLinkProps}
                         error={visibleErrors.entity}
                     />
 
@@ -328,12 +331,13 @@ export default function NewExpenseModal({
                         setPaymentEntity={setPaymentEntity}
                         excludeId={entity}
                         showNewEntity={newEntityFor === 'payment'}
-                        setShowNewEntity={(show) => setNewEntityFor(show ? 'payment' : null)}
+                        setShowNewEntity={(show) => changeNewEntityFor(show ? 'payment' : null)}
                         newEntityName={newEntityName}
                         setNewEntityName={setNewEntityName}
                         newEntityEmail={newEntityEmail}
-                        setNewEntityEmail={setNewEntityEmail}
-                        handleCreateEntity={handleCreateEntity}
+                        setNewEntityEmail={changeNewEntityEmail}
+                        handleCreateEntity={() => handleCreateEntity()}
+                        newEntityLink={newEntityLinkProps}
                         loadingNewEntity={loadingNewEntity}
                         oppositeTypeLabel={
                             type === ExpenseType.EGRESO

@@ -17,8 +17,8 @@ export const useEntitiesStore = create((set, get) => ({
         }
     },
 
-    createEntity: async (name, token) => {
-        const created = await apiCreateEntity({ name }, token);
+    createEntity: async (name, token, email) => {
+        const created = await apiCreateEntity(email ? { name, email } : { name }, token);
         set((state) => ({ entities: [...state.entities, created] }));
         return created;
     },

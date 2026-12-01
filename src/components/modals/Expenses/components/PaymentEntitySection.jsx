@@ -19,6 +19,7 @@ export default function PaymentEntitySection({
     newEntityEmail,
     setNewEntityEmail,
     handleCreateEntity,
+    newEntityLink,
     loadingNewEntity,
     error,
 }) {
@@ -72,6 +73,7 @@ export default function PaymentEntitySection({
                                 setNewEntityEmail('');
                             }}
                             onCreate={handleCreateEntity}
+                            link={newEntityLink}
                         />
                     ) : (
                         <button

@@ -67,6 +67,9 @@
             "VINCULAR_CUENTA_PROPIA": {
                 "message": "You can't link your own account."
             },
+            "ENTIDAD_YA_VINCULADA": {
+                "message": "You already have the entity “{{name}}” linked to that user."
+            },
             "USUARIO_NOT_FOUND": {
                 "message": "We couldn't find your user."
             },
@@ -405,7 +408,6 @@
         "youLlNeedToSignInAgain": "You'll need to sign in again to access your account.",
         "viewCharts": "View charts",
         "includeInTheSettlementSessionAgain": "Include in the settlement session again",
-        "checkTheEmail": "check the email.",
         "copied": "Copied!",
         "fromIsAfterToShowingTheRange": "\"From\" is after \"To\": showing the range between both dates.",
         "signOut2": "Sign out?",
@@ -920,7 +922,9 @@
         "confirmRestore": "Are you sure you want to restore \"{{name}}\"?",
         "activeExpenses_one": "{{count}} active expense",
         "activeExpenses_other": "{{count}} active expenses",
-        "createdLinkFailed": "The entity was created, but the user couldn't be linked: {{reason}}",
+        "linkFailedNotCreated": "The entity wasn't created: {{reason}}. You can link it to another user or create it without linking.",
+        "useAnotherEmail": "Use another email",
+        "createWithoutLinking": "Create without linking",
         "pendingBanner_one": "{{count}} expense you created is waiting for {{name}} to approve it",
         "pendingBanner_other": "{{count}} expenses you created are waiting for {{name}} to approve them"
     },

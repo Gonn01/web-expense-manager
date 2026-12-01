@@ -386,12 +386,15 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     1. El usuario elige "Nueva entidad" (desde Entidades, o desde el formulario de un gasto).
     2. Ingresa el nombre y, opcionalmente, el email de un usuario a vincular.
     3. El sistema verifica que no tenga otra entidad con ese nombre.
-    4. El sistema crea la entidad y registra su creación en el historial.
-    5. Si se indicó un email, el sistema ejecuta CU-15 (vincular).
+    4. Si se indicó un email, el sistema verifica que se pueda vincular con las reglas de CU-15.
+    5. En una sola operación, el sistema crea la entidad, registra su creación en el historial y, si se indicó un email, la vincula (CU-15).
 - **Flujos alternativos**
     - 3a. Ya existe una entidad con ese nombre: el sistema lo informa y no la crea.
-    - 5a. La vinculación falla: la entidad queda creada sin vincular y el sistema informa el motivo.
-- **Postcondición**: la entidad existe y está disponible para asignarle gastos.
+    - 4a. El vínculo no se puede hacer (no hay usuario con ese email, es la propia cuenta o ya hay otra entidad vinculada a ese usuario) o falla cualquier paso: el sistema no crea nada y explica el motivo sin cerrar el formulario. El usuario elige:
+        - **Usar otro email**: corrige el email y vuelve al paso 3.
+        - **Crear sin vincular**: el sistema crea la entidad sin email (pasos 3 y 5).
+        - Si cierra el formulario sin elegir, no se crea nada.
+- **Postcondición**: la entidad existe y está disponible para asignarle gastos; si se pidió un vínculo, quedó vinculada o no se creó.
 
 ### CU-11 — Renombrar entidad
 
