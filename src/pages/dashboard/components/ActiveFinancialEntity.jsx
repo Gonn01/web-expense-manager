@@ -175,7 +175,7 @@ export default function ActiveFinancialEntity({
                             {received.length > 0 && (
                                 <>
                                     <span className="text-slate-300 dark:text-slate-600">·</span>
-                                    <span className="flex items-center gap-1 font-semibold text-sky-700 dark:text-sky-400">
+                                    <span className="flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
                                         <Icon name="inbox" className="text-sm" />
                                         {t('dashboard.toRespond', { count: received.length })}
                                     </span>
@@ -184,7 +184,7 @@ export default function ActiveFinancialEntity({
                             {pendingCount > 0 && (
                                 <>
                                     <span className="text-slate-300 dark:text-slate-600">·</span>
-                                    <span className="flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400">
+                                    <span className="flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
                                         <Icon name="hourglass_top" className="text-sm" />
                                         {pendingApprovalLabel(pendingCount)}
                                     </span>

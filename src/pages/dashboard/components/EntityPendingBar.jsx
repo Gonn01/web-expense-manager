@@ -5,6 +5,12 @@ import { t } from '@/i18n';
 
 export const PendingKind = Object.freeze({ YOURS: 'yours', THEIRS: 'theirs' });
 
+const PENDING_STYLE = {
+    tone: TONES.warning,
+    background: 'bg-amber-50 dark:bg-amber-500/10',
+    titleColor: 'text-amber-700 dark:text-amber-400',
+};
+
 export default function EntityPendingBar({ yoursCount, theirsCount, counterparty, onViewMore }) {
     if (yoursCount === 0 && theirsCount === 0) return null;
     const split = yoursCount > 0 && theirsCount > 0;
@@ -13,9 +19,7 @@ export default function EntityPendingBar({ yoursCount, theirsCount, counterparty
         <div className={`mx-2 my-2 grid grid-cols-1 gap-2 ${split ? 'sm:grid-cols-2' : ''}`}>
             {yoursCount > 0 && (
                 <PendingHalf
-                    tone={TONES.info}
-                    background="bg-sky-50 dark:bg-sky-500/10"
-                    titleColor="text-sky-700 dark:text-sky-400"
+                    {...PENDING_STYLE}
                     icon="inbox"
                     title={
                         split
@@ -27,9 +31,7 @@ export default function EntityPendingBar({ yoursCount, theirsCount, counterparty
             )}
             {theirsCount > 0 && (
                 <PendingHalf
-                    tone={TONES.warning}
-                    background="bg-amber-50 dark:bg-amber-500/10"
-                    titleColor="text-amber-700 dark:text-amber-400"
+                    {...PENDING_STYLE}
                     icon="hourglass_top"
                     title={
                         split
