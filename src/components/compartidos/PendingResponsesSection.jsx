@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import Icon from '@/components/Icon';
-import { useDialogStore } from '@/store/use-dialog-store';
 import { countPagosByPurchase } from '@/utils/compartidos-pending';
 import { countPendingResponses } from '@/utils/pending-responses';
 import { t } from '@/i18n';
 import AprobarModal from './AprobarModal';
+import { confirmRejectReceived } from './confirm-reject-received';
 import EdicionCard from './EdicionCard';
 import PagoCompartidoCard from './PagoCompartidoCard';
 import RecibidoCard from './RecibidoCard';
@@ -34,16 +34,7 @@ export default function PendingResponsesSection({ shared, responses, onResolved 
     };
 
     const handleRechazar = (item) =>
-        useDialogStore.getState().confirm({
-            title: t('compartidos.rejectExpense'),
-            message: t('shared.rejectConfirm', {
-                name: item.name,
-                sender: item.sender_name ?? t('people.otherPerson'),
-            }),
-            tone: 'danger',
-            confirmLabel: t('compartidos.reject'),
-            onConfirm: () => respond(shared.rechazar, item.id),
-        });
+        confirmRejectReceived(item, () => respond(shared.rechazar, item.id));
 
     return (
         <section className="flex flex-col gap-3">

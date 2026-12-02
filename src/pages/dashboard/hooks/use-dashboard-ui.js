@@ -3,12 +3,17 @@ import useAuth from '@/store/use-auth-store';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { Currency } from '@/utils/enums';
-import { filterDashboardGroups } from '../utils/dashboard-groups';
+import { filterDashboardGroups, withEntitiesToRespond } from '../utils/dashboard-groups';
 import { t } from '@/i18n';
 
 const CURRENCY_VALUES = Object.values(Currency);
 
-export function useDashboardUI(groups = [], settleQuotas, postergarGasto) {
+export function useDashboardUI(
+    groups = [],
+    settleQuotas,
+    postergarGasto,
+    { entities = [], sharedByEntity = null } = {},
+) {
     const { user } = useAuth();
 
     const [currency, setCurrency] = useState(null);
@@ -29,14 +34,24 @@ export function useDashboardUI(groups = [], settleQuotas, postergarGasto) {
 
     const filteredGroups = useMemo(
         () =>
-            filterDashboardGroups(groups, {
+            filterDashboardGroups(withEntitiesToRespond(groups, entities, sharedByEntity), {
                 query,
                 currency,
                 typeFilter,
                 fixedFilter,
                 settlementActive,
+                sharedByEntity,
             }),
-        [groups, currency, query, typeFilter, fixedFilter, settlementActive],
+        [
+            groups,
+            entities,
+            sharedByEntity,
+            currency,
+            query,
+            typeFilter,
+            fixedFilter,
+            settlementActive,
+        ],
     );
 
     const activeFiltersCount = [currency, typeFilter, fixedFilter].filter(

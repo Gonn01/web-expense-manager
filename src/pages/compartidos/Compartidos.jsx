@@ -5,6 +5,7 @@ import PagoCompartidoCard from '@/components/compartidos/PagoCompartidoCard';
 import ReversionCard from '@/components/compartidos/ReversionCard';
 import EdicionCard from '@/components/compartidos/EdicionCard';
 import AprobarModal from '@/components/compartidos/AprobarModal';
+import { confirmRejectReceived } from '@/components/compartidos/confirm-reject-received';
 import DescartarModal from './components/DescartarModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
 import Loader from '@/components/Loader';
@@ -12,13 +13,15 @@ import Icon from '@/components/Icon';
 import Collapse from '@/components/Collapse';
 import InfoTooltip from '@/components/InfoTooltip';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { SHARED_ENTITY_PARAM } from '@/pages/dashboard/utils/shared-entity-path';
 import useAuth from '@/store/use-auth-store';
 import { useEntitiesStore } from '@/store/use-entities-store';
-import { useDialogStore } from '@/store/use-dialog-store';
 import {
     edicionGroup,
     emitidoGroup,
     groupByEntity,
+    onlyEntity,
     pagoGroup,
     recibidoGroup,
     reversionGroup,
@@ -49,6 +52,8 @@ export default function Compartidos() {
         cancelarReversion,
         crearGasto,
     } = useCompartidos();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const entityFilter = searchParams.get(SHARED_ENTITY_PARAM);
     const [aprobarTarget, setAprobarTarget] = useState(null);
     const [descartarTarget, setDescartarTarget] = useState(null);
     const { user } = useAuth();
@@ -62,17 +67,7 @@ export default function Compartidos() {
         setAprobarTarget(null);
     };
 
-    const handleRechazar = (item) =>
-        useDialogStore.getState().confirm({
-            title: t('compartidos.rejectExpense'),
-            message: t('shared.rejectConfirm', {
-                name: item.name,
-                sender: item.sender_name ?? t('people.otherPerson'),
-            }),
-            tone: 'danger',
-            confirmLabel: t('compartidos.reject'),
-            onConfirm: () => rechazar(item.id),
-        });
+    const handleRechazar = (item) => confirmRejectReceived(item, () => rechazar(item.id));
 
     const handleDescartar = async () => {
         const done = await descartar(descartarTarget.id);
@@ -102,7 +97,7 @@ export default function Compartidos() {
     const porConfirmarByPurchase = countPagosByPurchase(pagos.porConfirmar);
     const esperandoByPurchase = countPagosByPurchase(pagos.esperando);
 
-    const needsAction = [
+    const allNeedsAction = [
         ...pagos.porConfirmar.map((p) => ({
             key: `pago-${p.movement_id}`,
             group: pagoGroup(p, entities, user?.id),
@@ -169,7 +164,7 @@ export default function Compartidos() {
         })),
     ];
 
-    const waitingOther = [
+    const allWaitingOther = [
         ...emitidosPendientes.map((item) => ({
             key: `emitido-${item.id}`,
             group: emitidoGroup(item, entities),
@@ -221,7 +216,7 @@ export default function Compartidos() {
         })),
     ];
 
-    const rejected = recibidosRechazados.map((item) => ({
+    const allRejected = recibidosRechazados.map((item) => ({
         key: `recibido-${item.id}`,
         group: recibidoGroup(item, entities),
         element: (
@@ -234,7 +229,25 @@ export default function Compartidos() {
         ),
     }));
 
-    const isEmpty = needsAction.length === 0 && waitingOther.length === 0 && rejected.length === 0;
+    const needsAction = onlyEntity(allNeedsAction, entityFilter);
+    const waitingOther = onlyEntity(allWaitingOther, entityFilter);
+    const rejected = onlyEntity(allRejected, entityFilter);
+    const filteredEntity = entityFilter
+        ? entities.find((e) => String(e.id) === String(entityFilter))
+        : null;
+    const isEmpty =
+        allNeedsAction.length === 0 && allWaitingOther.length === 0 && allRejected.length === 0;
+    const filterEmpty =
+        !isEmpty && needsAction.length === 0 && waitingOther.length === 0 && rejected.length === 0;
+    const clearFilter = () =>
+        setSearchParams(
+            (prev) => {
+                const next = new URLSearchParams(prev);
+                next.delete(SHARED_ENTITY_PARAM);
+                return next;
+            },
+            { replace: true },
+        );
 
     if (loading) return <Loader />;
 
@@ -250,8 +263,35 @@ export default function Compartidos() {
                 </p>
             </div>
 
+            {entityFilter && !isEmpty && (
+                <div
+                    role="status"
+                    className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2"
+                >
+                    <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
+                        <Icon name="filter_alt" className="text-base shrink-0" />
+                        <span className="min-w-0 break-words">
+                            {t('compartidos.filteredByEntity', {
+                                name: filteredEntity?.name ?? t('common.noEntity'),
+                            })}
+                        </span>
+                    </span>
+                    <button
+                        type="button"
+                        onClick={clearFilter}
+                        className="cursor-pointer text-sm font-bold text-primary hover:underline"
+                    >
+                        {t('compartidos.showAll')}
+                    </button>
+                </div>
+            )}
+
             {isEmpty ? (
                 <EmptyState onNewExpense={() => setOpenNewExpense(true)} />
+            ) : filterEmpty ? (
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                    {t('compartidos.nothingForEntity')}
+                </p>
             ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                     <SubSection

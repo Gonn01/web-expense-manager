@@ -761,7 +761,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Requerimientos**: RF-CMP-03, RF-CMP-04, RF-CMP-07, RF-CMP-20
 - **Precondición**: el gasto fue compartido con el actor y está pendiente de aprobación.
 - **Flujo principal**
-    1. El receptor elige aprobar un gasto recibido, desde Compartidos, el detalle de la entidad vinculada o el detalle del gasto.
+    1. El receptor elige aprobar un gasto recibido, desde Compartidos, el dashboard (al desplegar la entidad vinculada al emisor), el detalle de la entidad vinculada o el detalle del gasto.
     2. El sistema le pide elegir a qué entidad propia asignarlo.
     3. El receptor elige una entidad existente.
     4. El sistema asigna la copia a esa entidad y activa tanto la copia como el gasto original.
@@ -782,7 +782,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Requerimientos**: RF-CMP-05, RF-CMP-07, RF-CMP-20
 - **Precondición**: el gasto fue compartido con el actor y está pendiente de aprobación.
 - **Flujo principal**
-    1. El receptor elige rechazar un gasto recibido, desde Compartidos, el detalle de la entidad vinculada o el detalle del gasto.
+    1. El receptor elige rechazar un gasto recibido, desde Compartidos, el dashboard (al desplegar la entidad vinculada al emisor), el detalle de la entidad vinculada o el detalle del gasto.
     2. El sistema pide confirmación, explicando que no se puede deshacer.
     3. El receptor confirma; el sistema marca como rechazados la copia y el gasto original.
     4. El sistema notifica al emisor (CU-38).

@@ -5,6 +5,7 @@ import {
     edicionGroup,
     emitidoGroup,
     groupByEntity,
+    onlyEntity,
     pagoGroup,
     recibidoGroup,
     reversionGroup,
@@ -133,5 +134,29 @@ describe('groupByEntity', () => {
 
     it('devuelve una lista vacía sin ítems', () => {
         expect(groupByEntity([])).toEqual([]);
+    });
+});
+
+describe('onlyEntity', () => {
+    const items = [
+        {
+            key: 'a',
+            group: recibidoGroup({ suggested_entity_id: 2, sender_name: 'Ana' }, entities),
+        },
+        {
+            key: 'b',
+            group: emitidoGroup({ financial_entity_id: 1, receiver_name: 'Beto' }, entities),
+        },
+        { key: 'c', group: recibidoGroup({ sender_name: 'Carla' }, entities) },
+    ];
+
+    it('deja solo lo de esa entidad', () => {
+        expect(onlyEntity(items, '2').map((i) => i.key)).toEqual(['a']);
+        expect(onlyEntity(items, 1).map((i) => i.key)).toEqual(['b']);
+    });
+
+    it('sin filtro devuelve todo', () => {
+        expect(onlyEntity(items, null)).toBe(items);
+        expect(onlyEntity(items, '')).toBe(items);
     });
 });
