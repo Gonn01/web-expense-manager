@@ -145,6 +145,8 @@ export default function Dashboard() {
                         currency={ui.currency}
                         activeFiltersCount={ui.activeFiltersCount}
                         onOpenFilters={() => ui.setOpenFilters(true)}
+                        dateFilter={ui.dateFilter}
+                        onClearDateFilter={ui.clearDateFilter}
                         preferredCurrency={ui.preferredCurrency}
                         rates={rates}
                         settleModal={ui.settleModal}
@@ -176,6 +178,7 @@ export default function Dashboard() {
                         currency: ui.currency,
                         typeFilter: ui.typeFilter,
                         fixedFilter: ui.fixedFilter,
+                        dateFilter: ui.dateFilter,
                     }}
                     onApply={ui.applyFilters}
                     onClose={ui.closeFilters}

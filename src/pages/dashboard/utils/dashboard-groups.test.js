@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+    DateField,
+    EMPTY_DATE_FILTER,
     ENTITY_STARTS_COLLAPSED,
     addCreatedToGroups,
     buildDashboardGroups,
     changePendingCount,
+    dateFilterChip,
     filterDashboardGroups,
+    hasDateFilter,
     keepsGroupOnDashboard,
     receivedCountOf,
     replaceDashboardGroup,
@@ -101,6 +105,76 @@ describe('filterDashboardGroups', () => {
     it('el buscador la muestra solo si coincide el nombre de la entidad', () => {
         expect(ids(filterDashboardGroups(groups, { query: 'jua' }))).toEqual([1]);
         expect(ids(filterDashboardGroups(groups, { query: 'préstamo' }))).toEqual([2]);
+    });
+});
+
+describe('filtro de fecha del dashboard', () => {
+    const groups = buildDashboardGroups([
+        soloPendientes,
+        conGastos,
+        {
+            ...vacia,
+            id: 5,
+            name: 'Tarjeta',
+            gastos: [
+                gasto({ id: 20, created_at: '2026-11-10T12:00:00Z', last_payment_date: null }),
+                gasto({
+                    id: 21,
+                    created_at: '2026-02-01T12:00:00Z',
+                    last_payment_date: '2026-11-15T12:00:00Z',
+                }),
+            ],
+        },
+        favoritaVacia,
+    ]);
+    const itemIds = (gs) => gs.flatMap((g) => g.items.map((it) => it.id));
+
+    it('por creación deja solo los gastos del rango y oculta las entidades sin gastos', () => {
+        const visibles = filterDashboardGroups(groups, {
+            dateFilter: { field: DateField.CREATED, from: '2026-11-01', to: '2026-11-30' },
+        });
+        expect(ids(visibles)).toEqual([5]);
+        expect(itemIds(visibles)).toEqual([20]);
+    });
+
+    it('por último pago excluye los gastos sin pagos', () => {
+        const visibles = filterDashboardGroups(groups, {
+            dateFilter: { field: DateField.LAST_PAYMENT, from: '2026-11-01', to: '' },
+        });
+        expect(itemIds(visibles)).toEqual([21]);
+    });
+
+    it('acepta solo «Hasta» y se combina con el buscador', () => {
+        const visibles = filterDashboardGroups(groups, {
+            query: 'banco',
+            dateFilter: { field: DateField.CREATED, from: '', to: '2026-03-31' },
+        });
+        expect(itemIds(visibles)).toEqual([10]);
+    });
+
+    it('sin desde ni hasta no filtra', () => {
+        expect(hasDateFilter(EMPTY_DATE_FILTER)).toBe(false);
+        expect(ids(filterDashboardGroups(groups, { dateFilter: EMPTY_DATE_FILTER }))).toEqual(
+            expect.arrayContaining([1, 2, 4, 5]),
+        );
+    });
+
+    it('arma la etiqueta con el rango ordenado o con un solo extremo', () => {
+        expect(
+            dateFilterChip({ field: DateField.CREATED, from: '2026-11-30', to: '2026-11-01' }),
+        ).toEqual({
+            key: 'dashboard.dateChipRange',
+            fieldKey: 'dashboard.dateCreated',
+            values: { from: '01/11', to: '30/11' },
+        });
+        expect(
+            dateFilterChip({ field: DateField.LAST_PAYMENT, from: '', to: '2026-11-30' }),
+        ).toEqual({
+            key: 'dashboard.dateChipUntil',
+            fieldKey: 'dashboard.dateLastPayment',
+            values: { date: '30/11' },
+        });
+        expect(dateFilterChip(EMPTY_DATE_FILTER)).toBeNull();
     });
 });
 

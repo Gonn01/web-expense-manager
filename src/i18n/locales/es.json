@@ -672,7 +672,14 @@
         "filters": "Filtros",
         "applyFilters": "Filtrar",
         "filtersActive_one": "Filtros: {{count}} activo",
-        "filtersActive_other": "Filtros: {{count}} activos"
+        "filtersActive_other": "Filtros: {{count}} activos",
+        "dateOf": "Fecha de",
+        "dateCreated": "Creación",
+        "dateLastPayment": "Último pago",
+        "dateChipRange": "{{field}}: {{from}} – {{to}}",
+        "dateChipSince": "{{field}}: desde {{date}}",
+        "dateChipUntil": "{{field}}: hasta {{date}}",
+        "clearDateFilter": "Quitar filtro de fecha"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Cada vez que terminás de hacer las cuentas guardamos un resumen para comparar meses.",
