@@ -908,7 +908,8 @@
         "settlementOf": "*Cuentas de {{month}}*",
         "monthTotals": "*TOTALES DEL MES*",
         "currencyLine": "{{currency}}: pagado {{paid}} · cobrado {{collected}} · neto {{net}}",
-        "itemsEntities": "{{items}} gastos · {{entities}} entidades"
+        "itemsEntities": "{{items}} gastos · {{entities}} entidades",
+        "paidInSession": "*Ya pagado en esta sesión:*"
     },
     "expense": {
         "awaitingApprovalHint": "Creaste este gasto en una entidad vinculada: {{name}} tiene que aprobarlo para que pase a activos",

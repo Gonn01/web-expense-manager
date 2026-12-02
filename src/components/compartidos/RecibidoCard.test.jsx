@@ -28,6 +28,18 @@ describe('RecibidoCard', () => {
         expect(onRechazar).toHaveBeenCalledWith(30);
     });
 
+    it('muestra si el gasto es un egreso o un ingreso', () => {
+        render(
+            <RecibidoCard
+                item={{ ...ITEM, type: 'EGRESO' }}
+                onAprobar={vi.fn()}
+                onRechazar={vi.fn()}
+            />,
+        );
+
+        expect(screen.getByText('EGRESO')).toBeInTheDocument();
+    });
+
     it('bloquea las acciones mientras una está en curso', () => {
         render(
             <RecibidoCard

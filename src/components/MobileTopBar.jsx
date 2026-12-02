@@ -29,9 +29,10 @@ export default function MobileTopBar() {
 
             <Link
                 to="/app/dashboard"
-                className="flex-1 min-w-0 truncate text-base font-bold text-slate-900 dark:text-white"
+                className="flex flex-1 min-w-0 items-center gap-2 text-base font-bold text-slate-900 dark:text-white"
             >
-                Expense Manager
+                <img src="/logo.png" alt="" className="size-7 shrink-0" />
+                <span className="truncate">Expense Manager</span>
             </Link>
 
             <NotificationsBell />

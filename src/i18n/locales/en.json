@@ -908,7 +908,8 @@
         "settlementOf": "*Settlement for {{month}}*",
         "monthTotals": "*MONTH TOTALS*",
         "currencyLine": "{{currency}}: paid {{paid}} · collected {{collected}} · net {{net}}",
-        "itemsEntities": "{{items}} expenses · {{entities}} entities"
+        "itemsEntities": "{{items}} expenses · {{entities}} entities",
+        "paidInSession": "*Already paid in this session:*"
     },
     "expense": {
         "awaitingApprovalHint": "You created this expense in a linked entity: {{name}} has to approve it before it becomes active",

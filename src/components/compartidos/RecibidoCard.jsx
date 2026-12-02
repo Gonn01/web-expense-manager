@@ -1,4 +1,5 @@
 import Icon from '@/components/Icon';
+import { ChipTipoGasto } from '@/components/ChipTipoGasto';
 import StatusBadge from './StatusBadge';
 import TypeBadge from './TypeBadge';
 import { getIntlLocale } from '@/i18n';
@@ -15,6 +16,7 @@ export default function RecibidoCard({ item, onAprobar, onRechazar, loading }) {
                 <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                         <TypeBadge type="gasto" />
+                        {item.type && <ChipTipoGasto tipo={item.type} />}
                     </div>
                     <p className="font-semibold dark:text-white truncate">{item.name}</p>
                     <p className="text-sm text-zinc-500 dark:text-zinc-400">

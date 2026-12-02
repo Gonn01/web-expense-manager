@@ -73,6 +73,7 @@ export default function ActiveFinancialEntity({
     const checkedExpenses = useSettlementStore((s) => s.checkedExpenses);
     const setExpensesChecked = useSettlementStore((s) => s.setExpensesChecked);
 
+    const isPaidInSession = (it) => settlementActive && Boolean(checkedExpenses[String(it.id)]);
     const checkableItems = group.items.filter((it) => !it.is_postponed);
     const checkedInGroup = checkableItems.filter((it) => checkedExpenses[String(it.id)]).length;
     const allChecked = checkableItems.length > 0 && checkedInGroup === checkableItems.length;
@@ -197,6 +198,7 @@ export default function ActiveFinancialEntity({
                                         items={group.items}
                                         preferredCurrency={preferredCurrency}
                                         rates={rates}
+                                        isPaid={isPaidInSession}
                                     />
                                 </>
                             )}
@@ -218,7 +220,13 @@ export default function ActiveFinancialEntity({
                             size="sm"
                             title={t('dashboard.copyEntity', { name: group.name })}
                             getText={() =>
-                                buildWhatsAppText(group, currency, preferredCurrency, rates)
+                                buildWhatsAppText(
+                                    group,
+                                    currency,
+                                    preferredCurrency,
+                                    rates,
+                                    isPaidInSession,
+                                )
                             }
                             onCopied={() => {
                                 const warning = filteredCopyWarning(
