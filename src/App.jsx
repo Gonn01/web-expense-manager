@@ -21,6 +21,7 @@ const SettlementHistory = lazy(() => import('./pages/cuentas/SettlementHistory')
 const SettlementDetail = lazy(() => import('./pages/cuentas/SettlementDetail'));
 const Privacidad = lazy(() => import('./pages/privacidad/Privacidad'));
 const EliminarCuenta = lazy(() => import('./pages/eliminar_cuenta/EliminarCuenta'));
+const Terminos = lazy(() => import('./pages/terminos/Terminos'));
 
 export default function App() {
     useThemeSync();
@@ -37,6 +38,7 @@ export default function App() {
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/privacidad" element={<Privacidad />} />
                     <Route path="/eliminar-cuenta" element={<EliminarCuenta />} />
+                    <Route path="/terminos" element={<Terminos />} />
 
                     <Route
                         path="/app/*"

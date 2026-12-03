@@ -5,7 +5,6 @@ import {
     deleteFinancialEntity,
     favoritoEntidad,
     restoreEntity,
-    vincularUsuarioEntidad,
 } from '@/services/api';
 import useAuth from '@/store/use-auth-store';
 import { useEntitiesStore } from '@/store/use-entities-store';
@@ -53,23 +52,10 @@ export function useEntidadesData() {
         loadEntities();
     }, [token, loadEntities]);
     async function crearEntidad({ name, email }) {
-        const created = await createEntity({ name }, token);
-
-        let finalEntity = created;
-        let linkError = null;
-
-        if (email) {
-            try {
-                finalEntity = await vincularUsuarioEntidad(created.id, email, token);
-            } catch (err) {
-                linkError = err;
-            }
-        }
-
-        setAllEntities((prev) => [finalEntity, ...prev]);
-        addEntity(finalEntity);
-
-        return { entity: finalEntity, linkError };
+        const created = await createEntity(email ? { name, email } : { name }, token);
+        setAllEntities((prev) => [created, ...prev]);
+        addEntity(created);
+        return created;
     }
 
     async function eliminarEntidad(id) {

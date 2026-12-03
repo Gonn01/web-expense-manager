@@ -1,14 +1,19 @@
+import { randomInt } from 'node:crypto';
+
 const API_URL = 'http://127.0.0.1:3100/api';
 const PASSWORD = 'secreta123';
 
 let sequence = 0;
 
-async function request(method, path, { token, body } = {}) {
+const randomClientIp = () => `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`;
+
+async function request(method, path, { token, body, clientIp } = {}) {
     const response = await fetch(`${API_URL}${path}`, {
         method,
         headers: {
             'Content-Type': 'application/json',
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(clientIp ? { 'X-Forwarded-For': clientIp } : {}),
         },
         body: body === undefined ? undefined : JSON.stringify(body),
     });
@@ -22,9 +27,14 @@ async function request(method, path, { token, body } = {}) {
 export async function createAccount(name) {
     sequence += 1;
     const email = `${name.toLowerCase()}-${Date.now()}-${sequence}@test.com`;
-    await request('POST', '/auth/register', { body: { name, email, password: PASSWORD } });
+    const clientIp = randomClientIp();
+    await request('POST', '/auth/register', {
+        body: { name, email, password: PASSWORD },
+        clientIp,
+    });
     const { user, token } = await request('POST', '/auth/login', {
         body: { email, password: PASSWORD },
+        clientIp,
     });
 
     const call = (method, path, body) => request(method, path, { token, body });

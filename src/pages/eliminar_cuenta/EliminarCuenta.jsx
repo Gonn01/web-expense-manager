@@ -11,7 +11,7 @@ export default function EliminarCuenta() {
             namespace="accountDeletion"
             sections={ACCOUNT_DELETION_SECTIONS}
             updatedAt={ACCOUNT_DELETION_UPDATED_AT}
-            related={{ to: '/privacidad', label: t('privacy.title') }}
+            links={[{ to: '/privacidad', label: t('privacy.title') }]}
         />
     );
 }

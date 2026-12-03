@@ -16,7 +16,7 @@ import {
 import { useChartHistory } from '@/hooks/use-chart-history';
 import { t } from '@/i18n';
 
-export default function ChartsModal({ gastos, entityId = null, onClose }) {
+export default function ChartsModal({ gastos, entityId = null, entityName = null, onClose }) {
     const hasActiveData = hasChartData(gastos, []);
     const { sessions, loading, loadingMore, hasMore, loadMore } = useChartHistory(entityId, {
         loadFirstPage: !hasActiveData,
@@ -51,7 +51,9 @@ export default function ChartsModal({ gastos, entityId = null, onClose }) {
                     <div className="flex items-center gap-3 text-slate-900 dark:text-white">
                         <Icon name="bar_chart" className="text-primary" />
                         <h2 className="text-slate-900 dark:text-white text-lg font-bold">
-                            {t('modals.charts')}
+                            {entityName
+                                ? t('charts.entityTitle', { name: entityName })
+                                : t('modals.charts')}
                         </h2>
                     </div>
                     <button
@@ -85,7 +87,12 @@ export default function ChartsModal({ gastos, entityId = null, onClose }) {
                         )}
                         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                             <div className="grid min-w-0 gap-4 lg:auto-rows-fr">
-                                <CuotasChart {...chartProps} />
+                                <CuotasChart
+                                    {...chartProps}
+                                    emptyMessage={
+                                        entityId !== null ? t('charts.noEntityInstallments') : null
+                                    }
+                                />
                                 <MontoChart {...chartProps} />
                             </div>
                             <div className="min-w-0">
@@ -104,7 +111,9 @@ export default function ChartsModal({ gastos, entityId = null, onClose }) {
                             name="bar_chart"
                             className="text-4xl text-slate-300 dark:text-slate-600"
                         />
-                        <p className="text-sm">{t('charts.noData')}</p>
+                        <p className="text-sm">
+                            {t(entityId !== null ? 'charts.noEntityInstallments' : 'charts.noData')}
+                        </p>
                     </div>
                 )}
             </div>

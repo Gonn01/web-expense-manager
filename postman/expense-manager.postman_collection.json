@@ -619,6 +619,53 @@
           "response": []
         },
         {
+          "name": "Crear entidad vinculada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"crea la entidad vinculada o no crea nada\", () => {",
+                  "  if (pm.response.code === 201) pm.expect(body.data.linked_user_id).to.not.equal(null);",
+                  "  else pm.expect([\"USUARIO_EMAIL_NOT_FOUND\", \"VINCULAR_CUENTA_PROPIA\", \"ENTIDAD_YA_VINCULADA\"]).to.include(body.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Banco Compartido\",\n  \"email\": \"{{linkedUserEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Crea y vincula en una sola operación. Si el vínculo no se puede hacer (USUARIO_EMAIL_NOT_FOUND, VINCULAR_CUENTA_PROPIA o ENTIDAD_YA_VINCULADA con details.entity_name) no se crea nada."
+          },
+          "response": []
+        },
+        {
           "name": "Obtener entidad",
           "request": {
             "method": "GET",

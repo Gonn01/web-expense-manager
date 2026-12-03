@@ -3,6 +3,8 @@ import {
     countPendingResponses,
     pendingResponsesForEntity,
     pendingResponsesForGasto,
+    pendingSentForEntity,
+    sharedPendingByEntity,
 } from './pending-responses';
 
 const shared = {
@@ -66,5 +68,50 @@ describe('pendingResponsesForEntity', () => {
     it('una entidad sin vincular no tiene gastos para aprobar', () => {
         const result = pendingResponsesForEntity(shared, { id: 1, linked_user_id: null });
         expect(countPendingResponses(result)).toBe(0);
+    });
+});
+
+describe('gastos compartidos pendientes por entidad', () => {
+    const withSent = {
+        ...shared,
+        compartidos: {
+            ...shared.compartidos,
+            emitidos: [
+                {
+                    id: 50,
+                    financial_entity_id: 1,
+                    copy_status: 'PENDING_APPROVAL',
+                    receiver_name: 'Beto',
+                },
+                {
+                    id: 51,
+                    financial_entity_id: 1,
+                    copy_status: 'PENDING_APPROVAL',
+                    receiver_name: 'Beto',
+                },
+                { id: 52, financial_entity_id: 1, copy_status: 'REJECTED' },
+                { id: 53, financial_entity_id: 2, copy_status: 'PENDING_APPROVAL' },
+            ],
+        },
+    };
+
+    it('los enviados son solo los que esperan a la otra persona en esa entidad', () => {
+        expect(pendingSentForEntity(withSent, 1).map((g) => g.id)).toEqual([50, 51]);
+        expect(pendingSentForEntity(withSent, '2').map((g) => g.id)).toEqual([53]);
+    });
+
+    it('separa lo que hay que responder de lo que espera a la otra persona', () => {
+        const byEntity = sharedPendingByEntity(withSent, [
+            { id: 1, linked_user_id: 7 },
+            { id: 2, linked_user_id: null },
+            { id: 3, linked_user_id: 8, deleted: true },
+            { id: 4, linked_user_id: 9 },
+        ]);
+
+        expect(byEntity.get('1').received.map((g) => g.id)).toEqual([10]);
+        expect(byEntity.get('1').sent).toHaveLength(2);
+        expect(byEntity.get('2').received).toEqual([]);
+        expect(byEntity.has('3')).toBe(false);
+        expect(byEntity.has('4')).toBe(false);
     });
 });

@@ -1,13 +1,15 @@
 import BrandHeader from '../components/BrandHeader';
 import GoogleButton from '../components/GoogleButton';
 import GoogleLinkDialog from '../components/GoogleLinkDialog';
-import PrivacyLink from '../components/PrivacyLink';
+import { useState } from 'react';
+import LegalLinks from '../components/LegalLinks';
 import RegisterForm from './components/RegisterForm';
 import { useRegister } from './hooks/use-register';
 import { useGoogleAuth } from '../hooks/use-google-auth';
 import { t } from '@/i18n';
 
 export default function Register() {
+    const [termsAccepted, setTermsAccepted] = useState(false);
     const { loading, error, setError, handleRegister } = useRegister();
     const { loginGoogle, loading: loadingGoogle, googleAvailable, linkDialog } = useGoogleAuth();
 
@@ -20,6 +22,8 @@ export default function Register() {
                     <RegisterForm
                         loading={loading}
                         error={error}
+                        termsAccepted={termsAccepted}
+                        onTermsChange={setTermsAccepted}
                         onErrorClear={() => setError('')}
                         onSubmit={handleRegister}
                     />
@@ -38,6 +42,7 @@ export default function Register() {
                     <GoogleButton
                         loading={loadingGoogle}
                         available={googleAvailable}
+                        disabled={!termsAccepted}
                         onClick={loginGoogle}
                     />
                 </div>
@@ -48,7 +53,7 @@ export default function Register() {
                         {t('auth.signIn')}
                     </a>
                 </p>
-                <PrivacyLink />
+                <LegalLinks />
             </div>
             <GoogleLinkDialog {...linkDialog} />
         </div>

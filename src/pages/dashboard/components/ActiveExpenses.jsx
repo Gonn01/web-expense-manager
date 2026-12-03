@@ -1,6 +1,7 @@
 import Icon from '@/components/Icon';
 import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentModal/ConfirmPaymentModal';
 import ActiveFinancialEntity from './ActiveFinancialEntity';
+import { dateFilterChip } from '../utils/dashboard-groups';
 
 import { useNavigate } from 'react-router-dom';
 import { t } from '@/i18n';
@@ -13,6 +14,8 @@ export default function ActiveExpenses({
     currency,
     activeFiltersCount,
     onOpenFilters,
+    dateFilter,
+    onClearDateFilter,
     preferredCurrency,
     rates,
     settleModal,
@@ -22,9 +25,13 @@ export default function ActiveExpenses({
     onToggleFavoriteGasto,
     onToggleFavoriteEntity,
     busyKeys,
+    shared,
+    sharedByEntity,
+    onSharedResolved,
 }) {
     const navigate = useNavigate();
 
+    const dateChip = dateFilterChip(dateFilter);
     const visibleEntities = filteredGroups.length;
     const visibleExpenses = filteredGroups.reduce((sum, g) => sum + g.items.length, 0);
 
@@ -40,7 +47,7 @@ export default function ActiveExpenses({
                         {t('entity.activeExpenses', { count: visibleExpenses })}
                     </p>
                 </div>
-                <div className="flex items-center gap-2 w-full sm:max-w-md">
+                <div className="flex flex-wrap items-center gap-2 w-full sm:max-w-lg">
                     <div className="relative flex-1 min-w-0">
                         <Icon
                             name="search"
@@ -76,6 +83,23 @@ export default function ActiveExpenses({
                             </span>
                         )}
                     </button>
+                    {dateChip && (
+                        <button
+                            type="button"
+                            onClick={onClearDateFilter}
+                            aria-label={t('dashboard.clearDateFilter')}
+                            title={t('dashboard.clearDateFilter')}
+                            className="cursor-pointer shrink-0 flex items-center gap-1 h-8 px-2.5 rounded-full border border-primary bg-primary/15 text-xs font-semibold text-slate-900 dark:text-white transition-colors hover:bg-primary/25"
+                        >
+                            <span className="whitespace-nowrap">
+                                {t(dateChip.key, {
+                                    field: t(dateChip.fieldKey),
+                                    ...dateChip.values,
+                                })}
+                            </span>
+                            <Icon name="close" className="text-sm" />
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -96,6 +120,9 @@ export default function ActiveExpenses({
                         onToggleFavoriteGasto={onToggleFavoriteGasto}
                         onToggleFavoriteEntity={onToggleFavoriteEntity}
                         busyKeys={busyKeys}
+                        sharedPending={sharedByEntity?.get(String(group.id))}
+                        shared={shared}
+                        onSharedResolved={onSharedResolved}
                     />
                 ))}
 

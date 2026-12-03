@@ -3,12 +3,22 @@ import useAuth from '@/store/use-auth-store';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { Currency } from '@/utils/enums';
-import { filterDashboardGroups } from '../utils/dashboard-groups';
+import {
+    EMPTY_DATE_FILTER,
+    filterDashboardGroups,
+    hasDateFilter,
+    withEntitiesToRespond,
+} from '../utils/dashboard-groups';
 import { t } from '@/i18n';
 
 const CURRENCY_VALUES = Object.values(Currency);
 
-export function useDashboardUI(groups = [], settleQuotas, postergarGasto) {
+export function useDashboardUI(
+    groups = [],
+    settleQuotas,
+    postergarGasto,
+    { entities = [], sharedByEntity = null } = {},
+) {
     const { user } = useAuth();
 
     const [currency, setCurrency] = useState(null);
@@ -17,6 +27,7 @@ export function useDashboardUI(groups = [], settleQuotas, postergarGasto) {
     const [loadingCreatingExpense, setLoadingCreatingExpense] = useState(false);
     const [typeFilter, setTypeFilter] = useState(null);
     const [fixedFilter, setFixedFilter] = useState(null);
+    const [dateFilter, setDateFilter] = useState(EMPTY_DATE_FILTER);
     const [openFilters, setOpenFilters] = useState(false);
     const [loadingSettleIds, setLoadingPayIds] = useState(new Set());
 
@@ -29,19 +40,31 @@ export function useDashboardUI(groups = [], settleQuotas, postergarGasto) {
 
     const filteredGroups = useMemo(
         () =>
-            filterDashboardGroups(groups, {
+            filterDashboardGroups(withEntitiesToRespond(groups, entities, sharedByEntity), {
                 query,
                 currency,
                 typeFilter,
                 fixedFilter,
+                dateFilter,
                 settlementActive,
+                sharedByEntity,
             }),
-        [groups, currency, query, typeFilter, fixedFilter, settlementActive],
+        [
+            groups,
+            entities,
+            sharedByEntity,
+            currency,
+            query,
+            typeFilter,
+            fixedFilter,
+            dateFilter,
+            settlementActive,
+        ],
     );
 
-    const activeFiltersCount = [currency, typeFilter, fixedFilter].filter(
-        (value) => value !== null,
-    ).length;
+    const activeFiltersCount =
+        [currency, typeFilter, fixedFilter].filter((value) => value !== null).length +
+        (hasDateFilter(dateFilter) ? 1 : 0);
 
     const closeFilters = useCallback(() => setOpenFilters(false), []);
 
@@ -49,8 +72,11 @@ export function useDashboardUI(groups = [], settleQuotas, postergarGasto) {
         setCurrency(filters.currency);
         setTypeFilter(filters.typeFilter);
         setFixedFilter(filters.fixedFilter);
+        setDateFilter(filters.dateFilter ?? EMPTY_DATE_FILTER);
         setOpenFilters(false);
     }, []);
+
+    const clearDateFilter = useCallback(() => setDateFilter(EMPTY_DATE_FILTER), []);
 
     const [modalOpen, setModalOpen] = useState(false);
     const [modalEntity, setModalEntity] = useState('');
@@ -128,6 +154,8 @@ export function useDashboardUI(groups = [], settleQuotas, postergarGasto) {
 
         typeFilter,
         fixedFilter,
+        dateFilter,
+        clearDateFilter,
         filteredGroups,
         activeFiltersCount,
         openFilters,

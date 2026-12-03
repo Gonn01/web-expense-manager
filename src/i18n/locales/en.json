@@ -67,6 +67,9 @@
             "VINCULAR_CUENTA_PROPIA": {
                 "message": "You can't link your own account."
             },
+            "ENTIDAD_YA_VINCULADA": {
+                "message": "You already have the entity “{{name}}” linked to that user."
+            },
             "USUARIO_NOT_FOUND": {
                 "message": "We couldn't find your user."
             },
@@ -405,7 +408,6 @@
         "youLlNeedToSignInAgain": "You'll need to sign in again to access your account.",
         "viewCharts": "View charts",
         "includeInTheSettlementSessionAgain": "Include in the settlement session again",
-        "checkTheEmail": "check the email.",
         "copied": "Copied!",
         "fromIsAfterToShowingTheRange": "\"From\" is after \"To\": showing the range between both dates.",
         "signOut2": "Sign out?",
@@ -504,6 +506,9 @@
         "markedInYourSettlementSession": "Marked in your settlement session.",
         "nothingHere": "Nothing here.",
         "needsYourAction": "Needs your action",
+        "filteredByEntity": "Showing only “{{name}}”",
+        "showAll": "Show all",
+        "nothingForEntity": "There are no pending shared expenses with this entity.",
         "youHaveNoPendingSharedExpenses": "You have no pending shared expenses",
         "entityName": "Entity name",
         "paymentConfirmed": "Payment confirmed",
@@ -651,10 +656,30 @@
         "copiedFilteredMany": "Copied with active filters: {{count}} expenses were left out.",
         "pendingApproval_one": "{{count}} expense awaiting response",
         "pendingApproval_other": "{{count}} expenses awaiting response",
+        "toRespond_one": "{{count}} expense to respond to",
+        "toRespond_other": "{{count}} expenses to respond to",
+        "awaitingResponseFrom": "Awaiting response from {{name}}",
+        "yoursPending_one": "{{count}} waiting on you",
+        "yoursPending_other": "{{count}} waiting on you",
+        "waitingOn_one": "{{count}} waiting on {{name}}",
+        "waitingOn_other": "{{count}} waiting on {{name}}",
+        "viewMore": "See more",
+        "goToShared": "Go to Shared",
+        "pendingYoursTitle": "Expenses to respond to in {{entity}}",
+        "pendingTheirsTitle": "Expenses awaiting response in {{entity}}",
+        "createdBy": "Created by {{name}}",
+        "createdByYou": "Created by you",
         "filters": "Filters",
         "applyFilters": "Filter",
         "filtersActive_one": "Filters: {{count}} active",
-        "filtersActive_other": "Filters: {{count}} active"
+        "filtersActive_other": "Filters: {{count}} active",
+        "dateOf": "Date of",
+        "dateCreated": "Creation",
+        "dateLastPayment": "Last payment",
+        "dateChipRange": "{{field}}: {{from}} – {{to}}",
+        "dateChipSince": "{{field}}: from {{date}}",
+        "dateChipUntil": "{{field}}: until {{date}}",
+        "clearDateFilter": "Clear date filter"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Each time you finish a settlement we save a summary so you can compare months.",
@@ -722,7 +747,9 @@
         "verificationResent": "We sent another email to {{email}}.",
         "alreadyVerified": "Your email is already verified. Sign in again.",
         "accountCreatedCheckEmail": "Account created. We sent an email to {{email}}: open the link to verify it, then sign in.",
-        "accountCreated": "Account created. You can sign in now."
+        "accountCreated": "Account created. You can sign in now.",
+        "acceptTerms": "I accept the <terms>terms and conditions</terms> and the <privacy>privacy policy</privacy>.",
+        "googleTermsNotice": "If this is the first time you sign in with Google, your account is created and you accept the terms and conditions and the privacy policy."
     },
     "detalleEntidad": {
         "copySummary": "Copy summary",
@@ -919,12 +946,16 @@
         "confirmRestore": "Are you sure you want to restore \"{{name}}\"?",
         "activeExpenses_one": "{{count}} active expense",
         "activeExpenses_other": "{{count}} active expenses",
-        "createdLinkFailed": "The entity was created, but the user couldn't be linked: {{reason}}",
+        "linkFailedNotCreated": "The entity wasn't created: {{reason}}. You can link it to another user or create it without linking.",
+        "useAnotherEmail": "Use another email",
+        "createWithoutLinking": "Create without linking",
         "pendingBanner_one": "{{count}} expense you created is waiting for {{name}} to approve it",
         "pendingBanner_other": "{{count}} expenses you created are waiting for {{name}} to approve them"
     },
     "charts": {
         "noData": "There are no active expenses to chart.",
+        "entityTitle": "Charts for {{name}}",
+        "noEntityInstallments": "This entity has no installments",
         "percentOfTotal": "{{percent}} of total",
         "percentOfSalary": "{{percent}} of salary",
         "categoriesTitle": "Expenses by category for the session",
@@ -1074,7 +1105,7 @@
         "open": "View privacy policy",
         "back": "Back",
         "updatedAt": "Last updated: {{date}}",
-        "intro": "This policy explains what data Expense Manager keeps, on the web and in the mobile app, what it uses it for and who it shares it with. By creating an account or using the app you accept what is described here.",
+        "intro": "This policy explains what data Expense Manager, a service by Gonzalo Miguel Rigoni, keeps on the web and in the mobile app, what it uses it for and who it shares it with. By creating your account you accept this policy together with the terms and conditions.",
         "sections": {
             "data": {
                 "title": "What data we keep",
@@ -1137,13 +1168,99 @@
                 "title": "Your rights",
                 "items": {
                     "access": "You can see your data in the app and change your preferred currency, your salary and your password from Settings.",
-                    "request": "You can delete your account and your data from Settings, and ask the Expense Manager team for access to or correction of your personal data."
+                    "request": "You can delete your account and your data from Settings, and ask us for access to, rectification, updating or deletion of your personal data by writing to gonzalomiguelrigoni@gmail.com.",
+                    "law": "These rights are granted to you by Law 25,326 on the Protection of Personal Data. Access is free of charge if you request it at intervals of at least six months, unless you show a legitimate interest in doing so sooner.",
+                    "authority": "The Agency for Access to Public Information, the supervisory authority of Law 25,326, handles complaints and claims from anyone whose rights are affected by a breach of the personal data protection rules."
                 }
             },
             "changes": {
                 "title": "Changes to this policy",
                 "items": {
                     "update": "If what we do with your data changes, we update this page and its date."
+                }
+            }
+        }
+    },
+    "terms": {
+        "title": "Terms and conditions",
+        "link": "Terms and conditions",
+        "settingsSubtitle": "The rules for using Expense Manager: your account, what you share and how far our responsibility goes.",
+        "open": "View terms and conditions",
+        "intro": "These terms govern the use of Expense Manager, on the web and in the Android app. By creating your account you accept these terms and the privacy policy. If you do not agree, do not use the app.",
+        "sections": {
+            "service": {
+                "title": "What Expense Manager is",
+                "items": {
+                    "what": "Expense Manager is a tool to record your expenses, income, installments and debts, organize them by financial entity and category, and share them with other people.",
+                    "who": "It is offered by Gonzalo Miguel Rigoni, who develops and maintains it.",
+                    "continuity": "We may change, suspend or stop offering the service or any of its features. If that affects your data, we will let you know in advance."
+                }
+            },
+            "account": {
+                "title": "Your account",
+                "items": {
+                    "age": "To use Expense Manager you must be over 18 or have the permission of your parent or guardian.",
+                    "personal": "Your account is personal: do not share it or give your password to anyone. You are responsible for what is done with it.",
+                    "email": "Use an email address of your own: we need it to verify your account and to recover your password."
+                }
+            },
+            "use": {
+                "title": "Proper use",
+                "items": {
+                    "lawful": "Use the app to record your personal finances and the ones you share with other people, in accordance with the law.",
+                    "noAbuse": "Do not try to access other people's data, get around the security controls or disrupt the service."
+                }
+            },
+            "data": {
+                "title": "Your data",
+                "items": {
+                    "what": "We keep your name, your email and what you enter: entities, expenses, payments, categories, your salary if you enter it and what you share with other people.",
+                    "why": "We only use it to make the app work: showing you your accounts, sharing expenses and notifying you of activity. We do not sell it or use it for advertising.",
+                    "policy": "The details of what we keep, who it is shared with and how to exercise your rights are in the privacy policy, which is part of these terms."
+                }
+            },
+            "sharing": {
+                "title": "What you share",
+                "items": {
+                    "visible": "When you link an entity or share an expense, the other person sees your name, your email and the expenses and payments you share.",
+                    "consent": "Only share expenses with people who agree to it. Each of them can accept or reject what you share with them.",
+                    "copy": "Each person has their own copy of a shared expense: if you delete it from your account, the other person keeps theirs."
+                }
+            },
+            "notifications": {
+                "title": "Notifications",
+                "items": {
+                    "activity": "The app notifies you of the activity of the people you share expenses with, such as requests, payments, changes and deletions.",
+                    "push": "On Android you also get push notifications. You can turn them off in the notification settings of your device.",
+                    "email": "We only email you to verify your account and to recover your password."
+                }
+            },
+            "deletion": {
+                "title": "Deleting your account",
+                "items": {
+                    "anytime": "You can delete your account at any time from Settings. The deletion is immediate and cannot be undone.",
+                    "effect": "Your account and all your data are deleted, except the copies of shared expenses that other people keep."
+                }
+            },
+            "liability": {
+                "title": "Limits of liability",
+                "items": {
+                    "tool": "Expense Manager is a record-keeping tool: it does not give financial, accounting, tax or legal advice. Decisions about your money are yours.",
+                    "accuracy": "Balances and calculations depend on what you enter. Exchange rates come from the Central Bank of Argentina and are for reference only.",
+                    "availability": "The service is provided as is, with no guarantee that it will always work without errors or interruptions. To the extent permitted by law, we are not liable for losses resulting from using it or from not being able to use it."
+                }
+            },
+            "changes": {
+                "title": "Changes to these terms",
+                "items": {
+                    "update": "If we change these terms, we update this page and its date. If you keep using the app after the change, you accept the new version."
+                }
+            },
+            "law": {
+                "title": "Governing law and contact",
+                "items": {
+                    "law": "These terms are governed by the laws of the Argentine Republic, including Law 25,326 on the Protection of Personal Data.",
+                    "contact": "For any question about these terms or your data, write to us at gonzalomiguelrigoni@gmail.com."
                 }
             }
         }
@@ -1166,7 +1283,8 @@
                 "title": "If you can't access your account",
                 "items": {
                     "forgot": "If you forgot your password, request a new one with \"Forgot your password?\" on the sign-in screen and then follow the steps above.",
-                    "google": "If you sign in with Google, sign in with that same Google account."
+                    "google": "If you sign in with Google, sign in with that same Google account.",
+                    "contact": "If you still cannot sign in, write to us at gonzalomiguelrigoni@gmail.com with the email address of your account."
                 }
             },
             "deleted": {

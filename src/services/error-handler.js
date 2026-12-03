@@ -22,9 +22,11 @@ export function normalizeApiError(error) {
         (status != null && STATUS_PRESENTATION[status]) ||
         GENERIC_ERROR;
 
-    const message = preset.messageKey
-        ? t(preset.messageKey)
-        : serverMessage || t(GENERIC_ERROR.messageKey);
+    const messageParams = preset.messageParams ? preset.messageParams(body.details) : {};
+    const message =
+        preset.messageKey && messageParams
+            ? t(preset.messageKey, messageParams)
+            : serverMessage || t(GENERIC_ERROR.messageKey);
 
     const normalized = new Error(message);
     normalized.isApiError = true;

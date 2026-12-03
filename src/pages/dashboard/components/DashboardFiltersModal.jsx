@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '@/components/Icon';
+import DateRangeFilter from '@/components/DateRangeFilter';
 import { Currency } from '@/utils/enums';
 import { t } from '@/i18n';
+import { DateField, EMPTY_DATE_FILTER, dateFieldLabelKey } from '../utils/dashboard-groups';
 
-const EMPTY_FILTERS = { currency: null, typeFilter: null, fixedFilter: null };
+const EMPTY_FILTERS = {
+    currency: null,
+    typeFilter: null,
+    fixedFilter: null,
+    dateFilter: EMPTY_DATE_FILTER,
+};
 
 export default function DashboardFiltersModal({ groups, filters, onApply, onClose }) {
     const [draft, setDraft] = useState(filters);
@@ -47,6 +54,12 @@ export default function DashboardFiltersModal({ groups, filters, onApply, onClos
             label: `${t('dashboard.variable')} (${countWhere((it) => it.fixed_expense === false)})`,
         },
     ];
+
+    const dateFilter = draft.dateFilter ?? EMPTY_DATE_FILTER;
+    const dateFieldOptions = [DateField.CREATED, DateField.LAST_PAYMENT].map((value) => ({
+        value,
+        label: t(dateFieldLabelKey(value)),
+    }));
 
     return createPortal(
         <div
@@ -95,6 +108,23 @@ export default function DashboardFiltersModal({ groups, filters, onApply, onClos
                         selected={draft.fixedFilter}
                         onSelect={(value) => updateDraft('fixedFilter', value)}
                     />
+                    <div className="flex flex-col gap-3">
+                        <FilterSection
+                            label={t('dashboard.dateOf')}
+                            options={dateFieldOptions}
+                            selected={dateFilter.field}
+                            onSelect={(field) =>
+                                updateDraft('dateFilter', { ...dateFilter, field })
+                            }
+                        />
+                        <DateRangeFilter
+                            from={dateFilter.from}
+                            to={dateFilter.to}
+                            onChange={(range) =>
+                                updateDraft('dateFilter', { ...dateFilter, ...range })
+                            }
+                        />
+                    </div>
                 </div>
 
                 <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 p-4 sm:px-6 bg-slate-50/60 dark:bg-[#1c2620]/60 border-t border-slate-300 dark:border-[#3d5245]">

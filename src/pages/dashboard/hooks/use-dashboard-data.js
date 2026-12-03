@@ -10,6 +10,8 @@ import {
 import useAuth from '@/store/use-auth-store';
 import { useSettlements } from '@/hooks/use-settlements';
 import { usePusherChannel } from '@/hooks/use-pusher-channel';
+import { useCompartidos } from '@/hooks/use-compartidos';
+import { sharedPendingByEntity } from '@/utils/pending-responses';
 import { userRealtimeChannel } from '@/utils/realtime-channel';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { Currency, ExpenseStatus } from '@/utils/enums';
@@ -40,6 +42,12 @@ export function useDashboardData() {
     const [pendingTotal, setPendingTotal] = useCachedState(PENDING_CACHE_KEY, 0);
     const [loading, setLoading] = useState(!loaded);
     const [busyKeys, setBusyKeys] = useState(() => new Set());
+    const shared = useCompartidos();
+    const entities = useEntitiesStore((s) => s.entities);
+    const sharedByEntity = useMemo(
+        () => sharedPendingByEntity({ compartidos: shared.compartidos }, entities),
+        [shared.compartidos, entities],
+    );
 
     const runBusy = useCallback(async (key, fn) => {
         setBusyKeys((prev) => new Set(prev).add(key));
@@ -360,6 +368,10 @@ export function useDashboardData() {
         groups,
         setGroups,
         pendingTotal,
+        shared,
+        entities,
+        sharedByEntity,
+        reloadSilently,
         summaryByCurrency,
         loadDashboard,
         getSummaryForCurrency: (currency) => summaryByCurrency?.[currency] ?? null,
