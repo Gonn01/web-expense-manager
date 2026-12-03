@@ -954,6 +954,8 @@
     },
     "charts": {
         "noData": "There are no active expenses to chart.",
+        "entityTitle": "Charts for {{name}}",
+        "noEntityInstallments": "This entity has no installments",
         "percentOfTotal": "{{percent}} of total",
         "percentOfSalary": "{{percent}} of salary",
         "categoriesTitle": "Expenses by category for the session",

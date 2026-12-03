@@ -954,6 +954,8 @@
     },
     "charts": {
         "noData": "No hay gastos activos para graficar.",
+        "entityTitle": "Gráficos de {{name}}",
+        "noEntityInstallments": "Esta entidad no tiene cuotas",
         "percentOfTotal": "{{percent}} del total",
         "percentOfSalary": "{{percent}} del sueldo",
         "categoriesTitle": "Gastos por categoría de la sesión",

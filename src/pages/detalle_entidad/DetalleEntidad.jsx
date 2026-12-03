@@ -409,6 +409,7 @@ export default function EntidadDetalle() {
                 <ChartsModal
                     gastos={entity.gastos_activos}
                     entityId={entity.id}
+                    entityName={entity.name}
                     onClose={() => setShowCharts(false)}
                 />
             )}

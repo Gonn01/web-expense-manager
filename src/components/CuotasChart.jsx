@@ -99,10 +99,28 @@ const CustomTooltip = ({ active, payload }) => {
     );
 };
 
-export default function CuotasChart({ gastos, history = [], selectedIndex, onSelectSession }) {
+export default function CuotasChart({
+    gastos,
+    history = [],
+    selectedIndex,
+    onSelectSession,
+    emptyMessage = null,
+}) {
     const data = buildChartData(gastos, history);
 
-    if (data.length === 0) return null;
+    if (data.length === 0) {
+        if (!emptyMessage) return null;
+        return (
+            <div className="flex h-full flex-col rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-white/5 p-4">
+                <p className="mb-4 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    {t('charts.installmentsPerSession')}
+                </p>
+                <p className="flex flex-1 items-center justify-center py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                    {emptyMessage}
+                </p>
+            </div>
+        );
+    }
 
     const visible = data.filter((point) => point.index >= selectedIndex);
     const labelByKey = new Map(data.map((point) => [point.key, point.label]));
