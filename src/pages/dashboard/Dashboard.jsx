@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import Icon from '@/components/Icon';
 import StatCards from './components/StatCards';
 import ActiveExpenses from './components/ActiveExpenses';
-import DashboardFiltersModal from './components/DashboardFiltersModal';
+import ExpenseFiltersModal from '@/components/modals/ExpenseFiltersModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
 import { SettlementToggle, SettlementBar } from './components/SettlementBar';
 import { useDashboardUI } from './hooks/use-dashboard-ui';
@@ -37,6 +37,10 @@ export default function Dashboard() {
 
     const summary = data.getSummaryForCurrency(ui.currency);
     const allItems = useMemo(() => data.groups.flatMap((g) => g.items), [data.groups]);
+    const postponedCount = useMemo(
+        () => allItems.filter((it) => it.is_postponed).length,
+        [allItems],
+    );
     const [showCharts, setShowCharts] = useState(false);
 
     if (data.loading) {
@@ -74,7 +78,7 @@ export default function Dashboard() {
                 </div>
             </div>
 
-            <SettlementBar totalItems={allItems.length} />
+            <SettlementBar totalItems={allItems.length} postponedItems={postponedCount} />
 
             <div className="lg:hidden mb-4">
                 <StatCards
@@ -145,8 +149,6 @@ export default function Dashboard() {
                         currency={ui.currency}
                         activeFiltersCount={ui.activeFiltersCount}
                         onOpenFilters={() => ui.setOpenFilters(true)}
-                        dateFilter={ui.dateFilter}
-                        onClearDateFilter={ui.clearDateFilter}
                         preferredCurrency={ui.preferredCurrency}
                         rates={rates}
                         settleModal={ui.settleModal}
@@ -172,14 +174,9 @@ export default function Dashboard() {
             )}
 
             {ui.openFilters && (
-                <DashboardFiltersModal
-                    groups={data.groups}
-                    filters={{
-                        currency: ui.currency,
-                        typeFilter: ui.typeFilter,
-                        fixedFilter: ui.fixedFilter,
-                        dateFilter: ui.dateFilter,
-                    }}
+                <ExpenseFiltersModal
+                    items={allItems}
+                    filters={ui.filters}
                     onApply={ui.applyFilters}
                     onClose={ui.closeFilters}
                 />

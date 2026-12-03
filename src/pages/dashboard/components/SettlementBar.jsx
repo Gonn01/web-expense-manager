@@ -44,7 +44,10 @@ export function SettlementToggle() {
     );
 }
 
-export function SettlementBar({ totalItems = 0 }) {
+const percentOf = (count, total) =>
+    total > 0 ? Math.min(100, Math.round((count / total) * 100)) : 0;
+
+export function SettlementBar({ totalItems = 0, postponedItems = 0 }) {
     const { active, checkedCount, startedLabel } = useSettlement();
     const finishSession = useSettlementStore((s) => s.finishSession);
     const discardSession = useSettlementStore((s) => s.discardSession);
@@ -54,7 +57,8 @@ export function SettlementBar({ totalItems = 0 }) {
 
     if (!active) return null;
 
-    const pct = totalItems > 0 ? Math.min(100, Math.round((checkedCount / totalItems) * 100)) : 0;
+    const checkedPct = percentOf(checkedCount, totalItems);
+    const postponedPct = Math.min(100 - checkedPct, percentOf(postponedItems, totalItems));
 
     const handleFinish = async () => {
         if (checkedCount === 0) {
@@ -106,15 +110,28 @@ export function SettlementBar({ totalItems = 0 }) {
                 </div>
 
                 <div className="flex items-center gap-2 basis-full sm:basis-auto sm:min-w-[180px] flex-1">
-                    <div className="h-2 flex-1 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                    <div
+                        data-testid="settlement-progress"
+                        className="h-2 flex-1 flex rounded-full bg-black/10 dark:bg-white/10 overflow-hidden"
+                    >
                         <div
                             className="h-full bg-primary transition-all"
-                            style={{ width: `${pct}%` }}
+                            style={{ width: `${checkedPct}%` }}
+                        />
+                        <div
+                            className="h-full bg-sky-500 dark:bg-sky-400 transition-all"
+                            style={{ width: `${postponedPct}%` }}
                         />
                     </div>
                     <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
                         {checkedCount}
                         {totalItems > 0 ? ` / ${totalItems}` : ''} {t('dashboard.marked')}
+                        {postponedItems > 0 && (
+                            <span className="text-sky-600 dark:text-sky-400">
+                                {' · '}
+                                {t('dashboard.postponedCount', { count: postponedItems })}
+                            </span>
+                        )}
                     </span>
                 </div>
 

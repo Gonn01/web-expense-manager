@@ -3,10 +3,10 @@ import useAuth from '@/store/use-auth-store';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { Currency } from '@/utils/enums';
+import { EMPTY_EXPENSE_FILTERS, countActiveExpenseFilters } from '@/utils/expense-filters';
 import {
-    EMPTY_DATE_FILTER,
     filterDashboardGroups,
-    hasDateFilter,
+    unmarkedItems,
     withEntitiesToRespond,
 } from '../utils/dashboard-groups';
 import { t } from '@/i18n';
@@ -21,13 +21,10 @@ export function useDashboardUI(
 ) {
     const { user } = useAuth();
 
-    const [currency, setCurrency] = useState(null);
+    const [filters, setFilters] = useState(EMPTY_EXPENSE_FILTERS);
     const [query, setQuery] = useState('');
     const [openNewExpense, setOpenNewExpense] = useState(false);
     const [loadingCreatingExpense, setLoadingCreatingExpense] = useState(false);
-    const [typeFilter, setTypeFilter] = useState(null);
-    const [fixedFilter, setFixedFilter] = useState(null);
-    const [dateFilter, setDateFilter] = useState(EMPTY_DATE_FILTER);
     const [openFilters, setOpenFilters] = useState(false);
     const [loadingSettleIds, setLoadingPayIds] = useState(new Set());
 
@@ -41,50 +38,33 @@ export function useDashboardUI(
     const filteredGroups = useMemo(
         () =>
             filterDashboardGroups(withEntitiesToRespond(groups, entities, sharedByEntity), {
+                ...filters,
                 query,
-                currency,
-                typeFilter,
-                fixedFilter,
-                dateFilter,
                 settlementActive,
                 sharedByEntity,
             }),
-        [
-            groups,
-            entities,
-            sharedByEntity,
-            currency,
-            query,
-            typeFilter,
-            fixedFilter,
-            dateFilter,
-            settlementActive,
-        ],
+        [groups, entities, sharedByEntity, filters, query, settlementActive],
     );
 
-    const activeFiltersCount =
-        [currency, typeFilter, fixedFilter].filter((value) => value !== null).length +
-        (hasDateFilter(dateFilter) ? 1 : 0);
+    const activeFiltersCount = countActiveExpenseFilters(filters);
 
     const closeFilters = useCallback(() => setOpenFilters(false), []);
 
-    const applyFilters = useCallback((filters) => {
-        setCurrency(filters.currency);
-        setTypeFilter(filters.typeFilter);
-        setFixedFilter(filters.fixedFilter);
-        setDateFilter(filters.dateFilter ?? EMPTY_DATE_FILTER);
+    const applyFilters = useCallback((nextFilters) => {
+        setFilters(nextFilters);
         setOpenFilters(false);
     }, []);
-
-    const clearDateFilter = useCallback(() => setDateFilter(EMPTY_DATE_FILTER), []);
 
     const [modalOpen, setModalOpen] = useState(false);
     const [modalEntity, setModalEntity] = useState('');
     const [modalItems, setModalItems] = useState([]);
 
     const openGroup = useCallback((group) => {
+        const { active, checkedExpenses } = useSettlementStore.getState();
+        const items = active ? unmarkedItems(group.items, checkedExpenses) : group.items;
+        if (!items.length) return;
         setModalEntity(group.name);
-        setModalItems(group.items);
+        setModalItems(items);
         setModalOpen(true);
     }, []);
 
@@ -143,7 +123,7 @@ export function useDashboardUI(
 
     return {
         requestTogglePostpone,
-        currency,
+        currency: filters.currency,
         preferredCurrency,
         query,
         setQuery,
@@ -152,10 +132,7 @@ export function useDashboardUI(
         loadingCreatingExpense,
         setLoadingCreatingExpense,
 
-        typeFilter,
-        fixedFilter,
-        dateFilter,
-        clearDateFilter,
+        filters,
         filteredGroups,
         activeFiltersCount,
         openFilters,

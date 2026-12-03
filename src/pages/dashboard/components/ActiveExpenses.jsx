@@ -1,7 +1,7 @@
 import Icon from '@/components/Icon';
+import ExpenseFiltersButton from '@/components/ExpenseFiltersButton';
 import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentModal/ConfirmPaymentModal';
 import ActiveFinancialEntity from './ActiveFinancialEntity';
-import { dateFilterChip } from '../utils/dashboard-groups';
 
 import { useNavigate } from 'react-router-dom';
 import { t } from '@/i18n';
@@ -14,8 +14,6 @@ export default function ActiveExpenses({
     currency,
     activeFiltersCount,
     onOpenFilters,
-    dateFilter,
-    onClearDateFilter,
     preferredCurrency,
     rates,
     settleModal,
@@ -31,7 +29,6 @@ export default function ActiveExpenses({
 }) {
     const navigate = useNavigate();
 
-    const dateChip = dateFilterChip(dateFilter);
     const visibleEntities = filteredGroups.length;
     const visibleExpenses = filteredGroups.reduce((sum, g) => sum + g.items.length, 0);
 
@@ -47,7 +44,7 @@ export default function ActiveExpenses({
                         {t('entity.activeExpenses', { count: visibleExpenses })}
                     </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 w-full sm:max-w-lg">
+                <div className="flex items-center gap-2 w-full sm:max-w-md">
                     <div className="relative flex-1 min-w-0">
                         <Icon
                             name="search"
@@ -61,45 +58,10 @@ export default function ActiveExpenses({
                             onChange={(e) => onQueryChange?.(e.target.value)}
                         />
                     </div>
-                    <button
-                        type="button"
+                    <ExpenseFiltersButton
+                        activeCount={activeFiltersCount}
                         onClick={onOpenFilters}
-                        aria-label={
-                            activeFiltersCount > 0
-                                ? t('dashboard.filtersActive', { count: activeFiltersCount })
-                                : t('dashboard.filters')
-                        }
-                        className={`cursor-pointer shrink-0 flex items-center gap-2 h-10 px-3 rounded-lg border text-sm font-bold transition-colors ${
-                            activeFiltersCount > 0
-                                ? 'border-primary bg-primary/15 text-slate-900 dark:text-white'
-                                : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5'
-                        }`}
-                    >
-                        <Icon name="filter_alt" />
-                        <span className="hidden sm:inline">{t('dashboard.filters')}</span>
-                        {activeFiltersCount > 0 && (
-                            <span className="flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-primary text-[#111714] text-xs font-bold">
-                                {activeFiltersCount}
-                            </span>
-                        )}
-                    </button>
-                    {dateChip && (
-                        <button
-                            type="button"
-                            onClick={onClearDateFilter}
-                            aria-label={t('dashboard.clearDateFilter')}
-                            title={t('dashboard.clearDateFilter')}
-                            className="cursor-pointer shrink-0 flex items-center gap-1 h-8 px-2.5 rounded-full border border-primary bg-primary/15 text-xs font-semibold text-slate-900 dark:text-white transition-colors hover:bg-primary/25"
-                        >
-                            <span className="whitespace-nowrap">
-                                {t(dateChip.key, {
-                                    field: t(dateChip.fieldKey),
-                                    ...dateChip.values,
-                                })}
-                            </span>
-                            <Icon name="close" className="text-sm" />
-                        </button>
-                    )}
+                    />
                 </div>
             </div>
 

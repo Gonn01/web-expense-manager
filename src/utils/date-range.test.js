@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { inDateRange, isInvertedRange, orderedRange } from '@/utils/date-range';
+import {
+    clampToToday,
+    inDateRange,
+    isInvertedRange,
+    orderedRange,
+    todayIsoDate,
+} from '@/utils/date-range';
 
 describe('isInvertedRange', () => {
     it('detecta un desde posterior al hasta', () => {
@@ -63,5 +69,25 @@ describe('inDateRange', () => {
 
     it('rechaza una fecha inválida', () => {
         expect(inDateRange('no-es-fecha', '', '')).toBe(false);
+    });
+});
+
+describe('todayIsoDate', () => {
+    it('usa la fecha local con ceros a la izquierda', () => {
+        expect(todayIsoDate(new Date(2026, 0, 5, 23, 30))).toBe('2026-01-05');
+    });
+});
+
+describe('clampToToday', () => {
+    const now = new Date(2026, 11, 1, 10);
+
+    it('lleva a hoy una fecha posterior', () => {
+        expect(clampToToday('2026-12-02', now)).toBe('2026-12-01');
+    });
+
+    it('deja igual hoy, una fecha anterior o un valor vacío', () => {
+        expect(clampToToday('2026-12-01', now)).toBe('2026-12-01');
+        expect(clampToToday('2026-11-30', now)).toBe('2026-11-30');
+        expect(clampToToday('', now)).toBe('');
     });
 });

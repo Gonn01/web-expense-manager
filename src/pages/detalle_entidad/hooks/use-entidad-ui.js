@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { EMPTY_EXPENSE_FILTERS, countActiveExpenseFilters } from '@/utils/expense-filters';
 import { useEntidadData } from './use-entidad-data';
 
 export function useEntidadUI() {
@@ -25,6 +26,15 @@ export function useEntidadUI() {
 
     const [tab, setTab] = useState('activos');
     const [restoringIds, setRestoringIds] = useState(new Set());
+    const [filters, setFilters] = useState(EMPTY_EXPENSE_FILTERS);
+    const [openFilters, setOpenFilters] = useState(false);
+
+    const closeFilters = useCallback(() => setOpenFilters(false), []);
+
+    const applyFilters = useCallback((nextFilters) => {
+        setFilters(nextFilters);
+        setOpenFilters(false);
+    }, []);
 
     const onRestaurarGasto = useCallback(
         async (gastoId) => {
@@ -139,6 +149,13 @@ export function useEntidadUI() {
 
         tab,
         setTab,
+
+        filters,
+        activeFiltersCount: countActiveExpenseFilters(filters),
+        openFilters,
+        setOpenFilters,
+        closeFilters,
+        applyFilters,
 
         openNewExpense,
         setOpenNewExpense,

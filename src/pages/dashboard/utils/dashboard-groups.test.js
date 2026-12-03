@@ -1,18 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
-    DateField,
-    EMPTY_DATE_FILTER,
     ENTITY_STARTS_COLLAPSED,
     addCreatedToGroups,
+    allMarked,
     buildDashboardGroups,
     changePendingCount,
-    dateFilterChip,
     filterDashboardGroups,
-    hasDateFilter,
     keepsGroupOnDashboard,
     receivedCountOf,
     replaceDashboardGroup,
     totalPendingCount,
+    unmarkedItems,
     withEntitiesToRespond,
 } from './dashboard-groups';
 import { pendingApprovalLabel } from './pending-approval-text';
@@ -89,13 +87,31 @@ describe('filterDashboardGroups', () => {
         expect(ids(filterDashboardGroups(groups))).toEqual(expect.arrayContaining([1, 2]));
     });
 
-    it('los filtros de moneda, tipo y frecuencia no la ocultan', () => {
+    it('los filtros de moneda, tipo, frecuencia y fecha de creación no la ocultan', () => {
         const visibles = filterDashboardGroups(groups, {
             currency: 'USD',
             typeFilter: 'INGRESO',
             fixedFilter: true,
+            createdFrom: '2027-01-01',
         });
         expect(ids(visibles)).toEqual([1]);
+    });
+
+    it('el filtro por fecha de creación deja solo los gastos creados en el rango', () => {
+        const dentro = filterDashboardGroups(groups, {
+            createdFrom: '2026-02-01',
+            createdTo: '2026-03-31',
+        });
+        expect(dentro.find((g) => g.id === 2).items).toHaveLength(1);
+
+        const fuera = filterDashboardGroups(groups, { createdTo: '2026-02-01' });
+        expect(ids(fuera)).toEqual([1]);
+    });
+
+    it('una favorita sin gastos se oculta con un rango de fechas aplicado', () => {
+        const conFavorita = buildDashboardGroups([favoritaVacia]);
+        expect(ids(filterDashboardGroups(conFavorita))).toEqual([4]);
+        expect(ids(filterDashboardGroups(conFavorita, { createdFrom: '2026-01-01' }))).toEqual([]);
     });
 
     it('el modo hacer cuentas no la oculta', () => {
@@ -105,76 +121,6 @@ describe('filterDashboardGroups', () => {
     it('el buscador la muestra solo si coincide el nombre de la entidad', () => {
         expect(ids(filterDashboardGroups(groups, { query: 'jua' }))).toEqual([1]);
         expect(ids(filterDashboardGroups(groups, { query: 'préstamo' }))).toEqual([2]);
-    });
-});
-
-describe('filtro de fecha del dashboard', () => {
-    const groups = buildDashboardGroups([
-        soloPendientes,
-        conGastos,
-        {
-            ...vacia,
-            id: 5,
-            name: 'Tarjeta',
-            gastos: [
-                gasto({ id: 20, created_at: '2026-11-10T12:00:00Z', last_payment_date: null }),
-                gasto({
-                    id: 21,
-                    created_at: '2026-02-01T12:00:00Z',
-                    last_payment_date: '2026-11-15T12:00:00Z',
-                }),
-            ],
-        },
-        favoritaVacia,
-    ]);
-    const itemIds = (gs) => gs.flatMap((g) => g.items.map((it) => it.id));
-
-    it('por creación deja solo los gastos del rango y oculta las entidades sin gastos', () => {
-        const visibles = filterDashboardGroups(groups, {
-            dateFilter: { field: DateField.CREATED, from: '2026-11-01', to: '2026-11-30' },
-        });
-        expect(ids(visibles)).toEqual([5]);
-        expect(itemIds(visibles)).toEqual([20]);
-    });
-
-    it('por último pago excluye los gastos sin pagos', () => {
-        const visibles = filterDashboardGroups(groups, {
-            dateFilter: { field: DateField.LAST_PAYMENT, from: '2026-11-01', to: '' },
-        });
-        expect(itemIds(visibles)).toEqual([21]);
-    });
-
-    it('acepta solo «Hasta» y se combina con el buscador', () => {
-        const visibles = filterDashboardGroups(groups, {
-            query: 'banco',
-            dateFilter: { field: DateField.CREATED, from: '', to: '2026-03-31' },
-        });
-        expect(itemIds(visibles)).toEqual([10]);
-    });
-
-    it('sin desde ni hasta no filtra', () => {
-        expect(hasDateFilter(EMPTY_DATE_FILTER)).toBe(false);
-        expect(ids(filterDashboardGroups(groups, { dateFilter: EMPTY_DATE_FILTER }))).toEqual(
-            expect.arrayContaining([1, 2, 4, 5]),
-        );
-    });
-
-    it('arma la etiqueta con el rango ordenado o con un solo extremo', () => {
-        expect(
-            dateFilterChip({ field: DateField.CREATED, from: '2026-11-30', to: '2026-11-01' }),
-        ).toEqual({
-            key: 'dashboard.dateChipRange',
-            fieldKey: 'dashboard.dateCreated',
-            values: { from: '01/11', to: '30/11' },
-        });
-        expect(
-            dateFilterChip({ field: DateField.LAST_PAYMENT, from: '', to: '2026-11-30' }),
-        ).toEqual({
-            key: 'dashboard.dateChipUntil',
-            fieldKey: 'dashboard.dateLastPayment',
-            values: { date: '30/11' },
-        });
-        expect(dateFilterChip(EMPTY_DATE_FILTER)).toBeNull();
     });
 });
 
@@ -250,6 +196,29 @@ describe('pendingApprovalLabel', () => {
 describe('estado inicial de las entidades del dashboard', () => {
     it('arrancan cerradas al entrar', () => {
         expect(ENTITY_STARTS_COLLAPSED).toBe(true);
+    });
+});
+
+describe('allMarked', () => {
+    const items = [gasto({ id: 1 }), gasto({ id: 2 }), gasto({ id: 3, is_postponed: true })];
+
+    it('is true when every non-postponed expense is marked', () => {
+        expect(allMarked(items, { 1: {}, 2: {} })).toBe(true);
+    });
+
+    it('is false when an expense is still unmarked', () => {
+        expect(allMarked(items, { 1: {} })).toBe(false);
+    });
+
+    it('is false when there are only postponed expenses', () => {
+        expect(allMarked([gasto({ id: 3, is_postponed: true })], {})).toBe(false);
+    });
+});
+
+describe('unmarkedItems', () => {
+    it('leaves out the expenses already marked in the session', () => {
+        const items = [gasto({ id: 1 }), gasto({ id: 2 })];
+        expect(unmarkedItems(items, { 1: { checked_at: null } }).map((it) => it.id)).toEqual([2]);
     });
 });
 

@@ -1,40 +1,9 @@
 import { ExpenseStatus } from '@/utils/enums';
-import { inDateRange, orderedRange } from '@/utils/date-range';
-
-export const DateField = { CREATED: 'created', LAST_PAYMENT: 'lastPayment' };
-
-export const EMPTY_DATE_FILTER = { field: DateField.CREATED, from: '', to: '' };
-
-export const hasDateFilter = (filter) => Boolean(filter && (filter.from || filter.to));
-
-export function matchesDateFilter(item, { field, from, to }) {
-    const date = field === DateField.LAST_PAYMENT ? item.last_payment_date : item.created_at;
-    return Boolean(date) && inDateRange(date, from, to);
-}
-
-const shortDate = (iso) => {
-    const [, m, d] = iso.split('-');
-    return `${d}/${m}`;
-};
-
-export const dateFieldLabelKey = (field) =>
-    field === DateField.LAST_PAYMENT ? 'dashboard.dateLastPayment' : 'dashboard.dateCreated';
-
-export function dateFilterChip(filter) {
-    if (!hasDateFilter(filter)) return null;
-    const { from, to } = orderedRange(filter.from, filter.to);
-    const fieldKey = dateFieldLabelKey(filter.field);
-    if (from && to) {
-        return {
-            key: 'dashboard.dateChipRange',
-            fieldKey,
-            values: { from: shortDate(from), to: shortDate(to) },
-        };
-    }
-    return from
-        ? { key: 'dashboard.dateChipSince', fieldKey, values: { date: shortDate(from) } }
-        : { key: 'dashboard.dateChipUntil', fieldKey, values: { date: shortDate(to) } };
-}
+import {
+    EMPTY_EXPENSE_FILTERS,
+    countActiveExpenseFilters,
+    matchesExpenseFilters,
+} from '@/utils/expense-filters';
 
 export const ENTITY_STARTS_COLLAPSED = true;
 
@@ -175,37 +144,33 @@ export function withEntitiesToRespond(groups, entities, sharedByEntity) {
 
 export function filterDashboardGroups(
     groups,
-    {
-        query = '',
-        currency = null,
-        typeFilter = null,
-        fixedFilter = null,
-        dateFilter = null,
-        settlementActive = false,
-        sharedByEntity = null,
-    } = {},
+    { query = '', settlementActive = false, sharedByEntity = null, ...filterValues } = {},
 ) {
+    const filters = { ...EMPTY_EXPENSE_FILTERS, ...filterValues };
     const q = query.trim().toLowerCase();
-    const hasDate = hasDateFilter(dateFilter);
-    const sinFiltros =
-        !q && currency === null && typeFilter === null && fixedFilter === null && !hasDate;
+    const sinFiltros = !q && countActiveExpenseFilters(filters) === 0;
 
     return groups.flatMap((g) => {
         const matchEntityName = q ? g.name.toLowerCase().includes(q) : false;
         const items = g.items.filter((it) => {
             const matchTitle = q ? matchEntityName || it.name.toLowerCase().includes(q) : true;
-            const matchCurrency = currency === null || it.currency_type === currency;
-            const matchType = typeFilter === null || it.type === typeFilter;
-            const matchFixed = fixedFilter === null || it.fixed_expense === fixedFilter;
-            const matchDate = !hasDate || matchesDateFilter(it, dateFilter);
-            return matchTitle && matchCurrency && matchType && matchFixed && matchDate;
+            return matchTitle && matchesExpenseFilters(it, filters);
         });
         const visible =
             items.length > 0 ||
-            (!hasDate &&
-                (pendingCountOf(g) > 0 || receivedCountOf(g, sharedByEntity) > 0) &&
+            ((pendingCountOf(g) > 0 || receivedCountOf(g, sharedByEntity) > 0) &&
                 (!q || matchEntityName)) ||
             (Boolean(g.is_favorite) && sinFiltros && !settlementActive);
         return visible ? [{ ...g, items }] : [];
     });
 }
+
+const isMarked = (item, checkedExpenses) => Boolean(checkedExpenses?.[String(item.id)]);
+
+export function allMarked(items = [], checkedExpenses = {}) {
+    const markable = items.filter((it) => !it.is_postponed);
+    return markable.length > 0 && markable.every((it) => isMarked(it, checkedExpenses));
+}
+
+export const unmarkedItems = (items = [], checkedExpenses = {}) =>
+    items.filter((it) => !isMarked(it, checkedExpenses));

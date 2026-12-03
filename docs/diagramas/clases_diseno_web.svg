@@ -11,10 +11,10 @@
 <polyline points="818.0,256.0 818.0,431.0 339.0,431.0 339.0,611.0" fill="none" stroke="#B45309" stroke-width="1.3" stroke-dasharray="6 4"/>
 
 <polyline points="344.0,601.0 339.0,611.0 334.0,601.0" fill="none" stroke="#B45309" stroke-width="1.4"/>
-<polyline points="1005.3,331.0 1005.3,449.0 570.0,449.0 570.0,611.0" fill="none" stroke="#047857" stroke-width="1.3" stroke-dasharray="6 4"/>
+<polyline points="1005.3,361.0 1005.3,449.0 570.0,449.0 570.0,611.0" fill="none" stroke="#047857" stroke-width="1.3" stroke-dasharray="6 4"/>
 
 <polyline points="575.0,601.0 570.0,611.0 565.0,601.0" fill="none" stroke="#047857" stroke-width="1.4"/>
-<polyline points="1070.7,331.0 1070.7,449.0 2152.3,449.0 2152.3,611.0" fill="none" stroke="#047857" stroke-width="1.3" stroke-dasharray="6 4"/>
+<polyline points="1070.7,361.0 1070.7,449.0 2152.3,449.0 2152.3,611.0" fill="none" stroke="#047857" stroke-width="1.3" stroke-dasharray="6 4"/>
 
 <polyline points="2157.3,601.0 2152.3,611.0 2147.3,601.0" fill="none" stroke="#047857" stroke-width="1.4"/>
 <polyline points="1258.0,241.0 1258.0,467.0 746.5,467.0 746.5,611.0" fill="none" stroke="#BE123C" stroke-width="1.3" stroke-dasharray="6 4"/>
@@ -163,7 +163,7 @@
 <text x="727" y="218" font-size="11" fill="#1E293B">+ handleSaveNew()</text>
 <text x="727" y="233" font-size="11" fill="#1E293B">+ handleDelete()</text>
 <text x="727" y="248" font-size="11" fill="#1E293B">+ handleToggleFavorite()</text>
-<rect x="940" y="110" width="196" height="221" fill="#DBEAFE" stroke="#1E40AF" stroke-width="1.5"/>
+<rect x="940" y="110" width="196" height="251" fill="#DBEAFE" stroke="#1E40AF" stroke-width="1.5"/>
 <text x="1038.0" y="124" font-size="10" text-anchor="middle" fill="#1E40AF">«page»</text>
 <text x="1038.0" y="141" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">DetalleEntidad</text>
 <line x1="940" y1="150" x2="1136" y2="150" stroke="#1E40AF"/>
@@ -179,6 +179,8 @@
 <text x="947" y="293" font-size="11" fill="#1E293B">+ onDeleteEntity()</text>
 <text x="947" y="308" font-size="11" fill="#1E293B">+ onVincular()</text>
 <text x="947" y="323" font-size="11" fill="#1E293B">+ onDesvincular()</text>
+<text x="947" y="338" font-size="11" fill="#1E293B">+ closeFilters()</text>
+<text x="947" y="353" font-size="11" fill="#1E293B">+ applyFilters()</text>
 <rect x="1160" y="110" width="196" height="131" fill="#DBEAFE" stroke="#1E40AF" stroke-width="1.5"/>
 <text x="1258.0" y="124" font-size="10" text-anchor="middle" fill="#1E40AF">«page»</text>
 <text x="1258.0" y="141" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">DetalleGasto</text>
@@ -638,8 +640,8 @@
 <text x="1815" y="1778" font-size="11" fill="#1E293B">+ formatAmount()  + formatMoney()  + parseAmountInput()</text>
 <text x="1815" y="1793" font-size="11" fill="#1E293B">+ formatAmountInput()  + countSignificantChars()  + caretAfterSignificantChars()</text>
 <text x="1815" y="1808" font-size="11" fill="#1E293B">+ buildSettlementEntityText()  + buildSettlementSnapshotText()  - shortDate()</text>
-<text x="1815" y="1823" font-size="11" fill="#1E293B">- itemLine()  - groupByCurrency()  - sum()</text>
-<text x="1815" y="1838" font-size="11" fill="#1E293B">+ buildWhatsAppText()  - purchaseText()  + currentMonthIndex()</text>
+<text x="1815" y="1823" font-size="11" fill="#1E293B">- itemLine()  - groupByCurrency()  - sum()  - sectionText()</text>
+<text x="1815" y="1838" font-size="11" fill="#1E293B">+ buildWhatsAppText()  - purchaseLine()  + currentMonthIndex()</text>
 <text x="1815" y="1853" font-size="11" fill="#1E293B">+ monthIndexFromDateString()  + keyFromMonthIndex()  + labelFromKey()</text>
 <text x="1815" y="1868" font-size="11" fill="#1E293B">+ labelFromMonthIndex()  + pendingQuotaMonths()  + hasChartData()</text>
 <text x="1815" y="1883" font-size="11" fill="#1E293B">+ fixedExpenseStartMonth()  - postponedShift()  + applyCompartidoAction()</text>

@@ -4,6 +4,9 @@ import Icon from '@/components/Icon';
 import { TONES, movementStyle } from '@/utils/movement-styles';
 import DateRangeFilter from '@/components/DateRangeFilter';
 import { inDateRange } from '@/utils/date-range';
+import { filterExpenses } from '@/utils/expense-filters';
+import ExpenseFiltersButton from '@/components/ExpenseFiltersButton';
+import ExpenseFiltersModal from '@/components/modals/ExpenseFiltersModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
 import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentModal/ConfirmPaymentModal';
 import ConfirmDeleteModal from '@/components/modals/ConfirmDeleteModal';
@@ -69,6 +72,12 @@ export default function EntidadDetalle() {
         shared,
         pendingResponses,
         reloadSilently,
+        filters,
+        activeFiltersCount,
+        openFilters,
+        setOpenFilters,
+        closeFilters,
+        applyFilters,
     } = useEntidadUI();
 
     const [showCharts, setShowCharts] = useState(false);
@@ -98,6 +107,30 @@ export default function EntidadDetalle() {
         [entity, logRange],
     );
 
+    const expensesByTab = useMemo(
+        () => ({
+            activos: entity?.gastos_activos ?? [],
+            finalizados: entity?.gastos_inactivos ?? [],
+            pendientes: entity?.gastos_pendientes ?? [],
+            eliminados: gastosEliminados,
+        }),
+        [entity, gastosEliminados],
+    );
+
+    const visibleByTab = useMemo(
+        () =>
+            Object.fromEntries(
+                Object.entries(expensesByTab).map(([key, items]) => [
+                    key,
+                    filterExpenses(items, filters),
+                ]),
+            ),
+        [expensesByTab, filters],
+    );
+
+    const emptyLabelFor = (key, label) =>
+        expensesByTab[key].length === 0 ? label : t('dashboard.noExpensesMatchTheFilter');
+
     if (loading) return <Loader />;
 
     if (!entity) {
@@ -112,6 +145,7 @@ export default function EntidadDetalle() {
         entity.linked_user_name || entity.linked_user_email || t('people.otherPerson');
     const isLinked = !!entity.linked_user_id;
     const receivedPending = pendingResponses.recibidos.length;
+    const canFilterTab = Boolean(expensesByTab[tab]) && (tab !== 'pendientes' || stats.pending > 0);
 
     const confirmDeleteEntity = () =>
         useDialogStore.getState().confirm({
@@ -270,12 +304,21 @@ export default function EntidadDetalle() {
 
             <TabHeader tab={tab} setTab={setTab} pendingCount={stats.pending + receivedPending} />
 
+            {canFilterTab && (
+                <div className="flex justify-end mb-3">
+                    <ExpenseFiltersButton
+                        activeCount={activeFiltersCount}
+                        onClick={() => setOpenFilters(true)}
+                    />
+                </div>
+            )}
+
             {tab === 'activos' && (
                 <ListContainer
-                    empty={entity.gastos_activos.length === 0}
-                    emptyLabel={t('detalleEntidad.noActiveExpenses')}
+                    empty={visibleByTab.activos.length === 0}
+                    emptyLabel={emptyLabelFor('activos', t('detalleEntidad.noActiveExpenses'))}
                 >
-                    {[...entity.gastos_activos]
+                    {[...visibleByTab.activos]
                         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
                         .map((g) => (
                             <ExpenseCard
@@ -292,10 +335,13 @@ export default function EntidadDetalle() {
 
             {tab === 'finalizados' && (
                 <ListContainer
-                    empty={entity.gastos_inactivos.length === 0}
-                    emptyLabel={t('detalleEntidad.noFinishedExpenses')}
+                    empty={visibleByTab.finalizados.length === 0}
+                    emptyLabel={emptyLabelFor(
+                        'finalizados',
+                        t('detalleEntidad.noFinishedExpenses'),
+                    )}
                 >
-                    {[...entity.gastos_inactivos]
+                    {[...visibleByTab.finalizados]
                         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
                         .map((g) => (
                             <GastoItem
@@ -317,13 +363,16 @@ export default function EntidadDetalle() {
                     />
                     {(stats.pending > 0 || receivedPending === 0) && (
                         <ListContainer
-                            empty={stats.pending === 0}
-                            emptyLabel={t('detalleEntidad.noPendingExpenses')}
+                            empty={visibleByTab.pendientes.length === 0}
+                            emptyLabel={emptyLabelFor(
+                                'pendientes',
+                                t('detalleEntidad.noPendingExpenses'),
+                            )}
                         >
                             <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">
                                 {t('entity.pendingExplain', { name: counterparty })}
                             </p>
-                            {[...(entity.gastos_pendientes ?? [])]
+                            {[...visibleByTab.pendientes]
                                 .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
                                 .map((g) => (
                                     <ExpenseCard
@@ -340,10 +389,13 @@ export default function EntidadDetalle() {
 
             {tab === 'eliminados' && (
                 <ListContainer
-                    empty={gastosEliminados.length === 0}
-                    emptyLabel={t('detalleEntidad.thereAreNoDeletedExpensesInThis')}
+                    empty={visibleByTab.eliminados.length === 0}
+                    emptyLabel={emptyLabelFor(
+                        'eliminados',
+                        t('detalleEntidad.thereAreNoDeletedExpensesInThis'),
+                    )}
                 >
-                    {gastosEliminados.map((g) => (
+                    {visibleByTab.eliminados.map((g) => (
                         <DeletedGastoRow
                             key={g.id}
                             gasto={g}
@@ -402,6 +454,15 @@ export default function EntidadDetalle() {
                     onClose={() => setOpenNewExpense(false)}
                     onSave={onCreateExpense}
                     saving={loadingCreatingExpense}
+                />
+            )}
+
+            {openFilters && canFilterTab && (
+                <ExpenseFiltersModal
+                    items={expensesByTab[tab]}
+                    filters={filters}
+                    onApply={applyFilters}
+                    onClose={closeFilters}
                 />
             )}
 

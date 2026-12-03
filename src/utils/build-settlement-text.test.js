@@ -19,36 +19,23 @@ const ITEMS_JUAN = [
 ];
 
 describe('buildSettlementEntityText', () => {
-    it('separa pagado y cobrado por moneda, con el detalle de cada gasto y sus totales', () => {
+    it('separa pagado y cobrado por moneda, con una línea por gasto y sus totales', () => {
         expect(buildSettlementEntityText('Juan', ITEMS_JUAN)).toBe(
             [
-                'Juan:',
+                '*Juan*',
                 '',
                 '*Pagado (ARS):*',
-                '',
-                'Netflix: 100.00 ARS',
-                'Gasto fijo',
-                '',
-                'Préstamo: 250.50 ARS',
-                'Cuota 2/6',
-                '',
+                '• Netflix: 100.00 ARS · Gasto fijo',
+                '• Préstamo: 250.50 ARS · Cuota 2/6',
                 '*Total pagado:* 350.50 ARS',
                 '',
                 '*Cobrado (ARS):*',
-                '',
-                'Sueldo: 50.00 ARS',
-                'Cobro',
-                '',
+                '• Sueldo: 50.00 ARS · Cobro',
                 '*Total cobrado:* 50.00 ARS',
                 '',
                 '*Pagado (USD):*',
-                '',
-                'Viaje: 20.00 USD',
-                'Cuota 3',
-                '',
-                'Varios: 10.00 USD',
-                'Pago',
-                '',
+                '• Viaje: 20.00 USD · Cuota 3',
+                '• Varios: 10.00 USD · Pago',
                 '*Total pagado:* 30.00 USD',
             ].join('\n'),
         );
@@ -59,7 +46,7 @@ describe('buildSettlementEntityText', () => {
             item({ name: 'Alquiler', type: 'INGRESO', fixed_expense: true }),
         ]);
 
-        expect(text).toContain('Alquiler: 10.00 ARS\nIngreso fijo');
+        expect(text).toContain('• Alquiler: 10.00 ARS · Ingreso fijo');
     });
 });
 
@@ -81,14 +68,16 @@ describe('buildSettlementSnapshotText', () => {
 
         const text = buildSettlementSnapshotText(snapshot, 'noviembre de 2026');
 
-        expect(text.startsWith('*Cuentas de noviembre de 2026*\n01/11/2026 → 10/11/2026\n')).toBe(
-            true,
-        );
+        expect(
+            text.startsWith(
+                '*Cuentas de noviembre de 2026*\n_01/11/2026 → 10/11/2026_\n\n────────\n\n*Juan*',
+            ),
+        ).toBe(true);
         expect(text).toContain(buildSettlementEntityText('Juan', ITEMS_JUAN));
-        expect(text).toContain('*TOTALES DEL MES*');
-        expect(text).toContain('ARS: pagado 350.50 · cobrado 50.00 · neto -300.50');
-        expect(text).toContain('USD: pagado 30.00 · cobrado 0.00 · neto -30.00');
-        expect(text.endsWith('5 gastos · 1 entidades')).toBe(true);
+        expect(text).toContain('*Total pagado:* 30.00 USD\n\n────────\n\n*TOTALES DEL MES*');
+        expect(text).toContain('• ARS: pagado 350.50 · cobrado 50.00 · neto -300.50');
+        expect(text).toContain('• USD: pagado 30.00 · cobrado 0.00 · neto -30.00');
+        expect(text.endsWith('_5 gastos · 1 entidades_')).toBe(true);
     });
 
     it('sin totals no muestra los totales del mes y cuenta gastos y entidades de los ítems', () => {
@@ -101,9 +90,12 @@ describe('buildSettlementSnapshotText', () => {
 
         const text = buildSettlementSnapshotText(snapshot, 'octubre de 2026');
 
-        expect(text.startsWith('*Cuentas de octubre de 2026*\n\nJuan:')).toBe(true);
-        expect(text).toContain('Ana:');
+        expect(text.startsWith('*Cuentas de octubre de 2026*\n\n────────\n\n*Juan*')).toBe(true);
+        expect(text).toContain(
+            'Cena: 10.00 ARS · Pago\n*Total pagado:* 10.00 ARS\n\n────────\n\n*Ana*',
+        );
+        expect(text).toContain('*Total pagado:* 10.00 ARS\n\n────────\n\n_2 gastos');
         expect(text).not.toContain('TOTALES DEL MES');
-        expect(text.endsWith('2 gastos · 2 entidades')).toBe(true);
+        expect(text.endsWith('_2 gastos · 2 entidades_')).toBe(true);
     });
 });
