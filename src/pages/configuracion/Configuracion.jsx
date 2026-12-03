@@ -9,6 +9,7 @@ import { PreferenciasCard } from './components/PreferenciasCard';
 import { PrivacidadCard } from './components/PrivacidadCard';
 import { SesionesCard } from './components/SesionesCard';
 import { SueldoCard } from './components/SueldoCard';
+import { TerminosCard } from './components/TerminosCard';
 import { TutorialCard } from './components/TutorialCard';
 import { useConfiguracionUI } from './hooks/use-configuracion-ui';
 import { t } from '@/i18n';
@@ -107,6 +108,8 @@ export default function Configuracion() {
                 />
 
                 <TutorialCard onOpenTutorial={onOpenTutorial} />
+
+                <TerminosCard />
 
                 <PrivacidadCard />
 

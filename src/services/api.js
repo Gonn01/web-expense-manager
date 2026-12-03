@@ -3,6 +3,7 @@ import { normalizeApiError, notifyError } from '@/services/error-handler';
 import { useDialogStore } from '@/store/use-dialog-store';
 import useAuth from '@/store/use-auth-store';
 import { markSessionExpired } from '@/utils/session-expired';
+import { ENTITY_LINK_ERROR_CODES } from '@/utils/entity-link';
 import { getActiveLanguage } from '@/i18n';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -27,7 +28,10 @@ api.interceptors.response.use(
     (error) => {
         const normalized = normalizeApiError(error);
         const url = error.config?.url ?? '';
-        const silent = error.config?.meta?.silent || SILENT_PATHS.some((p) => url.startsWith(p));
+        const silent =
+            error.config?.meta?.silent ||
+            error.config?.meta?.silentCodes?.includes(normalized.code) ||
+            SILENT_PATHS.some((p) => url.startsWith(p));
 
         if (normalized.status === 401 && !silent) {
             if (!sessionExpiredHandled) {
@@ -179,6 +183,7 @@ export const fetchFinancialEntityById = async (entityId, token) => {
 export const createEntity = async (entityData, token) => {
     const { data } = await api.post('/entidades-financieras', entityData, {
         headers: { Authorization: `Bearer ${token}` },
+        meta: entityData.email ? { silentCodes: ENTITY_LINK_ERROR_CODES } : undefined,
     });
     return data.data;
 };

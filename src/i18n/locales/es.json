@@ -67,6 +67,9 @@
             "VINCULAR_CUENTA_PROPIA": {
                 "message": "No podés vincular tu propia cuenta."
             },
+            "ENTIDAD_YA_VINCULADA": {
+                "message": "Ya tenés la entidad «{{name}}» vinculada a ese usuario."
+            },
             "USUARIO_NOT_FOUND": {
                 "message": "No encontramos tu usuario."
             },
@@ -415,7 +418,6 @@
         "youLlNeedToSignInAgain": "Vas a tener que volver a iniciar sesión para acceder a tu cuenta.",
         "viewCharts": "Ver gráficos",
         "includeInTheSettlementSessionAgain": "Volver a incluir en la sesión de cuentas",
-        "checkTheEmail": "revisá el email.",
         "copied": "¡Copiado!",
         "fromIsAfterToShowingTheRange": "«Desde» es posterior a «Hasta»: se muestra el rango entre las dos fechas.",
         "signOut2": "¿Cerrar sesión?",
@@ -518,6 +520,9 @@
         "markedInYourSettlementSession": "Marcado en tu sesión de cuentas.",
         "nothingHere": "Nada por acá.",
         "needsYourAction": "Necesita tu acción",
+        "filteredByEntity": "Mostrando solo los de «{{name}}»",
+        "showAll": "Ver todos",
+        "nothingForEntity": "No hay gastos compartidos pendientes con esta entidad.",
         "youHaveNoPendingSharedExpenses": "No tenés gastos compartidos pendientes",
         "entityName": "Nombre de entidad",
         "paymentConfirmed": "Pago confirmado",
@@ -667,11 +672,31 @@
         "copiedFilteredMany": "Copiado con filtros activos: quedaron afuera {{count}} gastos.",
         "pendingApproval_one": "{{count}} gasto esperando respuesta",
         "pendingApproval_other": "{{count}} gastos esperando respuesta",
+        "toRespond_one": "{{count}} gasto para responder",
+        "toRespond_other": "{{count}} gastos para responder",
+        "awaitingResponseFrom": "Esperando respuesta de {{name}}",
+        "yoursPending_one": "{{count}} pendiente tuyo",
+        "yoursPending_other": "{{count}} pendientes tuyos",
+        "waitingOn_one": "{{count}} esperando a {{name}}",
+        "waitingOn_other": "{{count}} esperando a {{name}}",
+        "viewMore": "Ver más",
+        "goToShared": "Ir a Compartidos",
+        "pendingYoursTitle": "Gastos para responder en {{entity}}",
+        "pendingTheirsTitle": "Gastos esperando respuesta en {{entity}}",
+        "createdBy": "Creado por {{name}}",
+        "createdByYou": "Creado por vos",
         "filters": "Filtros",
         "applyFilters": "Filtrar",
         "creationDate": "Fecha de creación",
         "filtersActive_one": "Filtros: {{count}} activo",
-        "filtersActive_other": "Filtros: {{count}} activos"
+        "filtersActive_other": "Filtros: {{count}} activos",
+        "dateOf": "Fecha de",
+        "dateCreated": "Creación",
+        "dateLastPayment": "Último pago",
+        "dateChipRange": "{{field}}: {{from}} – {{to}}",
+        "dateChipSince": "{{field}}: desde {{date}}",
+        "dateChipUntil": "{{field}}: hasta {{date}}",
+        "clearDateFilter": "Quitar filtro de fecha"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Cada vez que terminás de hacer las cuentas guardamos un resumen para comparar meses.",
@@ -739,7 +764,9 @@
         "verificationResent": "Te mandamos otro mail a {{email}}.",
         "alreadyVerified": "Tu email ya está verificado. Iniciá sesión de nuevo.",
         "accountCreatedCheckEmail": "Cuenta creada. Te mandamos un mail a {{email}}: abrí el enlace para verificarla y después iniciá sesión.",
-        "accountCreated": "Cuenta creada. Ya podés iniciar sesión."
+        "accountCreated": "Cuenta creada. Ya podés iniciar sesión.",
+        "acceptTerms": "Acepto los <terms>términos y condiciones</terms> y la <privacy>política de privacidad</privacy>.",
+        "googleTermsNotice": "Si es la primera vez que entrás con Google, se crea tu cuenta y aceptás los términos y condiciones y la política de privacidad."
     },
     "detalleEntidad": {
         "copySummary": "Copiar resumen",
@@ -938,12 +965,16 @@
         "confirmRestore": "¿Seguro que querés restaurar \"{{name}}\"?",
         "activeExpenses_one": "{{count}} gasto activo",
         "activeExpenses_other": "{{count}} gastos activos",
-        "createdLinkFailed": "Se creó la entidad, pero no se pudo vincular el usuario: {{reason}}",
+        "linkFailedNotCreated": "No se creó la entidad: {{reason}}. Podés vincularla con otro usuario o crearla sin vincular.",
+        "useAnotherEmail": "Usar otro email",
+        "createWithoutLinking": "Crear sin vincular",
         "pendingBanner_one": "{{count}} gasto que creaste espera que lo apruebe {{name}}",
         "pendingBanner_other": "{{count}} gastos que creaste esperan que los apruebe {{name}}"
     },
     "charts": {
         "noData": "No hay gastos activos para graficar.",
+        "entityTitle": "Gráficos de {{name}}",
+        "noEntityInstallments": "Esta entidad no tiene cuotas",
         "percentOfTotal": "{{percent}} del total",
         "percentOfSalary": "{{percent}} del sueldo",
         "categoriesTitle": "Gastos por categoría de la sesión",
@@ -1093,7 +1124,7 @@
         "open": "Ver política de privacidad",
         "back": "Volver",
         "updatedAt": "Última actualización: {{date}}",
-        "intro": "Esta política explica qué datos guarda Expense Manager, en la web y en la app móvil, para qué los usa y con quién los comparte. Al crear una cuenta o usar la aplicación aceptás lo que se describe acá.",
+        "intro": "Esta política explica qué datos guarda Expense Manager, un servicio de Gonzalo Miguel Rigoni, en la web y en la app móvil, para qué los usa y con quién los comparte. Al crear tu cuenta aceptás esta política junto con los términos y condiciones.",
         "sections": {
             "data": {
                 "title": "Qué datos guardamos",
@@ -1156,13 +1187,99 @@
                 "title": "Tus derechos",
                 "items": {
                     "access": "Podés ver tus datos en la aplicación y cambiar tu moneda preferida, tu sueldo y tu contraseña desde Configuración.",
-                    "request": "Podés eliminar tu cuenta y tus datos desde Configuración, y pedirle al equipo de Expense Manager acceso o corrección de tus datos personales."
+                    "request": "Podés eliminar tu cuenta y tus datos desde Configuración, y pedirnos acceso, rectificación, actualización o supresión de tus datos personales escribiendo a gonzalomiguelrigoni@gmail.com.",
+                    "law": "Estos derechos te corresponden según la Ley 25.326 de Protección de los Datos Personales. El acceso es gratuito si lo pedís con un intervalo de al menos seis meses, salvo que acredites un interés legítimo para hacerlo antes.",
+                    "authority": "La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias y reclamos de quienes vean afectados sus derechos por el incumplimiento de las normas de protección de datos personales."
                 }
             },
             "changes": {
                 "title": "Cambios en esta política",
                 "items": {
                     "update": "Si cambia lo que hacemos con tus datos, actualizamos esta página y su fecha."
+                }
+            }
+        }
+    },
+    "terms": {
+        "title": "Términos y condiciones",
+        "link": "Términos y condiciones",
+        "settingsSubtitle": "Las reglas de uso de Expense Manager: tu cuenta, lo que compartís y hasta dónde llega nuestra responsabilidad.",
+        "open": "Ver términos y condiciones",
+        "intro": "Estos términos regulan el uso de Expense Manager, en la web y en la app para Android. Al crear tu cuenta aceptás estos términos y la política de privacidad. Si no estás de acuerdo, no uses la aplicación.",
+        "sections": {
+            "service": {
+                "title": "Qué es Expense Manager",
+                "items": {
+                    "what": "Expense Manager es una herramienta para registrar tus gastos, ingresos, cuotas y deudas, ordenarlos por entidades financieras y categorías, y compartirlos con otras personas.",
+                    "who": "La ofrece Gonzalo Miguel Rigoni, que la desarrolla y la mantiene.",
+                    "continuity": "Podemos cambiar, suspender o dejar de ofrecer el servicio o alguna de sus funciones. Si eso afecta tus datos, te vamos a avisar con anticipación."
+                }
+            },
+            "account": {
+                "title": "Tu cuenta",
+                "items": {
+                    "age": "Para usar Expense Manager tenés que ser mayor de 18 años o contar con la autorización de tu madre, padre o tutor.",
+                    "personal": "La cuenta es personal: no la compartas ni le des tu contraseña a nadie. Sos responsable de lo que se haga con ella.",
+                    "email": "Usá un email que sea tuyo: lo necesitamos para verificar la cuenta y para recuperar la contraseña."
+                }
+            },
+            "use": {
+                "title": "Uso adecuado",
+                "items": {
+                    "lawful": "Usá la aplicación para registrar tus finanzas personales y las que compartís con otras personas, de acuerdo con la ley.",
+                    "noAbuse": "No intentes acceder a los datos de otras personas, saltear los controles de seguridad ni afectar el funcionamiento del servicio."
+                }
+            },
+            "data": {
+                "title": "Tus datos",
+                "items": {
+                    "what": "Guardamos tu nombre, tu email y lo que cargás: entidades, gastos, pagos, categorías, tu sueldo si lo cargás y lo que compartís con otras personas.",
+                    "why": "Los usamos solo para que la aplicación funcione: mostrarte tus cuentas, compartir gastos y avisarte de la actividad. No los vendemos ni los usamos para publicidad.",
+                    "policy": "El detalle de qué guardamos, con quién se comparte y cómo ejercer tus derechos está en la política de privacidad, que forma parte de estos términos."
+                }
+            },
+            "sharing": {
+                "title": "Lo que compartís",
+                "items": {
+                    "visible": "Cuando vinculás una entidad o compartís un gasto, la otra persona ve tu nombre, tu email y los gastos y pagos que comparten.",
+                    "consent": "Compartí gastos solo con personas que estén de acuerdo. Cada una puede aceptar o rechazar lo que le compartís.",
+                    "copy": "Cada persona tiene su propia copia del gasto compartido: si lo eliminás de tu cuenta, la otra persona conserva la suya."
+                }
+            },
+            "notifications": {
+                "title": "Notificaciones",
+                "items": {
+                    "activity": "La aplicación te avisa de la actividad de las personas con las que compartís gastos, como pedidos, pagos, cambios y bajas.",
+                    "push": "En Android también recibís notificaciones push. Podés desactivarlas desde los ajustes de notificaciones del dispositivo.",
+                    "email": "Por email solo te escribimos para verificar tu cuenta y recuperar tu contraseña."
+                }
+            },
+            "deletion": {
+                "title": "Eliminación de la cuenta",
+                "items": {
+                    "anytime": "Podés eliminar tu cuenta en cualquier momento desde Configuración. La eliminación es inmediata y no se puede deshacer.",
+                    "effect": "Se borran tu cuenta y todos tus datos, salvo las copias de los gastos compartidos que conservan las otras personas."
+                }
+            },
+            "liability": {
+                "title": "Límites de responsabilidad",
+                "items": {
+                    "tool": "Expense Manager es una herramienta de registro: no da asesoramiento financiero, contable, impositivo ni legal. Las decisiones sobre tu dinero son tuyas.",
+                    "accuracy": "Los saldos y los cálculos dependen de lo que cargás. Las cotizaciones vienen del Banco Central de la República Argentina y son solo de referencia.",
+                    "availability": "El servicio se ofrece tal como está, sin garantía de que funcione siempre sin errores ni interrupciones. En la medida en que la ley lo permita, no respondemos por las pérdidas que resulten de usarlo o de no poder usarlo."
+                }
+            },
+            "changes": {
+                "title": "Cambios en estos términos",
+                "items": {
+                    "update": "Si cambiamos estos términos, actualizamos esta página y su fecha. Si seguís usando la aplicación después del cambio, aceptás la nueva versión."
+                }
+            },
+            "law": {
+                "title": "Ley aplicable y contacto",
+                "items": {
+                    "law": "Estos términos se rigen por las leyes de la República Argentina, incluida la Ley 25.326 de Protección de los Datos Personales.",
+                    "contact": "Para cualquier consulta sobre estos términos o sobre tus datos, escribinos a gonzalomiguelrigoni@gmail.com."
                 }
             }
         }
@@ -1185,7 +1302,8 @@
                 "title": "Si no podés entrar a tu cuenta",
                 "items": {
                     "forgot": "Si olvidaste la contraseña, pedí una nueva con «¿Olvidaste tu contraseña?» en la pantalla de inicio de sesión y después seguí los pasos de arriba.",
-                    "google": "Si entrás con Google, iniciá sesión con esa misma cuenta de Google."
+                    "google": "Si entrás con Google, iniciá sesión con esa misma cuenta de Google.",
+                    "contact": "Si así tampoco podés entrar, escribinos a gonzalomiguelrigoni@gmail.com indicando el email de tu cuenta."
                 }
             },
             "deleted": {

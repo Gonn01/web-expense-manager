@@ -173,7 +173,7 @@ export default function ExpenseCard({
                     </div>
                 </div>
 
-                <div className="flex flex-col items-end gap-0.5 text-right shrink-0">
+                <div className="flex flex-col items-end gap-0.5 text-right shrink-0 max-w-[55%]">
                     <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
                         {formatMoney(gasto.amount_per_quota, cur)}
                         <span className="text-xs font-normal text-slate-500 dark:text-slate-400 ml-1">
@@ -189,8 +189,11 @@ export default function ExpenseCard({
                               })}
                     </p>
                     {!gasto.fixed_expense && (
-                        <p className="text-xs text-slate-400 dark:text-slate-500 whitespace-nowrap">
-                            {formatMoney(paidTotal, cur)} / {formatMoney(gasto.amount, cur)}
+                        <p className="flex flex-wrap justify-end gap-x-1 text-xs text-slate-400 dark:text-slate-500">
+                            <span className="whitespace-nowrap">{formatMoney(paidTotal, cur)}</span>
+                            <span className="whitespace-nowrap">
+                                / {formatMoney(gasto.amount, cur)}
+                            </span>
                         </p>
                     )}
                     <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">

@@ -15,7 +15,10 @@ import { t } from '@/i18n';
 
 export default function Dashboard() {
     const data = useDashboardData();
-    const ui = useDashboardUI(data.groups, data.settleQuotas, data.postergarGasto);
+    const ui = useDashboardUI(data.groups, data.settleQuotas, data.postergarGasto, {
+        entities: data.entities,
+        sharedByEntity: data.sharedByEntity,
+    });
     const { rates } = useExchangeRates();
     const balancesHidden = useUIStore((s) => s.balancesHidden);
     const toggleBalances = useUIStore((s) => s.toggleBalances);
@@ -155,6 +158,9 @@ export default function Dashboard() {
                         onToggleFavoriteGasto={data.favoritoGasto}
                         onToggleFavoriteEntity={data.favoritoEntidad}
                         busyKeys={data.busyKeys}
+                        shared={data.shared}
+                        sharedByEntity={data.sharedByEntity}
+                        onSharedResolved={data.reloadSilently}
                     />
                 </div>
             </div>

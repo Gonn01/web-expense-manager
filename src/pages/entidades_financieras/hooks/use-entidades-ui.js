@@ -2,8 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useEntidadesData } from './use-entidades-data';
 import { useUIStore } from '@/store/use-ui-store';
-import { useDialogStore } from '@/store/use-dialog-store';
-import { t } from '@/i18n';
+import { entityLinkFailedMessage, isEntityLinkError } from '@/utils/entity-link';
 
 export function useEntidadesUI() {
     const navigate = useNavigate();
@@ -41,22 +40,14 @@ export function useEntidadesUI() {
 
     async function handleSaveNew({ name, email }) {
         try {
-            const { linkError } = await crearEntidad({ name, email });
+            await crearEntidad({ name, email });
             setOpenNew(false);
             navigate('/app/entidades');
-
-            if (linkError) {
-                console.error('Error vinculando usuario:', linkError);
-                useDialogStore.getState().alert({
-                    title: t('common.entityCreated'),
-                    tone: 'warning',
-                    message: t('entity.createdLinkFailed', {
-                        reason: linkError.message ?? t('common.checkTheEmail'),
-                    }),
-                });
-            }
+            return { created: true };
         } catch (err) {
+            if (isEntityLinkError(err)) return { linkError: entityLinkFailedMessage(err) };
             console.error('Error creating entity:', err);
+            return { created: false };
         }
     }
 

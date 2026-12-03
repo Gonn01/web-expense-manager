@@ -13,7 +13,7 @@ function entityById(entities, id) {
 
 function groupFor(entity, personName, fallbackEntity) {
     const named = entity ?? (fallbackEntity?.id != null ? fallbackEntity : null);
-    if (named) return { key: `entity-${named.id}`, name: named.name, isPerson: false };
+    if (named) return { key: entityGroupKey(named.id), name: named.name, isPerson: false };
     return {
         key: `person-${personName ?? '-'}`,
         name: personName ?? t('common.noEntity'),
@@ -55,6 +55,14 @@ export function edicionGroup(edicion, entities, userId) {
     const otherUserId = iRequested ? edicion.counterparty_user_id : edicion.requested_by_user_id;
     const otherName = iRequested ? edicion.counterparty_name : edicion.requester_name;
     return groupFor(entityLinkedTo(entities, otherUserId), otherName);
+}
+
+export const entityGroupKey = (entityId) => `entity-${entityId}`;
+
+export function onlyEntity(items, entityId) {
+    if (entityId == null || entityId === '') return items;
+    const key = entityGroupKey(entityId);
+    return items.filter((item) => item.group.key === key);
 }
 
 export function groupByEntity(items) {

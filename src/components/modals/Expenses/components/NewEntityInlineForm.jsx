@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import Icon from '@/components/Icon';
+import EntityLinkFailedNotice from '@/components/EntityLinkFailedNotice';
 import { t } from '@/i18n';
 
 const inputClass =
@@ -12,8 +14,17 @@ export default function NewEntityInlineForm({
     loading,
     onCancel,
     onCreate,
+    link,
 }) {
-    const onEnter = (e) => e.key === 'Enter' && onCreate();
+    const emailRef = useRef(null);
+    const linkError = link?.linkError ?? null;
+    const onEnter = (e) => e.key === 'Enter' && !linkError && onCreate();
+
+    const focusAnotherEmail = () => {
+        link?.onUseAnotherEmail?.();
+        emailRef.current?.focus();
+        emailRef.current?.select();
+    };
 
     return (
         <div className="mt-3 p-3 border border-slate-200 dark:border-[#29382f] rounded-lg bg-slate-50 dark:bg-[#1c2620] space-y-3">
@@ -29,13 +40,24 @@ export default function NewEntityInlineForm({
 
             {setEmail && (
                 <input
+                    ref={emailRef}
                     type="email"
+                    aria-invalid={linkError ? true : undefined}
                     disabled={loading}
                     className={inputClass}
                     placeholder={t('modals.eGJohnEmailComOptional')}
                     value={email ?? ''}
                     onChange={(e) => setEmail(e.target.value)}
                     onKeyDown={onEnter}
+                />
+            )}
+
+            {linkError && (
+                <EntityLinkFailedNotice
+                    message={linkError}
+                    busy={loading}
+                    onUseAnotherEmail={focusAnotherEmail}
+                    onCreateWithoutLinking={link.onCreateWithoutLinking}
                 />
             )}
 
@@ -53,7 +75,7 @@ export default function NewEntityInlineForm({
                 <button
                     type="button"
                     onClick={onCreate}
-                    disabled={loading || !name.trim()}
+                    disabled={loading || !name.trim() || Boolean(linkError)}
                     className="btn-save text-sm px-3 py-1.5 rounded-lg flex items-center gap-2 bg-primary text-black cursor-pointer"
                 >
                     {loading ? (

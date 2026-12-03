@@ -8,7 +8,10 @@ export default function Privacidad() {
             namespace="privacy"
             sections={PRIVACY_SECTIONS}
             updatedAt={PRIVACY_POLICY_UPDATED_AT}
-            related={{ to: '/eliminar-cuenta', label: t('accountDeletion.link') }}
+            links={[
+                { to: '/eliminar-cuenta', label: t('accountDeletion.link') },
+                { to: '/terminos', label: t('terms.link') },
+            ]}
         />
     );
 }

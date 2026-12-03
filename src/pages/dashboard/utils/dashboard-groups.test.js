@@ -7,9 +7,11 @@ import {
     changePendingCount,
     filterDashboardGroups,
     keepsGroupOnDashboard,
+    receivedCountOf,
     replaceDashboardGroup,
     totalPendingCount,
     unmarkedItems,
+    withEntitiesToRespond,
 } from './dashboard-groups';
 import { pendingApprovalLabel } from './pending-approval-text';
 
@@ -217,5 +219,47 @@ describe('unmarkedItems', () => {
     it('leaves out the expenses already marked in the session', () => {
         const items = [gasto({ id: 1 }), gasto({ id: 2 })];
         expect(unmarkedItems(items, { 1: { checked_at: null } }).map((it) => it.id)).toEqual([2]);
+    });
+});
+
+describe('gastos recibidos para responder en el dashboard', () => {
+    const sharedByEntity = new Map([
+        ['3', { received: [{ id: 90 }, { id: 91 }], sent: [] }],
+        ['2', { received: [{ id: 92 }], sent: [] }],
+    ]);
+
+    it('cuenta los recibidos de cada entidad', () => {
+        expect(receivedCountOf({ id: 3 }, sharedByEntity)).toBe(2);
+        expect(receivedCountOf({ id: 1 }, sharedByEntity)).toBe(0);
+        expect(receivedCountOf({ id: 1 }, null)).toBe(0);
+    });
+
+    it('suma las entidades que solo tienen gastos para responder', () => {
+        const groups = buildDashboardGroups([conGastos]);
+        const result = withEntitiesToRespond(groups, [conGastos, vacia], sharedByEntity);
+
+        expect(ids(result)).toEqual(expect.arrayContaining([2, 3]));
+        expect(result.find((g) => g.id === 3).items).toEqual([]);
+    });
+
+    it('no duplica una entidad que ya estaba ni agrega una eliminada', () => {
+        const groups = buildDashboardGroups([conGastos]);
+        const result = withEntitiesToRespond(
+            groups,
+            [conGastos, { ...vacia, deleted: true }],
+            sharedByEntity,
+        );
+
+        expect(ids(result)).toEqual([2]);
+    });
+
+    it('una entidad con gastos para responder sigue visible con filtros, salvo la búsqueda', () => {
+        const groups = withEntitiesToRespond([], [vacia], sharedByEntity);
+
+        expect(ids(filterDashboardGroups(groups, { sharedByEntity, currency: 'USD' }))).toEqual([
+            3,
+        ]);
+        expect(ids(filterDashboardGroups(groups, { sharedByEntity, query: 'vac' }))).toEqual([3]);
+        expect(ids(filterDashboardGroups(groups, { sharedByEntity, query: 'otra' }))).toEqual([]);
     });
 });

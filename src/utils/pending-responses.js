@@ -40,3 +40,23 @@ export function pendingResponsesForEntity(shared, entity) {
 export function countPendingResponses({ recibidos, pagos, reversiones, ediciones }) {
     return recibidos.length + pagos.length + reversiones.length + ediciones.length;
 }
+
+export function pendingSentForEntity(shared, entityId) {
+    return (shared.compartidos?.emitidos ?? []).filter(
+        (item) =>
+            item.copy_status === 'PENDING_APPROVAL' && sameId(item.financial_entity_id, entityId),
+    );
+}
+
+export function sharedPendingByEntity(shared, entities) {
+    const byEntity = new Map();
+    for (const entity of entities ?? []) {
+        if (entity?.deleted) continue;
+        const received = pendingResponsesForEntity(shared, entity).recibidos;
+        const sent = pendingSentForEntity(shared, entity.id);
+        if (received.length > 0 || sent.length > 0) {
+            byEntity.set(String(entity.id), { received, sent });
+        }
+    }
+    return byEntity;
+}

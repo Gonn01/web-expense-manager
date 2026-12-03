@@ -121,9 +121,30 @@ export function changePendingCount(groups, entityId, delta) {
     );
 }
 
+export const receivedCountOf = (group, sharedByEntity) =>
+    sharedByEntity?.get(String(group.id))?.received.length ?? 0;
+
+export function withEntitiesToRespond(groups, entities, sharedByEntity) {
+    const present = new Set(groups.map((g) => String(g.id)));
+    const missing = (entities ?? [])
+        .filter(
+            (e) =>
+                !e.deleted && !present.has(String(e.id)) && receivedCountOf(e, sharedByEntity) > 0,
+        )
+        .map((e) => ({
+            id: e.id,
+            name: e.name,
+            is_favorite: e.is_favorite,
+            created_at: e.created_at,
+            pending_count: 0,
+            items: [],
+        }));
+    return missing.length > 0 ? sortGroups([...groups, ...missing]) : groups;
+}
+
 export function filterDashboardGroups(
     groups,
-    { query = '', settlementActive = false, ...filterValues } = {},
+    { query = '', settlementActive = false, sharedByEntity = null, ...filterValues } = {},
 ) {
     const filters = { ...EMPTY_EXPENSE_FILTERS, ...filterValues };
     const q = query.trim().toLowerCase();
@@ -137,7 +158,8 @@ export function filterDashboardGroups(
         });
         const visible =
             items.length > 0 ||
-            (pendingCountOf(g) > 0 && (!q || matchEntityName)) ||
+            ((pendingCountOf(g) > 0 || receivedCountOf(g, sharedByEntity) > 0) &&
+                (!q || matchEntityName)) ||
             (Boolean(g.is_favorite) && sinFiltros && !settlementActive);
         return visible ? [{ ...g, items }] : [];
     });

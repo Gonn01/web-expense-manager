@@ -4,12 +4,21 @@ import { useSettlementStore } from '@/store/use-settlement-store';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { Currency } from '@/utils/enums';
 import { EMPTY_EXPENSE_FILTERS, countActiveExpenseFilters } from '@/utils/expense-filters';
-import { filterDashboardGroups, unmarkedItems } from '../utils/dashboard-groups';
+import {
+    filterDashboardGroups,
+    unmarkedItems,
+    withEntitiesToRespond,
+} from '../utils/dashboard-groups';
 import { t } from '@/i18n';
 
 const CURRENCY_VALUES = Object.values(Currency);
 
-export function useDashboardUI(groups = [], settleQuotas, postergarGasto) {
+export function useDashboardUI(
+    groups = [],
+    settleQuotas,
+    postergarGasto,
+    { entities = [], sharedByEntity = null } = {},
+) {
     const { user } = useAuth();
 
     const [filters, setFilters] = useState(EMPTY_EXPENSE_FILTERS);
@@ -28,12 +37,13 @@ export function useDashboardUI(groups = [], settleQuotas, postergarGasto) {
 
     const filteredGroups = useMemo(
         () =>
-            filterDashboardGroups(groups, {
+            filterDashboardGroups(withEntitiesToRespond(groups, entities, sharedByEntity), {
                 ...filters,
                 query,
                 settlementActive,
+                sharedByEntity,
             }),
-        [groups, filters, query, settlementActive],
+        [groups, entities, sharedByEntity, filters, query, settlementActive],
     );
 
     const activeFiltersCount = countActiveExpenseFilters(filters);

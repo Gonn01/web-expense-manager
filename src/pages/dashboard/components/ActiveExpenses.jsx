@@ -23,6 +23,9 @@ export default function ActiveExpenses({
     onToggleFavoriteGasto,
     onToggleFavoriteEntity,
     busyKeys,
+    shared,
+    sharedByEntity,
+    onSharedResolved,
 }) {
     const navigate = useNavigate();
 
@@ -79,6 +82,9 @@ export default function ActiveExpenses({
                         onToggleFavoriteGasto={onToggleFavoriteGasto}
                         onToggleFavoriteEntity={onToggleFavoriteEntity}
                         busyKeys={busyKeys}
+                        sharedPending={sharedByEntity?.get(String(group.id))}
+                        shared={shared}
+                        onSharedResolved={onSharedResolved}
                     />
                 ))}
 

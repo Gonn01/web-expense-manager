@@ -91,7 +91,11 @@ export const ERROR_PRESENTATION = Object.freeze({
         messageKey: 'errors.codes.VINCULAR_CUENTA_PROPIA.message',
         variant: 'snackbar',
     },
-    ENTIDAD_YA_VINCULADA: { variant: 'snackbar' },
+    ENTIDAD_YA_VINCULADA: {
+        messageKey: 'errors.codes.ENTIDAD_YA_VINCULADA.message',
+        messageParams: (details) => (details?.entity_name ? { name: details.entity_name } : null),
+        variant: 'snackbar',
+    },
 
     USUARIO_NOT_FOUND: {
         messageKey: 'errors.codes.USUARIO_NOT_FOUND.message',

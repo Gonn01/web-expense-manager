@@ -3,9 +3,17 @@ import TextInput from '@/components/TextInput';
 import PasswordInput from '../../components/PasswordInput';
 import ErrorMessage from '../../components/ErrorMessage';
 import SubmitButton from '@/components/SubmitButton';
+import TermsCheckbox from '../../components/TermsCheckbox';
 import { t } from '@/i18n';
 
-export default function RegisterForm({ loading, error, onErrorClear, onSubmit }) {
+export default function RegisterForm({
+    loading,
+    error,
+    termsAccepted,
+    onTermsChange,
+    onErrorClear,
+    onSubmit,
+}) {
     const [form, setForm] = useState({
         name: '',
         email: '',
@@ -45,8 +53,12 @@ export default function RegisterForm({ loading, error, onErrorClear, onSubmit })
                 placeholder={t('auth.eGMypassword123')}
             />
 
+            <TermsCheckbox checked={termsAccepted} onChange={onTermsChange} />
+
             {error && <ErrorMessage message={error} />}
-            <SubmitButton loading={loading}>{t('auth.signUp')}</SubmitButton>
+            <SubmitButton loading={loading} disabled={!termsAccepted}>
+                {t('auth.signUp')}
+            </SubmitButton>
         </form>
     );
 }

@@ -15,6 +15,7 @@ export default function EntitySelector({
     newEntityEmail,
     setNewEntityEmail,
     handleCreateEntity,
+    newEntityLink,
     loading,
     loadingNewEntity,
     error,
@@ -89,6 +90,7 @@ export default function EntitySelector({
                         setNewEntityEmail?.('');
                     }}
                     onCreate={handleCreateEntity}
+                    link={newEntityLink}
                 />
             )}
         </div>

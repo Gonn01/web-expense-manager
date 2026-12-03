@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '@/components/Icon';
 import ExpenseCard from '@/components/ExpenseCard';
@@ -8,7 +8,8 @@ import GroupBalance from '@/pages/dashboard/components/GroupBalance';
 import Collapse from '@/components/Collapse';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { ExpenseType } from '@/utils/enums';
-import PendingApprovalNotice from './PendingApprovalNotice';
+import EntityPendingBar, { PendingKind } from './EntityPendingBar';
+import EntityPendingModal from './EntityPendingModal';
 import { ENTITY_STARTS_COLLAPSED, allMarked, pendingCountOf } from '../utils/dashboard-groups';
 import { pendingApprovalLabel } from '../utils/pending-approval-text';
 import { filteredCopyWarning, hiddenSummaryCount } from '../utils/copy-summary';
@@ -61,6 +62,9 @@ export default function ActiveFinancialEntity({
     onToggleFavoriteGasto,
     onToggleFavoriteEntity,
     busyKeys,
+    sharedPending,
+    shared,
+    onSharedResolved,
 }) {
     const navigate = useNavigate();
     const [collapsed, setCollapsed] = useState(ENTITY_STARTS_COLLAPSED);
@@ -80,6 +84,14 @@ export default function ActiveFinancialEntity({
 
     const count = group.items.length;
     const pendingCount = pendingCountOf(group);
+    const received = sharedPending?.received ?? NO_SHARED;
+    const sent = sharedPending?.sent ?? NO_SHARED;
+    const theirsCount = pendingCount || sent.length;
+    const hasPending = received.length > 0 || theirsCount > 0;
+    const [pendingModal, setPendingModal] = useState(null);
+    const closePendingModal = useCallback(() => setPendingModal(null), []);
+    const counterparty =
+        sent[0]?.receiver_name ?? sent[0]?.receiver_email ?? t('people.otherPerson');
 
     return (
         <div
@@ -160,10 +172,19 @@ export default function ActiveFinancialEntity({
                         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
                             <Icon name="receipt_long" className="text-sm" />
                             <span>{t('entity.activeExpenses', { count })}</span>
+                            {received.length > 0 && (
+                                <>
+                                    <span className="text-slate-300 dark:text-slate-600">·</span>
+                                    <span className="flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
+                                        <Icon name="inbox" className="text-sm" />
+                                        {t('dashboard.toRespond', { count: received.length })}
+                                    </span>
+                                </>
+                            )}
                             {pendingCount > 0 && (
                                 <>
                                     <span className="text-slate-300 dark:text-slate-600">·</span>
-                                    <span className="flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400">
+                                    <span className="flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
                                         <Icon name="hourglass_top" className="text-sm" />
                                         {pendingApprovalLabel(pendingCount)}
                                     </span>
@@ -258,9 +279,13 @@ export default function ActiveFinancialEntity({
             </div>
 
             <Collapse open={!collapsed}>
-                {count === 0 && pendingCount > 0 ? (
-                    <PendingApprovalNotice count={pendingCount} />
-                ) : count === 0 ? (
+                <EntityPendingBar
+                    yoursCount={received.length}
+                    theirsCount={theirsCount}
+                    counterparty={counterparty}
+                    onViewMore={setPendingModal}
+                />
+                {count === 0 && hasPending ? null : count === 0 ? (
                     <p className="px-4 py-3 text-xs text-slate-400 dark:text-slate-500">
                         {t('dashboard.noExpensesMatchTheFilter')}
                     </p>
@@ -292,9 +317,23 @@ export default function ActiveFinancialEntity({
                     </ul>
                 )}
             </Collapse>
+
+            {pendingModal && (
+                <EntityPendingModal
+                    kind={pendingModal}
+                    entityId={group.id}
+                    entityName={group.name}
+                    items={pendingModal === PendingKind.YOURS ? received : sent}
+                    shared={shared}
+                    onResolved={onSharedResolved}
+                    onClose={closePendingModal}
+                />
+            )}
         </div>
     );
 }
+
+const NO_SHARED = [];
 
 function ButtonSpinner() {
     return (
