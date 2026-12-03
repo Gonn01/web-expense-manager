@@ -785,8 +785,6 @@
         "activeExpenses": "Gastos Activos",
         "fixedExpenses": "Gastos Fijos",
         "finishedExpenses": "Gastos Finalizados",
-        "activeExpenses2": "Gastos activos",
-        "finishedExpenses2": "Gastos finalizados",
         "savingChanges": "Guardando cambios…",
         "save": "Guardar",
         "enterTheUserSEmailThisEntity": "Ingresá el email del usuario. Los gastos de esta entidad se compartirán automáticamente con él.",
@@ -810,7 +808,14 @@
         "entityRestored": "Entidad restaurada",
         "link": "Vincular",
         "linkUser": "Vincular usuario",
-        "restoreExpense": "¿Restaurar gasto?"
+        "restoreExpense": "¿Restaurar gasto?",
+        "searchExpenseByName": "Buscar gasto por nombre...",
+        "clearSearch": "Borrar búsqueda",
+        "searchScope_one": "{{count}} gasto coincide. La búsqueda y los filtros se aplican a activos, finalizados, pendientes y eliminados.",
+        "searchScope_other": "{{count}} gastos coinciden. La búsqueda y los filtros se aplican a activos, finalizados, pendientes y eliminados.",
+        "tabMatches_one": "{{count}} gasto coincide en esta pestaña",
+        "tabMatches_other": "{{count}} gastos coinciden en esta pestaña",
+        "noExpensesMatchSearch": "Ningún gasto de esta pestaña coincide con la búsqueda o los filtros."
     },
     "people": {
         "otherPerson": "la otra persona",

@@ -5,7 +5,6 @@ import { TONES, movementStyle } from '@/utils/movement-styles';
 import DateRangeFilter from '@/components/DateRangeFilter';
 import { inDateRange } from '@/utils/date-range';
 import { filterExpenses } from '@/utils/expense-filters';
-import ExpenseFiltersButton from '@/components/ExpenseFiltersButton';
 import ExpenseFiltersModal from '@/components/modals/ExpenseFiltersModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
 import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentModal/ConfirmPaymentModal';
@@ -14,6 +13,7 @@ import ExpenseCard from '@/components/ExpenseCard';
 import PendingResponsesSection from '@/components/compartidos/PendingResponsesSection';
 
 import { TabHeader } from './components/TabHeader';
+import ExpenseSearchBar from './components/ExpenseSearchBar';
 import { ListContainer } from './components/ListContainer';
 import GastoItem from './components/GastoItem';
 import { StatCard } from './components/StatCard';
@@ -73,6 +73,9 @@ export default function EntidadDetalle() {
         pendingResponses,
         reloadSilently,
         filters,
+        query,
+        setQuery,
+        clearSearch,
         activeFiltersCount,
         openFilters,
         setOpenFilters,
@@ -122,14 +125,27 @@ export default function EntidadDetalle() {
             Object.fromEntries(
                 Object.entries(expensesByTab).map(([key, items]) => [
                     key,
-                    filterExpenses(items, filters),
+                    filterExpenses(items, filters, query),
                 ]),
             ),
-        [expensesByTab, filters],
+        [expensesByTab, filters, query],
     );
 
+    const allExpenses = useMemo(() => Object.values(expensesByTab).flat(), [expensesByTab]);
+    const searchActive = query.trim() !== '' || activeFiltersCount > 0;
+    const matchCounts = useMemo(
+        () =>
+            searchActive
+                ? Object.fromEntries(
+                      Object.entries(visibleByTab).map(([key, items]) => [key, items.length]),
+                  )
+                : null,
+        [searchActive, visibleByTab],
+    );
+    const totalMatches = Object.values(visibleByTab).reduce((sum, items) => sum + items.length, 0);
+
     const emptyLabelFor = (key, label) =>
-        expensesByTab[key].length === 0 ? label : t('dashboard.noExpensesMatchTheFilter');
+        expensesByTab[key].length === 0 ? label : t('detalleEntidad.noExpensesMatchSearch');
 
     if (loading) return <Loader />;
 
@@ -145,7 +161,7 @@ export default function EntidadDetalle() {
         entity.linked_user_name || entity.linked_user_email || t('people.otherPerson');
     const isLinked = !!entity.linked_user_id;
     const receivedPending = pendingResponses.recibidos.length;
-    const canFilterTab = Boolean(expensesByTab[tab]) && (tab !== 'pendientes' || stats.pending > 0);
+    const showSearchBar = Boolean(expensesByTab[tab]) && (allExpenses.length > 0 || searchActive);
 
     const confirmDeleteEntity = () =>
         useDialogStore.getState().confirm({
@@ -251,25 +267,15 @@ export default function EntidadDetalle() {
                 />
             )}
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-                <StatCard
-                    label={t('detalleEntidad.activeExpenses2')}
-                    value={stats.debts}
-                    onClick={() => setTab('activos')}
-                />
-                <StatCard
-                    label={t('detalleEntidad.finishedExpenses2')}
-                    value={stats.finalized}
-                    onClick={() => setTab('finalizados')}
-                />
-                {stats.pending > 0 && (
+            {stats.pending > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
                     <StatCard
                         label={t('entity.awaitingApprovalBy', { name: counterparty })}
                         value={stats.pending}
                         onClick={() => setTab('pendientes')}
                     />
-                )}
-            </div>
+                </div>
+            )}
 
             {receivedPending > 0 && (
                 <button
@@ -302,16 +308,24 @@ export default function EntidadDetalle() {
                 </button>
             )}
 
-            <TabHeader tab={tab} setTab={setTab} pendingCount={stats.pending + receivedPending} />
-
-            {canFilterTab && (
-                <div className="flex justify-end mb-3">
-                    <ExpenseFiltersButton
-                        activeCount={activeFiltersCount}
-                        onClick={() => setOpenFilters(true)}
-                    />
-                </div>
+            {showSearchBar && (
+                <ExpenseSearchBar
+                    query={query}
+                    onQueryChange={setQuery}
+                    activeFiltersCount={activeFiltersCount}
+                    onOpenFilters={() => setOpenFilters(true)}
+                    active={searchActive}
+                    totalMatches={totalMatches}
+                    onClear={clearSearch}
+                />
             )}
+
+            <TabHeader
+                tab={tab}
+                setTab={setTab}
+                pendingCount={stats.pending + receivedPending}
+                matchCounts={matchCounts}
+            />
 
             {tab === 'activos' && (
                 <ListContainer
@@ -457,9 +471,9 @@ export default function EntidadDetalle() {
                 />
             )}
 
-            {openFilters && canFilterTab && (
+            {openFilters && showSearchBar && (
                 <ExpenseFiltersModal
-                    items={expensesByTab[tab]}
+                    items={allExpenses}
                     filters={filters}
                     onApply={applyFilters}
                     onClose={closeFilters}
