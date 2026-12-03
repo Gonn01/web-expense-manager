@@ -29,5 +29,12 @@ export function matchesExpenseFilters(item, filters = EMPTY_EXPENSE_FILTERS) {
     return true;
 }
 
-export const filterExpenses = (items, filters) =>
-    items.filter((item) => matchesExpenseFilters(item, filters));
+export function matchesExpenseQuery(item, query = '') {
+    const q = query.trim().toLowerCase();
+    return !q || (item.name ?? '').toLowerCase().includes(q);
+}
+
+export const filterExpenses = (items, filters, query = '') =>
+    items.filter(
+        (item) => matchesExpenseQuery(item, query) && matchesExpenseFilters(item, filters),
+    );

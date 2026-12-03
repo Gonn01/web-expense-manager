@@ -27,9 +27,15 @@ export function useEntidadUI() {
     const [tab, setTab] = useState('activos');
     const [restoringIds, setRestoringIds] = useState(new Set());
     const [filters, setFilters] = useState(EMPTY_EXPENSE_FILTERS);
+    const [query, setQuery] = useState('');
     const [openFilters, setOpenFilters] = useState(false);
 
     const closeFilters = useCallback(() => setOpenFilters(false), []);
+
+    const clearSearch = useCallback(() => {
+        setQuery('');
+        setFilters(EMPTY_EXPENSE_FILTERS);
+    }, []);
 
     const applyFilters = useCallback((nextFilters) => {
         setFilters(nextFilters);
@@ -151,6 +157,9 @@ export function useEntidadUI() {
         setTab,
 
         filters,
+        query,
+        setQuery,
+        clearSearch,
         activeFiltersCount: countActiveExpenseFilters(filters),
         openFilters,
         setOpenFilters,

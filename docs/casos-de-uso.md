@@ -443,7 +443,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 3a. *Filtrar por rango de fechas* («extend»): el usuario indica desde y hasta (hasta el día de hoy como máximo); el sistema muestra solo los movimientos de ese período.
     - 2a. El usuario copia el resumen de la entidad (CU-31), agrega un gasto (CU-17) o paga una cuota (CU-21, siempre directo).
-    - 2e. El usuario filtra los gastos por moneda, tipo, gasto fijo o fecha de creación: el sistema muestra en las pestañas de activos, finalizados, pendientes y eliminados solo los gastos que coinciden, y avisa si en la pestaña abierta no coincide ninguno. Los totales no cambian.
+    - 2e. El usuario busca gastos por nombre o los filtra por moneda, tipo, gasto fijo o fecha de creación: el sistema muestra en las pestañas de activos, finalizados, pendientes y eliminados solo los gastos que coinciden, indica en cada pestaña cuántos coinciden y el total, y avisa si en la pestaña abierta no coincide ninguno. El usuario puede limpiar búsqueda y filtros de una vez. Los totales no cambian.
     - 2b. El usuario carga, cambia o quita el alias de Mercado Pago: el sistema valida el formato, lo guarda y registra el cambio en el historial. Si el formato es inválido, lo informa y no cambia nada.
     - 2d. La persona vinculada envió gastos pendientes: el usuario los aprueba (CU-33) o rechaza (CU-34) desde la pestaña Pendientes.
     - 2c. Con un alias cargado, el usuario elige **Transferir**: el sistema copia el alias y abre Mercado Pago, donde el usuario completa la transferencia. Si no puede copiarlo, lo informa y no abre Mercado Pago en la web. En la app, si no puede abrir Mercado Pago, avisa que el alias quedó copiado. La transferencia no registra un pago.
@@ -479,7 +479,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 2a. *Restaurar gasto eliminado* («extend»): el usuario elige restaurar uno; el sistema lo vuelve a activar, lo registra en el historial de la entidad y el gasto reaparece entre los activos o finalizados.
     - 2b. El gasto es o fue compartido: se muestra sin la opción de restaurar y el sistema rechaza el intento (`GASTO_COMPARTIDO_NO_RESTAURABLE`).
-    - 2c. El usuario filtra los eliminados con los filtros del detalle (CU-14, 2e): el sistema muestra solo los que coinciden.
+    - 2c. El usuario busca o filtra los eliminados con la búsqueda y los filtros del detalle (CU-14, 2e): el sistema muestra solo los que coinciden.
 
 ---
 

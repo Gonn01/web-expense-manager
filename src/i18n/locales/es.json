@@ -764,10 +764,9 @@
     "detalleEntidad": {
         "copySummary": "Copiar resumen",
         "mercadoPagoAlias": "Alias de Mercado Pago",
-        "mercadoPagoNoAlias": "Sin alias cargado",
-        "mercadoPagoAddAlias": "Agregar alias",
-        "mercadoPagoEditAlias": "Editar",
-        "mercadoPagoTransfer": "Transferir",
+        "mercadoPagoAddAlias": "Agregar alias de Mercado Pago",
+        "mercadoPagoEditAlias": "Editar alias de Mercado Pago",
+        "mercadoPagoTransfer": "Transferir por Mercado Pago",
         "mercadoPagoAliasCopied": "Alias copiado. Pegalo en Mercado Pago para transferir.",
         "mercadoPagoAliasHint": "De 6 a 20 letras, números, puntos o guiones. Dejalo vacío para quitarlo.",
         "mercadoPagoInvalidAlias": "El alias debe tener entre 6 y 20 letras, números, puntos o guiones.",
@@ -785,8 +784,6 @@
         "activeExpenses": "Gastos Activos",
         "fixedExpenses": "Gastos Fijos",
         "finishedExpenses": "Gastos Finalizados",
-        "activeExpenses2": "Gastos activos",
-        "finishedExpenses2": "Gastos finalizados",
         "savingChanges": "Guardando cambios…",
         "save": "Guardar",
         "enterTheUserSEmailThisEntity": "Ingresá el email del usuario. Los gastos de esta entidad se compartirán automáticamente con él.",
@@ -810,7 +807,14 @@
         "entityRestored": "Entidad restaurada",
         "link": "Vincular",
         "linkUser": "Vincular usuario",
-        "restoreExpense": "¿Restaurar gasto?"
+        "restoreExpense": "¿Restaurar gasto?",
+        "searchExpenseByName": "Buscar gasto por nombre...",
+        "clearSearch": "Borrar búsqueda",
+        "searchScope_one": "{{count}} gasto coincide. La búsqueda y los filtros se aplican a activos, finalizados, pendientes y eliminados.",
+        "searchScope_other": "{{count}} gastos coinciden. La búsqueda y los filtros se aplican a activos, finalizados, pendientes y eliminados.",
+        "tabMatches_one": "{{count}} gasto coincide en esta pestaña",
+        "tabMatches_other": "{{count}} gastos coinciden en esta pestaña",
+        "noExpensesMatchSearch": "Ningún gasto de esta pestaña coincide con la búsqueda o los filtros."
     },
     "people": {
         "otherPerson": "la otra persona",

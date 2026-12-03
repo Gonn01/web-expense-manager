@@ -5,6 +5,7 @@ import {
     countActiveExpenseFilters,
     filterExpenses,
     matchesExpenseFilters,
+    matchesExpenseQuery,
 } from '@/utils/expense-filters';
 
 const gasto = (overrides = {}) => ({
@@ -95,5 +96,30 @@ describe('filterExpenses', () => {
             withFilters({ currency: 'ARS', createdFrom: '2026-01-01' }),
         );
         expect(visibles.map((g) => g.id)).toEqual([1]);
+    });
+
+    it('combina la búsqueda por nombre con los filtros', () => {
+        const items = [
+            gasto({ id: 1, name: 'Préstamo personal' }),
+            gasto({ id: 2, name: 'Préstamo auto', currency_type: 'USD' }),
+            gasto({ id: 3, name: 'Alquiler' }),
+        ];
+        expect(filterExpenses(items, withFilters({}), '  PRÉSTAMO ').map((g) => g.id)).toEqual([
+            1, 2,
+        ]);
+        expect(
+            filterExpenses(items, withFilters({ currency: 'ARS' }), 'préstamo').map((g) => g.id),
+        ).toEqual([1]);
+    });
+});
+
+describe('matchesExpenseQuery', () => {
+    it('sin texto deja pasar cualquier gasto', () => {
+        expect(matchesExpenseQuery(gasto({ name: 'Alquiler' }), '   ')).toBe(true);
+    });
+
+    it('busca sin distinguir mayúsculas en el nombre del gasto', () => {
+        expect(matchesExpenseQuery(gasto({ name: 'Cuota Gimnasio' }), 'gimna')).toBe(true);
+        expect(matchesExpenseQuery(gasto({ name: 'Cuota Gimnasio' }), 'luz')).toBe(false);
     });
 });

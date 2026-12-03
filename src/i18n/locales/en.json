@@ -764,10 +764,9 @@
     "detalleEntidad": {
         "copySummary": "Copy summary",
         "mercadoPagoAlias": "Mercado Pago alias",
-        "mercadoPagoNoAlias": "No alias added",
-        "mercadoPagoAddAlias": "Add alias",
-        "mercadoPagoEditAlias": "Edit",
-        "mercadoPagoTransfer": "Transfer",
+        "mercadoPagoAddAlias": "Add Mercado Pago alias",
+        "mercadoPagoEditAlias": "Edit Mercado Pago alias",
+        "mercadoPagoTransfer": "Transfer with Mercado Pago",
         "mercadoPagoAliasCopied": "Alias copied. Paste it in Mercado Pago to transfer.",
         "mercadoPagoAliasHint": "6 to 20 letters, numbers, dots or hyphens. Leave it empty to remove it.",
         "mercadoPagoInvalidAlias": "The alias must have 6 to 20 letters, numbers, dots or hyphens.",
@@ -785,8 +784,6 @@
         "activeExpenses": "Active expenses",
         "fixedExpenses": "Fixed expenses",
         "finishedExpenses": "Finished expenses",
-        "activeExpenses2": "Active expenses",
-        "finishedExpenses2": "Finished expenses",
         "savingChanges": "Saving changes…",
         "save": "Save",
         "enterTheUserSEmailThisEntity": "Enter the user's email. This entity's expenses will be shared with them automatically.",
@@ -810,7 +807,14 @@
         "entityRestored": "Entity restored",
         "link": "Link",
         "linkUser": "Link user",
-        "restoreExpense": "Restore expense?"
+        "restoreExpense": "Restore expense?",
+        "searchExpenseByName": "Search expense by name...",
+        "clearSearch": "Clear search",
+        "searchScope_one": "{{count}} expense matches. Search and filters apply to active, finished, pending and deleted.",
+        "searchScope_other": "{{count}} expenses match. Search and filters apply to active, finished, pending and deleted.",
+        "tabMatches_one": "{{count}} expense matches in this tab",
+        "tabMatches_other": "{{count}} expenses match in this tab",
+        "noExpensesMatchSearch": "No expenses in this tab match the search or filters."
     },
     "people": {
         "otherPerson": "the other person",
