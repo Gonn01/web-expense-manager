@@ -689,14 +689,7 @@
         "applyFilters": "Filter",
         "creationDate": "Creation date",
         "filtersActive_one": "Filters: {{count}} active",
-        "filtersActive_other": "Filters: {{count}} active",
-        "dateOf": "Date of",
-        "dateCreated": "Creation",
-        "dateLastPayment": "Last payment",
-        "dateChipRange": "{{field}}: {{from}} – {{to}}",
-        "dateChipSince": "{{field}}: from {{date}}",
-        "dateChipUntil": "{{field}}: until {{date}}",
-        "clearDateFilter": "Clear date filter"
+        "filtersActive_other": "Filters: {{count}} active"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Each time you finish a settlement we save a summary so you can compare months.",
