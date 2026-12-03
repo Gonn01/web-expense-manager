@@ -764,10 +764,9 @@
     "detalleEntidad": {
         "copySummary": "Copy summary",
         "mercadoPagoAlias": "Mercado Pago alias",
-        "mercadoPagoNoAlias": "No alias added",
-        "mercadoPagoAddAlias": "Add alias",
-        "mercadoPagoEditAlias": "Edit",
-        "mercadoPagoTransfer": "Transfer",
+        "mercadoPagoAddAlias": "Add Mercado Pago alias",
+        "mercadoPagoEditAlias": "Edit Mercado Pago alias",
+        "mercadoPagoTransfer": "Transfer with Mercado Pago",
         "mercadoPagoAliasCopied": "Alias copied. Paste it in Mercado Pago to transfer.",
         "mercadoPagoAliasHint": "6 to 20 letters, numbers, dots or hyphens. Leave it empty to remove it.",
         "mercadoPagoInvalidAlias": "The alias must have 6 to 20 letters, numbers, dots or hyphens.",
