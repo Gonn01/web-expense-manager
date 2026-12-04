@@ -29,18 +29,16 @@ export default function StatCards({
 
     if (!summary) return null;
 
-    const { cuota_egreso = 0, cuota_ingreso = 0, cuota_balance = 0 } = summary;
+    const { cuota_egreso = 0, cuota_balance = 0 } = summary;
     const rowClass = vertical ? 'flex flex-col gap-3' : 'grid grid-cols-1 sm:grid-cols-3 gap-3';
 
     return (
         <div className="flex flex-col gap-3">
             <div className={rowClass}>
                 <StatCard label={t('dashboard.periodIncome', { currency })} vertical={vertical}>
-                    <LinesWithTotal
-                        lines={incomeLines(summary, currency)}
-                        total={formatMoney(cuota_ingreso, currency)}
-                        totalClass={`${INCOME_TONE} text-lg`}
-                    />
+                    <p className={`${INCOME_TONE} tracking-tight text-lg font-bold leading-tight`}>
+                        {formatMoney(installmentIncome(summary), currency)}
+                    </p>
                 </StatCard>
                 <StatCard label={t('dashboard.periodExpenses', { currency })} vertical={vertical}>
                     <p className={`${EXPENSE_TONE} tracking-tight text-lg font-bold leading-tight`}>
@@ -78,24 +76,11 @@ function installmentIncome(summary) {
     return Math.max(0, Math.round((total - sueldo) * 100) / 100);
 }
 
-function incomeLines(summary, currency) {
-    const sueldo = Number(summary?.sueldo ?? 0);
-    return [
-        ...(sueldo > 0
-            ? [{ label: t('dashboard.salaryLine'), value: formatMoney(sueldo, currency) }]
-            : []),
-        {
-            label: t('dashboard.installmentIncomeLine'),
-            value: formatMoney(installmentIncome(summary), currency),
-        },
-    ];
-}
-
 function balanceLines(summary, currency) {
     const sueldo = Number(summary?.sueldo ?? 0);
     return [
         {
-            label: `+ ${t('dashboard.installmentIncomeLine')}`,
+            label: `+ ${t('dashboard.incomeLine')}`,
             value: formatMoney(installmentIncome(summary), currency),
         },
         ...(sueldo > 0
@@ -150,18 +135,17 @@ function StatCardsBreakdown({ summaryByCurrency, preferredCurrency, rates, verti
     const cards = [
         {
             label: t('dashboard.periodIncomeShort'),
-            key: 'cuota_ingreso',
+            value: installmentIncome,
             tone: () => INCOME_TONE,
-            lines: incomeLines,
         },
         {
             label: t('dashboard.periodExpensesShort'),
-            key: 'cuota_egreso',
+            value: (summary) => Number(summary?.cuota_egreso ?? 0),
             tone: () => EXPENSE_TONE,
         },
         {
             label: t('dashboard.overallBalanceShort'),
-            key: 'cuota_balance',
+            value: (summary) => Number(summary?.cuota_balance ?? 0),
             tone: balanceTone,
             lines: balanceLines,
         },
@@ -172,7 +156,7 @@ function StatCardsBreakdown({ summaryByCurrency, preferredCurrency, rates, verti
             <div className={rowClass}>
                 {cards.map((card) => (
                     <BreakdownCard
-                        key={card.key}
+                        key={card.label}
                         card={card}
                         currencies={currencies}
                         summaryByCurrency={summaryByCurrency}
@@ -195,7 +179,7 @@ function BreakdownCard({
     vertical,
 }) {
     const total = currencies.reduce((sum, cur) => {
-        const val = summaryByCurrency[cur]?.[card.key] ?? 0;
+        const val = card.value(summaryByCurrency[cur]);
         const converted = convertCurrency(val, cur, preferredCurrency, rates);
         return converted != null ? sum + converted : sum;
     }, 0);
@@ -211,7 +195,7 @@ function BreakdownCard({
             <div className="flex flex-col gap-1.5 mt-1">
                 {currencies.map((cur) => {
                     const summary = summaryByCurrency[cur];
-                    const val = summary?.[card.key] ?? 0;
+                    const val = card.value(summary);
                     const isEmpty = val === 0;
                     if (card.lines) {
                         return (

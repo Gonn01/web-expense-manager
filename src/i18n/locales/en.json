@@ -685,7 +685,6 @@
         "filtersActive_one": "Filters: {{count}} active",
         "filtersActive_other": "Filters: {{count}} active",
         "salaryLine": "Salary",
-        "installmentIncomeLine": "Income (installments)",
         "incomeTotalLine": "Total",
         "periodIncome": "Period income ({{currency}})",
         "periodIncomeShort": "Period income",
@@ -693,7 +692,8 @@
         "periodExpensesShort": "Period expenses",
         "overallBalance": "Overall balance ({{currency}})",
         "overallBalanceShort": "Overall balance",
-        "expensesLine": "Expenses"
+        "expensesLine": "Expenses",
+        "incomeLine": "Income"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Each time you finish a settlement we save a summary so you can compare months.",

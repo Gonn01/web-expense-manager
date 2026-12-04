@@ -685,7 +685,6 @@
         "filtersActive_one": "Filtros: {{count}} activo",
         "filtersActive_other": "Filtros: {{count}} activos",
         "salaryLine": "Sueldo",
-        "installmentIncomeLine": "Ingresos (cuotas)",
         "incomeTotalLine": "Total",
         "periodIncome": "Ingresos del período ({{currency}})",
         "periodIncomeShort": "Ingresos del período",
@@ -693,7 +692,8 @@
         "periodExpensesShort": "Egresos del período",
         "overallBalance": "Balance general ({{currency}})",
         "overallBalanceShort": "Balance general",
-        "expensesLine": "Egresos"
+        "expensesLine": "Egresos",
+        "incomeLine": "Ingresos"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Cada vez que terminás de hacer las cuentas guardamos un resumen para comparar meses.",
