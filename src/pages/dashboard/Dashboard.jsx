@@ -1,9 +1,10 @@
 import ChartsModal from '@/components/modals/ChartsModal';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import Icon from '@/components/Icon';
 import StatCards from './components/StatCards';
 import ActiveExpenses from './components/ActiveExpenses';
 import DashboardFiltersModal from './components/DashboardFiltersModal';
+import DashboardExportCsvModal from './components/DashboardExportCsvModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
 import { SettlementToggle, SettlementBar } from './components/SettlementBar';
 import { useDashboardUI } from './hooks/use-dashboard-ui';
@@ -38,6 +39,8 @@ export default function Dashboard() {
     const summary = data.getSummaryForCurrency(ui.currency);
     const allItems = useMemo(() => data.groups.flatMap((g) => g.items), [data.groups]);
     const [showCharts, setShowCharts] = useState(false);
+    const [showExportCsv, setShowExportCsv] = useState(false);
+    const closeExportCsv = useCallback(() => setShowExportCsv(false), []);
 
     if (data.loading) {
         return <Loader />;
@@ -145,6 +148,7 @@ export default function Dashboard() {
                         currency={ui.currency}
                         activeFiltersCount={ui.activeFiltersCount}
                         onOpenFilters={() => ui.setOpenFilters(true)}
+                        onOpenExport={() => setShowExportCsv(true)}
                         dateFilter={ui.dateFilter}
                         onClearDateFilter={ui.clearDateFilter}
                         preferredCurrency={ui.preferredCurrency}
@@ -183,6 +187,10 @@ export default function Dashboard() {
                     onApply={ui.applyFilters}
                     onClose={ui.closeFilters}
                 />
+            )}
+
+            {showExportCsv && (
+                <DashboardExportCsvModal groups={ui.filteredGroups} onClose={closeExportCsv} />
             )}
 
             {showCharts && <ChartsModal gastos={allItems} onClose={() => setShowCharts(false)} />}

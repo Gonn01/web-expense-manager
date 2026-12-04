@@ -1314,5 +1314,36 @@
                 }
             }
         }
+    },
+    "csv": {
+        "entity": "Entidad",
+        "exportCsv": "Exportar CSV",
+        "exportCsvTitle": "Descargar el resumen como CSV",
+        "exported": "CSV descargado",
+        "exportFailed": "No se pudo exportar el CSV",
+        "name": "Nombre",
+        "type": "Tipo",
+        "currency": "Moneda",
+        "amount": "Monto de la cuota",
+        "quota": "Cuota",
+        "postponed": "Postergado",
+        "status": "Estado",
+        "expense": "Egreso",
+        "income": "Ingreso",
+        "yes": "Sí",
+        "no": "No",
+        "paid": "Pagado",
+        "marked": "Marcado",
+        "pending": "Pendiente",
+        "total": "Total",
+        "exportTitle": "Exportar CSV",
+        "selectAll": "Seleccionar todas ({{count}})",
+        "entityExpenses_one": "{{count}} gasto",
+        "entityExpenses_other": "{{count}} gastos",
+        "includePostponed": "Incluir postergados",
+        "filtersApplied": "Se exportan los gastos que ves con los filtros actuales.",
+        "exportSelected_one": "Exportar {{count}} entidad",
+        "exportSelected_other": "Exportar {{count}} entidades",
+        "noEntities": "No hay entidades con gastos para exportar."
     }
 }

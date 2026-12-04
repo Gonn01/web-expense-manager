@@ -28,6 +28,8 @@ import { ChipTipoGasto } from '@/components/ChipTipoGasto';
 import { formatMoney } from '@/utils/FormatMoney';
 import { Currency, MovementType } from '@/utils/enums';
 import { buildWhatsAppText } from '@/utils/build-whats-app-text';
+import { csvRowsFromActiveItems } from '@/utils/summary-csv';
+import { exportSummaryCsv } from '@/components/ExportCsvButton';
 import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import useAuth from '@/store/use-auth-store';
 import { getIntlLocale } from '@/i18n';
@@ -163,6 +165,15 @@ export default function EntidadDetalle() {
                                 icon: 'content_copy',
                                 label: t('detalleEntidad.copySummary'),
                                 onClick: copySummary,
+                            },
+                            {
+                                icon: 'download',
+                                label: t('csv.exportCsv'),
+                                onClick: () =>
+                                    exportSummaryCsv(
+                                        whatsappGroup.name,
+                                        csvRowsFromActiveItems(whatsappGroup.items),
+                                    ),
                             },
                             {
                                 icon: 'edit',

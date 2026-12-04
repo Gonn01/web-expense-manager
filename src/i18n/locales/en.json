@@ -1314,5 +1314,36 @@
                 }
             }
         }
+    },
+    "csv": {
+        "entity": "Entity",
+        "exportCsv": "Export CSV",
+        "exportCsvTitle": "Download the summary as CSV",
+        "exported": "CSV downloaded",
+        "exportFailed": "Couldn't export the CSV",
+        "name": "Name",
+        "type": "Type",
+        "currency": "Currency",
+        "amount": "Installment amount",
+        "quota": "Installment",
+        "postponed": "Postponed",
+        "status": "Status",
+        "expense": "Expense",
+        "income": "Income",
+        "yes": "Yes",
+        "no": "No",
+        "paid": "Paid",
+        "marked": "Marked",
+        "pending": "Pending",
+        "total": "Total",
+        "exportTitle": "Export CSV",
+        "selectAll": "Select all ({{count}})",
+        "entityExpenses_one": "{{count}} expense",
+        "entityExpenses_other": "{{count}} expenses",
+        "includePostponed": "Include postponed",
+        "filtersApplied": "Exports the expenses you see with the current filters.",
+        "exportSelected_one": "Export {{count}} entity",
+        "exportSelected_other": "Export {{count}} entities",
+        "noEntities": "There are no entities with expenses to export."
     }
 }
