@@ -1,10 +1,12 @@
 import Icon from '@/components/Icon';
-import { isInvertedRange } from '@/utils/date-range';
+import { clampToToday, isInvertedRange, todayIsoDate } from '@/utils/date-range';
 import { t } from '@/i18n';
 
 export default function DateRangeFilter({ from, to, onChange, className = '' }) {
     const hasRange = from || to;
     const inverted = isInvertedRange(from, to);
+
+    const today = todayIsoDate();
 
     const set = (patch) => onChange({ from, to, ...patch });
 
@@ -16,8 +18,8 @@ export default function DateRangeFilter({ from, to, onChange, className = '' }) 
                     <input
                         type="date"
                         value={from}
-                        max={to || undefined}
-                        onChange={(e) => set({ from: e.target.value })}
+                        max={to || today}
+                        onChange={(e) => set({ from: clampToToday(e.target.value) })}
                         className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent px-2.5 py-1.5 text-sm text-zinc-900 dark:text-white dark:[color-scheme:dark]"
                     />
                 </label>
@@ -28,7 +30,8 @@ export default function DateRangeFilter({ from, to, onChange, className = '' }) 
                         type="date"
                         value={to}
                         min={from || undefined}
-                        onChange={(e) => set({ to: e.target.value })}
+                        max={today}
+                        onChange={(e) => set({ to: clampToToday(e.target.value) })}
                         className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent px-2.5 py-1.5 text-sm text-zinc-900 dark:text-white dark:[color-scheme:dark]"
                     />
                 </label>

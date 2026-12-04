@@ -4,6 +4,8 @@ import Icon from '@/components/Icon';
 import { TONES, movementStyle } from '@/utils/movement-styles';
 import DateRangeFilter from '@/components/DateRangeFilter';
 import { inDateRange } from '@/utils/date-range';
+import { filterExpenses } from '@/utils/expense-filters';
+import ExpenseFiltersModal from '@/components/modals/ExpenseFiltersModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
 import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentModal/ConfirmPaymentModal';
 import ConfirmDeleteModal from '@/components/modals/ConfirmDeleteModal';
@@ -11,12 +13,13 @@ import ExpenseCard from '@/components/ExpenseCard';
 import PendingResponsesSection from '@/components/compartidos/PendingResponsesSection';
 
 import { TabHeader } from './components/TabHeader';
+import ExpenseSearchBar from './components/ExpenseSearchBar';
 import { ListContainer } from './components/ListContainer';
 import GastoItem from './components/GastoItem';
 import { StatCard } from './components/StatCard';
 import EditEntityModal from './components/EditEntityModal';
 import LinkUserDialog from './components/LinkUserDialog';
-import MercadoPagoCard from './components/MercadoPagoCard';
+import { MERCADO_PAGO_URL } from '@/utils/mercado-pago';
 import MercadoPagoAliasModal from './components/MercadoPagoAliasModal';
 import ActionsMenu from '@/components/ActionsMenu';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
@@ -71,6 +74,15 @@ export default function EntidadDetalle() {
         shared,
         pendingResponses,
         reloadSilently,
+        filters,
+        query,
+        setQuery,
+        clearSearch,
+        activeFiltersCount,
+        openFilters,
+        setOpenFilters,
+        closeFilters,
+        applyFilters,
     } = useEntidadUI();
 
     const [showCharts, setShowCharts] = useState(false);
@@ -100,6 +112,43 @@ export default function EntidadDetalle() {
         [entity, logRange],
     );
 
+    const expensesByTab = useMemo(
+        () => ({
+            activos: entity?.gastos_activos ?? [],
+            finalizados: entity?.gastos_inactivos ?? [],
+            pendientes: entity?.gastos_pendientes ?? [],
+            eliminados: gastosEliminados,
+        }),
+        [entity, gastosEliminados],
+    );
+
+    const visibleByTab = useMemo(
+        () =>
+            Object.fromEntries(
+                Object.entries(expensesByTab).map(([key, items]) => [
+                    key,
+                    filterExpenses(items, filters, query),
+                ]),
+            ),
+        [expensesByTab, filters, query],
+    );
+
+    const allExpenses = useMemo(() => Object.values(expensesByTab).flat(), [expensesByTab]);
+    const searchActive = query.trim() !== '' || activeFiltersCount > 0;
+    const matchCounts = useMemo(
+        () =>
+            searchActive
+                ? Object.fromEntries(
+                      Object.entries(visibleByTab).map(([key, items]) => [key, items.length]),
+                  )
+                : null,
+        [searchActive, visibleByTab],
+    );
+    const totalMatches = Object.values(visibleByTab).reduce((sum, items) => sum + items.length, 0);
+
+    const emptyLabelFor = (key, label) =>
+        expensesByTab[key].length === 0 ? label : t('detalleEntidad.noExpensesMatchSearch');
+
     if (loading) return <Loader />;
 
     if (!entity) {
@@ -114,6 +163,7 @@ export default function EntidadDetalle() {
         entity.linked_user_name || entity.linked_user_email || t('people.otherPerson');
     const isLinked = !!entity.linked_user_id;
     const receivedPending = pendingResponses.recibidos.length;
+    const showSearchBar = Boolean(expensesByTab[tab]) && (allExpenses.length > 0 || searchActive);
 
     const confirmDeleteEntity = () =>
         useDialogStore.getState().confirm({
@@ -140,8 +190,22 @@ export default function EntidadDetalle() {
         }
     };
 
+    const mercadoPagoAlias = entity.mercado_pago_alias;
+
+    const transferWithMercadoPago = async () => {
+        const snackbar = useSnackbarStore.getState();
+        try {
+            await navigator.clipboard.writeText(mercadoPagoAlias);
+        } catch {
+            snackbar.show(t('common.couldnTCopyToClipboard'), 'error');
+            return;
+        }
+        snackbar.show(t('detalleEntidad.mercadoPagoAliasCopied'), 'success');
+        window.open(MERCADO_PAGO_URL, '_blank', 'noopener,noreferrer');
+    };
+
     return (
-        <>
+        <div className="flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                 <h1 className="text-3xl sm:text-4xl font-black dark:text-white break-words min-w-0">
                     {entity.name}
@@ -166,6 +230,11 @@ export default function EntidadDetalle() {
                                 label: t('detalleEntidad.copySummary'),
                                 onClick: copySummary,
                             },
+                            mercadoPagoAlias && {
+                                icon: 'open_in_new',
+                                label: t('detalleEntidad.mercadoPagoTransfer'),
+                                onClick: transferWithMercadoPago,
+                            },
                             {
                                 icon: 'download',
                                 label: t('csv.exportCsv'),
@@ -179,6 +248,13 @@ export default function EntidadDetalle() {
                                 icon: 'edit',
                                 label: t('detalleEntidad.editEntity2'),
                                 onClick: () => setOpenEditEntity(true),
+                            },
+                            {
+                                icon: 'account_balance_wallet',
+                                label: mercadoPagoAlias
+                                    ? t('detalleEntidad.mercadoPagoEditAlias')
+                                    : t('detalleEntidad.mercadoPagoAddAlias'),
+                                onClick: () => setOpenMercadoPagoAlias(true),
                             },
                             isLinked
                                 ? {
@@ -214,11 +290,6 @@ export default function EntidadDetalle() {
                 loading={loadingVincular}
             />
 
-            <MercadoPagoCard
-                alias={entity.mercado_pago_alias}
-                onEdit={() => setOpenMercadoPagoAlias(true)}
-            />
-
             {openMercadoPagoAlias && (
                 <MercadoPagoAliasModal
                     initialAlias={entity.mercado_pago_alias}
@@ -228,25 +299,15 @@ export default function EntidadDetalle() {
                 />
             )}
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-                <StatCard
-                    label={t('detalleEntidad.activeExpenses2')}
-                    value={stats.debts}
-                    onClick={() => setTab('activos')}
-                />
-                <StatCard
-                    label={t('detalleEntidad.finishedExpenses2')}
-                    value={stats.finalized}
-                    onClick={() => setTab('finalizados')}
-                />
-                {stats.pending > 0 && (
+            {stats.pending > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
                     <StatCard
                         label={t('entity.awaitingApprovalBy', { name: counterparty })}
                         value={stats.pending}
                         onClick={() => setTab('pendientes')}
                     />
-                )}
-            </div>
+                </div>
+            )}
 
             {receivedPending > 0 && (
                 <button
@@ -279,109 +340,141 @@ export default function EntidadDetalle() {
                 </button>
             )}
 
-            <TabHeader tab={tab} setTab={setTab} pendingCount={stats.pending + receivedPending} />
-
-            {tab === 'activos' && (
-                <ListContainer
-                    empty={entity.gastos_activos.length === 0}
-                    emptyLabel={t('detalleEntidad.noActiveExpenses')}
-                >
-                    {[...entity.gastos_activos]
-                        .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
-                        .map((g) => (
-                            <ExpenseCard
-                                counterpartyName={counterparty}
-                                key={g.id}
-                                gasto={g}
-                                loading={loadingSettleIds.has(g.id)}
-                                onClick={() => navigate(`/app/gastos/${g.id}`)}
-                                onSettleClick={() => openSettleModal(g)}
-                            />
-                        ))}
-                </ListContainer>
+            {showSearchBar && (
+                <ExpenseSearchBar
+                    query={query}
+                    onQueryChange={setQuery}
+                    activeFiltersCount={activeFiltersCount}
+                    onOpenFilters={() => setOpenFilters(true)}
+                    active={searchActive}
+                    totalMatches={totalMatches}
+                    onClear={clearSearch}
+                />
             )}
 
-            {tab === 'finalizados' && (
-                <ListContainer
-                    empty={entity.gastos_inactivos.length === 0}
-                    emptyLabel={t('detalleEntidad.noFinishedExpenses')}
-                >
-                    {[...entity.gastos_inactivos]
-                        .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
-                        .map((g) => (
-                            <GastoItem
-                                key={g.id}
-                                gasto={g}
-                                variant="finalizado"
-                                onClick={() => navigate(`/app/gastos/${g.id}`)}
-                            />
-                        ))}
-                </ListContainer>
-            )}
+            <TabHeader
+                tab={tab}
+                setTab={setTab}
+                pendingCount={stats.pending + receivedPending}
+                matchCounts={matchCounts}
+            />
 
-            {tab === 'pendientes' && (
-                <div className="flex flex-col gap-4">
-                    <PendingResponsesSection
-                        shared={shared}
-                        responses={pendingResponses}
-                        onResolved={reloadSilently}
-                    />
-                    {(stats.pending > 0 || receivedPending === 0) && (
-                        <ListContainer
-                            empty={stats.pending === 0}
-                            emptyLabel={t('detalleEntidad.noPendingExpenses')}
-                        >
-                            <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">
-                                {t('entity.pendingExplain', { name: counterparty })}
-                            </p>
-                            {[...(entity.gastos_pendientes ?? [])]
-                                .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-                                .map((g) => (
-                                    <ExpenseCard
-                                        counterpartyName={counterparty}
-                                        key={g.id}
-                                        gasto={g}
-                                        onClick={() => navigate(`/app/gastos/${g.id}`)}
-                                    />
-                                ))}
-                        </ListContainer>
-                    )}
-                </div>
-            )}
-
-            {tab === 'eliminados' && (
-                <ListContainer
-                    empty={gastosEliminados.length === 0}
-                    emptyLabel={t('detalleEntidad.thereAreNoDeletedExpensesInThis')}
-                >
-                    {gastosEliminados.map((g) => (
-                        <DeletedGastoRow
-                            key={g.id}
-                            gasto={g}
-                            restoring={restoringIds.has(g.id)}
-                            onRestore={() => onRestaurarGasto(g.id)}
-                        />
-                    ))}
-                </ListContainer>
-            )}
-
-            {tab === 'log' && (
-                <div className="flex flex-col gap-3">
-                    <DateRangeFilter from={logRange.from} to={logRange.to} onChange={setLogRange} />
+            <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:pr-2 pb-4">
+                {tab === 'activos' && (
                     <ListContainer
-                        empty={filteredMovements.length === 0}
-                        emptyLabel={
-                            entity.movements.length === 0
-                                ? t('detalleEntidad.noRecords')
-                                : t('detalleEntidad.noRecordsInThatDateRange')
-                        }
+                        empty={visibleByTab.activos.length === 0}
+                        emptyLabel={emptyLabelFor('activos', t('detalleEntidad.noActiveExpenses'))}
                     >
-                        {filteredMovements.map((l, i) => (
-                            <MovementRow key={l.id ?? i} mov={l} />
+                        {[...visibleByTab.activos]
+                            .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+                            .map((g) => (
+                                <ExpenseCard
+                                    counterpartyName={counterparty}
+                                    key={g.id}
+                                    gasto={g}
+                                    loading={loadingSettleIds.has(g.id)}
+                                    onClick={() => navigate(`/app/gastos/${g.id}`)}
+                                    onSettleClick={() => openSettleModal(g)}
+                                />
+                            ))}
+                    </ListContainer>
+                )}
+
+                {tab === 'finalizados' && (
+                    <ListContainer
+                        empty={visibleByTab.finalizados.length === 0}
+                        emptyLabel={emptyLabelFor(
+                            'finalizados',
+                            t('detalleEntidad.noFinishedExpenses'),
+                        )}
+                    >
+                        {[...visibleByTab.finalizados]
+                            .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+                            .map((g) => (
+                                <GastoItem
+                                    key={g.id}
+                                    gasto={g}
+                                    variant="finalizado"
+                                    onClick={() => navigate(`/app/gastos/${g.id}`)}
+                                />
+                            ))}
+                    </ListContainer>
+                )}
+
+                {tab === 'pendientes' && (
+                    <div className="flex flex-col gap-4">
+                        <PendingResponsesSection
+                            shared={shared}
+                            responses={pendingResponses}
+                            onResolved={reloadSilently}
+                        />
+                        {(stats.pending > 0 || receivedPending === 0) && (
+                            <ListContainer
+                                empty={visibleByTab.pendientes.length === 0}
+                                emptyLabel={emptyLabelFor(
+                                    'pendientes',
+                                    t('detalleEntidad.noPendingExpenses'),
+                                )}
+                            >
+                                <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">
+                                    {t('entity.pendingExplain', { name: counterparty })}
+                                </p>
+                                {[...visibleByTab.pendientes]
+                                    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+                                    .map((g) => (
+                                        <ExpenseCard
+                                            counterpartyName={counterparty}
+                                            key={g.id}
+                                            gasto={g}
+                                            onClick={() => navigate(`/app/gastos/${g.id}`)}
+                                        />
+                                    ))}
+                            </ListContainer>
+                        )}
+                    </div>
+                )}
+
+                {tab === 'eliminados' && (
+                    <ListContainer
+                        empty={visibleByTab.eliminados.length === 0}
+                        emptyLabel={emptyLabelFor(
+                            'eliminados',
+                            t('detalleEntidad.thereAreNoDeletedExpensesInThis'),
+                        )}
+                    >
+                        {visibleByTab.eliminados.map((g) => (
+                            <DeletedGastoRow
+                                key={g.id}
+                                gasto={g}
+                                restoring={restoringIds.has(g.id)}
+                                onRestore={() => onRestaurarGasto(g.id)}
+                            />
                         ))}
                     </ListContainer>
-                </div>
-            )}
+                )}
+
+                {tab === 'log' && (
+                    <div className="flex flex-col gap-3">
+                        <DateRangeFilter
+                            from={logRange.from}
+                            to={logRange.to}
+                            onChange={setLogRange}
+                        />
+                        <ListContainer
+                            empty={filteredMovements.length === 0}
+                            emptyLabel={
+                                entity.movements.length === 0
+                                    ? t('detalleEntidad.noRecords')
+                                    : t('detalleEntidad.noRecordsInThatDateRange')
+                            }
+                        >
+                            {filteredMovements.map((l, i) => (
+                                <MovementRow key={l.id ?? i} mov={l} />
+                            ))}
+                        </ListContainer>
+                    </div>
+                )}
+            </div>
 
             <ConfirmInstallmentPaymentModal
                 open={settleModalOpen}
@@ -416,6 +509,15 @@ export default function EntidadDetalle() {
                 />
             )}
 
+            {openFilters && showSearchBar && (
+                <ExpenseFiltersModal
+                    items={allExpenses}
+                    filters={filters}
+                    onApply={applyFilters}
+                    onClose={closeFilters}
+                />
+            )}
+
             {showCharts && (
                 <ChartsModal
                     gastos={entity.gastos_activos}
@@ -424,7 +526,7 @@ export default function EntidadDetalle() {
                     onClose={() => setShowCharts(false)}
                 />
             )}
-        </>
+        </div>
     );
 }
 

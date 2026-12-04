@@ -3,18 +3,11 @@ import { createPortal } from 'react-dom';
 import Icon from '@/components/Icon';
 import DateRangeFilter from '@/components/DateRangeFilter';
 import { Currency } from '@/utils/enums';
+import { EMPTY_EXPENSE_FILTERS } from '@/utils/expense-filters';
 import { t } from '@/i18n';
-import { DateField, EMPTY_DATE_FILTER, dateFieldLabelKey } from '../utils/dashboard-groups';
 
-const EMPTY_FILTERS = {
-    currency: null,
-    typeFilter: null,
-    fixedFilter: null,
-    dateFilter: EMPTY_DATE_FILTER,
-};
-
-export default function DashboardFiltersModal({ groups, filters, onApply, onClose }) {
-    const [draft, setDraft] = useState(filters);
+export default function ExpenseFiltersModal({ items, filters, onApply, onClose }) {
+    const [draft, setDraft] = useState({ ...EMPTY_EXPENSE_FILTERS, ...filters });
 
     useEffect(() => {
         const previousOverflow = document.body.style.overflow;
@@ -27,7 +20,6 @@ export default function DashboardFiltersModal({ groups, filters, onApply, onClos
         };
     }, [onClose]);
 
-    const items = groups.flatMap((g) => g.items);
     const countWhere = (predicate) => items.filter(predicate).length;
     const updateDraft = (field, value) => setDraft((prev) => ({ ...prev, [field]: value }));
 
@@ -55,12 +47,6 @@ export default function DashboardFiltersModal({ groups, filters, onApply, onClos
         },
     ];
 
-    const dateFilter = draft.dateFilter ?? EMPTY_DATE_FILTER;
-    const dateFieldOptions = [DateField.CREATED, DateField.LAST_PAYMENT].map((value) => ({
-        value,
-        label: t(dateFieldLabelKey(value)),
-    }));
-
     return createPortal(
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 sm:p-6"
@@ -69,12 +55,12 @@ export default function DashboardFiltersModal({ groups, filters, onApply, onClos
             <div
                 role="dialog"
                 aria-modal="true"
-                aria-labelledby="dashboard-filters-title"
+                aria-labelledby="expense-filters-title"
                 className="flex flex-col w-full max-w-lg max-h-full overflow-hidden bg-white dark:bg-[#18211b] rounded-xl border border-slate-300 dark:border-[#3d5245] shadow-xl"
             >
                 <div className="flex items-center justify-between gap-3 p-4 sm:px-6 border-b border-slate-200 dark:border-[#3d5245]">
                     <h2
-                        id="dashboard-filters-title"
+                        id="expense-filters-title"
                         className="text-slate-900 dark:text-white text-xl font-bold tracking-tight"
                     >
                         {t('dashboard.filters')}
@@ -108,29 +94,24 @@ export default function DashboardFiltersModal({ groups, filters, onApply, onClos
                         selected={draft.fixedFilter}
                         onSelect={(value) => updateDraft('fixedFilter', value)}
                     />
-                    <div className="flex flex-col gap-3">
-                        <FilterSection
-                            label={t('dashboard.dateOf')}
-                            options={dateFieldOptions}
-                            selected={dateFilter.field}
-                            onSelect={(field) =>
-                                updateDraft('dateFilter', { ...dateFilter, field })
-                            }
-                        />
+                    <fieldset className="flex flex-col gap-2">
+                        <legend className="pb-2 text-sm font-medium text-slate-900 dark:text-white">
+                            {t('dashboard.creationDate')}
+                        </legend>
                         <DateRangeFilter
-                            from={dateFilter.from}
-                            to={dateFilter.to}
-                            onChange={(range) =>
-                                updateDraft('dateFilter', { ...dateFilter, ...range })
+                            from={draft.createdFrom}
+                            to={draft.createdTo}
+                            onChange={({ from, to }) =>
+                                setDraft((prev) => ({ ...prev, createdFrom: from, createdTo: to }))
                             }
                         />
-                    </div>
+                    </fieldset>
                 </div>
 
                 <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 p-4 sm:px-6 bg-slate-50/60 dark:bg-[#1c2620]/60 border-t border-slate-300 dark:border-[#3d5245]">
                     <button
                         type="button"
-                        onClick={() => setDraft(EMPTY_FILTERS)}
+                        onClick={() => setDraft(EMPTY_EXPENSE_FILTERS)}
                         className="cursor-pointer w-full sm:w-auto h-11 px-5 rounded-lg bg-slate-100 dark:bg-[#29382f] text-slate-900 dark:text-white text-sm font-bold transition-colors hover:bg-slate-200 dark:hover:bg-[#34453a]"
                     >
                         {t('common.clear')}

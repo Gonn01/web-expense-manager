@@ -1,6 +1,6 @@
 import { t as translate } from '@/i18n';
 
-export function TabHeader({ tab, setTab, pendingCount = 0 }) {
+export function TabHeader({ tab, setTab, pendingCount = 0, matchCounts = null }) {
     const tabs = ['activos', 'finalizados'];
     if (pendingCount > 0) tabs.push('pendientes');
     tabs.push('eliminados');
@@ -43,6 +43,20 @@ export function TabHeader({ tab, setTab, pendingCount = 0 }) {
                                 {labelFor(t)}
                             </span>
                         </span>
+                        {matchCounts && t !== 'pendientes' && matchCounts[t] !== undefined && (
+                            <span
+                                title={translate('detalleEntidad.tabMatches', {
+                                    count: matchCounts[t],
+                                })}
+                                className={`rounded-full text-xs font-bold px-1.5 min-w-5 text-center ${
+                                    matchCounts[t] > 0
+                                        ? 'bg-primary/20 text-emerald-800 dark:text-primary'
+                                        : 'bg-zinc-200 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'
+                                }`}
+                            >
+                                {matchCounts[t]}
+                            </span>
+                        )}
                         {t === 'pendientes' && (
                             <span className="rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold px-1.5 min-w-5 text-center">
                                 {pendingCount}

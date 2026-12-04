@@ -3,6 +3,7 @@ import { signInWithPopup, signOut } from 'firebase/auth';
 import useAuth from '@/store/use-auth-store';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
 import {
+    clearSueldo,
     deleteAccount,
     fetchPasswordStatus,
     revokeAllSessions,
@@ -106,6 +107,13 @@ export function useConfiguracionData() {
         [user, token, updateUser],
     );
 
+    const borrarSueldo = useCallback(async () => {
+        if (!user?.id) throw new Error(t('configuracion.userIdNotFound'));
+
+        const updated = await clearSueldo(token);
+        updateUser({ ...updated, sueldo: null, sueldo_currency: null });
+    }, [user, token, updateUser]);
+
     return {
         user,
         preview,
@@ -115,6 +123,7 @@ export function useConfiguracionData() {
         sueldoMonedaActual,
         guardarMoneda,
         guardarSueldo,
+        borrarSueldo,
         hasPassword,
         guardarPassword,
         cerrarTodasLasSesiones,

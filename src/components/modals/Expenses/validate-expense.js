@@ -3,6 +3,7 @@ import { t } from '@/i18n';
 export const MAX_INSTALLMENTS = 360;
 
 export const EXPENSE_FIELD_LABELS = {
+    type: t('modals.typeField'),
     entity: t('modals.financialEntity'),
     paymentEntity: t('modals.paymentEntity'),
     name: t('form.name'),
@@ -15,6 +16,8 @@ export function exceedsMaxInstallments(installments) {
 }
 
 export function validateExpenseForm({
+    type = null,
+    requireType = false,
     entity,
     name,
     amount,
@@ -24,6 +27,10 @@ export function validateExpenseForm({
     paymentEntity = '',
 }) {
     const errors = {};
+
+    if (requireType && !type) {
+        errors.type = t('modals.chooseTheType');
+    }
 
     if (!entity) {
         errors.entity = t('modals.chooseTheFinancialEntity');

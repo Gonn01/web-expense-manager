@@ -129,6 +129,10 @@ describe('filas de entrada', () => {
         const [a, b] = csvRowsFromActiveItems(items, (it) => it.id === 1);
         expect(a).toMatchObject({ quota: '3/12', status: CsvStatus.MARKED, isIncome: false });
         expect(b).toMatchObject({ quota: '', postponed: true, status: CsvStatus.PENDING });
+        expect(csvRowsFromActiveItems(items)[0]).toMatchObject({
+            quota: '3/12',
+            status: CsvStatus.PENDING,
+        });
     });
 
     it('cuenta cerrada: mapea el estado del pago', () => {

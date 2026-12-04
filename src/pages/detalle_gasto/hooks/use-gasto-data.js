@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import useAuth from '@/store/use-auth-store';
 import {
@@ -31,15 +31,34 @@ export function useGastoData() {
     const shared = useCompartidos();
     const pendingResponses = pendingResponsesForGasto(shared, gasto);
 
-    useEffect(() => {
-        load();
-    }, [id, token]);
-
     const sharedRef = useRef(false);
+    const entityIdRef = useRef(null);
 
     useEffect(() => {
         sharedRef.current = Boolean(gasto?.was_shared);
+        entityIdRef.current = gasto?.financial_entity_id ?? null;
     }, [gasto]);
+
+    const load = useCallback(
+        async (silent = false) => {
+            try {
+                if (!silent) setLoading(true);
+                const res = await fetchGastoById(id, token);
+                setGasto(res);
+            } catch (err) {
+                console.error('Error cargando gasto', err);
+                const entityId = entityIdRef.current;
+                navigate(entityId ? `/app/entidades/${entityId}` : '/app/entidades');
+            } finally {
+                if (!silent) setLoading(false);
+            }
+        },
+        [id, token, navigate],
+    );
+
+    useEffect(() => {
+        load();
+    }, [load]);
 
     const pusherEvents = useMemo(() => {
         const refreshIfShared = async () => {
@@ -72,19 +91,6 @@ export function useGastoData() {
     }, [id, token]);
 
     usePusherChannel(userRealtimeChannel(user?.id), pusherEvents);
-
-    async function load(silent = false) {
-        try {
-            if (!silent) setLoading(true);
-            const res = await fetchGastoById(id, token);
-            setGasto(res);
-        } catch (err) {
-            console.error('Error cargando gasto', err);
-            navigate(`/app/entidades/${gasto.entidad}`);
-        } finally {
-            if (!silent) setLoading(false);
-        }
-    }
 
     async function actualizar(payload) {
         if (!gasto) return;

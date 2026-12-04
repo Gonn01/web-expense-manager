@@ -15,6 +15,7 @@ export function useConfiguracionUI() {
         sueldoMonedaActual,
         guardarMoneda,
         guardarSueldo,
+        borrarSueldo,
         hasPassword,
         guardarPassword,
         cerrarTodasLasSesiones,
@@ -104,6 +105,22 @@ export function useConfiguracionUI() {
         }
     };
 
+    const onClearSueldo = () =>
+        useDialogStore.getState().confirm({
+            title: t('configuracion.clearSalaryConfirmTitle'),
+            message: t('configuracion.clearSalaryConfirmMessage'),
+            tone: 'danger',
+            confirmLabel: t('configuracion.clearSalary'),
+            onConfirm: async () => {
+                try {
+                    await borrarSueldo();
+                    showSnackbar(t('configuracion.salaryCleared'));
+                } catch (err) {
+                    console.error('Error borrando sueldo:', err);
+                }
+            },
+        });
+
     const onSavePassword = async (passwords) => {
         try {
             setLoadingPassword(true);
@@ -143,6 +160,8 @@ export function useConfiguracionUI() {
         setSueldoMoneda,
         loadingSueldo,
         onSaveSueldo,
+        hasSueldo: sueldoActual !== '',
+        onClearSueldo,
 
         hasPassword,
         loadingPassword,

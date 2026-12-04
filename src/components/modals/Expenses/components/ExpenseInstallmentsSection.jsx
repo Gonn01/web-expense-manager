@@ -5,6 +5,8 @@ import { t } from '@/i18n';
 export default function ExpenseInstallmentsSection({
     installments,
     setInstallments,
+    installmentAmount,
+    setInstallmentAmount,
     paidInstallments,
     paid,
     totalInstallments,
@@ -12,11 +14,12 @@ export default function ExpenseInstallmentsSection({
     setPaidInstallments,
     error,
     installmentsLock,
+    installmentAmountLock,
     paidLock,
 }) {
     return (
         <>
-            <div className="grid grid-cols-2 gap-4 items-start">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 items-start">
                 <div className="space-y-1.5" data-field="installments">
                     <TextInput
                         label={t('modals.numberOfInstallments')}
@@ -27,6 +30,21 @@ export default function ExpenseInstallmentsSection({
                         error={error}
                     />
                     <LockReason reason={installmentsLock} />
+                </div>
+
+                <div
+                    className="col-span-2 order-last sm:col-span-1 sm:order-none space-y-1.5"
+                    data-field="installmentAmount"
+                >
+                    <TextInput
+                        label={t('modals.amountPerInstallment')}
+                        type="amount"
+                        placeholder={t('modals.eG15000')}
+                        value={installmentAmount}
+                        disabled={Boolean(installmentAmountLock)}
+                        onChange={setInstallmentAmount}
+                    />
+                    <LockReason reason={installmentAmountLock} />
                 </div>
 
                 <div className="space-y-1.5">
@@ -50,6 +68,10 @@ export default function ExpenseInstallmentsSection({
                     <LockReason reason={paidLock} />
                 </div>
             </div>
+
+            <p className="text-xs text-slate-500 dark:text-[#9eb7a8]">
+                {t('modals.installmentAmountHint')}
+            </p>
 
             <div>
                 <p className="text-slate-900 dark:text-white text-sm font-medium">

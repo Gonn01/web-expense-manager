@@ -216,14 +216,10 @@ export function useDashboardData() {
     const postergarGasto = useCallback(
         (gastoId, postponed) =>
             runBusy(`postpone:${gastoId}`, async () => {
-                const settlement = useSettlementStore.getState();
-                if (postponed && settlement.session && settlement.isChecked(gastoId)) {
-                    await settlement.toggleExpense({ id: gastoId });
-                }
-
                 try {
                     await postergarGastoApi(gastoId, postponed, token);
                     patchGasto(gastoId, { is_postponed: postponed });
+                    if (postponed) useSettlementStore.getState().applyUnmarked([gastoId]);
                 } catch (err) {
                     console.error('Error postergando gasto:', err);
                 }

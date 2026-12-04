@@ -352,7 +352,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     5. El sistema muestra los balances, los gastos agrupados por entidad y, si corresponde, cuántos gastos compartidos esperan respuesta en cada entidad. Esos gastos no cuentan en balances, totales ni contadores.
 - **Flujos alternativos**
     - 5a. *Cambiar moneda de visualización* («extend»): el usuario elige una moneda; el sistema muestra solo los gastos y totales de esa moneda.
-    - 5b. El usuario filtra por texto, por tipo o por gasto fijo: el sistema muestra solo los gastos que coinciden. Una entidad con gastos esperando respuesta sigue visible con cualquier filtro de moneda, tipo o frecuencia; con el filtro por texto, solo si coincide su nombre.
+    - 5b. El usuario filtra por texto, por moneda, por tipo, por gasto fijo o por fecha de creación (desde / hasta): el sistema muestra solo los gastos que coinciden. Si la fecha inicial es posterior a la final, lo avisa y usa el rango entre las dos. No deja elegir fechas posteriores a hoy. Una entidad con gastos esperando respuesta sigue visible con cualquier filtro de moneda, tipo, frecuencia o fecha; con el filtro por texto, solo si coincide su nombre.
     - 5e. Una entidad solo tiene gastos esperando respuesta: el sistema la muestra con una tarjeta que lo indica, sin balance ni acciones de pago.
     - 5f. La otra persona aprueba o rechaza un gasto compartido mientras el dashboard está abierto: el sistema actualiza el contador y, si lo aprobó, pide solo esa entidad para mostrar el gasto nuevo, sin recargar el dashboard (CU-38).
     - 5c. El usuario abre los gráficos: el sistema muestra cuotas, montos y la distribución por categoría de los egresos de la próxima sesión de pago, con el porcentaje del sueldo que representan si el usuario lo cargó. Con un único selector, el usuario puede avanzar a las sesiones siguientes con cuotas pendientes o retroceder a las sesiones pasadas del historial de cuentas, que se cargan a medida que las pide y muestran solo los pagos y cobros confirmados; los tres gráficos se mueven con el selector, y tocar un punto de los gráficos de evolución elige esa sesión.
@@ -434,15 +434,16 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-14 — Ver detalle de entidad
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-07, RF-ENT-08, RF-ENT-14, RF-CMP-20
+- **Requerimientos**: RF-ENT-07, RF-ENT-08, RF-ENT-14, RF-ENT-15, RF-CMP-20
 - **Precondición**: la entidad pertenece al usuario.
 - **Flujo principal**
     1. El usuario abre una entidad.
     2. El sistema muestra sus totales, a quién está vinculada y sus gastos separados en activos, finalizados y pendientes de aprobación.
     3. El usuario abre el historial; el sistema muestra los movimientos de la entidad.
 - **Flujos alternativos**
-    - 3a. *Filtrar por rango de fechas* («extend»): el usuario indica desde y hasta; el sistema muestra solo los movimientos de ese período.
+    - 3a. *Filtrar por rango de fechas* («extend»): el usuario indica desde y hasta (hasta el día de hoy como máximo); el sistema muestra solo los movimientos de ese período.
     - 2a. El usuario copia el resumen de la entidad (CU-31), agrega un gasto (CU-17) o paga una cuota (CU-21, siempre directo).
+    - 2e. El usuario busca gastos por nombre o los filtra por moneda, tipo, gasto fijo o fecha de creación: el sistema muestra en las pestañas de activos, finalizados, pendientes y eliminados solo los gastos que coinciden, indica en cada pestaña cuántos coinciden y el total, y avisa si en la pestaña abierta no coincide ninguno. El usuario puede limpiar búsqueda y filtros de una vez. Los totales no cambian.
     - 2b. El usuario carga, cambia o quita el alias de Mercado Pago: el sistema valida el formato, lo guarda y registra el cambio en el historial. Si el formato es inválido, lo informa y no cambia nada.
     - 2d. La persona vinculada envió gastos pendientes: el usuario los aprueba (CU-33) o rechaza (CU-34) desde la pestaña Pendientes.
     - 2c. Con un alias cargado, el usuario elige **Transferir**: el sistema copia el alias y abre Mercado Pago, donde el usuario completa la transferencia. Si no puede copiarlo, lo informa y no abre Mercado Pago en la web. En la app, si no puede abrir Mercado Pago, avisa que el alias quedó copiado. La transferencia no registra un pago.
@@ -470,7 +471,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-16 — Ver gastos eliminados
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-11, RF-GAS-10
+- **Requerimientos**: RF-ENT-11, RF-ENT-15, RF-GAS-10
 - **Precondición**: la entidad pertenece al usuario.
 - **Flujo principal**
     1. En el detalle de la entidad, el usuario abre "Eliminados".
@@ -478,6 +479,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 2a. *Restaurar gasto eliminado* («extend»): el usuario elige restaurar uno; el sistema lo vuelve a activar, lo registra en el historial de la entidad y el gasto reaparece entre los activos o finalizados.
     - 2b. El gasto es o fue compartido: se muestra sin la opción de restaurar y el sistema rechaza el intento (`GASTO_COMPARTIDO_NO_RESTAURABLE`).
+    - 2c. El usuario busca o filtra los eliminados con la búsqueda y los filtros del detalle (CU-14, 2e): el sistema muestra solo los que coinciden.
 
 ---
 
@@ -488,10 +490,10 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-17 — Crear gasto
 
 - **Actores**: Usuario; Contraparte (si la entidad está vinculada)
-- **Requerimientos**: RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-CAT-03, RF-CMP-01
+- **Requerimientos**: RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-CAT-03, RF-CMP-01
 - **Flujo principal**
     1. El usuario elige "Crear gasto" (desde el dashboard o desde una entidad).
-    2. Indica tipo (egreso o ingreso), nombre, entidad, monto, moneda y modalidad: pago único, en cuotas o gasto fijo.
+    2. Elige el tipo (egreso o ingreso), que no viene marcado de antemano, e indica el nombre, elige la modalidad (pago único, en cuotas o gasto fijo) antes de cargar el monto, y después indica monto, moneda (y, en cuotas, la cantidad de cuotas) y entidad.
     3. Opcionalmente indica cuotas ya pagas, categorías y si queda postergado. Si el gasto queda con todas sus cuotas pagas, la opción de postergar se deshabilita.
     4. El sistema verifica que la entidad exista y sea del usuario.
     5. El sistema crea el gasto como activo, registra su creación y un pago por cada cuota indicada como paga.
@@ -503,6 +505,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 4a. La entidad, o la entidad de pago, no existe o fue eliminada: el sistema lo informa y no crea nada.
     - 2b. Faltan datos obligatorios o son inválidos (RF-GAS-17): el sistema no crea el gasto, marca cada campo con error con un mensaje concreto, lleva la vista al primero y muestra un resumen de lo que falta, siempre visible. Los mensajes se actualizan a medida que el usuario corrige.
     - 2c. La API recibe un monto que no es mayor a 0 o, en un gasto no fijo, una cantidad de cuotas que no es un entero entre 1 y 360: responde 400 `VALIDATION_ERROR` con un mensaje claro y no crea nada.
+    - 2d. *Monto por cuota* (modalidad en cuotas): el usuario carga el monto por cuota en lugar del total; el sistema completa el monto total multiplicándolo por la cantidad de cuotas. Si en cambio carga el total, el sistema completa el monto por cuota. Al cambiar la cantidad de cuotas se recalcula el campo calculado (RF-GAS-18).
     - 3a. El gasto llega postergado y con todas sus cuotas pagas: el sistema lo rechaza (`GASTO_PAGADO_NO_POSTERGABLE`) y no crea nada.
 - **Postcondición**: el gasto existe; según el caso, también el gasto independiente en la entidad de pago y/o la copia de la contraparte.
 
@@ -516,14 +519,14 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 2a. El gasto es fijo: el progreso muestra cuántas veces se pagó.
     - 2c. El gasto es compartido: el historial muestra cada paso de sus pagos y de su aprobación como una línea propia, con quién lo hizo y cuándo.
-    - 2b. El usuario filtra el historial por rango de fechas: el sistema muestra solo los movimientos de ese rango, incluido todo el día final; si la fecha inicial es posterior a la final, lo avisa y usa el rango entre las dos. Si no hay movimientos, informa que no hay actividad en ese rango.
+    - 2b. El usuario filtra el historial por rango de fechas: el sistema muestra solo los movimientos de ese rango, incluido todo el día final; si la fecha inicial es posterior a la final, lo avisa y usa el rango entre las dos. No deja elegir fechas posteriores a hoy. Si no hay movimientos, informa que no hay actividad en ese rango.
     - 1a. El gasto no existe o fue eliminado: el sistema lo informa.
     - 1b. El gasto no es del usuario: el sistema lo impide.
 
 ### CU-19 — Editar gasto
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-GAS-08, RF-GAS-15, RF-GAS-16, RF-GAS-17, RF-CAT-03
+- **Requerimientos**: RF-GAS-08, RF-GAS-15, RF-GAS-16, RF-GAS-17, RF-GAS-18, RF-CAT-03
 - **Flujo principal**
     1. En el detalle del gasto, el usuario elige editar.
     2. Modifica nombre, monto, moneda, tipo, modalidad, cuotas, entidad y/o categorías. Los campos bloqueados se ven deshabilitados, con el motivo.
@@ -531,6 +534,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 1a. El usuario elige **Transferir** en lugar de editar: el sistema le ofrece las entidades a las que se puede mover el gasto; el usuario elige una (en la app móvil, además, confirma) y el sistema cambia solo la entidad, como en 3d. Si el gasto no se puede mover (bloqueo de RF-GAS-15 o entidad vinculada a otro usuario), la acción aparece atenuada y, al elegirla, el sistema muestra el motivo (en un snackbar en la web y en un diálogo en la app móvil), por ejemplo que el gasto está compartido con otro usuario.
     - 2a. Faltan datos obligatorios o son inválidos (RF-GAS-17): el sistema no guarda e indica qué falta, igual que en CU-17 (2b).
+    - 2b. *Monto por cuota* (modalidad en cuotas): el usuario cambia el monto por cuota o el total y el sistema completa el otro, igual que en CU-17 (2d) (RF-GAS-18).
     - 3a. El gasto se creó junto con otro mediante "pagar con otra entidad": el sistema cambia solo este; el otro no se toca.
     - 3b. El usuario intenta cambiar un campo bloqueado (gasto con pagos, finalizado, compartido o marcado en la sesión de cuentas): el sistema rechaza la edición y explica el motivo.
     - 3c. El gasto tiene pagos y cambió el monto: el sistema avisa que los pagos ya registrados conservan su valor y guarda el cambio.
@@ -567,7 +571,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 1a. **Pago diferido**: hay una sesión de cuentas abierta y el usuario paga desde el dashboard o el detalle del gasto. El sistema solo marca el gasto en la sesión (CU-27) e informa que se registrará al terminar las cuentas.
     - 1b. El usuario intenta pagar desde el dashboard sin sesión abierta: el sistema lo impide y le indica que active "Hacer cuentas".
-    - 1c. Pago diferido de un gasto postergado: el sistema lo impide.
+    - 1c. Pago diferido de un gasto postergado desde su detalle: el sistema quita la postergación, la registra en el historial del gasto y de la entidad y marca el gasto en la sesión. Desde el dashboard la interfaz no ofrece pagar un postergado mientras la sesión está abierta.
     - 1d. El gasto no es de una entidad del usuario: el sistema lo impide.
     - 1e. El gasto no es fijo y ya tiene todas sus cuotas pagas: el sistema lo impide, tanto para el pago directo como para el diferido.
     - 1f. El gasto es compartido y las cuotas que quedan ya están cubiertas por pagos propios pendientes de confirmación: el sistema lo impide (`GASTO_CUOTAS_CUBIERTAS`).
@@ -575,7 +579,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 1h. El gasto es compartido y la otra persona todavía no lo aprobó: el sistema avisa que el pago va a quedar pendiente hasta que lo acepte y lo confirme; si el usuario sigue, continúa como en 3b, pero sin notificar a la contraparte hasta que apruebe el gasto.
     - 2a. El comentario supera los 200 caracteres: el sistema lo rechaza sin registrar el pago (`VALIDATION_ERROR`).
     - 2b. Se abrió una sesión de cuentas mientras el usuario confirmaba un pago con comentario desde el detalle del gasto: el pago pasaría a ser diferido, así que el sistema lo rechaza (`VALIDATION_ERROR`) en lugar de perder el comentario.
-    - 3a. Pago directo de un gasto postergado: el sistema quita la postergación, lo registra en el historial y continúa.
+    - 3a. Pago directo de un gasto postergado: el sistema quita la postergación, la registra en el historial del gasto (junto al pago) y de la entidad, y continúa. El gasto deja de figurar como postergado en el detalle, el dashboard y los gráficos.
     - 3b. *Registrar pago pendiente de confirmación* («extend»): el gasto es compartido. El pago se registra como pendiente, con su comentario, se notifica a la contraparte (CU-38) y la cuota no cuenta como paga hasta que la confirme (CU-36). La contraparte ve el comentario en el pago recibido y en el pago registrado en su copia al confirmarlo.
     - 3c. El gasto es compartido y la contraparte ya registró un pago pendiente sobre él: en lugar de crear otro pendiente, el sistema confirma el más antiguo de la contraparte, como en CU-36, y se lo notifica.
 - **Postcondición**: en el pago directo, la cuota queda paga o pendiente de confirmación y el pago no integra ningún snapshot.
@@ -606,13 +610,13 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Precondición**: el gasto pertenece a una entidad del usuario y, si es en cuotas o de pago único, le queda al menos una cuota sin pagar.
 - **Flujo principal**
     1. El usuario activa "postergar" en un gasto.
-    2. Si el gasto estaba marcado en la sesión de cuentas, el cliente le quita la marca.
-    3. El sistema marca el gasto como postergado y lo registra en el historial del gasto y de la entidad.
+    2. El sistema marca el gasto como postergado y lo registra en el historial del gasto y de la entidad.
+    3. Si el gasto estaba marcado en la sesión de cuentas, el sistema le quita la marca en la misma operación y el cliente deja de mostrarlo como marcado.
 - **Flujos alternativos**
-    - 1a. El usuario quita la postergación: el sistema la revierte y lo registra.
-    - 3a. El sistema rechaza el cambio: el gasto no se posterga y el cliente muestra el error.
-    - 3b. El gasto ya tiene todas sus cuotas pagas: el sistema rechaza la postergación (`GASTO_PAGADO_NO_POSTERGABLE`).
-- **Postcondición**: el gasto sigue visible pero no puede marcarse en la sesión. La postergación termina sola al finalizar la sesión (CU-28) o al pagarlo de forma directa (CU-21).
+    - 1a. El usuario quita la postergación: el sistema la revierte y lo registra. La marca que se quitó al postergar no vuelve.
+    - 2a. El sistema rechaza el cambio: el gasto no se posterga, la marca de la sesión se conserva y el cliente muestra el error.
+    - 2b. El gasto ya tiene todas sus cuotas pagas: el sistema rechaza la postergación (`GASTO_PAGADO_NO_POSTERGABLE`).
+- **Postcondición**: el gasto sigue visible, con la etiqueta «Postergada» en el dashboard y en su detalle, y no puede marcarse desde el dashboard; cuenta como decidido en la barra de progreso de la sesión (RF-CTA-04). La postergación termina sola al finalizar la sesión (CU-28) o al pagarlo desde el detalle del gasto o de la entidad, con o sin sesión abierta (CU-21); en todos los casos queda registrada en el historial del gasto y de la entidad.
 
 ### CU-24 — Marcar gasto como favorito
 
@@ -658,17 +662,17 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-27 — Marcar o desmarcar gastos
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-CTA-03, RF-CTA-04, RF-PAG-02, RF-PAG-07, RF-PAG-08, RF-PAG-10, RF-CMP-17
+- **Requerimientos**: RF-CTA-03, RF-CTA-04, RF-PAG-02, RF-PAG-06, RF-PAG-07, RF-PAG-08, RF-PAG-10, RF-CMP-17
 - **Precondición**: hay una sesión de cuentas abierta.
 - **Flujo principal**
     1. El usuario marca un gasto del dashboard.
     2. El cliente envía la marca al sistema.
     3. El sistema guarda la marca en la sesión y devuelve el estado actualizado.
-    4. El cliente muestra la marca y la barra de la sesión actualiza el contador de marcados.
+    4. El cliente muestra la marca y la barra de la sesión actualiza el contador de marcados. Los postergados también avanzan la barra, en su propio color.
 - **Flujos alternativos**
     - 1a. El usuario desmarca un gasto: el sistema quita la marca.
     - 1b. *Marcar gastos en lote* («extend»): el usuario marca o desmarca todos los gastos de una entidad; el sistema procesa todos juntos. Los postergados quedan fuera de la selección.
-    - 1c. El gasto está postergado: la interfaz no ofrece marcarlo. Si el usuario intenta pagarlo desde el diálogo de pago, el sistema lo rechaza; y si aun así quedara marcado, se descarta al finalizar (CU-28, 2a).
+    - 1c. El gasto está postergado: el dashboard no ofrece marcarlo y el marcado en lote lo omite. Pagarlo desde el detalle del gasto sí lo marca, quitándole antes la postergación (CU-21, 1c). Si el cliente intenta marcarlo desde la sesión, el sistema lo rechaza (`GASTO_POSTERGADO`); en un lote, lo omite y marca el resto.
     - 1d. El gasto, o alguno de los del lote, no es de una entidad del usuario: el sistema lo impide y no marca ninguno.
     - 1e. Las cuotas que quedan del gasto ya están cubiertas por pagos propios pendientes de confirmación: el sistema no lo marca; en un lote, lo omite y marca el resto.
     - 1f. El gasto es compartido y la otra persona ya registró un pago: el dashboard lo indica, y marcarlo confirma ese pago al finalizar (CU-28, 2d).
@@ -686,7 +690,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     2. *Registrar pagos marcados* («include»): por cada gasto marcado, el sistema registra el pago de una cuota, todos con la misma fecha. En los gastos compartidos queda como pago pendiente de confirmación.
     3. *Generar snapshot* («include»): el sistema guarda el mes, el inicio y el fin de la sesión, los totales por moneda y el detalle por gasto, con el pago que se registró en cada uno.
     4. El sistema cierra la sesión.
-    5. *Liberar gastos postergados* («include»): todos los gastos postergados del usuario dejan de estarlo.
+    5. *Liberar gastos postergados* («include»): todos los gastos postergados del usuario dejan de estarlo, y cada uno lo registra en el historial del gasto y de la entidad.
     6. La aplicación sale del modo "Hacer cuentas" y muestra el snapshot generado.
 - **Flujos alternativos**
     - 2a. Un gasto marcado fue eliminado, no es del usuario, es compartido y fue rechazado, está postergado, ya está saldado o es compartido con las cuotas restantes cubiertas por pagos propios pendientes: el sistema lo quita de la sesión y no lo incluye en el snapshot.
@@ -720,7 +724,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     3. El usuario abre una; el sistema muestra el detalle agrupado por entidad, con el estado actual de cada pago compartido (pendiente, aprobado, rechazado, retirado, reversión pendiente o revertido) y, por moneda, el neto marcado y el neto confirmado.
     4. Opcionalmente, el usuario elige una entidad o un gasto del detalle; el sistema abre el detalle de esa entidad o de ese gasto.
 - **Flujos alternativos**
-    - 2a. *Filtrar por rango de fechas* («extend»): el sistema muestra solo las sesiones finalizadas en ese período, incluido todo el día final; si la fecha inicial es posterior a la final, lo avisa y usa el rango entre las dos. Si no hay ninguna, informa que no hay cuentas cerradas en ese rango.
+    - 2a. *Filtrar por rango de fechas* («extend»): el sistema muestra solo las sesiones finalizadas en ese período, incluido todo el día final; si la fecha inicial es posterior a la final, lo avisa y usa el rango entre las dos. No deja elegir fechas posteriores a hoy. Si no hay ninguna, informa que no hay cuentas cerradas en ese rango.
     - 2b. No hay sesiones finalizadas: el sistema muestra un estado vacío.
     - 2c. Un snapshot tiene pagos compartidos sin confirmar: el listado lo indica con la cantidad.
     - 3a. El snapshot no existe o no es del usuario: el sistema lo informa.
@@ -736,7 +740,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     3. El sistema confirma que se copió; el usuario lo pega donde quiera.
 - **Flujos alternativos**
     - 1a. El usuario elige "Copiar" en una entidad del snapshot: el texto incluye solo esa entidad.
-    - 1b. El usuario elige "Copiar" en una entidad del dashboard o en el detalle de una entidad: el texto resume los gastos activos de esa entidad, sin los postergados. En el dashboard, con una sesión de cuentas abierta, los gastos ya marcados en la sesión aparecen aparte como «Ya pagado en esta sesión» y no cuentan en los totales.
+    - 1b. El usuario elige "Copiar" en una entidad del dashboard o en el detalle de una entidad: el texto resume los gastos activos de esa entidad y lista aparte los postergados, que no suman al total. En el dashboard, con una sesión de cuentas abierta, los gastos ya marcados en la sesión aparecen aparte como «Ya pagado en esta sesión» y no cuentan en los totales.
     - 1c. En la app, o en la web si el navegador soporta compartir, el usuario elige "Compartir" en el snapshot o en una de sus entidades: el sistema abre el menú nativo para compartir con el mismo texto y el usuario elige la app (por ejemplo WhatsApp). Si cierra el menú, no pasa nada; si compartir falla, el sistema copia el texto al portapapeles y confirma que se copió.
 - **Nota**: el sistema no envía mensajes por su cuenta: deja el texto en el portapapeles o lo entrega al menú de compartir del sistema.
 

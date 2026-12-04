@@ -98,15 +98,15 @@ export function buildSummaryCsv(rows = [], { language = getActiveLanguage() } = 
 export function csvRowsFromActiveItems(items = [], isPaid = () => false) {
     return items.map((it) => {
         const marked = !it.is_postponed && isPaid(it);
-        const number = marked
-            ? Math.min(Number(it.payed_quotas ?? 0) + 1, it.number_of_quotas)
-            : it.payed_quotas;
+        const total = Number(it.number_of_quotas ?? 0);
+        const next = Number(it.payed_quotas ?? 0) + 1;
+        const number = total > 0 ? Math.min(next, total) : next;
         return {
             name: it.name,
             isIncome: it.type === 'INGRESO',
             currency: it.currency_type,
             amount: it.amount_per_quota,
-            quota: it.fixed_expense ? '' : `${number ?? 0}/${it.number_of_quotas ?? 0}`,
+            quota: it.fixed_expense ? '' : `${number}/${total}`,
             postponed: Boolean(it.is_postponed),
             status: marked ? CsvStatus.MARKED : CsvStatus.PENDING,
         };

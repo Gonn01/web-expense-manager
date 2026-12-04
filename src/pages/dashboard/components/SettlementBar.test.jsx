@@ -8,11 +8,11 @@ import { acceptDialog, buttonNamed, closeDialog, currentDialog } from '@/test/ui
 import { t } from '@/i18n';
 import { SettlementBar, SettlementToggle } from './SettlementBar';
 
-const renderBar = () =>
+const renderBar = (props = { totalItems: 2 }) =>
     render(
         <MemoryRouter initialEntries={['/app/dashboard']}>
             <Routes>
-                <Route path="/app/dashboard" element={<SettlementBar totalItems={2} />} />
+                <Route path="/app/dashboard" element={<SettlementBar {...props} />} />
                 <Route path="/app/settlement/:id" element={<p>Detalle del cierre</p>} />
             </Routes>
         </MemoryRouter>,
@@ -91,6 +91,17 @@ describe('SettlementBar', () => {
         await waitFor(() => expect(currentDialog()).toBeNull());
         expect(screen.queryByText('Detalle del cierre')).not.toBeInTheDocument();
         consoleError.mockRestore();
+    });
+
+    it('los postergados cuentan en la barra con su propio segmento', () => {
+        renderBar({ totalItems: 4, postponedItems: 1 });
+
+        const [checked, postponed] = screen.getByTestId('settlement-progress').children;
+        expect(checked).toHaveStyle({ width: '25%' });
+        expect(postponed).toHaveStyle({ width: '25%' });
+        expect(
+            screen.getByText(t('dashboard.postponedCount', { count: 1 }), { exact: false }),
+        ).toBeInTheDocument();
     });
 
     it('descartar pide confirmación', async () => {

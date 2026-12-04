@@ -59,10 +59,24 @@ export default function ConfirmInstallmentPaymentModal({
         [items, removedIds],
     );
 
-    if (!open) return null;
-
     const isSingle = items.length === 1;
     const single = isSingle ? items[0] : null;
+    const skipsPostponed = !isSingle && settlementActive;
+
+    const postponedItems = useMemo(
+        () => (skipsPostponed ? items.filter((it) => it.is_postponed) : []),
+        [items, skipsPostponed],
+    );
+    const payableItems = useMemo(
+        () => (skipsPostponed ? activeItems.filter((it) => !it.is_postponed) : activeItems),
+        [activeItems, skipsPostponed],
+    );
+    const removedPayableItems = useMemo(
+        () => (skipsPostponed ? removedItems.filter((it) => !it.is_postponed) : removedItems),
+        [removedItems, skipsPostponed],
+    );
+
+    if (!open) return null;
 
     const removeItem = (id) =>
         setRemovedIds((prev) => {
@@ -81,8 +95,8 @@ export default function ConfirmInstallmentPaymentModal({
     const showComment = allowComment && isSingle && !settlementActive;
 
     const handleConfirm = () => {
-        if (!activeItems.length) return;
-        onConfirm?.(activeItems, {
+        if (!payableItems.length) return;
+        onConfirm?.(payableItems, {
             comment: showComment ? normalizePaymentComment(comment) : null,
         });
     };
@@ -115,7 +129,7 @@ export default function ConfirmInstallmentPaymentModal({
                                   detail: registraMsg,
                               })
                             : t('payment.multiDescription', {
-                                  count: activeItems.length,
+                                  count: payableItems.length,
                                   verb: verbo,
                                   entity: entityName,
                                   detail: registraMsg,
@@ -135,7 +149,7 @@ export default function ConfirmInstallmentPaymentModal({
                     </div>
                 )}
 
-                {activeItems.some(isAwaitingApproval) && (
+                {payableItems.some(isAwaitingApproval) && (
                     <div className="mb-3 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left text-xs text-amber-700 dark:text-amber-300">
                         <Icon name="hourglass_top" className="text-base shrink-0 mt-px" />
                         <span>
@@ -158,9 +172,9 @@ export default function ConfirmInstallmentPaymentModal({
                     <SinglePaymentSection item={single} entityName={entityName} />
                 ) : (
                     <MultiPaymentSection
-                        items={activeItems}
-                        removedItems={removedItems}
-                        entityName={entityName}
+                        items={payableItems}
+                        removedItems={removedPayableItems}
+                        postponedItems={postponedItems}
                         onRemove={removeItem}
                         onRestore={restoreItem}
                     />
@@ -174,7 +188,7 @@ export default function ConfirmInstallmentPaymentModal({
                     onCancel={requestClose}
                     onConfirm={handleConfirm}
                     loading={loading}
-                    disabled={!activeItems.length}
+                    disabled={!payableItems.length}
                 />
             </ModalContainer>
         </ModalOverlay>,
