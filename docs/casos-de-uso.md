@@ -571,7 +571,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 1a. **Pago diferido**: hay una sesión de cuentas abierta y el usuario paga desde el dashboard o el detalle del gasto. El sistema solo marca el gasto en la sesión (CU-27) e informa que se registrará al terminar las cuentas.
     - 1b. El usuario intenta pagar desde el dashboard sin sesión abierta: el sistema lo impide y le indica que active "Hacer cuentas".
-    - 1c. Pago diferido de un gasto postergado: el sistema lo impide.
+    - 1c. Pago diferido de un gasto postergado desde su detalle: el sistema quita la postergación, la registra en el historial del gasto y de la entidad y marca el gasto en la sesión. Desde el dashboard la interfaz no ofrece pagar un postergado mientras la sesión está abierta.
     - 1d. El gasto no es de una entidad del usuario: el sistema lo impide.
     - 1e. El gasto no es fijo y ya tiene todas sus cuotas pagas: el sistema lo impide, tanto para el pago directo como para el diferido.
     - 1f. El gasto es compartido y las cuotas que quedan ya están cubiertas por pagos propios pendientes de confirmación: el sistema lo impide (`GASTO_CUOTAS_CUBIERTAS`).
@@ -579,7 +579,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 1h. El gasto es compartido y la otra persona todavía no lo aprobó: el sistema avisa que el pago va a quedar pendiente hasta que lo acepte y lo confirme; si el usuario sigue, continúa como en 3b, pero sin notificar a la contraparte hasta que apruebe el gasto.
     - 2a. El comentario supera los 200 caracteres: el sistema lo rechaza sin registrar el pago (`VALIDATION_ERROR`).
     - 2b. Se abrió una sesión de cuentas mientras el usuario confirmaba un pago con comentario desde el detalle del gasto: el pago pasaría a ser diferido, así que el sistema lo rechaza (`VALIDATION_ERROR`) en lugar de perder el comentario.
-    - 3a. Pago directo de un gasto postergado: el sistema quita la postergación, lo registra en el historial y continúa.
+    - 3a. Pago directo de un gasto postergado: el sistema quita la postergación, la registra en el historial del gasto (junto al pago) y de la entidad, y continúa. El gasto deja de figurar como postergado en el detalle, el dashboard y los gráficos.
     - 3b. *Registrar pago pendiente de confirmación* («extend»): el gasto es compartido. El pago se registra como pendiente, con su comentario, se notifica a la contraparte (CU-38) y la cuota no cuenta como paga hasta que la confirme (CU-36). La contraparte ve el comentario en el pago recibido y en el pago registrado en su copia al confirmarlo.
     - 3c. El gasto es compartido y la contraparte ya registró un pago pendiente sobre él: en lugar de crear otro pendiente, el sistema confirma el más antiguo de la contraparte, como en CU-36, y se lo notifica.
 - **Postcondición**: en el pago directo, la cuota queda paga o pendiente de confirmación y el pago no integra ningún snapshot.
@@ -610,13 +610,13 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Precondición**: el gasto pertenece a una entidad del usuario y, si es en cuotas o de pago único, le queda al menos una cuota sin pagar.
 - **Flujo principal**
     1. El usuario activa "postergar" en un gasto.
-    2. Si el gasto estaba marcado en la sesión de cuentas, el cliente le quita la marca.
-    3. El sistema marca el gasto como postergado y lo registra en el historial del gasto y de la entidad.
+    2. El sistema marca el gasto como postergado y lo registra en el historial del gasto y de la entidad.
+    3. Si el gasto estaba marcado en la sesión de cuentas, el sistema le quita la marca en la misma operación y el cliente deja de mostrarlo como marcado.
 - **Flujos alternativos**
-    - 1a. El usuario quita la postergación: el sistema la revierte y lo registra.
-    - 3a. El sistema rechaza el cambio: el gasto no se posterga y el cliente muestra el error.
-    - 3b. El gasto ya tiene todas sus cuotas pagas: el sistema rechaza la postergación (`GASTO_PAGADO_NO_POSTERGABLE`).
-- **Postcondición**: el gasto sigue visible pero no puede marcarse en la sesión; cuenta como decidido en la barra de progreso de la sesión (RF-CTA-04). La postergación termina sola al finalizar la sesión (CU-28) o al pagarlo de forma directa (CU-21).
+    - 1a. El usuario quita la postergación: el sistema la revierte y lo registra. La marca que se quitó al postergar no vuelve.
+    - 2a. El sistema rechaza el cambio: el gasto no se posterga, la marca de la sesión se conserva y el cliente muestra el error.
+    - 2b. El gasto ya tiene todas sus cuotas pagas: el sistema rechaza la postergación (`GASTO_PAGADO_NO_POSTERGABLE`).
+- **Postcondición**: el gasto sigue visible, con la etiqueta «Postergada» en el dashboard y en su detalle, y no puede marcarse desde el dashboard; cuenta como decidido en la barra de progreso de la sesión (RF-CTA-04). La postergación termina sola al finalizar la sesión (CU-28) o al pagarlo desde el detalle del gasto o de la entidad, con o sin sesión abierta (CU-21); en todos los casos queda registrada en el historial del gasto y de la entidad.
 
 ### CU-24 — Marcar gasto como favorito
 
@@ -662,7 +662,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-27 — Marcar o desmarcar gastos
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-CTA-03, RF-CTA-04, RF-PAG-02, RF-PAG-07, RF-PAG-08, RF-PAG-10, RF-CMP-17
+- **Requerimientos**: RF-CTA-03, RF-CTA-04, RF-PAG-02, RF-PAG-06, RF-PAG-07, RF-PAG-08, RF-PAG-10, RF-CMP-17
 - **Precondición**: hay una sesión de cuentas abierta.
 - **Flujo principal**
     1. El usuario marca un gasto del dashboard.
@@ -672,7 +672,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 1a. El usuario desmarca un gasto: el sistema quita la marca.
     - 1b. *Marcar gastos en lote* («extend»): el usuario marca o desmarca todos los gastos de una entidad; el sistema procesa todos juntos. Los postergados quedan fuera de la selección.
-    - 1c. El gasto está postergado: la interfaz no ofrece marcarlo. Si el usuario intenta pagarlo desde el diálogo de pago, el sistema lo rechaza; y si aun así quedara marcado, se descarta al finalizar (CU-28, 2a).
+    - 1c. El gasto está postergado: el dashboard no ofrece marcarlo y el marcado en lote lo omite. Pagarlo desde el detalle del gasto sí lo marca, quitándole antes la postergación (CU-21, 1c). Si el cliente intenta marcarlo desde la sesión, el sistema lo rechaza (`GASTO_POSTERGADO`); en un lote, lo omite y marca el resto.
     - 1d. El gasto, o alguno de los del lote, no es de una entidad del usuario: el sistema lo impide y no marca ninguno.
     - 1e. Las cuotas que quedan del gasto ya están cubiertas por pagos propios pendientes de confirmación: el sistema no lo marca; en un lote, lo omite y marca el resto.
     - 1f. El gasto es compartido y la otra persona ya registró un pago: el dashboard lo indica, y marcarlo confirma ese pago al finalizar (CU-28, 2d).
@@ -690,7 +690,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     2. *Registrar pagos marcados* («include»): por cada gasto marcado, el sistema registra el pago de una cuota, todos con la misma fecha. En los gastos compartidos queda como pago pendiente de confirmación.
     3. *Generar snapshot* («include»): el sistema guarda el mes, el inicio y el fin de la sesión, los totales por moneda y el detalle por gasto, con el pago que se registró en cada uno.
     4. El sistema cierra la sesión.
-    5. *Liberar gastos postergados* («include»): todos los gastos postergados del usuario dejan de estarlo.
+    5. *Liberar gastos postergados* («include»): todos los gastos postergados del usuario dejan de estarlo, y cada uno lo registra en el historial del gasto y de la entidad.
     6. La aplicación sale del modo "Hacer cuentas" y muestra el snapshot generado.
 - **Flujos alternativos**
     - 2a. Un gasto marcado fue eliminado, no es del usuario, es compartido y fue rechazado, está postergado, ya está saldado o es compartido con las cuotas restantes cubiertas por pagos propios pendientes: el sistema lo quita de la sesión y no lo incluye en el snapshot.
