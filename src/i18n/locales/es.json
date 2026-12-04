@@ -689,7 +689,8 @@
         "applyFilters": "Filtrar",
         "creationDate": "Fecha de creación",
         "filtersActive_one": "Filtros: {{count}} activo",
-        "filtersActive_other": "Filtros: {{count}} activos"
+        "filtersActive_other": "Filtros: {{count}} activos",
+        "includesSalary": "Incluye sueldo: {{amount}}"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Cada vez que terminás de hacer las cuentas guardamos un resumen para comparar meses.",
@@ -996,7 +997,8 @@
         "postponedNote_other": "Hay {{count}} gastos postergados: no entran en la próxima sesión y se cuentan desde la siguiente.",
         "incomeCategoriesTitle": "Ingresos por categoría de la sesión",
         "noIncomeInSession": "No hay ingresos a cobrar en esta sesión.",
-        "categoryType": "Tipo de movimiento"
+        "categoryType": "Tipo de movimiento",
+        "salary": "Sueldo"
     },
     "settlement": {
         "dateRange": "Del {{from}} al {{to}}",

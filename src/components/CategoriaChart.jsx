@@ -6,7 +6,12 @@ import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import { convertCurrency } from '@/utils/convert-currency';
 import { formatMoney } from '@/utils/FormatMoney';
 import { Currency, ExpenseType } from '@/utils/enums';
-import { categoryEntriesForSession, sessionAt, sessionLabel } from '@/utils/chart-sessions';
+import {
+    categoryEntriesForSession,
+    salaryEntryForSession,
+    sessionAt,
+    sessionLabel,
+} from '@/utils/chart-sessions';
 import { t } from '@/i18n';
 import { Trans } from 'react-i18next';
 
@@ -85,7 +90,12 @@ const CustomTooltip = ({ active, payload, total, currency }) => {
     );
 };
 
-export default function CategoriaChart({ gastos, history = [], selectedIndex }) {
+export default function CategoriaChart({
+    gastos,
+    history = [],
+    selectedIndex,
+    salary: salaryIncome = null,
+}) {
     const { user } = useAuth();
     const { rates } = useExchangeRates();
     const pref = user?.preferred_currency;
@@ -99,8 +109,10 @@ export default function CategoriaChart({ gastos, history = [], selectedIndex }) 
     const [type, setType] = useState(ExpenseType.EGRESO);
     const isExpense = type === ExpenseType.EGRESO;
     const salary = isExpense ? sueldo : 0;
+    const salaryEntry = salaryEntryForSession(salaryIncome, selectedIndex, type);
+    const entries = categoryEntriesForSession(gastos, history, selectedIndex, type);
     const data = buildChartData(
-        categoryEntriesForSession(gastos, history, selectedIndex, type),
+        salaryEntry ? [...entries, salaryEntry] : entries,
         preferredCurrency,
         rates,
     );

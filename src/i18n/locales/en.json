@@ -689,7 +689,8 @@
         "applyFilters": "Filter",
         "creationDate": "Creation date",
         "filtersActive_one": "Filters: {{count}} active",
-        "filtersActive_other": "Filters: {{count}} active"
+        "filtersActive_other": "Filters: {{count}} active",
+        "includesSalary": "Includes salary: {{amount}}"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Each time you finish a settlement we save a summary so you can compare months.",
@@ -996,7 +997,8 @@
         "postponedNote_other": "There are {{count}} postponed expenses: they are left out of the next session and counted from the one after.",
         "incomeCategoriesTitle": "Income by category for the session",
         "noIncomeInSession": "There is no income to collect in this session.",
-        "categoryType": "Movement type"
+        "categoryType": "Movement type",
+        "salary": "Salary"
     },
     "settlement": {
         "dateRange": "From {{from}} to {{to}}",

@@ -25,7 +25,7 @@ export default function StatCards({
 
     if (!summary) return null;
 
-    const { cuota_egreso = 0, cuota_ingreso = 0, cuota_balance = 0 } = summary;
+    const { cuota_egreso = 0, cuota_ingreso = 0, cuota_balance = 0, sueldo = 0 } = summary;
 
     const cuotaCards = [
         {
@@ -45,6 +45,10 @@ export default function StatCards({
             label: t('dashboard.incomeInstallment', { currency }),
             value: formatMoney(cuota_ingreso, currency),
             tone: 'text-emerald-600 dark:text-emerald-400',
+            note:
+                sueldo > 0
+                    ? t('dashboard.includesSalary', { amount: formatMoney(sueldo, currency) })
+                    : null,
         },
     ];
 
@@ -59,6 +63,7 @@ export default function StatCards({
                         label={c.label}
                         value={c.value}
                         tone={c.tone}
+                        note={c.note}
                         sub
                         vertical={vertical}
                     />
@@ -68,7 +73,7 @@ export default function StatCards({
     );
 }
 
-function StatCard({ label, value, tone, sub = false, vertical = false }) {
+function StatCard({ label, value, tone, note = null, sub = false, vertical = false }) {
     return (
         <div
             className={`flex ${vertical ? 'w-full' : 'min-w-0'} flex-col gap-2 rounded-xl p-3 border ${
@@ -81,6 +86,7 @@ function StatCard({ label, value, tone, sub = false, vertical = false }) {
                 {label}
             </p>
             <p className={`${tone} tracking-tight text-lg font-bold leading-tight`}>{value}</p>
+            {note && <p className="text-xs text-slate-500 dark:text-slate-400">{note}</p>}
         </div>
     );
 }
@@ -145,6 +151,20 @@ function BreakdownRow({
                             })}
                         </div>
 
+                        {card.salaryNote &&
+                            currencies
+                                .filter((cur) => summaryByCurrency[cur]?.sueldo > 0)
+                                .map((cur) => (
+                                    <p
+                                        key={`sueldo-${cur}`}
+                                        className="text-xs text-slate-500 dark:text-slate-400"
+                                    >
+                                        {t('dashboard.includesSalary', {
+                                            amount: formatMoney(summaryByCurrency[cur].sueldo, cur),
+                                        })}
+                                    </p>
+                                ))}
+
                         {rates && (
                             <div className="mt-2 pt-2 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                                 <span className="whitespace-nowrap text-xs text-slate-400 dark:text-slate-500">
@@ -193,6 +213,7 @@ function StatCardsBreakdown({ summaryByCurrency, preferredCurrency, rates, verti
             label: t('dashboard.incomeInstallmentShort'),
             key: 'cuota_ingreso',
             tone: () => 'text-emerald-600 dark:text-emerald-400',
+            salaryNote: true,
         },
     ];
 
