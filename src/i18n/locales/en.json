@@ -618,7 +618,6 @@
         "listView": "List view"
     },
     "dashboard": {
-        "balancePerInstallment": "Balance per installment ({{currency}})",
         "balances": "Balances",
         "searchExpenseEGPersonalLoan": "Search expense... (e.g. Personal loan)",
         "collect": "Collect",
@@ -657,11 +656,6 @@
         "postponeExpense": "Postpone expense?",
         "reactivateExpense": "Reactivate expense?",
         "finishThisMonthSSettlementPaymentsFor": "Finish this month's settlement? Payments for the marked expenses will be recorded and a summary will be saved.",
-        "expenseInstallment": "EXPENSE installment ({{currency}})",
-        "incomeInstallment": "INCOME installment ({{currency}})",
-        "balancePerInstallmentShort": "Balance per installment",
-        "expenseInstallmentShort": "EXPENSE installment",
-        "incomeInstallmentShort": "INCOME installment",
         "totalIn": "Total in {{currency}}",
         "allCount": "All ({{count}})",
         "theExpense": "The expense",
@@ -692,7 +686,14 @@
         "filtersActive_other": "Filters: {{count}} active",
         "salaryLine": "Salary",
         "installmentIncomeLine": "Income (installments)",
-        "incomeTotalLine": "Total"
+        "incomeTotalLine": "Total",
+        "periodIncome": "Period income ({{currency}})",
+        "periodIncomeShort": "Period income",
+        "periodExpenses": "Period expenses ({{currency}})",
+        "periodExpensesShort": "Period expenses",
+        "overallBalance": "Overall balance ({{currency}})",
+        "overallBalanceShort": "Overall balance",
+        "expensesLine": "Expenses"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Each time you finish a settlement we save a summary so you can compare months.",

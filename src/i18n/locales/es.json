@@ -618,7 +618,6 @@
         "listView": "Vista de lista"
     },
     "dashboard": {
-        "balancePerInstallment": "Balance por cuota ({{currency}})",
         "balances": "Balances",
         "searchExpenseEGPersonalLoan": "Buscar gasto... (ej: Préstamo personal)",
         "collect": "Cobrar",
@@ -657,11 +656,6 @@
         "postponeExpense": "¿Postergar gasto?",
         "reactivateExpense": "¿Reactivar gasto?",
         "finishThisMonthSSettlementPaymentsFor": "¿Terminar las cuentas de este mes? Se van a registrar los pagos de los gastos marcados y se guardará un resumen.",
-        "expenseInstallment": "Cuota EGRESO ({{currency}})",
-        "incomeInstallment": "Cuota INGRESO ({{currency}})",
-        "balancePerInstallmentShort": "Balance por cuota",
-        "expenseInstallmentShort": "Cuota EGRESO",
-        "incomeInstallmentShort": "Cuota INGRESO",
         "totalIn": "Total en {{currency}}",
         "allCount": "Todos ({{count}})",
         "theExpense": "El gasto",
@@ -692,7 +686,14 @@
         "filtersActive_other": "Filtros: {{count}} activos",
         "salaryLine": "Sueldo",
         "installmentIncomeLine": "Ingresos (cuotas)",
-        "incomeTotalLine": "Total"
+        "incomeTotalLine": "Total",
+        "periodIncome": "Ingresos del período ({{currency}})",
+        "periodIncomeShort": "Ingresos del período",
+        "periodExpenses": "Egresos del período ({{currency}})",
+        "periodExpensesShort": "Egresos del período",
+        "overallBalance": "Balance general ({{currency}})",
+        "overallBalanceShort": "Balance general",
+        "expensesLine": "Egresos"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Cada vez que terminás de hacer las cuentas guardamos un resumen para comparar meses.",
