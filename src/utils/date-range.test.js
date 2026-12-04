@@ -5,6 +5,7 @@ import {
     inDateRange,
     isInvertedRange,
     orderedRange,
+    rangeToInstants,
     todayIsoDate,
 } from '@/utils/date-range';
 
@@ -89,5 +90,18 @@ describe('clampToToday', () => {
         expect(clampToToday('2026-12-01', now)).toBe('2026-12-01');
         expect(clampToToday('2026-11-30', now)).toBe('2026-11-30');
         expect(clampToToday('', now)).toBe('');
+    });
+});
+
+describe('rangeToInstants', () => {
+    it('manda el día completo en hora local y ordena un rango invertido', () => {
+        const range = rangeToInstants('2026-03-20', '2026-03-02');
+
+        expect(new Date(range.from)).toEqual(new Date('2026-03-02T00:00:00'));
+        expect(new Date(range.to)).toEqual(new Date('2026-03-20T23:59:59.999'));
+    });
+
+    it('deja afuera los extremos vacíos', () => {
+        expect(rangeToInstants('', '')).toEqual({ from: undefined, to: undefined });
     });
 });

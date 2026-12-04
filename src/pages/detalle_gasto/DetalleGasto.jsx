@@ -18,13 +18,16 @@ import CategoryBadges from '@/components/CategoryBadges';
 import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentModal/ConfirmPaymentModal';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { useDialogStore } from '@/store/use-dialog-store';
-import { lastPayment, paymentNumbers, revertDialog } from './utils/historial-eventos';
+import { revertDialog } from './utils/historial-eventos';
 import { deleteExpenseNotice } from '@/utils/delete-expense-notice';
 import { t } from '@/i18n';
 
 export default function DetalleGasto() {
     const {
         gasto,
+        history,
+        historyRange,
+        setHistoryRange,
         porcentaje,
         totalPagado,
         settleQuota,
@@ -56,12 +59,12 @@ export default function DetalleGasto() {
 
     if (!gasto) return null;
 
-    const ultimoPago = lastPayment(gasto.movements ?? []);
+    const ultimoPago = gasto.last_payment ?? null;
     const revertirUltimoPago = () => {
         const dialog = revertDialog({
             movement: ultimoPago,
             gasto,
-            number: paymentNumbers(gasto.movements ?? []).get(ultimoPago.id),
+            number: ultimoPago.payment_number,
             counterpartyName: gasto.shared_counterparty?.name,
             settlementActive,
         });
@@ -144,6 +147,9 @@ export default function DetalleGasto() {
                     </div>
                     <HistorialSection
                         gasto={gasto}
+                        history={history}
+                        range={historyRange}
+                        onRangeChange={setHistoryRange}
                         settlementActive={settlementActive}
                         onRevert={revertirPago}
                         onCancelReversion={cancelarReversion}

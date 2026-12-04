@@ -180,6 +180,30 @@ export const fetchFinancialEntityById = async (entityId, token) => {
     return data.data;
 };
 
+export const fetchEntityExpenses = async (entityId, { estado, after, filters } = {}, token) => {
+    const { data } = await api.get(`/entidades-financieras/${entityId}/gastos`, {
+        params: { estado, after: after ?? undefined, ...filters },
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    return data.data;
+};
+
+export const fetchEntityExpenseFirstPages = async (entityId, filters = {}, token) => {
+    const { data } = await api.get(`/entidades-financieras/${entityId}/gastos`, {
+        params: { ...filters },
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    return data.data;
+};
+
+export const fetchEntityMovements = async (entityId, { before, from, to } = {}, token) => {
+    const { data } = await api.get(`/entidades-financieras/${entityId}/movements`, {
+        params: { before: before ?? undefined, from, to },
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    return data.data;
+};
+
 export const createEntity = async (entityData, token) => {
     const { data } = await api.post('/entidades-financieras', entityData, {
         headers: { Authorization: `Bearer ${token}` },
@@ -247,6 +271,14 @@ export const createGasto = async (payload, token) => {
 
 export const fetchGastoById = async (gastoId, token) => {
     const { data } = await api.get(`/gastos/${gastoId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    return data.data;
+};
+
+export const fetchGastoMovements = async (gastoId, { before, from, to } = {}, token) => {
+    const { data } = await api.get(`/gastos/${gastoId}/movements`, {
+        params: { before: before ?? undefined, from, to },
         headers: { Authorization: `Bearer ${token}` },
     });
     return data.data;
@@ -383,8 +415,9 @@ export const discardSettlementSession = async (token) => {
     return data.data;
 };
 
-export const fetchSettlementSnapshots = async (token) => {
+export const fetchSettlementSnapshots = async ({ before, from, to } = {}, token) => {
     const { data } = await api.get('/settlement/snapshots', {
+        params: { before: before ?? undefined, from, to },
         headers: { Authorization: `Bearer ${token}` },
     });
     return data.data;

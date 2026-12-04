@@ -297,6 +297,8 @@
         "delete": "Delete?"
     },
     "common": {
+        "loadMore": "Load more",
+        "loadingMore": "Loading…",
         "installment": "/ installment",
         "arsArgentinePesos": "ARS (Argentine pesos)",
         "openMenu": "Open menu",

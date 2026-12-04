@@ -11,6 +11,7 @@ import { useDashboardData } from './hooks/use-dashboard-data';
 import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import { useUIStore } from '@/store/use-ui-store';
 import Loader from '@/components/Loader';
+import { expenseFacets } from '@/utils/expense-filters';
 import { t } from '@/i18n';
 
 export default function Dashboard() {
@@ -175,7 +176,7 @@ export default function Dashboard() {
 
             {ui.openFilters && (
                 <ExpenseFiltersModal
-                    items={allItems}
+                    facets={expenseFacets(allItems)}
                     filters={ui.filters}
                     onApply={ui.applyFilters}
                     onClose={ui.closeFilters}

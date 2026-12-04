@@ -297,6 +297,8 @@
         "delete": "¿Eliminar?"
     },
     "common": {
+        "loadMore": "Cargar más",
+        "loadingMore": "Cargando…",
         "installment": "/ cuota",
         "arsArgentinePesos": "ARS (Pesos Argentinos)",
         "openMenu": "Abrir menú",

@@ -6,7 +6,6 @@ const isPendingReceived = (item) => item.status === 'PENDING_APPROVAL';
 
 export function pendingResponsesForGasto(shared, gasto) {
     if (!gasto) return EMPTY_RESPONSES;
-    const payments = (gasto.movements ?? []).filter((m) => m.movement_type === 'PAYMENT');
     return {
         recibidos: (shared.compartidos?.recibidos ?? []).filter(
             (item) => isPendingReceived(item) && sameId(item.id, gasto.id),
@@ -14,12 +13,10 @@ export function pendingResponsesForGasto(shared, gasto) {
         pagos: (shared.pagos?.porConfirmar ?? []).filter((pago) =>
             sameId(pago.sibling_purchase_id, gasto.id),
         ),
-        reversiones: (shared.reversiones?.porConfirmar ?? []).filter((reversion) =>
-            payments.some(
-                (m) =>
-                    sameId(m.id, reversion.movement_id) ||
-                    sameId(m.paired_movement_id, reversion.movement_id),
-            ),
+        reversiones: (shared.reversiones?.porConfirmar ?? []).filter(
+            (reversion) =>
+                sameId(reversion.purchase_id, gasto.id) ||
+                sameId(reversion.sibling_purchase_id, gasto.id),
         ),
         ediciones: (shared.ediciones?.porConfirmar ?? []).filter((edicion) =>
             sameId(edicion.id, gasto.pending_edit_request?.id),

@@ -1,62 +1,60 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import useAuth from '@/store/use-auth-store';
 import DateRangeFilter from '@/components/DateRangeFilter';
+import LoadMoreButton from '@/components/LoadMoreButton';
 import HistorialEvento from './HistorialEvento';
-import { filterEventsByDate, paymentNumbers } from '../utils/historial-eventos';
 import { t } from '@/i18n';
-
-const EMPTY_RANGE = { from: '', to: '' };
 
 export default function HistorialSection({
     gasto,
+    history,
+    range,
+    onRangeChange,
     settlementActive = false,
     onRevert,
     onCancelReversion,
 }) {
     const [expanded, setExpanded] = useState(true);
-    const [range, setRange] = useState(EMPTY_RANGE);
     const { user } = useAuth();
+    const rangeActive = Boolean(range.from || range.to);
 
-    const movements = useMemo(() => gasto.movements ?? [], [gasto.movements]);
-    const eventos = useMemo(
-        () => [...movements].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)),
-        [movements],
-    );
-    const visibles = useMemo(() => filterEventsByDate(eventos, range), [eventos, range]);
-    const numbers = useMemo(() => paymentNumbers(movements), [movements]);
-
-    const renderBody = () => {
-        if (eventos.length === 0) {
+    const renderList = () => {
+        if (history.loading) {
+            return (
+                <p role="status" className="text-sm text-slate-500 dark:text-[#9eb7a8]">
+                    {t('common.loadingMore')}
+                </p>
+            );
+        }
+        if (history.items.length === 0) {
             return (
                 <p className="text-sm text-slate-500 dark:text-[#9eb7a8]">
-                    {t('detalleGasto.noActivityRecorded')}
+                    {rangeActive
+                        ? t('detalleGasto.noActivityInThatRange')
+                        : t('detalleGasto.noActivityRecorded')}
                 </p>
             );
         }
         return (
-            <>
-                <DateRangeFilter from={range.from} to={range.to} onChange={setRange} />
-                {visibles.length === 0 ? (
-                    <p className="text-sm text-slate-500 dark:text-[#9eb7a8]">
-                        {t('detalleGasto.noActivityInThatRange')}
-                    </p>
-                ) : (
-                    <div className="flex flex-col gap-2">
-                        {visibles.map((movement) => (
-                            <HistorialEvento
-                                key={movement.id}
-                                movement={movement}
-                                gasto={gasto}
-                                number={numbers.get(movement.id)}
-                                currentUserId={user?.id}
-                                settlementActive={settlementActive}
-                                onRevert={onRevert}
-                                onCancelReversion={onCancelReversion}
-                            />
-                        ))}
-                    </div>
-                )}
-            </>
+            <div className="flex flex-col gap-2">
+                {history.items.map((movement) => (
+                    <HistorialEvento
+                        key={movement.id}
+                        movement={movement}
+                        gasto={gasto}
+                        number={movement.payment_number ?? undefined}
+                        currentUserId={user?.id}
+                        settlementActive={settlementActive}
+                        onRevert={onRevert}
+                        onCancelReversion={onCancelReversion}
+                    />
+                ))}
+                <LoadMoreButton
+                    hasMore={history.hasMore}
+                    loading={history.loadingMore}
+                    onClick={history.loadMore}
+                />
+            </div>
         );
     };
 
@@ -75,7 +73,12 @@ export default function HistorialSection({
                 </span>
             </button>
 
-            {expanded && renderBody()}
+            {expanded && (
+                <>
+                    <DateRangeFilter from={range.from} to={range.to} onChange={onRangeChange} />
+                    {renderList()}
+                </>
+            )}
         </section>
     );
 }

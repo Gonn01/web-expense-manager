@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '@/components/Icon';
 import Loader from '@/components/Loader';
 import DateRangeFilter from '@/components/DateRangeFilter';
-import { inDateRange } from '@/utils/date-range';
+import LoadMoreButton from '@/components/LoadMoreButton';
 import { formatMoney } from '@/utils/FormatMoney';
 import { formatDateTime } from '@/utils/FormatDate';
 import { useSettlementHistoryList, monthLabel } from './hooks/use-settlement-history';
@@ -11,16 +11,12 @@ import { t } from '@/i18n';
 import { Trans } from 'react-i18next';
 
 export default function SettlementHistory() {
-    const { snapshots, loading } = useSettlementHistoryList();
     const navigate = useNavigate();
     const [range, setRange] = useState({ from: '', to: '' });
+    const history = useSettlementHistoryList(range);
+    const { snapshots, rangeActive } = history;
 
-    const visibles = useMemo(
-        () => snapshots.filter((s) => inDateRange(s.finished_at, range.from, range.to)),
-        [snapshots, range],
-    );
-
-    if (loading) return <Loader />;
+    if (history.loading && !rangeActive) return <Loader />;
 
     return (
         <div className="flex flex-col flex-1 lg:min-h-0">
@@ -33,7 +29,7 @@ export default function SettlementHistory() {
                 </p>
             </div>
 
-            {snapshots.length > 0 && (
+            {(snapshots.length > 0 || rangeActive) && (
                 <DateRangeFilter
                     from={range.from}
                     to={range.to}
@@ -42,7 +38,9 @@ export default function SettlementHistory() {
                 />
             )}
 
-            {snapshots.length === 0 ? (
+            {history.loading ? (
+                <Loader />
+            ) : snapshots.length === 0 && !rangeActive ? (
                 <div className="flex flex-col items-center justify-center flex-1 text-center text-slate-500 dark:text-slate-400 gap-2">
                     <Icon name="history" className="text-5xl opacity-40" />
                     <p>{t('cuentas.youHavenTClosedAnySettlementSession')}</p>
@@ -53,20 +51,27 @@ export default function SettlementHistory() {
                         />
                     </p>
                 </div>
-            ) : visibles.length === 0 ? (
+            ) : snapshots.length === 0 ? (
                 <div className="flex flex-col items-center justify-center flex-1 text-center text-slate-500 dark:text-slate-400 gap-2">
                     <Icon name="event_busy" className="text-5xl opacity-40" />
                     <p>{t('cuentas.noClosedSettlementsInThatDateRange')}</p>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 lg:overflow-y-auto lg:pr-1 flex-1 lg:min-h-0 pb-4 content-start">
-                    {visibles.map((snap) => (
-                        <SnapshotCard
-                            key={snap.id}
-                            snap={snap}
-                            onClick={() => navigate(`/app/settlement/${snap.id}`)}
-                        />
-                    ))}
+                <div className="flex flex-col flex-1 lg:min-h-0 lg:overflow-y-auto lg:pr-1 pb-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 content-start">
+                        {snapshots.map((snap) => (
+                            <SnapshotCard
+                                key={snap.id}
+                                snap={snap}
+                                onClick={() => navigate(`/app/settlement/${snap.id}`)}
+                            />
+                        ))}
+                    </div>
+                    <LoadMoreButton
+                        hasMore={history.hasMore}
+                        loading={history.loadingMore}
+                        onClick={history.loadMore}
+                    />
                 </div>
             )}
         </div>

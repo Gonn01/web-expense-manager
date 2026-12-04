@@ -1,15 +1,19 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGastoData } from './use-gasto-data';
 import { useEntitiesStore } from '@/store/use-entities-store';
 import { transferBlockReason } from '@/utils/expense-transfer';
 
+const EMPTY_RANGE = { from: '', to: '' };
+
 export function useGastoUI() {
     const nav = useNavigate();
+    const [historyRange, setHistoryRange] = useState(EMPTY_RANGE);
 
     const {
         gasto,
         setGasto,
+        history,
         actualizar,
         transferir,
         compartir,
@@ -22,7 +26,7 @@ export function useGastoUI() {
         loading,
         shared,
         pendingResponses,
-    } = useGastoData();
+    } = useGastoData({ historyRange });
     const entities = useEntitiesStore((s) => s.entities);
 
     const transferLock = useMemo(() => transferBlockReason(gasto, entities), [gasto, entities]);
@@ -55,6 +59,9 @@ export function useGastoUI() {
 
     return {
         gasto,
+        history,
+        historyRange,
+        setHistoryRange,
         totalPagado,
         porcentaje,
         loading,

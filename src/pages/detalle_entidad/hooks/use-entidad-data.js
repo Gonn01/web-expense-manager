@@ -1,6 +1,10 @@
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import {
     fetchFinancialEntityById,
+    fetchEntityExpenses,
+    fetchEntityExpenseFirstPages,
+    fetchEntityMovements,
+    fetchDashboardData,
     createGasto,
     updateFinancialEntity,
     updateEntityMercadoPagoAlias,
@@ -16,17 +20,27 @@ import { useEntitiesStore } from '@/store/use-entities-store';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { useParams } from 'react-router-dom';
 import { usePusherChannel } from '@/hooks/use-pusher-channel';
+import { usePagedList } from '@/hooks/use-paged-list';
 import { userRealtimeChannel } from '@/utils/realtime-channel';
 import { useCompartidos } from '@/hooks/use-compartidos';
 import { pendingResponsesForEntity } from '@/utils/pending-responses';
+import { rangeToInstants } from '@/utils/date-range';
+import { expenseFilterParams } from '@/utils/expense-filters';
+import {
+    EMPTY_ENTITY_COUNTS,
+    entityExpenseState,
+    moveEntityCount,
+    placeInLoadedPage,
+} from '../utils/entity-expense-tabs';
 import { t } from '@/i18n';
 
-export function useEntidadData() {
+export function useEntidadData({ tab, filters, query, logRange }) {
     const { id } = useParams();
     const { token, user } = useAuth();
 
     const [entity, setEntity] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [facets, setFacets] = useState(null);
     const shared = useCompartidos();
     const pendingResponses = pendingResponsesForEntity(shared, entity);
 
@@ -50,9 +64,120 @@ export function useEntidadData() {
         loadEntity();
     }, [loadEntity]);
 
-    const pusherEvents = useMemo(() => {
-        const reloadSilently = () => loadEntity({ silent: true });
-        return {
+    const filterParams = useMemo(() => expenseFilterParams(filters, query), [filters, query]);
+
+    const fetchPageOf = useCallback(
+        (estado) => async (after) => {
+            const page = await fetchEntityExpenses(
+                id,
+                { estado, after, filters: filterParams },
+                token,
+            );
+            return {
+                items: page.items,
+                next: page.next_after,
+                meta: page.counts ? { counts: page.counts } : null,
+            };
+        },
+        [id, token, filterParams],
+    );
+
+    const fetchActivos = useMemo(() => fetchPageOf('activos'), [fetchPageOf]);
+    const fetchFinalizados = useMemo(() => fetchPageOf('finalizados'), [fetchPageOf]);
+    const fetchEliminados = useMemo(() => fetchPageOf('eliminados'), [fetchPageOf]);
+
+    const listOptions = { enabled: false };
+    const activosList = usePagedList(fetchActivos, listOptions);
+    const finalizadosList = usePagedList(fetchFinalizados, listOptions);
+    const eliminadosList = usePagedList(fetchEliminados, listOptions);
+
+    const [firstPagesLoading, setFirstPagesLoading] = useState(true);
+    const firstPagesRequest = useRef(0);
+    const replaceActivos = activosList.replace;
+    const replaceFinalizados = finalizadosList.replace;
+    const replaceEliminados = eliminadosList.replace;
+
+    const loadFirstPages = useCallback(
+        async ({ silent = false } = {}) => {
+            if (!token) return;
+            const request = ++firstPagesRequest.current;
+            if (!silent) setFirstPagesLoading(true);
+            try {
+                const data = await fetchEntityExpenseFirstPages(id, filterParams, token);
+                if (request !== firstPagesRequest.current) return;
+                const meta = { counts: data.counts };
+                const pageOf = (estado) => ({
+                    items: data[estado]?.items ?? [],
+                    next: data[estado]?.next_after ?? null,
+                });
+                replaceActivos({ ...pageOf('activos'), meta });
+                replaceFinalizados(pageOf('finalizados'));
+                replaceEliminados(pageOf('eliminados'));
+                if (data.facets) setFacets(data.facets);
+            } catch (err) {
+                console.error('Error cargando los gastos de la entidad', err);
+            } finally {
+                if (request === firstPagesRequest.current) setFirstPagesLoading(false);
+            }
+        },
+        [id, token, filterParams, replaceActivos, replaceFinalizados, replaceEliminados],
+    );
+
+    useEffect(() => {
+        loadFirstPages();
+    }, [loadFirstPages]);
+
+    const withFirstPagesLoading = (list) => ({
+        ...list,
+        loading: firstPagesLoading || list.loading,
+    });
+    const activos = withFirstPagesLoading(activosList);
+    const finalizados = withFirstPagesLoading(finalizadosList);
+    const eliminados = withFirstPagesLoading(eliminadosList);
+    const expenses = { activos, finalizados, eliminados };
+    const filteredCounts = activosList.meta?.counts ?? null;
+
+    const logParams = useMemo(
+        () => rangeToInstants(logRange.from, logRange.to),
+        [logRange.from, logRange.to],
+    );
+
+    const fetchHistoryPage = useCallback(
+        async (before) => {
+            const page = await fetchEntityMovements(id, { before, ...logParams }, token);
+            return { items: page.items, next: page.next_before };
+        },
+        [id, token, logParams],
+    );
+
+    const history = usePagedList(fetchHistoryPage, { enabled: Boolean(token) && tab === 'log' });
+
+    const reloadActivos = activosList.reload;
+    const reloadFinalizados = finalizadosList.reload;
+    const reloadEliminados = eliminadosList.reload;
+    const reloaders = useMemo(
+        () => ({
+            activos: reloadActivos,
+            finalizados: reloadFinalizados,
+            eliminados: reloadEliminados,
+        }),
+        [reloadActivos, reloadFinalizados, reloadEliminados],
+    );
+    const reloadExpenses = loadFirstPages;
+    const reloadHistory = history.reload;
+    const tabRef = useRef(tab);
+    useEffect(() => {
+        tabRef.current = tab;
+    }, [tab]);
+
+    const reloadSilently = useCallback(() => {
+        loadEntity({ silent: true });
+        reloadExpenses({ silent: true });
+        if (tabRef.current === 'log') reloadHistory({ silent: true });
+    }, [loadEntity, reloadExpenses, reloadHistory]);
+
+    const pusherEvents = useMemo(
+        () => ({
             'compartido.nuevo': reloadSilently,
             'compartido.aprobado': reloadSilently,
             'compartido.rechazado': reloadSilently,
@@ -68,113 +193,72 @@ export function useEntidadData() {
             'pago.reversion_aceptada': reloadSilently,
             'pago.reversion_rechazada': reloadSilently,
             'edicion.aprobada': reloadSilently,
-        };
-    }, [loadEntity]);
+        }),
+        [reloadSilently],
+    );
 
     usePusherChannel(userRealtimeChannel(user?.id), pusherEvents);
 
-    const stats = useMemo(() => {
-        if (!entity) return { amount: 0, debts: 0, fixed: 0, finalized: 0, pending: 0 };
+    const counts = entity?.counts ?? EMPTY_ENTITY_COUNTS;
+    const stats = useMemo(
+        () => ({ pending: entity?.gastos_pendientes?.length ?? 0 }),
+        [entity?.gastos_pendientes],
+    );
 
-        let totalAmount = 0;
-        let fixedCount = 0;
+    const moveCounts = useCallback(
+        (from, to) =>
+            setEntity((prev) =>
+                prev ? { ...prev, counts: moveEntityCount(prev.counts, from, to) } : prev,
+            ),
+        [],
+    );
 
-        const sumar = (g) => {
-            const amount = Number(g.amount || 0);
-
-            if (g.fixed_expense) fixedCount += 1;
-
-            totalAmount += amount;
-        };
-
-        entity.gastos_activos.forEach(sumar);
-        entity.gastos_inactivos.forEach(sumar);
-        entity.gastos_fijos?.forEach(sumar);
-
-        return {
-            amount: totalAmount,
-            debts: entity.gastos_activos.length,
-            fixed: fixedCount,
-            finalized: entity.gastos_inactivos.length,
-            pending: entity.gastos_pendientes?.length ?? 0,
-        };
-    }, [entity]);
+    const loadActiveExpenses = useCallback(async () => {
+        const groups = await fetchDashboardData(token, { entityId: id });
+        return groups?.[0]?.gastos ?? [];
+    }, [id, token]);
 
     const crearGastoEntidad = useCallback(
         async (payload) => {
             const nuevo = await createGasto(payload, token);
-            const isFixed = nuevo.fixed_expense === true;
-            const paid = Number(nuevo.payed_quotas || 0);
-            const total = Number(nuevo.number_of_quotas || 0);
-
-            setEntity((prev) => {
-                if (nuevo.status === 'PENDING_APPROVAL') {
-                    return {
-                        ...prev,
-                        gastos_pendientes: [...(prev.gastos_pendientes ?? []), nuevo],
-                    };
-                }
-
-                if (isFixed) {
-                    return {
-                        ...prev,
-                        gastos_activos: [...prev.gastos_activos, nuevo],
-                    };
-                }
-
-                if (total > 0) {
-                    const isFinished = paid >= total;
-
-                    return {
-                        ...prev,
-                        gastos_activos: isFinished
-                            ? prev.gastos_activos
-                            : [...prev.gastos_activos, nuevo],
-
-                        gastos_inactivos: isFinished
-                            ? [...prev.gastos_inactivos, nuevo]
-                            : prev.gastos_inactivos,
-                    };
-                }
-
-                return {
+            if (nuevo.status === 'PENDING_APPROVAL') {
+                setEntity((prev) => ({
                     ...prev,
-                    gastos_activos: [...prev.gastos_activos, nuevo],
-                };
-            });
-
+                    gastos_pendientes: [...(prev.gastos_pendientes ?? []), nuevo],
+                }));
+            } else {
+                const estado = entityExpenseState(nuevo);
+                moveCounts(null, estado);
+                reloaders[estado]?.({ silent: true });
+            }
             return nuevo;
         },
-        [token],
+        [token, moveCounts, reloaders],
     );
+
+    const reloadHistoryIfOpen = useCallback(() => {
+        if (tabRef.current === 'log') reloadHistory({ silent: true });
+    }, [reloadHistory]);
 
     const actualizarEntidad = useCallback(
         async (newName) => {
             const data = await updateFinancialEntity(id, newName, token);
             useEntitiesStore.getState().updateEntity(id, { name: data.name });
-            setEntity((prev) =>
-                prev
-                    ? { ...prev, name: data.name, movements: data.movements ?? prev.movements }
-                    : prev,
-            );
+            setEntity((prev) => (prev ? { ...prev, name: data.name } : prev));
+            reloadHistoryIfOpen();
         },
-        [id, token],
+        [id, token, reloadHistoryIfOpen],
     );
 
     const actualizarAliasMercadoPago = useCallback(
         async (alias) => {
             const data = await updateEntityMercadoPagoAlias(id, alias, token);
             setEntity((prev) =>
-                prev
-                    ? {
-                          ...prev,
-                          mercado_pago_alias: data.mercado_pago_alias ?? null,
-                          movements: data.movements ?? prev.movements,
-                      }
-                    : prev,
+                prev ? { ...prev, mercado_pago_alias: data.mercado_pago_alias ?? null } : prev,
             );
+            reloadHistoryIfOpen();
         },
-        [id, token],
+        [id, token, reloadHistoryIfOpen],
     );
 
     const eliminarEntidad = useCallback(async () => {
@@ -183,86 +267,84 @@ export function useEntidadData() {
         useEntitiesStore.getState().removeEntity(id);
     }, [id, token]);
 
+    const updaters = useMemo(
+        () => ({
+            activos: activosList.update,
+            finalizados: finalizadosList.update,
+            eliminados: eliminadosList.update,
+        }),
+        [activosList.update, finalizadosList.update, eliminadosList.update],
+    );
+
+    const moveListItem = useCallback(
+        (gasto, from, to) => {
+            if (from === to) {
+                updaters[from]?.((prev) => ({
+                    ...prev,
+                    items: prev.items.map((g) => (g.id === gasto.id ? { ...g, ...gasto } : g)),
+                }));
+                return;
+            }
+            updaters[from]?.((prev) => ({
+                ...prev,
+                items: prev.items.filter((g) => g.id !== gasto.id),
+            }));
+            updaters[to]?.((prev) => ({
+                ...prev,
+                items: placeInLoadedPage(prev.items, gasto, to, prev.next != null),
+            }));
+            updaters.activos((prev) => ({
+                ...prev,
+                meta: prev.meta && { counts: moveEntityCount(prev.meta.counts, from, to) },
+            }));
+        },
+        [updaters],
+    );
+
     const restaurarGasto = useCallback(
         async (gastoId) => {
             const restored = await restaurarGastoApi(gastoId, token);
-            setEntity((prev) =>
-                prev
-                    ? {
-                          ...prev,
-                          gastos_eliminados: (prev.gastos_eliminados ?? []).filter(
-                              (g) => g.id !== gastoId,
-                          ),
-                          gastos_activos: [restored, ...prev.gastos_activos],
-                      }
-                    : prev,
+            const estado = entityExpenseState({ ...restored, deleted: false });
+            moveListItem(
+                { ...restored, id: restored?.id ?? gastoId, deleted: false },
+                'eliminados',
+                estado,
             );
+            moveCounts('eliminados', estado);
         },
-        [token],
+        [token, moveListItem, moveCounts],
     );
 
     const vincularUsuario = useCallback(
         async (email) => {
             const updated = await vincularUsuarioEntidad(id, email, token);
-            useEntitiesStore.getState().updateEntity(id, {
+            const link = {
                 linked_user_id: updated.linked_user_id,
                 linked_user_name: updated.linked_user_name,
                 linked_user_email: updated.linked_user_email,
-            });
-            setEntity((prev) => ({
-                ...prev,
-                linked_user_id: updated.linked_user_id,
-                linked_user_name: updated.linked_user_name,
-                linked_user_email: updated.linked_user_email,
-            }));
+            };
+            useEntitiesStore.getState().updateEntity(id, link);
+            setEntity((prev) => ({ ...prev, ...link }));
+            reloadHistoryIfOpen();
         },
-        [id, token],
+        [id, token, reloadHistoryIfOpen],
     );
 
     const desvincularUsuario = useCallback(async () => {
         await desvincularUsuarioEntidad(id, token);
-        useEntitiesStore.getState().updateEntity(id, {
-            linked_user_id: null,
-            linked_user_name: null,
-            linked_user_email: null,
-        });
-        setEntity((prev) => ({
-            ...prev,
-            linked_user_id: null,
-            linked_user_name: null,
-            linked_user_email: null,
-        }));
-    }, [id, token]);
+        const link = { linked_user_id: null, linked_user_name: null, linked_user_email: null };
+        useEntitiesStore.getState().updateEntity(id, link);
+        setEntity((prev) => ({ ...prev, ...link }));
+        reloadHistoryIfOpen();
+    }, [id, token, reloadHistoryIfOpen]);
 
     const settleQuota = useCallback(
         async (gasto, { comment = null } = {}) => {
             try {
                 const updated = await settleQuotaApi(gasto.id, token, { direct: true, comment });
-                const isFinished =
-                    !updated.fixed_expense &&
-                    Number(updated.payed_quotas) >= Number(updated.number_of_quotas);
-
-                setEntity((prev) => {
-                    if (!prev) return prev;
-                    let movedToInactive = false;
-                    const activos = prev.gastos_activos.reduce((acc, g) => {
-                        if (g.id !== updated.id) {
-                            acc.push(g);
-                        } else if (!isFinished) {
-                            acc.push(updated);
-                        } else {
-                            movedToInactive = true;
-                        }
-                        return acc;
-                    }, []);
-                    return {
-                        ...prev,
-                        gastos_activos: activos,
-                        gastos_inactivos: movedToInactive
-                            ? [updated, ...prev.gastos_inactivos]
-                            : prev.gastos_inactivos,
-                    };
-                });
+                const estado = entityExpenseState(updated);
+                moveListItem(updated, 'activos', estado);
+                moveCounts('activos', estado);
 
                 useSnackbarStore
                     .getState()
@@ -275,13 +357,19 @@ export function useEntidadData() {
                 console.error('Error registrando pago', err);
             }
         },
-        [token],
+        [token, moveListItem, moveCounts],
     );
 
     return {
         entity,
+        counts,
         stats,
         loading,
+        expenses,
+        filteredCounts,
+        history,
+        facets,
+        loadActiveExpenses,
         crearGastoEntidad,
         actualizarEntidad,
         actualizarAliasMercadoPago,
@@ -289,11 +377,9 @@ export function useEntidadData() {
         vincularUsuario,
         desvincularUsuario,
         settleQuota,
-        setEntity,
-        gastosEliminados: entity?.gastos_eliminados ?? [],
         restaurarGasto,
         shared,
         pendingResponses,
-        reloadSilently: () => loadEntity({ silent: true }),
+        reloadSilently,
     };
 }

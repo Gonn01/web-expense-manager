@@ -6,6 +6,7 @@ import {
     revertirPago as revertirPagoApi,
     cancelarReversion as cancelarReversionApi,
     fetchGastoById,
+    fetchGastoMovements,
     updateGasto,
     deleteGasto,
     compartirGasto,
@@ -17,12 +18,14 @@ import { pendingResponsesForGasto } from '@/utils/pending-responses';
 import { isSettlementActive } from '@/hooks/use-settlements';
 import { useCompartidos } from '@/hooks/use-compartidos';
 import { usePusherChannel } from '@/hooks/use-pusher-channel';
+import { usePagedList } from '@/hooks/use-paged-list';
+import { rangeToInstants } from '@/utils/date-range';
 import { userRealtimeChannel } from '@/utils/realtime-channel';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
 import { t } from '@/i18n';
 
-export function useGastoData() {
+export function useGastoData({ historyRange }) {
     const { id } = useParams();
     const { token, user } = useAuth();
     const navigate = useNavigate();
@@ -59,6 +62,33 @@ export function useGastoData() {
     useEffect(() => {
         load();
     }, [load]);
+
+    const historyParams = useMemo(
+        () => rangeToInstants(historyRange.from, historyRange.to),
+        [historyRange.from, historyRange.to],
+    );
+
+    const fetchHistoryPage = useCallback(
+        async (before) => {
+            const page = await fetchGastoMovements(id, { before, ...historyParams }, token);
+            return { items: page.items, next: page.next_before };
+        },
+        [id, token, historyParams],
+    );
+
+    const history = usePagedList(fetchHistoryPage, { enabled: Boolean(token) });
+    const reloadHistoryRef = useRef(history.reload);
+    const loadedGasto = useRef(null);
+
+    useEffect(() => {
+        reloadHistoryRef.current = history.reload;
+    }, [history.reload]);
+
+    useEffect(() => {
+        if (!gasto) return;
+        if (loadedGasto.current) reloadHistoryRef.current({ silent: true });
+        loadedGasto.current = gasto;
+    }, [gasto]);
 
     const pusherEvents = useMemo(() => {
         const refreshIfShared = async () => {
@@ -213,6 +243,7 @@ export function useGastoData() {
 
     return {
         gasto,
+        history,
         actualizar,
         transferir,
         compartir,

@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
     EMPTY_EXPENSE_FILTERS,
     countActiveExpenseFilters,
+    expenseFacets,
+    expenseFilterParams,
     filterExpenses,
     matchesExpenseFilters,
     matchesExpenseQuery,
@@ -121,5 +123,47 @@ describe('matchesExpenseQuery', () => {
     it('busca sin distinguir mayúsculas en el nombre del gasto', () => {
         expect(matchesExpenseQuery(gasto({ name: 'Cuota Gimnasio' }), 'gimna')).toBe(true);
         expect(matchesExpenseQuery(gasto({ name: 'Cuota Gimnasio' }), 'luz')).toBe(false);
+    });
+});
+
+describe('expenseFilterParams', () => {
+    it('sin búsqueda ni filtros no manda ningún parámetro', () => {
+        expect(Object.values(expenseFilterParams(EMPTY_EXPENSE_FILTERS, '  '))).toEqual(
+            Array(6).fill(undefined),
+        );
+    });
+
+    it('traduce los filtros a los parámetros de la API', () => {
+        const params = expenseFilterParams(
+            {
+                currency: 'USD',
+                typeFilter: 'INGRESO',
+                fixedFilter: false,
+                createdFrom: '2026-03-01',
+                createdTo: '2026-03-31',
+            },
+            ' luz ',
+        );
+
+        expect(params).toMatchObject({
+            q: 'luz',
+            currency: 'USD',
+            type: 'INGRESO',
+            fixed: 'false',
+        });
+        expect(new Date(params.created_from)).toEqual(new Date('2026-03-01T00:00:00'));
+        expect(new Date(params.created_to)).toEqual(new Date('2026-03-31T23:59:59.999'));
+    });
+});
+
+describe('expenseFacets', () => {
+    it('cuenta los gastos por moneda y frecuencia', () => {
+        const facets = expenseFacets([
+            gasto({ currency_type: 'ARS', fixed_expense: true }),
+            gasto({ currency_type: 'ARS', fixed_expense: false }),
+            gasto({ currency_type: 'USD', fixed_expense: false }),
+        ]);
+
+        expect(facets).toEqual({ total: 3, fixed: 1, variable: 2, currencies: { ARS: 2, USD: 1 } });
     });
 });

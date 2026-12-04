@@ -3,8 +3,7 @@ import { useMemo, useState } from 'react';
 import Icon from '@/components/Icon';
 import { TONES, movementStyle } from '@/utils/movement-styles';
 import DateRangeFilter from '@/components/DateRangeFilter';
-import { inDateRange } from '@/utils/date-range';
-import { filterExpenses } from '@/utils/expense-filters';
+import { expenseFacets, filterExpenses } from '@/utils/expense-filters';
 import ExpenseFiltersModal from '@/components/modals/ExpenseFiltersModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
 import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentModal/ConfirmPaymentModal';
@@ -39,8 +38,16 @@ import { t } from '@/i18n';
 export default function EntidadDetalle() {
     const {
         entity,
+        counts,
         stats,
         loading,
+        expenses,
+        filteredCounts,
+        history,
+        facets,
+        loadActiveExpenses,
+        logRange,
+        setLogRange,
         tab,
         setTab,
         openNewExpense,
@@ -66,7 +73,6 @@ export default function EntidadDetalle() {
         onConfirmSettle,
         setSettleModalOpen,
         loadingSettleIds,
-        gastosEliminados,
         onRestaurarGasto,
         restoringIds,
         shared,
@@ -74,6 +80,7 @@ export default function EntidadDetalle() {
         reloadSilently,
         filters,
         query,
+        searchQuery,
         setQuery,
         clearSearch,
         activeFiltersCount,
@@ -83,9 +90,8 @@ export default function EntidadDetalle() {
         applyFilters,
     } = useEntidadUI();
 
-    const [showCharts, setShowCharts] = useState(false);
+    const [chartGastos, setChartGastos] = useState(null);
     const [linkDialog, setLinkDialog] = useState(null);
-    const [logRange, setLogRange] = useState({ from: '', to: '' });
 
     const { user } = useAuth();
     const { rates } = useExchangeRates();
@@ -93,59 +99,30 @@ export default function EntidadDetalle() {
         ? user.preferred_currency
         : Currency.ARS;
 
-    const whatsappGroup = useMemo(
-        () => ({
-            id: entity?.id,
-            name: entity?.name ?? '',
-            items: entity?.gastos_activos ?? [],
-        }),
-        [entity],
+    const pendientes = useMemo(() => entity?.gastos_pendientes ?? [], [entity]);
+    const visiblePending = useMemo(
+        () => filterExpenses(pendientes, filters, searchQuery),
+        [pendientes, filters, searchQuery],
     );
 
-    const filteredMovements = useMemo(
-        () =>
-            (entity?.movements ?? []).filter((m) =>
-                inDateRange(m.created_at, logRange.from, logRange.to),
-            ),
-        [entity, logRange],
-    );
-
-    const expensesByTab = useMemo(
-        () => ({
-            activos: entity?.gastos_activos ?? [],
-            finalizados: entity?.gastos_inactivos ?? [],
-            pendientes: entity?.gastos_pendientes ?? [],
-            eliminados: gastosEliminados,
-        }),
-        [entity, gastosEliminados],
-    );
-
-    const visibleByTab = useMemo(
-        () =>
-            Object.fromEntries(
-                Object.entries(expensesByTab).map(([key, items]) => [
-                    key,
-                    filterExpenses(items, filters, query),
-                ]),
-            ),
-        [expensesByTab, filters, query],
-    );
-
-    const allExpenses = useMemo(() => Object.values(expensesByTab).flat(), [expensesByTab]);
     const searchActive = query.trim() !== '' || activeFiltersCount > 0;
     const matchCounts = useMemo(
         () =>
-            searchActive
-                ? Object.fromEntries(
-                      Object.entries(visibleByTab).map(([key, items]) => [key, items.length]),
-                  )
+            searchActive && filteredCounts
+                ? { ...filteredCounts, pendientes: visiblePending.length }
                 : null,
-        [searchActive, visibleByTab],
+        [searchActive, filteredCounts, visiblePending],
     );
-    const totalMatches = Object.values(visibleByTab).reduce((sum, items) => sum + items.length, 0);
+    const totalMatches = matchCounts
+        ? Object.values(matchCounts).reduce((sum, count) => sum + count, 0)
+        : 0;
+    const totalExpenses =
+        counts.activos + counts.finalizados + counts.eliminados + pendientes.length;
 
-    const emptyLabelFor = (key, label) =>
-        expensesByTab[key].length === 0 ? label : t('detalleEntidad.noExpensesMatchSearch');
+    const emptyLabelFor = (key, label) => {
+        const total = key === 'pendientes' ? pendientes.length : counts[key];
+        return total === 0 && !searchActive ? label : t('detalleEntidad.noExpensesMatchSearch');
+    };
 
     if (loading) return <Loader />;
 
@@ -161,7 +138,7 @@ export default function EntidadDetalle() {
         entity.linked_user_name || entity.linked_user_email || t('people.otherPerson');
     const isLinked = !!entity.linked_user_id;
     const receivedPending = pendingResponses.recibidos.length;
-    const showSearchBar = Boolean(expensesByTab[tab]) && (allExpenses.length > 0 || searchActive);
+    const showSearchBar = tab !== 'log' && (totalExpenses > 0 || searchActive);
 
     const confirmDeleteEntity = () =>
         useDialogStore.getState().confirm({
@@ -175,10 +152,30 @@ export default function EntidadDetalle() {
             onConfirm: onDeleteEntity,
         });
 
+    const openCharts = async () => {
+        try {
+            setChartGastos(await loadActiveExpenses());
+        } catch (err) {
+            console.error('Error cargando los gastos activos', err);
+        }
+    };
+
     const copySummary = async () => {
+        let items;
+        try {
+            items = await loadActiveExpenses();
+        } catch (err) {
+            console.error('Error cargando los gastos activos', err);
+            return;
+        }
         try {
             await navigator.clipboard.writeText(
-                buildWhatsAppText(whatsappGroup, null, preferredCurrency, rates),
+                buildWhatsAppText(
+                    { id: entity.id, name: entity.name, items },
+                    null,
+                    preferredCurrency,
+                    rates,
+                ),
             );
             useSnackbarStore
                 .getState()
@@ -221,7 +218,7 @@ export default function EntidadDetalle() {
                             {
                                 icon: 'bar_chart',
                                 label: t('common.viewCharts'),
-                                onClick: () => setShowCharts(true),
+                                onClick: openCharts,
                             },
                             {
                                 icon: 'content_copy',
@@ -351,42 +348,42 @@ export default function EntidadDetalle() {
             <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:pr-2 pb-4">
                 {tab === 'activos' && (
                     <ListContainer
-                        empty={visibleByTab.activos.length === 0}
+                        loading={expenses.activos.loading}
+                        list={expenses.activos}
+                        empty={expenses.activos.items.length === 0}
                         emptyLabel={emptyLabelFor('activos', t('detalleEntidad.noActiveExpenses'))}
                     >
-                        {[...visibleByTab.activos]
-                            .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
-                            .map((g) => (
-                                <ExpenseCard
-                                    counterpartyName={counterparty}
-                                    key={g.id}
-                                    gasto={g}
-                                    loading={loadingSettleIds.has(g.id)}
-                                    onClick={() => navigate(`/app/gastos/${g.id}`)}
-                                    onSettleClick={() => openSettleModal(g)}
-                                />
-                            ))}
+                        {expenses.activos.items.map((g) => (
+                            <ExpenseCard
+                                counterpartyName={counterparty}
+                                key={g.id}
+                                gasto={g}
+                                loading={loadingSettleIds.has(g.id)}
+                                onClick={() => navigate(`/app/gastos/${g.id}`)}
+                                onSettleClick={() => openSettleModal(g)}
+                            />
+                        ))}
                     </ListContainer>
                 )}
 
                 {tab === 'finalizados' && (
                     <ListContainer
-                        empty={visibleByTab.finalizados.length === 0}
+                        loading={expenses.finalizados.loading}
+                        list={expenses.finalizados}
+                        empty={expenses.finalizados.items.length === 0}
                         emptyLabel={emptyLabelFor(
                             'finalizados',
                             t('detalleEntidad.noFinishedExpenses'),
                         )}
                     >
-                        {[...visibleByTab.finalizados]
-                            .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
-                            .map((g) => (
-                                <GastoItem
-                                    key={g.id}
-                                    gasto={g}
-                                    variant="finalizado"
-                                    onClick={() => navigate(`/app/gastos/${g.id}`)}
-                                />
-                            ))}
+                        {expenses.finalizados.items.map((g) => (
+                            <GastoItem
+                                key={g.id}
+                                gasto={g}
+                                variant="finalizado"
+                                onClick={() => navigate(`/app/gastos/${g.id}`)}
+                            />
+                        ))}
                     </ListContainer>
                 )}
 
@@ -399,7 +396,7 @@ export default function EntidadDetalle() {
                         />
                         {(stats.pending > 0 || receivedPending === 0) && (
                             <ListContainer
-                                empty={visibleByTab.pendientes.length === 0}
+                                empty={visiblePending.length === 0}
                                 emptyLabel={emptyLabelFor(
                                     'pendientes',
                                     t('detalleEntidad.noPendingExpenses'),
@@ -408,7 +405,7 @@ export default function EntidadDetalle() {
                                 <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">
                                     {t('entity.pendingExplain', { name: counterparty })}
                                 </p>
-                                {[...visibleByTab.pendientes]
+                                {[...visiblePending]
                                     .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
                                     .map((g) => (
                                         <ExpenseCard
@@ -425,13 +422,15 @@ export default function EntidadDetalle() {
 
                 {tab === 'eliminados' && (
                     <ListContainer
-                        empty={visibleByTab.eliminados.length === 0}
+                        loading={expenses.eliminados.loading}
+                        list={expenses.eliminados}
+                        empty={expenses.eliminados.items.length === 0}
                         emptyLabel={emptyLabelFor(
                             'eliminados',
                             t('detalleEntidad.thereAreNoDeletedExpensesInThis'),
                         )}
                     >
-                        {visibleByTab.eliminados.map((g) => (
+                        {expenses.eliminados.items.map((g) => (
                             <DeletedGastoRow
                                 key={g.id}
                                 gasto={g}
@@ -450,15 +449,17 @@ export default function EntidadDetalle() {
                             onChange={setLogRange}
                         />
                         <ListContainer
-                            empty={filteredMovements.length === 0}
+                            loading={history.loading}
+                            list={history}
+                            empty={history.items.length === 0}
                             emptyLabel={
-                                entity.movements.length === 0
-                                    ? t('detalleEntidad.noRecords')
-                                    : t('detalleEntidad.noRecordsInThatDateRange')
+                                logRange.from || logRange.to
+                                    ? t('detalleEntidad.noRecordsInThatDateRange')
+                                    : t('detalleEntidad.noRecords')
                             }
                         >
-                            {filteredMovements.map((l, i) => (
-                                <MovementRow key={l.id ?? i} mov={l} />
+                            {history.items.map((l) => (
+                                <MovementRow key={l.id} mov={l} />
                             ))}
                         </ListContainer>
                     </div>
@@ -500,19 +501,19 @@ export default function EntidadDetalle() {
 
             {openFilters && showSearchBar && (
                 <ExpenseFiltersModal
-                    items={allExpenses}
+                    facets={facets ?? expenseFacets(pendientes)}
                     filters={filters}
                     onApply={applyFilters}
                     onClose={closeFilters}
                 />
             )}
 
-            {showCharts && (
+            {chartGastos && (
                 <ChartsModal
-                    gastos={entity.gastos_activos}
+                    gastos={chartGastos}
                     entityId={entity.id}
                     entityName={entity.name}
-                    onClose={() => setShowCharts(false)}
+                    onClose={() => setChartGastos(null)}
                 />
             )}
         </div>
