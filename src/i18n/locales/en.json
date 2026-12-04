@@ -638,7 +638,9 @@
         "transferToAnotherEntity": "Transfer to another entity",
         "viewEntity": "View entity",
         "requestTheReversal": "Request the reversal?",
-        "revertPayment": "Revert payment?"
+        "revertPayment": "Revert payment?",
+        "paymentsRecorded_one": "Payment recorded in the expense history.",
+        "paymentsRecorded_other": "{{count}} payments recorded in the expense history."
     },
     "entidadesFinancieras": {
         "youDonTHaveAnyEntitiesYet": "You don't have any entities yet",
@@ -1112,7 +1114,12 @@
         "inCurrency": "In {{currency}}",
         "commentLabel": "Comment (optional)",
         "commentPlaceholder": "For example: bank transfer on 12/5 or paid in cash",
-        "markedInSessionNotice": "This expense is marked in your payment session. If you pay it now, it is removed from the session and won't be paid again when you finish it."
+        "markedInSessionNotice": "This expense is marked in your payment session. If you pay it now, it is removed from the session and won't be paid again when you finish it.",
+        "quotasLabel": "Installments to pay",
+        "quotasAvailable_one": "{{count}} installment left to pay",
+        "quotasAvailable_other": "{{count}} installments left to pay",
+        "fewerQuotas": "Pay one installment less",
+        "moreQuotas": "Pay one more installment"
     },
     "shared": {
         "rejectConfirm": "Reject \"{{name}}\"? This cannot be undone: only {{sender}} can send it to you again.",

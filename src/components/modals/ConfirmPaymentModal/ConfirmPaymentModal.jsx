@@ -8,6 +8,8 @@ import SinglePaymentSection from './components/SinglePaymentSection';
 import MultiPaymentSection from './components/MultiPaymentSection';
 import ModalActions from './components/ModalActions';
 import PaymentCommentField from './components/PaymentCommentField';
+import PaymentQuotasField from './components/PaymentQuotasField';
+import { maxPayableQuotas } from '@/utils/payable-quotas';
 import { t } from '@/i18n';
 import { Trans } from 'react-i18next';
 import { isAwaitingApproval } from '@/utils/expense-approval';
@@ -24,9 +26,11 @@ export default function ConfirmInstallmentPaymentModal({
     loading = false,
     settlementActive = true,
     allowComment = false,
+    allowMultipleQuotas = false,
 }) {
     const [removedIds, setRemovedIds] = useState(() => new Set());
     const [comment, setComment] = useState('');
+    const [quotas, setQuotas] = useState(1);
     const requestClose = useDiscardGuard(Boolean(comment.trim()), onCancel, { busy: loading });
 
     useEffect(() => {
@@ -48,6 +52,7 @@ export default function ConfirmInstallmentPaymentModal({
     useEffect(() => {
         setRemovedIds(new Set());
         setComment('');
+        setQuotas(1);
     }, [open, itemsKey]);
 
     const activeItems = useMemo(
@@ -96,11 +101,15 @@ export default function ConfirmInstallmentPaymentModal({
         });
 
     const showComment = allowComment && isSingle && !settlementActive;
+    const maxQuotas =
+        allowMultipleQuotas && isSingle && !settlementActive ? maxPayableQuotas(single) : 1;
+    const quotasToPay = Math.min(quotas, maxQuotas);
 
     const handleConfirm = () => {
         if (!payableItems.length) return;
         onConfirm?.(payableItems, {
             comment: showComment ? normalizePaymentComment(comment) : null,
+            quotas: quotasToPay,
         });
     };
 
@@ -160,7 +169,7 @@ export default function ConfirmInstallmentPaymentModal({
                 )}
 
                 {isSingle ? (
-                    <SinglePaymentSection item={single} entityName={entityName} />
+                    <SinglePaymentSection item={single} quotas={quotasToPay} />
                 ) : (
                     <MultiPaymentSection
                         items={payableItems}
@@ -168,6 +177,16 @@ export default function ConfirmInstallmentPaymentModal({
                         postponedItems={postponedItems}
                         onRemove={removeItem}
                         onRestore={restoreItem}
+                    />
+                )}
+
+                {maxQuotas > 1 && (
+                    <PaymentQuotasField
+                        value={quotasToPay}
+                        max={maxQuotas}
+                        onChange={setQuotas}
+                        disabled={loading}
+                        showAvailable={!single.fixed_expense}
                     />
                 )}
 

@@ -1444,14 +1444,14 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"direct\": true,\n  \"comment\": \"transferencia del 5/12\"\n}",
+              "raw": "{\n  \"direct\": true,\n  \"comment\": \"transferencia del 5/12\",\n  \"quotas\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "direct: true registra el pago en el momento, haya o no una sesión de pago abierta; si el gasto estaba marcado en la sesión, lo quita de ella. Con {} y una sesión de pago abierta, solo marca el gasto. comment es opcional (hasta 200 caracteres) y solo se acepta en un pago directo: si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR."
+            "description": "direct: true registra el pago en el momento, haya o no una sesión de pago abierta; si el gasto estaba marcado en la sesión, lo quita de ella. Con {} y una sesión de pago abierta, solo marca el gasto. comment es opcional (hasta 200 caracteres) y solo se acepta en un pago directo: si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR. quotas es opcional (entero de 1 a 360, por defecto 1): en un pago directo registra un pago por cuota; si supera las cuotas libres de un gasto en cuotas (un gasto fijo no tiene ese límite) o si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR con details.field = quotas."
           },
           "response": []
         },

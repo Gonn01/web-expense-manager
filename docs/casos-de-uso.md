@@ -589,7 +589,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-21 — Pagar o cobrar cuota
 
 - **Actores**: Usuario; Contraparte (si el gasto es compartido)
-- **Requerimientos**: RF-PAG-01 a RF-PAG-08, RF-PAG-11, RF-CMP-17
+- **Requerimientos**: RF-PAG-01 a RF-PAG-08, RF-PAG-11, RF-PAG-12, RF-CMP-17
 - **Precondición**: el gasto está activo y, si no es fijo, tiene cuotas sin pagar.
 - **Flujo principal (pago directo)**
     1. El usuario elige pagar (egreso) o registrar cobro (ingreso) desde el detalle de una entidad o desde el detalle de un gasto, haya o no una sesión de pago abierta.
@@ -608,10 +608,11 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 1h. El gasto es compartido y la otra persona todavía no lo aprobó: el sistema avisa que el pago va a quedar pendiente hasta que lo acepte y lo confirme; si el usuario sigue, continúa como en 3b, pero sin notificar a la contraparte hasta que apruebe el gasto.
     - 1i. El gasto está marcado en la sesión de pago abierta: la confirmación avisa que, al pagarlo, se quita de la sesión. Al registrar el pago, el sistema lo desmarca, así no se vuelve a pagar al terminar la sesión de pago.
     - 2a. El comentario supera los 200 caracteres: el sistema lo rechaza sin registrar el pago (`VALIDATION_ERROR`).
+    - 2b. *Pagar varias cuotas* (solo desde el detalle de un gasto fijo, o de uno en cuotas con más de una cuota libre): el usuario elige cuántas cuotas paga, hasta las que no están pagas ni pendientes (en un gasto fijo, hasta 360), y la confirmación muestra el monto total. El sistema registra un pago por cuota, todos con el mismo comentario, y cada uno sigue el resto del flujo (en un gasto compartido, 3b o 3c por cada cuota). Si la cantidad supera las cuotas libres, por ejemplo porque otro pago se registró mientras tanto, el sistema lo rechaza sin registrar ningún pago (`VALIDATION_ERROR`).
     - 3a. Pago directo de un gasto postergado: el pago no quita la postergación, que solo afecta a la sesión de pago, aunque salde el gasto. La postergación termina al finalizar la sesión (CU-28).
     - 3b. *Registrar pago pendiente de confirmación* («extend»): el gasto es compartido. El pago se registra como pendiente, con su comentario, se notifica a la contraparte (CU-38) y la cuota no cuenta como paga hasta que la confirme (CU-36). La contraparte ve el comentario en el pago recibido y en el pago registrado en su copia al confirmarlo.
     - 3c. El gasto es compartido y la contraparte ya registró un pago pendiente sobre él: en lugar de crear otro pendiente, el sistema confirma el más antiguo de la contraparte, como en CU-36, y se lo notifica.
-- **Postcondición**: en el pago directo, la cuota queda paga o pendiente de confirmación y el pago no integra ningún snapshot.
+- **Postcondición**: en el pago directo, la cuota (o cada una de las cuotas elegidas) queda paga o pendiente de confirmación y el pago no integra ningún snapshot.
 
 ### CU-22 — Revertir un pago
 

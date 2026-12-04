@@ -638,7 +638,9 @@
         "transferToAnotherEntity": "Transferir a otra entidad",
         "viewEntity": "Ver entidad",
         "requestTheReversal": "¿Pedir la reversión?",
-        "revertPayment": "¿Revertir pago?"
+        "revertPayment": "¿Revertir pago?",
+        "paymentsRecorded_one": "Pago registrado en el historial del gasto.",
+        "paymentsRecorded_other": "{{count}} pagos registrados en el historial del gasto."
     },
     "entidadesFinancieras": {
         "youDonTHaveAnyEntitiesYet": "Aún no tienes entidades creadas",
@@ -1112,7 +1114,12 @@
         "inCurrency": "En {{currency}}",
         "commentLabel": "Comentario (opcional)",
         "commentPlaceholder": "Por ejemplo: transferencia del 5/12 o pagado en efectivo",
-        "markedInSessionNotice": "Este gasto está marcado en tu sesión de pago. Si lo pagás ahora, se quita de la sesión y no se vuelve a pagar al terminarla."
+        "markedInSessionNotice": "Este gasto está marcado en tu sesión de pago. Si lo pagás ahora, se quita de la sesión y no se vuelve a pagar al terminarla.",
+        "quotasLabel": "Cuotas a pagar",
+        "quotasAvailable_one": "Queda {{count}} cuota sin pagar",
+        "quotasAvailable_other": "Quedan {{count}} cuotas sin pagar",
+        "fewerQuotas": "Pagar una cuota menos",
+        "moreQuotas": "Pagar una cuota más"
     },
     "shared": {
         "rejectConfirm": "¿Rechazar \"{{name}}\"? No lo vas a poder deshacer: solo {{sender}} puede volver a enviártelo.",

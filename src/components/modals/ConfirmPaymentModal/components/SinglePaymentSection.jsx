@@ -4,7 +4,7 @@ import ProgressBar from '@/components/ProgressBar';
 import CurrencyBadge from './CurrencyBadge';
 import { t } from '@/i18n';
 
-export default function SinglePaymentSection({ item }) {
+export default function SinglePaymentSection({ item, quotas = 1 }) {
     return (
         <div className="flex flex-col gap-4 rounded-lg border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 p-4 text-left text-slate-900 dark:text-white">
             <div className="flex items-start justify-between gap-4 ">
@@ -43,7 +43,7 @@ export default function SinglePaymentSection({ item }) {
                     progress={Math.min(100, (item.payed_quotas / item.number_of_quotas) * 100)}
                     previewProgress={Math.min(
                         100,
-                        ((item.payed_quotas + 1) / item.number_of_quotas) * 100,
+                        ((item.payed_quotas + quotas) / item.number_of_quotas) * 100,
                     )}
                     type={item.type}
                     fixed={false}
@@ -51,15 +51,13 @@ export default function SinglePaymentSection({ item }) {
                 />
             )}
 
-            <p className="text-xs text-slate-500"></p>
-
             <div className="rounded-lg border border-black/10 p-3 bg-white/60 dark:bg-background-dark/60">
                 <div className="flex items-baseline justify-between">
                     <span className="text-xs text-slate-500">
                         {t('payment.amountToPay', { currency: item.currency_type })}
                     </span>
                     <span className="text-lg font-bold">
-                        {formatMoney(item.amount_per_quota, item.currency_type)}
+                        {formatMoney(item.amount_per_quota * quotas, item.currency_type)}
                     </span>
                 </div>
             </div>
