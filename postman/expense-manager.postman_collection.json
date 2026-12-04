@@ -1451,7 +1451,7 @@
                 }
               }
             },
-            "description": "direct: true registra el pago en el momento. Con {} y una sesión de cuentas abierta, solo marca el gasto. comment es opcional (hasta 200 caracteres) y solo se acepta en un pago directo: si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR."
+            "description": "direct: true registra el pago en el momento, haya o no una sesión de cuentas abierta; si el gasto estaba marcado en la sesión, lo quita de ella. Con {} y una sesión de cuentas abierta, solo marca el gasto. comment es opcional (hasta 200 caracteres) y solo se acepta en un pago directo: si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR."
           },
           "response": []
         },

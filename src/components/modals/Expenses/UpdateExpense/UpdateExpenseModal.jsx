@@ -17,6 +17,7 @@ import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import ExpenseFormErrors from '../components/ExpenseFormErrors';
 import { validateExpenseForm, focusFirstError, exceedsMaxInstallments } from '../validate-expense';
 import { t } from '@/i18n';
+import SessionNotice from '@/components/SessionNotice';
 import {
     installmentAmountFromTotal,
     totalFromInstallmentAmount,
@@ -260,6 +261,7 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
                             })}
                         </p>
                     )}
+                    <SessionNotice gasto={gasto} action="edit" />
                     <LockedField reason={locks.type}>
                         <ExpenseTypeSelector type={type} setType={setType} />
                     </LockedField>

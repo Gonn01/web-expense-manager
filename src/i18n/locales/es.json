@@ -243,7 +243,6 @@
         "destinationEntity": "Entidad de destino",
         "paymentEntity": "Entidad de pago",
         "financialEntity": "Entidad financiera",
-        "thisExpenseIsPostponedPayingItRemoves": "Este gasto está postergado. Al pagarlo se le quita la postergación.",
         "expensesAffected": "Gastos a afectar:",
         "charts": "Gráficos",
         "saveEntity": "Guardar Entidad",
@@ -541,7 +540,11 @@
         "editRequestCancelled": "Solicitud de edición cancelada",
         "rejectedThisExpense": "rechazó este gasto.",
         "approveTheEdit": "¿Aprobar la edición?",
-        "revertThePayment": "¿Revertir el pago?"
+        "revertThePayment": "¿Revertir el pago?",
+        "markedPaymentConfirmTitle": "Confirmar el pago",
+        "markedPaymentConfirmMessage": "«{{expense}}» está marcado en tu sesión de «Hacer cuentas». Si confirmás el pago ahora, la cuota queda paga y el gasto se quita de la sesión, así no se vuelve a registrar al terminar las cuentas.",
+        "markedPaymentRejectTitle": "Rechazar el pago",
+        "markedPaymentRejectMessage": "«{{expense}}» está marcado en tu sesión de «Hacer cuentas». Si rechazás el pago, el gasto se quita de la sesión; si después querés registrar tu propio pago, marcalo de nuevo."
     },
     "detalleGasto": {
         "attachments": "Archivos Adjuntos",
@@ -847,8 +850,7 @@
         "paymentRejectedBy": "Pago rechazado por {{name}}",
         "withdrawMessage": "Se retira el pago de {{which}} que le mandaste a {{name}}. La cuota vuelve a quedar sin pagar.",
         "requestReversalMessage": "Se le va a pedir a {{name}} que confirme la reversión del pago de {{which}}. Cuando la acepte, el pago queda revertido en los dos gastos.",
-        "revertMessage": "El pago de {{which}} quedará revertido en el historial y se registrará un reembolso. Esta acción no se puede deshacer.",
-        "noSessionRefund": " No hay una sesión de «Hacer cuentas» abierta: el reembolso queda en el historial del gasto, pero no en el historial de cuentas."
+        "revertMessage": "El pago de {{which}} quedará revertido en el historial y se registrará un reembolso. Si el pago se registró al terminar una sesión de «Hacer cuentas», en el historial de cuentas va a figurar como revertido. Esta acción no se puede deshacer."
     },
     "realtime": {
         "expenseAccepted": "{{who}} ha aceptado tu gasto{{expense}}",
@@ -1045,14 +1047,14 @@
         "multiDescription_other": "Vas a {{verb}} el pago de {{count}} gastos activos de {{entity}}. {{detail}}",
         "verbMark": "marcar",
         "verbRecord": "registrar",
-        "noSessionWarning": "No hay una sesión de «Hacer cuentas» abierta. Este pago va a quedar en el <strong>historial del gasto</strong>, pero <strong>no en el historial de cuentas</strong>.",
         "awaitingApprovalWarning": "La otra persona todavía no aceptó este gasto. El pago va a quedar <strong>pendiente</strong> hasta que lo acepte y lo confirme.",
         "sharedPaidQuotasStayPending": "Esta entidad está vinculada a otra persona: las cuotas que marques como pagadas van a quedar pendientes hasta que acepte el gasto y confirme cada pago.",
         "ofAmount": "de {{amount}}",
         "amountToPay": "Monto a pagar ({{currency}})",
         "inCurrency": "En {{currency}}",
         "commentLabel": "Comentario (opcional)",
-        "commentPlaceholder": "Por ejemplo: transferencia del 5/12 o pagado en efectivo"
+        "commentPlaceholder": "Por ejemplo: transferencia del 5/12 o pagado en efectivo",
+        "markedInSessionNotice": "Este gasto está marcado en tu sesión de «Hacer cuentas». Si lo pagás ahora, se quita de la sesión y no se vuelve a pagar al terminarla."
     },
     "shared": {
         "rejectConfirm": "¿Rechazar \"{{name}}\"? No lo vas a poder deshacer: solo {{sender}} puede volver a enviártelo.",
@@ -1332,5 +1334,17 @@
                 }
             }
         }
+    },
+    "sessionNotice": {
+        "markedPaid": "Este gasto está marcado como pagado en la sesión de «Hacer cuentas» actual.",
+        "markedCollected": "Este gasto está marcado como cobrado en la sesión de «Hacer cuentas» actual.",
+        "postponedCurrent": "Este gasto está postergado en la sesión de «Hacer cuentas» actual.",
+        "postponedNext": "Este gasto está postergado: queda fuera de la próxima sesión de «Hacer cuentas».",
+        "postponedKept": "Esta acción no le quita la postergación.",
+        "markedEdit": "Si cambiás el monto, la moneda o el tipo, al terminar las cuentas se registra con los datos nuevos.",
+        "markedDelete": "Si lo eliminás, no se va a registrar al terminar las cuentas.",
+        "markedRevert": "Revertir este pago no le quita la marca: al terminar las cuentas se registra igual el pago de otra cuota.",
+        "markedShare": "Va a seguir marcado: al terminar las cuentas, el pago va a quedar pendiente hasta que {{name}} acepte el gasto y lo confirme.",
+        "markedTransfer": "Va a seguir marcado, y al terminar las cuentas el pago se registra en la entidad nueva."
     }
 }

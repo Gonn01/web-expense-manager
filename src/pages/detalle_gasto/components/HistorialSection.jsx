@@ -10,7 +10,6 @@ export default function HistorialSection({
     history,
     range,
     onRangeChange,
-    settlementActive = false,
     onRevert,
     onCancelReversion,
 }) {
@@ -44,7 +43,6 @@ export default function HistorialSection({
                         gasto={gasto}
                         number={movement.payment_number ?? undefined}
                         currentUserId={user?.id}
-                        settlementActive={settlementActive}
                         onRevert={onRevert}
                         onCancelReversion={onCancelReversion}
                     />

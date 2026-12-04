@@ -474,7 +474,6 @@ export default function EntidadDetalle() {
                 onConfirm={onConfirmSettle}
                 loading={Boolean(settleModalItem && loadingSettleIds.has(settleModalItem.id))}
                 settlementActive={false}
-                showSettlementWarning={false}
                 allowComment
             />
             {openEditEntity && (

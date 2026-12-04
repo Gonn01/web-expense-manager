@@ -337,7 +337,7 @@
 <text x="1939" y="248" font-size="11" fill="#1E293B">+ discardSession()</text>
 <text x="1939" y="263" font-size="11" fill="#1E293B">+ toggleExpense()</text>
 <text x="1939" y="278" font-size="11" fill="#1E293B">+ setExpensesChecked()</text>
-<text x="1939" y="293" font-size="11" fill="#1E293B">+ applyMarked()</text>
+<text x="1939" y="293" font-size="11" fill="#1E293B">+ applyMarked(), applyUnmarked()</text>
 <text x="1939" y="308" font-size="11" fill="#1E293B">+ refreshAfterPayment()</text>
 <text x="1939" y="323" font-size="11" fill="#1E293B">- _fromData()</text>
 <rect x="2166" y="110" width="210" height="221" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>

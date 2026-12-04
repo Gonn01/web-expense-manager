@@ -61,6 +61,75 @@ describe('PagoCompartidoCard', () => {
         ).toBeInTheDocument();
     });
 
+    it('sin el gasto marcado confirma sin pedir confirmación', async () => {
+        const user = userEvent.setup();
+        const onConfirmar = vi.fn();
+        render(
+            <PagoCompartidoCard
+                pago={PAGO}
+                variant="porConfirmar"
+                onConfirmar={onConfirmar}
+                onRechazar={vi.fn()}
+            />,
+        );
+
+        await user.click(buttonNamed('common.confirm'));
+
+        expect(currentDialog()).toBeFalsy();
+        expect(onConfirmar).toHaveBeenCalledWith(50);
+    });
+
+    it('con el gasto marcado avisa que confirmar lo quita de la sesión antes de hacerlo', async () => {
+        const user = userEvent.setup();
+        const onConfirmar = vi.fn().mockResolvedValue();
+        useSettlementStore.setState({ checkedExpenses: { 30: true } });
+        render(
+            <PagoCompartidoCard
+                pago={PAGO}
+                variant="porConfirmar"
+                onConfirmar={onConfirmar}
+                onRechazar={vi.fn()}
+            />,
+        );
+
+        await user.click(buttonNamed('common.confirm'));
+
+        expect(currentDialog().message).toBe(
+            t('compartidos.markedPaymentConfirmMessage', { expense: 'Heladera' }),
+        );
+        expect(onConfirmar).not.toHaveBeenCalled();
+
+        await acceptDialog();
+
+        await waitFor(() => expect(onConfirmar).toHaveBeenCalledWith(50));
+    });
+
+    it('con el gasto marcado avisa que rechazar lo quita de la sesión antes de hacerlo', async () => {
+        const user = userEvent.setup();
+        const onRechazar = vi.fn().mockResolvedValue();
+        useSettlementStore.setState({ checkedExpenses: { 30: true } });
+        render(
+            <PagoCompartidoCard
+                pago={PAGO}
+                variant="porConfirmar"
+                onConfirmar={vi.fn()}
+                onRechazar={onRechazar}
+            />,
+        );
+
+        await user.click(buttonNamed('compartidos.reject'));
+
+        expect(currentDialog().tone).toBe('danger');
+        expect(currentDialog().message).toBe(
+            t('compartidos.markedPaymentRejectMessage', { expense: 'Heladera' }),
+        );
+        expect(onRechazar).not.toHaveBeenCalled();
+
+        await acceptDialog();
+
+        await waitFor(() => expect(onRechazar).toHaveBeenCalledWith(50));
+    });
+
     it('muestra si el pago es de un egreso o de un ingreso', () => {
         render(
             <PagoCompartidoCard

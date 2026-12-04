@@ -195,7 +195,7 @@ export function formatEventDate(date) {
     });
 }
 
-export function revertDialog({ movement, gasto, number, counterpartyName, settlementActive }) {
+export function revertDialog({ movement, gasto, number, counterpartyName }) {
     const otra = counterpartyName ?? t('people.otherPerson');
     const cual = paymentLabel(gasto, number)?.toLowerCase() ?? t('history.thisPayment');
 
@@ -215,9 +215,7 @@ export function revertDialog({ movement, gasto, number, counterpartyName, settle
     }
     return {
         title: t('detalleGasto.revertPayment'),
-        message:
-            t('history.revertMessage', { which: cual }) +
-            (settlementActive ? '' : t('history.noSessionRefund')),
+        message: t('history.revertMessage', { which: cual }),
         confirmLabel: t('common.revert'),
     };
 }

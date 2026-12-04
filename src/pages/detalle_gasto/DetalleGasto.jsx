@@ -16,10 +16,14 @@ import UpdateExpenseModal from '@/components/modals/Expenses/UpdateExpense/Updat
 import TransferExpenseModal from '@/components/modals/Expenses/TransferExpense/TransferExpenseModal';
 import CategoryBadges from '@/components/CategoryBadges';
 import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentModal/ConfirmPaymentModal';
-import { useSettlementStore } from '@/store/use-settlement-store';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { revertDialog } from './utils/historial-eventos';
 import { deleteExpenseNotice } from '@/utils/delete-expense-notice';
+import {
+    currentSessionNoticeLines,
+    SessionNoticeText,
+    useSessionNoticeLines,
+} from '@/components/SessionNotice';
 import { t } from '@/i18n';
 
 export default function DetalleGasto() {
@@ -46,12 +50,12 @@ export default function DetalleGasto() {
         reloadSilently,
     } = useGastoUI();
     const { getEntityById } = useEntitiesStore();
-    const settlementActive = useSettlementStore((s) => s.active);
     const [editOpen, setEditOpen] = useState(false);
     const [transferOpen, setTransferOpen] = useState(false);
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [confirmLoading, setConfirmLoading] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
+    const deleteSessionLines = useSessionNoticeLines(gasto, 'delete');
 
     if (loading) {
         return <Loader />;
@@ -66,10 +70,16 @@ export default function DetalleGasto() {
             gasto,
             number: ultimoPago.payment_number,
             counterpartyName: gasto.shared_counterparty?.name,
-            settlementActive,
         });
+        const lines = currentSessionNoticeLines(gasto, 'revert');
         useDialogStore.getState().confirm({
             ...dialog,
+            message: (
+                <>
+                    {dialog.message}
+                    <SessionNoticeText lines={lines} />
+                </>
+            ),
             tone: 'error',
             onConfirm: () => revertirPago(ultimoPago),
         });
@@ -77,9 +87,15 @@ export default function DetalleGasto() {
 
     const confirmarCompartir = () => {
         const name = gasto.share_target_name ?? t('people.otherPerson');
+        const lines = currentSessionNoticeLines(gasto, 'share', { name });
         useDialogStore.getState().confirm({
             title: t('detalleGasto.syncExpenseWith', { name }),
-            message: t('detalleGasto.shareExpenseMessage', { name, expense: gasto.name }),
+            message: (
+                <>
+                    {t('detalleGasto.shareExpenseMessage', { name, expense: gasto.name })}
+                    <SessionNoticeText lines={lines} />
+                </>
+            ),
             tone: 'primary',
             confirmLabel: t('detalleGasto.syncExpense'),
             onConfirm: compartir,
@@ -150,7 +166,6 @@ export default function DetalleGasto() {
                         history={history}
                         range={historyRange}
                         onRangeChange={setHistoryRange}
-                        settlementActive={settlementActive}
                         onRevert={revertirPago}
                         onCancelReversion={cancelarReversion}
                     />
@@ -172,13 +187,18 @@ export default function DetalleGasto() {
                 loading={confirmLoading}
                 items={gasto ? [gasto] : []}
                 entityName={getEntityById(gasto?.financial_entity_id)?.name ?? ''}
-                settlementActive={settlementActive}
+                settlementActive={false}
                 allowComment
             />
 
             <DeleteExpenseModal
                 open={deleteOpen}
-                notice={t(avisoEliminar.key, avisoEliminar.params)}
+                notice={
+                    <>
+                        {t(avisoEliminar.key, avisoEliminar.params)}
+                        <SessionNoticeText lines={deleteSessionLines} />
+                    </>
+                }
                 onCancel={() => setDeleteOpen(false)}
                 onDelete={async () => {
                     if (await eliminar()) volverALista();

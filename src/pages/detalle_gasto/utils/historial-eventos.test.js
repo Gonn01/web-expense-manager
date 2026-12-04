@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { eventComment, eventConfig, eventDate, eventTitle } from './historial-eventos';
+import {
+    eventComment,
+    eventConfig,
+    eventDate,
+    eventTitle,
+    revertDialog,
+} from './historial-eventos';
 
 const creacion = { id: 1, movement_type: 'CREATION', created_at: '2026-03-01T10:00:00' };
 const pago = {
@@ -119,5 +125,28 @@ describe('eventComment', () => {
 
     it('ignora el comentario de un evento que no es un pago', () => {
         expect(eventComment({ ...edicion, comment: 'x' })).toBeNull();
+    });
+});
+
+describe('revertDialog', () => {
+    const gasto = { id: 10, name: 'Netflix', fixed_expense: false, number_of_quotas: 3 };
+
+    it('al revertir un pago propio avisa cómo queda en el historial de cuentas, sin depender de la sesión', () => {
+        const dialog = revertDialog({ movement: pago, gasto, number: 1 });
+
+        expect(dialog.message).toContain('reembolso');
+        expect(dialog.message).toContain('historial de cuentas va a figurar como revertido');
+    });
+
+    it('en un gasto compartido pide la reversión a la otra persona', () => {
+        const dialog = revertDialog({
+            movement: pago,
+            gasto: { ...gasto, shared_counterparty: { name: 'Beto' } },
+            number: 1,
+            counterpartyName: 'Beto',
+        });
+
+        expect(dialog.message).toContain('Beto');
+        expect(dialog.message).not.toContain('historial de cuentas');
     });
 });

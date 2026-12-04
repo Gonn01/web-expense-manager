@@ -15,7 +15,6 @@ import {
 } from '@/services/api';
 import { sharedEditChanges } from '@/utils/shared-edit';
 import { pendingResponsesForGasto } from '@/utils/pending-responses';
-import { isSettlementActive } from '@/hooks/use-settlements';
 import { useCompartidos } from '@/hooks/use-compartidos';
 import { usePusherChannel } from '@/hooks/use-pusher-channel';
 import { usePagedList } from '@/hooks/use-paged-list';
@@ -167,7 +166,6 @@ export function useGastoData({ historyRange }) {
         try {
             const updated = await compartirGasto(gasto.id, token);
             setGasto(updated);
-            useSettlementStore.getState().applyUnmarked([gasto.id]);
             const destinatario = gasto.share_target_name ?? t('people.otherPerson');
             useSnackbarStore
                 .getState()
@@ -179,22 +177,13 @@ export function useGastoData({ historyRange }) {
 
     async function settleQuota({ comment = null } = {}) {
         if (!gasto) return;
-        const deferred = isSettlementActive();
         try {
-            const updated = await settleQuotaApi(gasto.id, token, {
-                comment: deferred ? null : comment,
-            });
-            if (deferred) useSettlementStore.getState().applyMarked([gasto.id]);
+            const updated = await settleQuotaApi(gasto.id, token, { direct: true, comment });
+            useSettlementStore.getState().applyUnmarked([gasto.id]);
             setGasto(updated);
             useSnackbarStore
                 .getState()
-                .show(
-                    deferred
-                        ? t('common.expenseMarkedItSRecordedWhenYou')
-                        : t('common.paymentRecordedInTheExpenseHistory'),
-                    'success',
-                    deferred ? 'playlist_add_check' : 'check_circle',
-                );
+                .show(t('common.paymentRecordedInTheExpenseHistory'), 'success', 'check_circle');
         } catch (err) {
             console.error('Error registrando pago', err);
         }
