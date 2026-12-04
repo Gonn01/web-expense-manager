@@ -25,3 +25,11 @@ export function inDateRange(date, from, to) {
     if (range.to && t > new Date(`${range.to}T23:59:59.999`).getTime()) return false;
     return true;
 }
+
+export function rangeToInstants(from, to) {
+    const range = orderedRange(from, to);
+    return {
+        from: range.from ? new Date(`${range.from}T00:00:00`).toISOString() : undefined,
+        to: range.to ? new Date(`${range.to}T23:59:59.999`).toISOString() : undefined,
+    };
+}

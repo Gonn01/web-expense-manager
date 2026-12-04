@@ -6,23 +6,26 @@ import {
     revertirPago as revertirPagoApi,
     cancelarReversion as cancelarReversionApi,
     fetchGastoById,
+    fetchGastoMovements,
     updateGasto,
     deleteGasto,
+    pausarGasto,
     compartirGasto,
     solicitarEdicionCompartida,
     cancelarEdicionCompartida,
 } from '@/services/api';
 import { sharedEditChanges } from '@/utils/shared-edit';
 import { pendingResponsesForGasto } from '@/utils/pending-responses';
-import { isSettlementActive } from '@/hooks/use-settlements';
 import { useCompartidos } from '@/hooks/use-compartidos';
 import { usePusherChannel } from '@/hooks/use-pusher-channel';
+import { usePagedList } from '@/hooks/use-paged-list';
+import { rangeToInstants } from '@/utils/date-range';
 import { userRealtimeChannel } from '@/utils/realtime-channel';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
 import { t } from '@/i18n';
 
-export function useGastoData() {
+export function useGastoData({ historyRange }) {
     const { id } = useParams();
     const { token, user } = useAuth();
     const navigate = useNavigate();
@@ -33,6 +36,7 @@ export function useGastoData() {
 
     const sharedRef = useRef(false);
     const entityIdRef = useRef(null);
+    const leavePausedRef = useRef(() => {});
 
     useEffect(() => {
         sharedRef.current = Boolean(gasto?.was_shared);
@@ -46,6 +50,10 @@ export function useGastoData() {
                 const res = await fetchGastoById(id, token);
                 setGasto(res);
             } catch (err) {
+                if (err?.code === 'GASTO_EN_PAUSA') {
+                    leavePausedRef.current();
+                    return;
+                }
                 console.error('Error cargando gasto', err);
                 const entityId = entityIdRef.current;
                 navigate(entityId ? `/app/entidades/${entityId}` : '/app/entidades');
@@ -60,13 +68,41 @@ export function useGastoData() {
         load();
     }, [load]);
 
+    const historyParams = useMemo(
+        () => rangeToInstants(historyRange.from, historyRange.to),
+        [historyRange.from, historyRange.to],
+    );
+
+    const fetchHistoryPage = useCallback(
+        async (before) => {
+            const page = await fetchGastoMovements(id, { before, ...historyParams }, token);
+            return { items: page.items, next: page.next_before };
+        },
+        [id, token, historyParams],
+    );
+
+    const history = usePagedList(fetchHistoryPage, { enabled: Boolean(token) });
+    const reloadHistoryRef = useRef(history.reload);
+    const loadedGasto = useRef(null);
+
+    useEffect(() => {
+        reloadHistoryRef.current = history.reload;
+    }, [history.reload]);
+
+    useEffect(() => {
+        if (!gasto) return;
+        if (loadedGasto.current) reloadHistoryRef.current({ silent: true });
+        loadedGasto.current = gasto;
+    }, [gasto]);
+
     const pusherEvents = useMemo(() => {
         const refreshIfShared = async () => {
             if (!sharedRef.current) return;
             try {
                 setGasto(await fetchGastoById(id, token));
             } catch (err) {
-                console.error('Error actualizando gasto', err);
+                if (err?.code === 'GASTO_EN_PAUSA') leavePausedRef.current();
+                else console.error('Error actualizando gasto', err);
             }
         };
         return {
@@ -84,13 +120,27 @@ export function useGastoData() {
             'pago.reversion_aceptada': refreshIfShared,
             'pago.reversion_rechazada': refreshIfShared,
             'edicion.solicitada': refreshIfShared,
-            'edicion.aprobada': refreshIfShared,
+            'edicion.aprobada': (data) =>
+                data?.paused === true && String(data.purchaseId) === String(id)
+                    ? leavePausedRef.current()
+                    : refreshIfShared(),
             'edicion.rechazada': refreshIfShared,
             'edicion.cancelada': refreshIfShared,
         };
     }, [id, token]);
 
     usePusherChannel(userRealtimeChannel(user?.id), pusherEvents);
+
+    const leavePaused = useCallback(() => {
+        useSettlementStore.getState().applyUnmarked([id]);
+        useSnackbarStore.getState().show(t('common.expensePaused'), 'success', 'pause_circle');
+        const entityId = entityIdRef.current;
+        navigate(entityId ? `/app/entidades/${entityId}` : '/app/entidades');
+    }, [id, navigate]);
+
+    useEffect(() => {
+        leavePausedRef.current = leavePaused;
+    }, [leavePaused]);
 
     async function actualizar(payload) {
         if (!gasto) return;
@@ -137,7 +187,6 @@ export function useGastoData() {
         try {
             const updated = await compartirGasto(gasto.id, token);
             setGasto(updated);
-            useSettlementStore.getState().applyUnmarked([gasto.id]);
             const destinatario = gasto.share_target_name ?? t('people.otherPerson');
             useSnackbarStore
                 .getState()
@@ -149,22 +198,13 @@ export function useGastoData() {
 
     async function settleQuota({ comment = null } = {}) {
         if (!gasto) return;
-        const deferred = isSettlementActive();
         try {
-            const updated = await settleQuotaApi(gasto.id, token, {
-                comment: deferred ? null : comment,
-            });
-            if (deferred) useSettlementStore.getState().applyMarked([gasto.id]);
+            const updated = await settleQuotaApi(gasto.id, token, { direct: true, comment });
+            useSettlementStore.getState().applyUnmarked([gasto.id]);
             setGasto(updated);
             useSnackbarStore
                 .getState()
-                .show(
-                    deferred
-                        ? t('common.expenseMarkedItSRecordedWhenYou')
-                        : t('common.paymentRecordedInTheExpenseHistory'),
-                    'success',
-                    deferred ? 'playlist_add_check' : 'check_circle',
-                );
+                .show(t('common.paymentRecordedInTheExpenseHistory'), 'success', 'check_circle');
         } catch (err) {
             console.error('Error registrando pago', err);
         }
@@ -205,6 +245,31 @@ export function useGastoData() {
         if (!gasto) return false;
         try {
             await deleteGasto(gasto.id, token);
+            useSettlementStore.getState().applyUnmarked([gasto.id]);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    async function pausar() {
+        if (!gasto) return false;
+        try {
+            const result = await pausarGasto(gasto.id, token);
+            if (result?.requested) {
+                await load(true);
+                const otra = gasto.shared_counterparty?.name ?? t('people.otherPerson');
+                useSnackbarStore
+                    .getState()
+                    .show(
+                        t('common.pauseRequestSent', { name: otra }),
+                        'success',
+                        'pending_actions',
+                    );
+                return false;
+            }
+            useSettlementStore.getState().applyUnmarked([gasto.id]);
+            useSnackbarStore.getState().show(t('common.expensePaused'), 'success', 'pause_circle');
             return true;
         } catch {
             return false;
@@ -213,6 +278,7 @@ export function useGastoData() {
 
     return {
         gasto,
+        history,
         actualizar,
         transferir,
         compartir,
@@ -221,6 +287,8 @@ export function useGastoData() {
         cancelarReversion,
         cancelarEdicion,
         eliminar,
+        pausar,
+        leavePaused,
         load,
         loading,
         shared,

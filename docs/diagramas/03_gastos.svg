@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1050" viewBox="0 0 1200 1050" font-family="Helvetica">
-<rect width="1200" height="1050" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1140" viewBox="0 0 1200 1140" font-family="Helvetica">
+<rect width="1200" height="1140" fill="white"/>
 <text x="600.0" y="42" font-size="21" font-weight="bold" text-anchor="middle" fill="#1F4E79">Gastos</text>
-<rect x="270" y="76" width="660" height="944" rx="8" fill="#FBFCFE" stroke="#1F4E79" stroke-width="1.6"/>
+<rect x="270" y="76" width="660" height="1032" rx="8" fill="#FBFCFE" stroke="#1F4E79" stroke-width="1.6"/>
 <text x="600.0" y="100" font-size="14" font-weight="bold" text-anchor="middle" fill="#1F4E79">Expense Manager</text>
 <line x1="142.0" y1="586.2" x2="312.0" y2="164.0" stroke="#1F2937" stroke-width="1.3"/>
 <line x1="142.0" y1="586.2" x2="312.0" y2="340.0" stroke="#1F2937" stroke-width="1.3"/>
@@ -12,8 +12,10 @@
 <line x1="142.0" y1="586.2" x2="312.0" y2="780.0" stroke="#1F2937" stroke-width="1.3"/>
 <line x1="142.0" y1="586.2" x2="312.0" y2="868.0" stroke="#1F2937" stroke-width="1.3"/>
 <line x1="142.0" y1="586.2" x2="312.0" y2="956.0" stroke="#1F2937" stroke-width="1.3"/>
+<line x1="142.0" y1="586.2" x2="312.0" y2="1044.0" stroke="#1F2937" stroke-width="1.3"/>
 <line x1="1058.0" y1="402.4" x2="888.0" y2="252.0" stroke="#1F2937" stroke-width="1.3"/>
 <line x1="1058.0" y1="402.4" x2="888.0" y2="604.0" stroke="#1F2937" stroke-width="1.3"/>
+<line x1="1058.0" y1="402.4" x2="888.0" y2="1044.0" stroke="#1F2937" stroke-width="1.3"/>
 <line x1="632.0" y1="164.0" x2="568.0" y2="164.0" stroke="#1F2937" stroke-width="1.3" stroke-dasharray="6,4"/>
 <polyline points="577.7,158.8 568.0,164.0 577.7,169.2" fill="none" stroke="#1F2937" stroke-width="1.4"/>
 <text x="600.0" y="154.0" font-size="12" font-style="italic" text-anchor="middle" fill="#4B5563">«extend»</text>
@@ -23,6 +25,9 @@
 <line x1="632.0" y1="604.0" x2="568.0" y2="604.0" stroke="#1F2937" stroke-width="1.3" stroke-dasharray="6,4"/>
 <polyline points="577.7,598.8 568.0,604.0 577.7,609.2" fill="none" stroke="#1F2937" stroke-width="1.4"/>
 <text x="600.0" y="594.0" font-size="12" font-style="italic" text-anchor="middle" fill="#4B5563">«extend»</text>
+<line x1="632.0" y1="1044.0" x2="568.0" y2="1044.0" stroke="#1F2937" stroke-width="1.3" stroke-dasharray="6,4"/>
+<polyline points="577.7,1038.8 568.0,1044.0 577.7,1049.2" fill="none" stroke="#1F2937" stroke-width="1.4"/>
+<text x="600.0" y="1034.0" font-size="12" font-style="italic" text-anchor="middle" fill="#4B5563">«extend»</text>
 <ellipse cx="440" cy="164.0" rx="128" ry="34" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
 <text x="440" y="160.0" text-anchor="middle" font-weight="bold" fill="#2E75B6" font-size="11">CU-17</text>
 <text x="440" y="176.0" text-anchor="middle" fill="#1F2937" font-size="13">Crear gasto</text>
@@ -59,6 +64,12 @@
 <ellipse cx="440" cy="956.0" rx="128" ry="34" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
 <text x="440" y="952.0" text-anchor="middle" font-weight="bold" fill="#2E75B6" font-size="11">CU-25</text>
 <text x="440" y="968.0" text-anchor="middle" fill="#1F2937" font-size="13">Gestionar categorías</text>
+<ellipse cx="440" cy="1044.0" rx="128" ry="34" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="440" y="1040.0" text-anchor="middle" font-weight="bold" fill="#2E75B6" font-size="11">CU-56</text>
+<text x="440" y="1056.0" text-anchor="middle" fill="#1F2937" font-size="13">Pausar y reanudar gasto</text>
+<ellipse cx="760" cy="1044.0" rx="128" ry="34" fill="#F6F6F6" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="760" y="1040.0" text-anchor="middle" fill="#1F2937" font-size="13">Confirmar pausa</text>
+<text x="760" y="1056.0" text-anchor="middle" fill="#1F2937" font-size="13">o reanudación</text>
 <circle cx="120" cy="564.2222222222222" r="11" stroke="#1F2937" stroke-width="2" fill="white"/><line x1="120" y1="575.2222222222222" x2="120" y2="606.2222222222222" stroke="#1F2937" stroke-width="2" fill="none"/><line x1="100" y1="586.2222222222222" x2="140" y2="586.2222222222222" stroke="#1F2937" stroke-width="2" fill="none"/><line x1="120" y1="606.2222222222222" x2="105" y2="630.2222222222222" stroke="#1F2937" stroke-width="2" fill="none"/><line x1="120" y1="606.2222222222222" x2="135" y2="630.2222222222222" stroke="#1F2937" stroke-width="2" fill="none"/><text x="120" y="650.2222222222222" font-size="14" font-weight="bold" text-anchor="middle" fill="#1F2937">Usuario</text>
 <circle cx="1080" cy="380.4" r="11" stroke="#1F2937" stroke-width="2" fill="white"/><line x1="1080" y1="391.4" x2="1080" y2="422.4" stroke="#1F2937" stroke-width="2" fill="none"/><line x1="1060" y1="402.4" x2="1100" y2="402.4" stroke="#1F2937" stroke-width="2" fill="none"/><line x1="1080" y1="422.4" x2="1065" y2="446.4" stroke="#1F2937" stroke-width="2" fill="none"/><line x1="1080" y1="422.4" x2="1095" y2="446.4" stroke="#1F2937" stroke-width="2" fill="none"/><text x="1080" y="466.4" font-size="14" font-weight="bold" text-anchor="middle" fill="#1F2937">Contraparte</text>
 </svg>

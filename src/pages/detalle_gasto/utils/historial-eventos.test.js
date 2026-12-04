@@ -4,8 +4,7 @@ import {
     eventConfig,
     eventDate,
     eventTitle,
-    filterEventsByDate,
-    paymentNumbers,
+    revertDialog,
 } from './historial-eventos';
 
 const creacion = { id: 1, movement_type: 'CREATION', created_at: '2026-03-01T10:00:00' };
@@ -23,9 +22,6 @@ const reembolso = {
     payment_date: '2026-05-02T08:00:00',
     created_at: '2026-03-05T08:00:00',
 };
-
-const movimientos = [creacion, pago, pagoSinFecha, edicion, reembolso];
-const ids = (list) => list.map((m) => m.id);
 
 describe('eventDate', () => {
     it('usa payment_date en los eventos de pago', () => {
@@ -58,29 +54,6 @@ describe('eventDate', () => {
         expect(eventDate(enviado)).toBe('2026-11-10T10:00:00');
         expect(eventDate(aprobado)).toBe('2026-11-12T18:00:00');
         expect(eventDate(rechazado)).toBe('2026-11-12T18:00:00');
-    });
-});
-
-describe('paymentNumbers', () => {
-    it('la línea histórica toma la cuota de su pago y no cuenta como otra cuota', () => {
-        const numbers = paymentNumbers([
-            { id: 10, movement_type: 'PAYMENT', payment_date: '2026-11-10T10:00:00' },
-            {
-                id: 11,
-                movement_type: 'PAYMENT_REQUESTED',
-                payment_date: '2026-11-10T10:00:00',
-                paired_movement_id: 10,
-            },
-            { id: 12, movement_type: 'PENDING_PAYMENT', payment_date: '2026-11-11T10:00:00' },
-            { id: 13, movement_type: 'REVERSAL_REQUESTED', paired_movement_id: 10 },
-        ]);
-
-        expect([...numbers.entries()].sort(([a], [b]) => a - b)).toEqual([
-            [10, 1],
-            [11, 1],
-            [12, 2],
-            [13, 1],
-        ]);
     });
 });
 
@@ -121,48 +94,6 @@ describe('eventTitle', () => {
     });
 });
 
-describe('filterEventsByDate', () => {
-    it('devuelve todo sin rango', () => {
-        expect(filterEventsByDate(movimientos, { from: '', to: '' })).toBe(movimientos);
-        expect(filterEventsByDate(movimientos)).toBe(movimientos);
-    });
-
-    it('filtra un pago por payment_date y no por created_at', () => {
-        expect(
-            ids(filterEventsByDate(movimientos, { from: '2026-03-10', to: '2026-03-10' })),
-        ).toEqual([2]);
-        expect(
-            ids(filterEventsByDate(movimientos, { from: '2026-04-20', to: '2026-04-20' })),
-        ).toEqual([]);
-    });
-
-    it('incluye todo el día de «Hasta»', () => {
-        expect(ids(filterEventsByDate(movimientos, { to: '2026-03-31' }))).toEqual([1, 2, 3, 4]);
-    });
-
-    it('incluye el día de «Desde» desde las 00:00', () => {
-        expect(ids(filterEventsByDate(movimientos, { from: '2026-03-15' }))).toEqual([3, 4, 5]);
-    });
-
-    it('invierte el rango cuando «Desde» es posterior a «Hasta»', () => {
-        const normal = filterEventsByDate(movimientos, { from: '2026-03-02', to: '2026-03-20' });
-        const invertido = filterEventsByDate(movimientos, { from: '2026-03-20', to: '2026-03-02' });
-        expect(ids(invertido)).toEqual(ids(normal));
-        expect(ids(normal)).toEqual([2, 3]);
-    });
-
-    it('devuelve vacío si nada cae en el rango', () => {
-        expect(filterEventsByDate(movimientos, { from: '2027-01-01', to: '2027-01-31' })).toEqual(
-            [],
-        );
-    });
-
-    it('descarta eventos sin fecha válida cuando hay rango', () => {
-        const sinFecha = { id: 9, movement_type: 'EDITED', created_at: null };
-        expect(ids(filterEventsByDate([sinFecha, creacion], { from: '2026-01-01' }))).toEqual([1]);
-    });
-});
-
 describe('dejó de ser compartido', () => {
     const movimiento = { id: 9, movement_type: 'UNSHARED', created_at: '2026-11-28T10:00:00' };
     const gasto = { type: 'EGRESO' };
@@ -194,5 +125,28 @@ describe('eventComment', () => {
 
     it('ignora el comentario de un evento que no es un pago', () => {
         expect(eventComment({ ...edicion, comment: 'x' })).toBeNull();
+    });
+});
+
+describe('revertDialog', () => {
+    const gasto = { id: 10, name: 'Netflix', fixed_expense: false, number_of_quotas: 3 };
+
+    it('al revertir un pago propio avisa cómo queda en el historial de cuentas, sin depender de la sesión', () => {
+        const dialog = revertDialog({ movement: pago, gasto, number: 1 });
+
+        expect(dialog.message).toContain('reembolso');
+        expect(dialog.message).toContain('historial de cuentas va a figurar como revertido');
+    });
+
+    it('en un gasto compartido pide la reversión a la otra persona', () => {
+        const dialog = revertDialog({
+            movement: pago,
+            gasto: { ...gasto, shared_counterparty: { name: 'Beto' } },
+            number: 1,
+            counterpartyName: 'Beto',
+        });
+
+        expect(dialog.message).toContain('Beto');
+        expect(dialog.message).not.toContain('historial de cuentas');
     });
 });

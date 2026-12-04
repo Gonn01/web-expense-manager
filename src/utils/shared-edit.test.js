@@ -36,6 +36,15 @@ describe('sharedEditChanges', () => {
 });
 
 describe('describeSharedEdit', () => {
+    it('describe un pedido de pausa o de reanudación', () => {
+        expect(describeSharedEdit({ paused: true }, { gasto_name: 'Cena' })).toEqual([
+            'Pausar el gasto en los dos lados',
+        ]);
+        expect(describeSharedEdit({ paused: false }, { gasto_name: 'Cena' })).toEqual([
+            'Reanudar el gasto en los dos lados',
+        ]);
+    });
+
     it('describe el cambio de nombre en una solicitud', () => {
         expect(describeSharedEdit({ name: 'Almuerzo' }, { gasto_name: 'Cena' })).toEqual([
             'Nombre: "Cena" → "Almuerzo"',

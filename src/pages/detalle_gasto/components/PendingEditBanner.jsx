@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Icon from '@/components/Icon';
 import useAuth from '@/store/use-auth-store';
 import { describeSharedEdit } from '@/utils/shared-edit';
+import { isPauseRequest } from '@/utils/expense-pause';
 import { t } from '@/i18n';
 
 export default function PendingEditBanner({ gasto, onCancel }) {
@@ -12,6 +13,13 @@ export default function PendingEditBanner({ gasto, onCancel }) {
 
     const isMine = String(request.requested_by_user_id) === String(currentUserId);
     const otra = gasto.shared_counterparty?.name ?? t('people.otherPerson');
+    const titleKey = isPauseRequest(request.changes)
+        ? isMine
+            ? 'detail.waitingPauseApproval'
+            : 'detail.pauseRequestedByName'
+        : isMine
+          ? 'detail.waitingEditApproval'
+          : 'detail.editRequestedByName';
 
     const handleCancel = async () => {
         setCancelling(true);
@@ -26,9 +34,7 @@ export default function PendingEditBanner({ gasto, onCancel }) {
         <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-200">
             <p className="flex items-center gap-2 font-bold">
                 <Icon name="pending_actions" />
-                {isMine
-                    ? t('detail.waitingEditApproval', { name: otra })
-                    : t('detail.editRequestedByName', { name: otra })}
+                {t(titleKey, { name: otra })}
             </p>
             <ul className="mt-2 space-y-0.5">
                 {describeSharedEdit(request.changes, gasto).map((line) => (

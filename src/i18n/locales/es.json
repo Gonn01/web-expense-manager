@@ -5,7 +5,7 @@
                 "message": "No encontramos ese gasto."
             },
             "GASTO_POSTERGADO": {
-                "message": "Ese gasto está postergado: quitale la postergación o pagalo desde su detalle para marcarlo."
+                "message": "Ese gasto está postergado para esta sesión: quitale la postergación para marcarlo."
             },
             "GASTO_PAGADO_NO_POSTERGABLE": {
                 "message": "Un gasto con todas sus cuotas pagas no se puede postergar."
@@ -24,6 +24,24 @@
             },
             "GASTO_COMPARTIDO_NO_RESTAURABLE": {
                 "message": "Un gasto compartido eliminado no se puede restaurar."
+            },
+            "GASTO_COMPARTIDO_NO_PAUSABLE": {
+                "message": "Un gasto compartido que la otra persona todavía no aceptó no se puede pausar."
+            },
+            "GASTO_EN_PAUSA": {
+                "message": "El gasto está pausado: reanudalo desde Pausados, en el detalle de la entidad."
+            },
+            "GASTO_PAGOS_EN_CURSO": {
+                "message": "Hay pagos o reversiones esperando confirmación: resolvelos antes de pausar el gasto."
+            },
+            "GASTO_PAGADO_NO_PAUSABLE": {
+                "message": "Un gasto con todas sus cuotas pagas no se puede pausar."
+            },
+            "GASTO_PAUSADO": {
+                "message": "Ese gasto está pausado: reanudalo desde Pausados."
+            },
+            "GASTO_NO_PAUSADO": {
+                "message": "Ese gasto ya no está pausado."
             },
             "GASTO_NO_COMPARTIBLE": {
                 "message": "Este gasto no se puede compartir: tiene que estar activo, en una entidad vinculada y no haber sido compartido antes."
@@ -243,7 +261,6 @@
         "destinationEntity": "Entidad de destino",
         "paymentEntity": "Entidad de pago",
         "financialEntity": "Entidad financiera",
-        "thisExpenseIsPostponedPayingItRemoves": "Este gasto está postergado. Al pagarlo se le quita la postergación.",
         "expensesAffected": "Gastos a afectar:",
         "charts": "Gráficos",
         "saveEntity": "Guardar Entidad",
@@ -297,6 +314,8 @@
         "delete": "¿Eliminar?"
     },
     "common": {
+        "loadMore": "Cargar más",
+        "loadingMore": "Cargando…",
         "installment": "/ cuota",
         "arsArgentinePesos": "ARS (Pesos Argentinos)",
         "openMenu": "Abrir menú",
@@ -347,6 +366,10 @@
         "profilePicture": "Foto de perfil",
         "expenseCreated": "Gasto creado",
         "expenseDeleted": "Gasto eliminado",
+        "expensePaused": "Gasto pausado",
+        "expenseResumed": "Gasto reanudado",
+        "pauseRequestSent": "Le pedimos a {{name}} que confirme la pausa.",
+        "resumeRequestSent": "Le pedimos a {{name}} que confirme la reanudación.",
         "fixedExpense": "Gasto fijo",
         "expenseMarkedItSRecordedWhenYou": "Gasto marcado. Se registra al terminar las cuentas.",
         "expenseRestored": "Gasto restaurado",
@@ -400,6 +423,8 @@
         "youReceivedANewSharedExpense": "Recibiste un nuevo gasto compartido",
         "recordCollection": "Registrar cobro",
         "restore": "Restaurar",
+        "resume": "Reanudar",
+        "pause": "Pausar",
         "withdrawn": "Retirado",
         "withdraw": "Retirar",
         "reversal": "Reversión",
@@ -529,6 +554,8 @@
         "toShareAnExpenseWithSomeoneLink": "Para compartir un gasto con alguien, podés vincular una entidad a su usuario usando su email, desde el detalle de la entidad. El gasto le va a llegar para su aprobación.",
         "reversalRequestCancelled": "Pedido de reversión cancelado",
         "youAskedToEditThisExpense": "Pediste editar este gasto",
+        "youAskedToPauseThisExpense": "Pediste pausar este gasto",
+        "youAskedToResumeThisExpense": "Pediste reanudar este gasto",
         "rejectedByYou": "Rechazados por vos",
         "reject": "Rechazar",
         "rejectExpense": "Rechazar gasto",
@@ -539,7 +566,13 @@
         "editRequestCancelled": "Solicitud de edición cancelada",
         "rejectedThisExpense": "rechazó este gasto.",
         "approveTheEdit": "¿Aprobar la edición?",
-        "revertThePayment": "¿Revertir el pago?"
+        "approveThePause": "¿Aceptar la pausa?",
+        "approveTheResume": "¿Aceptar la reanudación?",
+        "revertThePayment": "¿Revertir el pago?",
+        "markedPaymentConfirmTitle": "Confirmar el pago",
+        "markedPaymentConfirmMessage": "«{{expense}}» está marcado en tu sesión de «Hacer cuentas». Si confirmás el pago ahora, la cuota queda paga y el gasto se quita de la sesión, así no se vuelve a registrar al terminar las cuentas.",
+        "markedPaymentRejectTitle": "Rechazar el pago",
+        "markedPaymentRejectMessage": "«{{expense}}» está marcado en tu sesión de «Hacer cuentas». Si rechazás el pago, el gasto se quita de la sesión; si después querés registrar tu propio pago, marcalo de nuevo."
     },
     "detalleGasto": {
         "attachments": "Archivos Adjuntos",
@@ -553,6 +586,10 @@
         "editExpense": "Editar gasto",
         "deleted": "Eliminado",
         "deleteExpense": "Eliminar gasto",
+        "pauseExpense": "Pausar gasto",
+        "pauseExpenseQuestion": "¿Pausar gasto?",
+        "pauseExpenseMessage": "«{{name}}» deja de contar en el dashboard, en los totales y en «Hacer cuentas», y no se puede pagar, hasta que lo reanudes desde Pausados, en el detalle de la entidad.",
+        "pauseSharedExpenseMessage": "Le vamos a pedir a {{counterparty}} que confirme. Cuando acepte, «{{name}}» se pausa en los dos lados: deja de contar en el dashboard, en los totales y en «Hacer cuentas», y no se puede pagar, hasta que lo reanuden desde Pausados.",
         "deleteRestorableHint": "Vas a poder restaurarlo desde Eliminados, en el detalle de la entidad.",
         "deleteSharedWarning": "Este gasto está compartido con {{name}}. Si lo eliminás, no se puede restaurar. {{name}} conserva su gasto, que deja de ser compartido, sus pagos sin confirmar quedan confirmados y recibe un aviso que le pregunta si quiere eliminar el suyo también.",
         "deleteUnacceptedWarning": "Este gasto todavía no fue aceptado por {{name}}. Si lo eliminás, se retira el pedido, recibe un aviso y no se puede restaurar.",
@@ -582,6 +619,8 @@
         "requestReversal": "Pedir reversión",
         "requestReversalOfTheLastPayment": "Pedir reversión del último pago",
         "postponed": "Postergado",
+        "paused": "Pausado",
+        "resumed": "Reanudado",
         "paymentProgress": "Progreso de Pago",
         "reactivated": "Reactivado",
         "resent": "Reenviado",
@@ -781,6 +820,7 @@
         "editEntity": "Editar Entidad",
         "editEntity2": "Editar entidad",
         "deleted": "Eliminados",
+        "paused": "Pausados",
         "entityNotFound": "Entidad no encontrada",
         "errorUnlinkingUser": "Error al desvincular usuario",
         "errorLinkingUser": "Error al vincular usuario",
@@ -792,6 +832,7 @@
         "save": "Guardar",
         "enterTheUserSEmailThisEntity": "Ingresá el email del usuario. Los gastos de esta entidad se compartirán automáticamente con él.",
         "thereAreNoDeletedExpensesInThis": "No hay gastos eliminados en esta entidad.",
+        "thereAreNoPausedExpensesInThis": "No hay gastos pausados en esta entidad.",
         "youCanTLinkYourOwnAccount": "No podés vincular tu propia cuenta.",
         "couldnTUpdateTheEntity": "No se pudo actualizar la entidad.",
         "entityOptions": "Opciones de la entidad",
@@ -812,6 +853,8 @@
         "link": "Vincular",
         "linkUser": "Vincular usuario",
         "restoreExpense": "¿Restaurar gasto?",
+        "resumeExpense": "¿Reanudar gasto?",
+        "deletePausedExpense": "¿Eliminar gasto pausado?",
         "searchExpenseByName": "Buscar gasto por nombre...",
         "clearSearch": "Borrar búsqueda",
         "searchScope_one": "{{count}} gasto coincide. La búsqueda y los filtros se aplican a activos, finalizados, pendientes y eliminados.",
@@ -849,8 +892,7 @@
         "paymentRejectedBy": "Pago rechazado por {{name}}",
         "withdrawMessage": "Se retira el pago de {{which}} que le mandaste a {{name}}. La cuota vuelve a quedar sin pagar.",
         "requestReversalMessage": "Se le va a pedir a {{name}} que confirme la reversión del pago de {{which}}. Cuando la acepte, el pago queda revertido en los dos gastos.",
-        "revertMessage": "El pago de {{which}} quedará revertido en el historial y se registrará un reembolso. Esta acción no se puede deshacer.",
-        "noSessionRefund": " No hay una sesión de «Hacer cuentas» abierta: el reembolso queda en el historial del gasto, pero no en el historial de cuentas."
+        "revertMessage": "El pago de {{which}} quedará revertido en el historial y se registrará un reembolso. Si el pago se registró al terminar una sesión de «Hacer cuentas», en el historial de cuentas va a figurar como revertido. Esta acción no se puede deshacer."
     },
     "realtime": {
         "expenseAccepted": "{{who}} ha aceptado tu gasto{{expense}}",
@@ -873,6 +915,14 @@
         "ofExpense": " de \"{{expense}}\"",
         "editApproved": "{{who}} aprobó la edición{{expense}}",
         "editRejected": "{{who}} rechazó la edición{{expense}}",
+        "pauseRequested": "{{who}} pidió pausar {{expense}}. Respondé en Compartidos",
+        "resumeRequested": "{{who}} pidió reanudar {{expense}}. Respondé en Compartidos",
+        "pauseCancelled": "{{who}} canceló el pedido para pausar un gasto",
+        "resumeCancelled": "{{who}} canceló el pedido para reanudar un gasto",
+        "pauseApproved": "{{who}} aceptó pausar {{expense}}",
+        "resumeApproved": "{{who}} aceptó reanudar {{expense}}",
+        "pauseRejected": "{{who}} rechazó pausar {{expense}}",
+        "resumeRejected": "{{who}} rechazó reanudar {{expense}}",
         "newSharedFrom": "{{who}} te compartió {{expense}}",
         "entityLinked": "{{who}} te vinculó a una de sus entidades",
         "entityUnlinked": "{{who}} dejó de tener su entidad vinculada con vos",
@@ -958,6 +1008,14 @@
         "receivedPendingBanner_other": "{{name}} te envió {{count}} gastos para aprobar",
         "pendingExplain": "Creaste estos gastos en una entidad vinculada: esperan que los apruebe {{name}}. Pasan a activos cuando se aprueban.",
         "restoreExpenseMessage": "\"{{name}}\" vuelve a la entidad y aparece de nuevo en activos / finalizados / pendientes.",
+        "resumeExpenseMessage": "«{{name}}» vuelve a la entidad y aparece de nuevo en activos.",
+        "resumeSharedExpenseMessage": "Le vamos a pedir a {{counterparty}} que confirme. Cuando acepte, «{{name}}» se reanuda en los dos lados y vuelve a activos.",
+        "pausedSharedWith": "Compartido con {{name}}",
+        "waitingResumeApproval": "Esperando que {{name}} confirme la reanudación",
+        "resumeRequestedByName": "{{name}} pidió reanudarlo. Respondé en Compartidos",
+        "restoreUnpostponed": "Vuelve sin postergar.",
+        "deletePausedNotRestorableMessage": "«{{name}}» pasa a Eliminados. Como fue un gasto compartido, no se va a poder restaurar.",
+        "deletePausedExpenseMessage": "«{{name}}» pasa a Eliminados. Vas a poder restaurarlo desde ahí.",
         "unlinkConfirm": "¿Seguro que querés desvincular a <name>{{name}}</name>? Los nuevos gastos dejarán de compartirse automáticamente.",
         "emptyExplain": "Una <strong>entidad</strong> es cualquier tarjeta, cuenta bancaria, billetera virtual o persona con la que compartís gastos — por ejemplo <em>“Tarjeta Visa”</em>, <em>“Efectivo”</em> o <em>“Mamá”</em>.",
         "headingInfo": "Una entidad es cualquier tarjeta, cuenta bancaria, billetera virtual o persona con la que compartís gastos. Creá una por cada lugar donde quieras registrar tus gastos y pagos.",
@@ -1036,6 +1094,10 @@
         "transferred": "Gasto transferido a \"{{name}}\".",
         "waitingEditApproval": "Esperando que {{name}} apruebe la edición",
         "editRequestedByName": "{{name}} pidió editar este gasto",
+        "waitingPauseApproval": "Esperando que {{name}} confirme la pausa",
+        "waitingResumeApproval": "Esperando que {{name}} confirme la reanudación",
+        "pauseRequestedByName": "{{name}} pidió pausar este gasto",
+        "resumeRequestedByName": "{{name}} pidió reanudar este gasto",
         "timesPaid": "Veces pagado {{count}}",
         "installmentsPaidAmount": "{{paid}} de {{total}} cuotas pagadas ({{paidAmount}} / {{totalAmount}})",
         "installmentsShort": "Cuotas: {{paid}}/{{total}}",
@@ -1048,14 +1110,14 @@
         "multiDescription_other": "Vas a {{verb}} el pago de {{count}} gastos activos de {{entity}}. {{detail}}",
         "verbMark": "marcar",
         "verbRecord": "registrar",
-        "noSessionWarning": "No hay una sesión de «Hacer cuentas» abierta. Este pago va a quedar en el <strong>historial del gasto</strong>, pero <strong>no en el historial de cuentas</strong>.",
         "awaitingApprovalWarning": "La otra persona todavía no aceptó este gasto. El pago va a quedar <strong>pendiente</strong> hasta que lo acepte y lo confirme.",
         "sharedPaidQuotasStayPending": "Esta entidad está vinculada a otra persona: las cuotas que marques como pagadas van a quedar pendientes hasta que acepte el gasto y confirme cada pago.",
         "ofAmount": "de {{amount}}",
         "amountToPay": "Monto a pagar ({{currency}})",
         "inCurrency": "En {{currency}}",
         "commentLabel": "Comentario (opcional)",
-        "commentPlaceholder": "Por ejemplo: transferencia del 5/12 o pagado en efectivo"
+        "commentPlaceholder": "Por ejemplo: transferencia del 5/12 o pagado en efectivo",
+        "markedInSessionNotice": "Este gasto está marcado en tu sesión de «Hacer cuentas». Si lo pagás ahora, se quita de la sesión y no se vuelve a pagar al terminarla."
     },
     "shared": {
         "rejectConfirm": "¿Rechazar \"{{name}}\"? No lo vas a poder deshacer: solo {{sender}} puede volver a enviártelo.",
@@ -1069,6 +1131,8 @@
         "reversalRequestedByYou": "Pediste revertir el pago de <amount>{{amount}}</amount>",
         "discardMessage": "\"{{name}}\" deja de aparecer para vos y para {{receiver}}.",
         "approveEditMessage": "Los cambios en \"{{name}}\" se aplican en los dos gastos.\n{{changes}}",
+        "approvePauseMessage": "«{{name}}» se pausa en los dos gastos: deja de contar en el dashboard, en los totales y en «Hacer cuentas», hasta que lo reanuden desde Pausados.",
+        "approveResumeMessage": "«{{name}}» se reanuda en los dos gastos y vuelve a activos.",
         "quotasSuffix_one": " · {{count}} cuota",
         "quotasSuffix_other": " · {{count}} cuotas"
     },
@@ -1090,6 +1154,8 @@
         "frequency": "Frecuencia",
         "installments": "En cuotas ({{count}})",
         "singlePayment": "Pago único",
+        "pause": "Pausar el gasto en los dos lados",
+        "resume": "Reanudar el gasto en los dos lados",
         "amount": "Monto",
         "currency": "Moneda",
         "type": "Tipo"
@@ -1366,5 +1432,20 @@
         "exportSelected_one": "Exportar {{count}} entidad",
         "exportSelected_other": "Exportar {{count}} entidades",
         "noEntities": "No hay entidades con gastos para exportar."
+    },
+    "sessionNotice": {
+        "markedPaid": "Este gasto está marcado como pagado en la sesión de «Hacer cuentas» actual.",
+        "markedCollected": "Este gasto está marcado como cobrado en la sesión de «Hacer cuentas» actual.",
+        "postponedCurrent": "Este gasto está postergado en la sesión de «Hacer cuentas» actual.",
+        "postponedNext": "Este gasto está postergado: queda fuera de la próxima sesión de «Hacer cuentas».",
+        "postponedKept": "Esta acción no le quita la postergación.",
+        "markedEdit": "Si cambiás el monto, la moneda o el tipo, al terminar las cuentas se registra con los datos nuevos.",
+        "markedDelete": "Si lo eliminás, no se va a registrar al terminar las cuentas.",
+        "markedPause": "Si lo pausás, no se va a registrar al terminar las cuentas.",
+        "postponedPause": "Pausarlo le quita la postergación: al reanudarlo vuelve sin postergar.",
+        "postponedDelete": "Si lo restaurás, vuelve sin postergar.",
+        "markedRevert": "Revertir este pago no le quita la marca: al terminar las cuentas se registra igual el pago de otra cuota.",
+        "markedShare": "Va a seguir marcado: al terminar las cuentas, el pago va a quedar pendiente hasta que {{name}} acepte el gasto y lo confirme.",
+        "markedTransfer": "Va a seguir marcado, y al terminar las cuentas el pago se registra en la entidad nueva."
     }
 }

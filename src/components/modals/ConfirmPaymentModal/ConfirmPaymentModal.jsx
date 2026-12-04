@@ -13,6 +13,7 @@ import { Trans } from 'react-i18next';
 import { isAwaitingApproval } from '@/utils/expense-approval';
 import { normalizePaymentComment } from '@/utils/payment-comment';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
+import { useSettlementStore } from '@/store/use-settlement-store';
 
 export default function ConfirmInstallmentPaymentModal({
     open,
@@ -22,7 +23,6 @@ export default function ConfirmInstallmentPaymentModal({
     items = [],
     loading = false,
     settlementActive = true,
-    showSettlementWarning = true,
     allowComment = false,
 }) {
     const [removedIds, setRemovedIds] = useState(() => new Set());
@@ -61,6 +61,9 @@ export default function ConfirmInstallmentPaymentModal({
 
     const isSingle = items.length === 1;
     const single = isSingle ? items[0] : null;
+    const markedInSession = useSettlementStore(
+        (s) => !settlementActive && isSingle && Boolean(s.checkedExpenses[String(single.id)]),
+    );
     const skipsPostponed = !isSingle && settlementActive;
 
     const postponedItems = useMemo(
@@ -137,15 +140,10 @@ export default function ConfirmInstallmentPaymentModal({
                     }
                 />
 
-                {!settlementActive && showSettlementWarning && (
-                    <div className="mb-3 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left text-xs text-amber-300">
-                        <Icon name="warning" className="text-base shrink-0 mt-px" />
-                        <span>
-                            <Trans
-                                i18nKey="payment.noSessionWarning"
-                                components={{ strong: <strong /> }}
-                            />
-                        </span>
+                {markedInSession && (
+                    <div className="mb-3 flex items-start gap-2 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-left text-xs text-sky-700 dark:text-sky-300">
+                        <Icon name="playlist_add_check" className="text-base shrink-0 mt-px" />
+                        <span>{t('payment.markedInSessionNotice')}</span>
                     </div>
                 )}
 
@@ -158,13 +156,6 @@ export default function ConfirmInstallmentPaymentModal({
                                 components={{ strong: <strong /> }}
                             />
                         </span>
-                    </div>
-                )}
-
-                {isSingle && single?.is_postponed && (
-                    <div className="mb-3 flex items-start gap-2 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-left text-xs text-sky-300">
-                        <Icon name="schedule" className="text-base shrink-0 mt-px" />
-                        <span>{t('modals.thisExpenseIsPostponedPayingItRemoves')}</span>
                     </div>
                 )}
 

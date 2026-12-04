@@ -32,6 +32,30 @@ export const ERROR_PRESENTATION = Object.freeze({
         messageKey: 'errors.codes.GASTO_COMPARTIDO_NO_RESTAURABLE.message',
         variant: 'snackbar',
     },
+    GASTO_COMPARTIDO_NO_PAUSABLE: {
+        messageKey: 'errors.codes.GASTO_COMPARTIDO_NO_PAUSABLE.message',
+        variant: 'snackbar',
+    },
+    GASTO_PAGADO_NO_PAUSABLE: {
+        messageKey: 'errors.codes.GASTO_PAGADO_NO_PAUSABLE.message',
+        variant: 'snackbar',
+    },
+    GASTO_EN_PAUSA: {
+        messageKey: 'errors.codes.GASTO_EN_PAUSA.message',
+        variant: 'snackbar',
+    },
+    GASTO_PAGOS_EN_CURSO: {
+        messageKey: 'errors.codes.GASTO_PAGOS_EN_CURSO.message',
+        variant: 'snackbar',
+    },
+    GASTO_PAUSADO: {
+        messageKey: 'errors.codes.GASTO_PAUSADO.message',
+        variant: 'snackbar',
+    },
+    GASTO_NO_PAUSADO: {
+        messageKey: 'errors.codes.GASTO_NO_PAUSADO.message',
+        variant: 'snackbar',
+    },
     GASTO_NO_COMPARTIBLE: {
         messageKey: 'errors.codes.GASTO_NO_COMPARTIBLE.message',
         variant: 'snackbar',

@@ -1,4 +1,3 @@
-import { inDateRange } from '@/utils/date-range';
 import { movementStyle } from '@/utils/movement-styles';
 import { getIntlLocale } from '@/i18n';
 import { t } from '@/i18n';
@@ -15,6 +14,8 @@ const LABELS = {
     UNPOSTPONED: t('detalleGasto.reactivated'),
     DELETE: t('detalleGasto.deleted'),
     RESTORE: t('detalleGasto.restored'),
+    PAUSED: t('detalleGasto.paused'),
+    RESUMED: t('detalleGasto.resumed'),
     UNSHARED: t('detalleGasto.unshared'),
     PAYMENT_REQUESTED: t('detalleGasto.sent'),
     PAYMENT_RECEIVED: t('detalleGasto.received'),
@@ -50,14 +51,6 @@ const PAYMENT_TYPES = new Set([
     'REFUND',
 ]);
 
-const PAYMENT_LINKED_EVENTS = new Set([
-    'PAYMENT_REQUESTED',
-    'PAYMENT_RECEIVED',
-    'REVERSAL_REQUESTED',
-    'REVERSAL_CANCELLED',
-    'REVERSAL_REJECTED',
-]);
-
 function isDatedByResolution(movement) {
     const type = movement.movement_type;
     if (type === 'PAYMENT_REJECTED' || type === 'PAYMENT_WITHDRAWN') return true;
@@ -88,39 +81,6 @@ export function eventComment(movement) {
 export function eventDate(movement) {
     if (!isPaymentEvent(movement) || isDatedByResolution(movement)) return movement.created_at;
     return movement.payment_date ?? movement.created_at;
-}
-
-export function filterEventsByDate(movements, { from = '', to = '' } = {}) {
-    if (!from && !to) return movements;
-    return movements.filter((movement) => inDateRange(eventDate(movement), from, to));
-}
-
-function byPaymentDate(a, b) {
-    const byDate = new Date(a.payment_date ?? 0) - new Date(b.payment_date ?? 0);
-    if (byDate !== 0) return byDate;
-    return new Date(a.created_at ?? 0) - new Date(b.created_at ?? 0);
-}
-
-export function paymentNumbers(movements) {
-    const numbers = new Map();
-    const pagos = movements.filter((m) => m.movement_type === 'PAYMENT').sort(byPaymentDate);
-    const pendientes = movements
-        .filter((m) => m.movement_type === 'PENDING_PAYMENT')
-        .sort(byPaymentDate);
-    pagos.forEach((m, i) => numbers.set(m.id, i + 1));
-    pendientes.forEach((m, i) => numbers.set(m.id, pagos.length + i + 1));
-    movements
-        .filter((m) => PAYMENT_LINKED_EVENTS.has(m.movement_type))
-        .forEach((m) => {
-            const number = numbers.get(m.paired_movement_id);
-            if (number != null) numbers.set(m.id, number);
-        });
-    return numbers;
-}
-
-export function lastPayment(movements = []) {
-    const pagos = movements.filter((m) => m.movement_type === 'PAYMENT').sort(byPaymentDate);
-    return pagos.at(-1) ?? null;
 }
 
 export function paymentLabel(gasto, number) {
@@ -210,6 +170,10 @@ export function eventTitle(movement, gasto, { number, counterpartyName, currentU
             return t('common.expenseDeleted');
         case 'RESTORE':
             return t('common.expenseRestored');
+        case 'PAUSED':
+            return t('common.expensePaused');
+        case 'RESUMED':
+            return t('common.expenseResumed');
         case 'UNSHARED':
             return t('detalleGasto.noLongerShared');
         default:
@@ -237,7 +201,7 @@ export function formatEventDate(date) {
     });
 }
 
-export function revertDialog({ movement, gasto, number, counterpartyName, settlementActive }) {
+export function revertDialog({ movement, gasto, number, counterpartyName }) {
     const otra = counterpartyName ?? t('people.otherPerson');
     const cual = paymentLabel(gasto, number)?.toLowerCase() ?? t('history.thisPayment');
 
@@ -257,9 +221,7 @@ export function revertDialog({ movement, gasto, number, counterpartyName, settle
     }
     return {
         title: t('detalleGasto.revertPayment'),
-        message:
-            t('history.revertMessage', { which: cual }) +
-            (settlementActive ? '' : t('history.noSessionRefund')),
+        message: t('history.revertMessage', { which: cual }),
         confirmLabel: t('common.revert'),
     };
 }

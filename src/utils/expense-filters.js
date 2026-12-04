@@ -1,4 +1,4 @@
-import { inDateRange } from '@/utils/date-range';
+import { inDateRange, rangeToInstants } from '@/utils/date-range';
 
 export const EMPTY_EXPENSE_FILTERS = Object.freeze({
     currency: null,
@@ -38,3 +38,39 @@ export const filterExpenses = (items, filters, query = '') =>
     items.filter(
         (item) => matchesExpenseQuery(item, query) && matchesExpenseFilters(item, filters),
     );
+
+export function expenseFilterParams(filters = EMPTY_EXPENSE_FILTERS, query = '') {
+    const { currency = null, typeFilter = null, fixedFilter = null } = filters;
+    const created = rangeToInstants(filters.createdFrom, filters.createdTo);
+    const q = query.trim();
+    return {
+        q: q || undefined,
+        currency: currency ?? undefined,
+        type: typeFilter ?? undefined,
+        fixed: fixedFilter === null || fixedFilter === undefined ? undefined : String(fixedFilter),
+        created_from: created.from,
+        created_to: created.to,
+    };
+}
+
+export const EMPTY_EXPENSE_FACETS = Object.freeze({
+    total: 0,
+    fixed: 0,
+    variable: 0,
+    currencies: Object.freeze({}),
+});
+
+export function expenseFacets(items = []) {
+    const currencies = {};
+    let fixed = 0;
+    for (const item of items) {
+        if (item.fixed_expense === true) fixed += 1;
+        currencies[item.currency_type] = (currencies[item.currency_type] ?? 0) + 1;
+    }
+    return {
+        total: items.length,
+        fixed,
+        variable: items.filter((item) => item.fixed_expense === false).length,
+        currencies,
+    };
+}

@@ -5,6 +5,7 @@ import Select from '@/components/Select';
 import { useEntitiesStore } from '@/store/use-entities-store';
 import { transferTargets } from '@/utils/expense-transfer';
 import { t } from '@/i18n';
+import SessionNotice from '@/components/SessionNotice';
 
 export default function TransferExpenseModal({ gasto, onClose, onTransfer }) {
     const entities = useEntitiesStore((s) => s.entities);
@@ -78,6 +79,7 @@ export default function TransferExpenseModal({ gasto, onClose, onTransfer }) {
                     </div>
 
                     <div className="flex-1 px-6 pb-6 flex flex-col gap-4">
+                        <SessionNotice gasto={gasto} action="transfer" />
                         <div className="flex flex-col gap-1">
                             <p className="text-slate-500 dark:text-[#9eb7a8] text-sm">
                                 {t('modals.currentEntity')}

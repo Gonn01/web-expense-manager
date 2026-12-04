@@ -6,7 +6,7 @@ import { Currency } from '@/utils/enums';
 import { EMPTY_EXPENSE_FILTERS } from '@/utils/expense-filters';
 import { t } from '@/i18n';
 
-export default function ExpenseFiltersModal({ items, filters, onApply, onClose }) {
+export default function ExpenseFiltersModal({ facets, filters, onApply, onClose }) {
     const [draft, setDraft] = useState({ ...EMPTY_EXPENSE_FILTERS, ...filters });
 
     useEffect(() => {
@@ -20,13 +20,12 @@ export default function ExpenseFiltersModal({ items, filters, onApply, onClose }
         };
     }, [onClose]);
 
-    const countWhere = (predicate) => items.filter(predicate).length;
     const updateDraft = (field, value) => setDraft((prev) => ({ ...prev, [field]: value }));
 
     const currencyOptions = [
-        { value: null, label: t('dashboard.allCount', { count: items.length }) },
+        { value: null, label: t('dashboard.allCount', { count: facets.total }) },
         ...Object.values(Currency)
-            .map((cur) => ({ cur, count: countWhere((it) => it.currency_type === cur) }))
+            .map((cur) => ({ cur, count: facets.currencies[cur] ?? 0 }))
             .filter(({ cur, count }) => count > 0 || draft.currency === cur)
             .map(({ cur, count }) => ({ value: cur, label: `${cur} (${count})` })),
     ];
@@ -36,15 +35,9 @@ export default function ExpenseFiltersModal({ items, filters, onApply, onClose }
         { value: 'INGRESO', label: t('common.income') },
     ];
     const frequencyOptions = [
-        { value: null, label: `${t('dashboard.all')} (${items.length})` },
-        {
-            value: true,
-            label: `${t('dashboard.fixed')} (${countWhere((it) => it.fixed_expense === true)})`,
-        },
-        {
-            value: false,
-            label: `${t('dashboard.variable')} (${countWhere((it) => it.fixed_expense === false)})`,
-        },
+        { value: null, label: `${t('dashboard.all')} (${facets.total})` },
+        { value: true, label: `${t('dashboard.fixed')} (${facets.fixed})` },
+        { value: false, label: `${t('dashboard.variable')} (${facets.variable})` },
     ];
 
     return createPortal(

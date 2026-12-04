@@ -16,15 +16,23 @@ import UpdateExpenseModal from '@/components/modals/Expenses/UpdateExpense/Updat
 import TransferExpenseModal from '@/components/modals/Expenses/TransferExpense/TransferExpenseModal';
 import CategoryBadges from '@/components/CategoryBadges';
 import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentModal/ConfirmPaymentModal';
-import { useSettlementStore } from '@/store/use-settlement-store';
 import { useDialogStore } from '@/store/use-dialog-store';
-import { lastPayment, paymentNumbers, revertDialog } from './utils/historial-eventos';
+import { revertDialog } from './utils/historial-eventos';
 import { deleteExpenseNotice } from '@/utils/delete-expense-notice';
+import { canPause, needsPauseConfirmation } from '@/utils/expense-pause';
+import {
+    currentSessionNoticeLines,
+    SessionNoticeText,
+    useSessionNoticeLines,
+} from '@/components/SessionNotice';
 import { t } from '@/i18n';
 
 export default function DetalleGasto() {
     const {
         gasto,
+        history,
+        historyRange,
+        setHistoryRange,
         porcentaje,
         totalPagado,
         settleQuota,
@@ -36,6 +44,7 @@ export default function DetalleGasto() {
         compartir,
         transferLock,
         eliminar,
+        pausar,
         loading,
         volverALista,
         shared,
@@ -43,12 +52,12 @@ export default function DetalleGasto() {
         reloadSilently,
     } = useGastoUI();
     const { getEntityById } = useEntitiesStore();
-    const settlementActive = useSettlementStore((s) => s.active);
     const [editOpen, setEditOpen] = useState(false);
     const [transferOpen, setTransferOpen] = useState(false);
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [confirmLoading, setConfirmLoading] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
+    const deleteSessionLines = useSessionNoticeLines(gasto, 'delete');
 
     if (loading) {
         return <Loader />;
@@ -56,17 +65,23 @@ export default function DetalleGasto() {
 
     if (!gasto) return null;
 
-    const ultimoPago = lastPayment(gasto.movements ?? []);
+    const ultimoPago = gasto.last_payment ?? null;
     const revertirUltimoPago = () => {
         const dialog = revertDialog({
             movement: ultimoPago,
             gasto,
-            number: paymentNumbers(gasto.movements ?? []).get(ultimoPago.id),
+            number: ultimoPago.payment_number,
             counterpartyName: gasto.shared_counterparty?.name,
-            settlementActive,
         });
+        const lines = currentSessionNoticeLines(gasto, 'revert');
         useDialogStore.getState().confirm({
             ...dialog,
+            message: (
+                <>
+                    {dialog.message}
+                    <SessionNoticeText lines={lines} />
+                </>
+            ),
             tone: 'error',
             onConfirm: () => revertirPago(ultimoPago),
         });
@@ -74,9 +89,15 @@ export default function DetalleGasto() {
 
     const confirmarCompartir = () => {
         const name = gasto.share_target_name ?? t('people.otherPerson');
+        const lines = currentSessionNoticeLines(gasto, 'share', { name });
         useDialogStore.getState().confirm({
             title: t('detalleGasto.syncExpenseWith', { name }),
-            message: t('detalleGasto.shareExpenseMessage', { name, expense: gasto.name }),
+            message: (
+                <>
+                    {t('detalleGasto.shareExpenseMessage', { name, expense: gasto.name })}
+                    <SessionNoticeText lines={lines} />
+                </>
+            ),
             tone: 'primary',
             confirmLabel: t('detalleGasto.syncExpense'),
             onConfirm: compartir,
@@ -84,6 +105,30 @@ export default function DetalleGasto() {
     };
 
     const avisoEliminar = deleteExpenseNotice(gasto);
+
+    const confirmarPausar = () => {
+        const lines = currentSessionNoticeLines(gasto, 'pause');
+        useDialogStore.getState().confirm({
+            title: t('detalleGasto.pauseExpenseQuestion'),
+            message: (
+                <>
+                    {needsPauseConfirmation(gasto)
+                        ? t('detalleGasto.pauseSharedExpenseMessage', {
+                              name: gasto.name,
+                              counterparty:
+                                  gasto.shared_counterparty.name ?? t('people.otherPerson'),
+                          })
+                        : t('detalleGasto.pauseExpenseMessage', { name: gasto.name })}
+                    <SessionNoticeText lines={lines} />
+                </>
+            ),
+            tone: 'primary',
+            confirmLabel: t('common.pause'),
+            onConfirm: async () => {
+                if (await pausar()) volverALista();
+            },
+        });
+    };
 
     return (
         <div className="w-full bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display">
@@ -97,6 +142,7 @@ export default function DetalleGasto() {
                             abrirTransferir={() => setTransferOpen(true)}
                             abrirCompartir={confirmarCompartir}
                             abrirEliminar={() => setDeleteOpen(true)}
+                            abrirPausar={canPause(gasto) ? confirmarPausar : undefined}
                             transferLock={transferLock}
                             onRevertLast={ultimoPago ? revertirUltimoPago : undefined}
                             revertLastDisabled={ultimoPago?.reversal_requested_by_user_id != null}
@@ -144,7 +190,9 @@ export default function DetalleGasto() {
                     </div>
                     <HistorialSection
                         gasto={gasto}
-                        settlementActive={settlementActive}
+                        history={history}
+                        range={historyRange}
+                        onRangeChange={setHistoryRange}
                         onRevert={revertirPago}
                         onCancelReversion={cancelarReversion}
                     />
@@ -166,13 +214,18 @@ export default function DetalleGasto() {
                 loading={confirmLoading}
                 items={gasto ? [gasto] : []}
                 entityName={getEntityById(gasto?.financial_entity_id)?.name ?? ''}
-                settlementActive={settlementActive}
+                settlementActive={false}
                 allowComment
             />
 
             <DeleteExpenseModal
                 open={deleteOpen}
-                notice={t(avisoEliminar.key, avisoEliminar.params)}
+                notice={
+                    <>
+                        {t(avisoEliminar.key, avisoEliminar.params)}
+                        <SessionNoticeText lines={deleteSessionLines} />
+                    </>
+                }
                 onCancel={() => setDeleteOpen(false)}
                 onDelete={async () => {
                     if (await eliminar()) volverALista();

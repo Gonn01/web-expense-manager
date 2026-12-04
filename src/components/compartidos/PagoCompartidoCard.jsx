@@ -27,6 +27,22 @@ export default function PagoCompartidoCard({
             Boolean(s.checkedExpenses[String(pago.sibling_purchase_id)]),
     );
 
+    const respond = (kind, action) => {
+        if (!marcadoEnSesion) return action(pago.movement_id);
+        const confirming = kind === 'confirm';
+        useDialogStore.getState().confirm({
+            title: confirming
+                ? t('compartidos.markedPaymentConfirmTitle')
+                : t('compartidos.markedPaymentRejectTitle'),
+            message: confirming
+                ? t('compartidos.markedPaymentConfirmMessage', { expense: pago.gasto_name })
+                : t('compartidos.markedPaymentRejectMessage', { expense: pago.gasto_name }),
+            tone: confirming ? 'primary' : 'danger',
+            confirmLabel: confirming ? t('common.confirm') : t('compartidos.reject'),
+            onConfirm: () => action(pago.movement_id),
+        });
+    };
+
     const handleRetirar = () =>
         useDialogStore.getState().confirm({
             title: t('common.withdrawThePayment'),
@@ -100,7 +116,7 @@ export default function PagoCompartidoCard({
                 <div className="flex gap-2 pt-1">
                     <button
                         disabled={isLoading}
-                        onClick={() => onConfirmar(pago.movement_id)}
+                        onClick={() => respond('confirm', onConfirmar)}
                         className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-green-500 hover:bg-green-600 text-white text-sm font-medium disabled:opacity-50"
                     >
                         {loadingKind === 'confirmar' ? (
@@ -113,7 +129,7 @@ export default function PagoCompartidoCard({
                     </button>
                     <button
                         disabled={isLoading}
-                        onClick={() => onRechazar(pago.movement_id)}
+                        onClick={() => respond('reject', onRechazar)}
                         className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-red-100 hover:bg-red-200 text-red-600 dark:bg-red-900/30 dark:hover:bg-red-900/50 dark:text-red-400 text-sm font-medium disabled:opacity-50"
                     >
                         {loadingKind === 'rechazar' ? (

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import useAuth from '@/store/use-auth-store';
 import { fetchSettlementSnapshots, fetchSettlementSnapshotById } from '@/services/api';
-import { beginScreenRequest, hasScreenCache, useCachedState } from '@/store/use-screen-cache-store';
+import { usePagedList } from '@/hooks/use-paged-list';
+import { rangeToInstants } from '@/utils/date-range';
 import { usePusherChannel } from '@/hooks/use-pusher-channel';
 import { userRealtimeChannel } from '@/utils/realtime-channel';
 import { getIntlLocale } from '@/i18n';
 
 const HISTORY_CACHE_KEY = 'settlementHistory';
-const NO_SNAPSHOTS = [];
 
 const PAYMENT_STATUS_EVENTS = [
     'pago.confirmado',
@@ -27,37 +27,29 @@ function usePaymentStatusEvents(userId, onEvent) {
     usePusherChannel(userRealtimeChannel(userId), events);
 }
 
-export function useSettlementHistoryList() {
+export function useSettlementHistoryList(range) {
     const { token, user } = useAuth();
-    const [snapshots, setSnapshots, cached] = useCachedState(HISTORY_CACHE_KEY, NO_SNAPSHOTS);
-    const [loading, setLoading] = useState(!cached);
+    const rangeActive = Boolean(range.from || range.to);
+    const params = useMemo(() => rangeToInstants(range.from, range.to), [range.from, range.to]);
 
-    const load = useCallback(
-        async ({ silent = false } = {}) => {
-            if (!token) return;
-            const isLatest = beginScreenRequest(HISTORY_CACHE_KEY);
-            if (!silent && !hasScreenCache(HISTORY_CACHE_KEY)) setLoading(true);
-            try {
-                const data = await fetchSettlementSnapshots(token);
-                if (!isLatest()) return;
-                setSnapshots(Array.isArray(data) ? data : []);
-            } catch (err) {
-                console.error('Error cargando snapshots de cuentas:', err);
-            } finally {
-                if (isLatest()) setLoading(false);
-            }
+    const fetchPage = useCallback(
+        async (before) => {
+            const page = await fetchSettlementSnapshots({ before, ...params }, token);
+            return { items: page.items, next: page.next_before };
         },
-        [token, setSnapshots],
+        [token, params],
     );
 
-    useEffect(() => {
-        load();
-    }, [load]);
+    const list = usePagedList(fetchPage, {
+        enabled: Boolean(token),
+        cacheKey: rangeActive ? null : HISTORY_CACHE_KEY,
+    });
 
-    const reloadSilently = useCallback(() => load({ silent: true }), [load]);
+    const reload = list.reload;
+    const reloadSilently = useCallback(() => reload({ silent: true }), [reload]);
     usePaymentStatusEvents(user?.id, reloadSilently);
 
-    return { snapshots, loading, reload: load };
+    return { ...list, snapshots: list.items, rangeActive };
 }
 
 export function useSettlementDetail(id) {

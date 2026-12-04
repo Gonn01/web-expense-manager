@@ -679,7 +679,187 @@
                 "entidades-financieras",
                 "{{entityId}}"
               ]
-            }
+            },
+            "description": "Datos de la entidad, gastos_pendientes, pending_count, counts (activos, finalizados, eliminados) y fixed_count. Los gastos de cada estado se piden paginados con Listar gastos de la entidad y el historial con Historial de la entidad."
+          },
+          "response": []
+        },
+        {
+          "name": "Primeras páginas de gastos de la entidad",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras/{{entityId}}/gastos?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras",
+                "{{entityId}}",
+                "gastos"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Búsqueda por nombre (hasta 100 caracteres)"
+                },
+                {
+                  "key": "currency",
+                  "value": "",
+                  "disabled": true,
+                  "description": "ARS, USD, ..."
+                },
+                {
+                  "key": "type",
+                  "value": "",
+                  "disabled": true,
+                  "description": "EGRESO o INGRESO"
+                },
+                {
+                  "key": "fixed",
+                  "value": "",
+                  "disabled": true,
+                  "description": "true o false"
+                },
+                {
+                  "key": "created_from",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Instante ISO 8601 (inclusive)"
+                },
+                {
+                  "key": "created_to",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Instante ISO 8601 (inclusive)"
+                }
+              ]
+            },
+            "description": "Sin estado: en una sola respuesta, la primera página de cada estado ({ activos, finalizados, eliminados }, cada uno con items y next_after), counts por estado con los filtros aplicados y facets (total, fixed, variable, currencies) sin filtros. Es lo que piden los clientes al abrir el detalle y al cambiar la búsqueda o los filtros; «Cargar más» usa Listar gastos de la entidad con estado y after. limit: 10 por defecto, 100 como máximo."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar gastos de la entidad",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras/{{entityId}}/gastos?estado=activos&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras",
+                "{{entityId}}",
+                "gastos"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "activos",
+                  "description": "activos, finalizados o eliminados. Sin estado devuelve la primera página de los tres (ver Primeras páginas de gastos de la entidad)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "after",
+                  "value": "",
+                  "disabled": true,
+                  "description": "next_after de la página anterior"
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Búsqueda por nombre (hasta 100 caracteres)"
+                },
+                {
+                  "key": "currency",
+                  "value": "",
+                  "disabled": true,
+                  "description": "ARS, USD, ..."
+                },
+                {
+                  "key": "type",
+                  "value": "",
+                  "disabled": true,
+                  "description": "EGRESO o INGRESO"
+                },
+                {
+                  "key": "fixed",
+                  "value": "",
+                  "disabled": true,
+                  "description": "true o false"
+                },
+                {
+                  "key": "created_from",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Instante ISO 8601 (inclusive)"
+                },
+                {
+                  "key": "created_to",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Instante ISO 8601 (inclusive)"
+                }
+              ]
+            },
+            "description": "Página siguiente de gastos de la entidad en un estado, con orden estable (created_at, id): ascendente en activos y finalizados, descendente en eliminados. Devuelve items y next_after; sin after trae además counts (por estado, con los filtros aplicados). after requiere estado. limit: 10 por defecto, 100 como máximo."
+          },
+          "response": []
+        },
+        {
+          "name": "Historial de la entidad",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras/{{entityId}}/movements?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras",
+                "{{entityId}}",
+                "movements"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "before",
+                  "value": "",
+                  "disabled": true,
+                  "description": "next_before de la página anterior"
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Instante ISO 8601 (inclusive)"
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Instante ISO 8601 (inclusive)"
+                }
+              ]
+            },
+            "description": "Página del historial de la entidad, de la más reciente a la más antigua. Devuelve items y next_before. limit: 10 por defecto, 100 como máximo."
           },
           "response": []
         },
@@ -1047,7 +1227,65 @@
                 "{{gastoId}}"
               ]
             },
-            "description": "Incluye movements, categories y edit_locks."
+            "description": "Incluye categories, edit_locks y last_payment (último pago, con payment_number). El historial se pide paginado con Historial del gasto. Un gasto pausado propio responde GASTO_EN_PAUSA (404)."
+          },
+          "response": []
+        },
+        {
+          "name": "Historial del gasto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const data = body && body.data;",
+                  "const pago = data && Array.isArray(data.items) ? data.items.find((m) => m.movement_type === 'PAYMENT') : undefined;",
+                  "if (pm.response.code < 300 && pago) pm.collectionVariables.set('movementId', String(pago.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}/movements?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}",
+                "movements"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "before",
+                  "value": "",
+                  "disabled": true,
+                  "description": "next_before de la página anterior"
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Instante ISO 8601 (inclusive)"
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Instante ISO 8601 (inclusive)"
+                }
+              ]
+            },
+            "description": "Página del historial del gasto (movimientos propios, pagos recibidos de la contraparte y el evento de compartido), de la más reciente a la más antigua y filtrada por la fecha del evento. Cada item trae payment_number. Devuelve items y next_before. limit: 10 por defecto, 100 como máximo."
           },
           "response": []
         },
@@ -1213,7 +1451,7 @@
                 }
               }
             },
-            "description": "direct: true registra el pago en el momento. Con {} y una sesión de cuentas abierta, solo marca el gasto. comment es opcional (hasta 200 caracteres) y solo se acepta en un pago directo: si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR."
+            "description": "direct: true registra el pago en el momento, haya o no una sesión de cuentas abierta; si el gasto estaba marcado en la sesión, lo quita de ella. Con {} y una sesión de cuentas abierta, solo marca el gasto. comment es opcional (hasta 200 caracteres) y solo se acepta en un pago directo: si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR."
           },
           "response": []
         },
@@ -1331,7 +1569,7 @@
                 "{{gastoId}}"
               ]
             },
-            "description": "Baja lógica. Alcanza solo a este gasto, aunque se haya creado junto con otro mediante payment_entity_id."
+            "description": "Baja lógica. Alcanza solo a este gasto, aunque se haya creado junto con otro mediante payment_entity_id. Quita la marca del gasto de toda sesión de hacer cuentas abierta."
           },
           "response": []
         },
@@ -1352,6 +1590,46 @@
               ]
             },
             "description": "Un gasto que fue compartido no se puede restaurar."
+          },
+          "response": []
+        },
+        {
+          "name": "Pausar gasto",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}/pausar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}",
+                "pausar"
+              ]
+            },
+            "description": "Lo saca de activos como una baja lógica, pero lo lista en Pausados; quita su marca de toda sesión abierta y su postergación. Rechaza un gasto saldado (GASTO_PAGADO_NO_PAUSABLE) o con pagos o reversiones esperando confirmación (GASTO_PAGOS_EN_CURSO). Sin compartir responde { id, requested: false }. Un gasto compartido no se pausa directo: crea una solicitud de edición con changes { paused: true } que la contraparte aprueba con Aprobar edición, y responde { id, requested: true, edit_request }; si la contraparte todavía no aceptó el compartido responde GASTO_COMPARTIDO_NO_PAUSABLE. DELETE /gastos/:id sobre un gasto pausado lo pasa a eliminados."
+          },
+          "response": []
+        },
+        {
+          "name": "Reanudar gasto",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}/reanudar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}",
+                "reanudar"
+              ]
+            },
+            "description": "Devuelve un gasto pausado a la entidad, sin postergación. Sin compartir responde el detalle del gasto con requested: false. Un gasto compartido crea una solicitud de edición con changes { paused: false } que la contraparte aprueba, y responde { id, requested: true, edit_request }. Un gasto que no está pausado responde GASTO_NO_PAUSADO; restaurar un gasto pausado responde GASTO_PAUSADO."
           },
           "response": []
         }
@@ -1524,7 +1802,8 @@
                 "exec": [
                   "const body = pm.response.json();",
                   "const data = body && body.data;",
-                  "if (pm.response.code < 300 && data && (Array.isArray(data) && data[0] ? data[0].id : undefined) !== undefined && (Array.isArray(data) && data[0] ? data[0].id : undefined) !== null) pm.collectionVariables.set('snapshotId', String((Array.isArray(data) && data[0] ? data[0].id : undefined)));"
+                  "const first = data && Array.isArray(data.items) ? data.items[0] : undefined;",
+                  "if (pm.response.code < 300 && first && first.id != null) pm.collectionVariables.set('snapshotId', String(first.id));"
                 ]
               }
             }
@@ -1533,15 +1812,40 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/settlement/snapshots",
+              "raw": "{{baseUrl}}/settlement/snapshots?limit=10",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "settlement",
                 "snapshots"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "before",
+                  "value": "",
+                  "disabled": true,
+                  "description": "next_before de la página anterior"
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Instante ISO 8601 (inclusive)"
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Instante ISO 8601 (inclusive)"
+                }
               ]
-            }
+            },
+            "description": "Historial de cuentas paginado, del más reciente al más antiguo por finished_at. Devuelve items y next_before; from y to filtran por la fecha de cierre. limit: 10 por defecto, 100 como máximo."
           },
           "response": []
         },

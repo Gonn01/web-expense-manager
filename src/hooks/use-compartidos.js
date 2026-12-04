@@ -24,6 +24,7 @@ import { useSettlementStore } from '@/store/use-settlement-store';
 import { beginScreenRequest, hasScreenCache, useCachedState } from '@/store/use-screen-cache-store';
 import { usePusherChannel } from '@/hooks/use-pusher-channel';
 import { userRealtimeChannel } from '@/utils/realtime-channel';
+import { isPauseRequest } from '@/utils/expense-pause';
 import {
     CompartidoAction,
     applyCompartidoAction,
@@ -342,8 +343,10 @@ export function useCompartidos() {
                 await apiCall(editId, token);
                 applyLocal(action, editId);
                 useSnackbarStore.getState().show(successMessage, 'success');
+                return true;
             } catch (err) {
                 console.error(successMessage, err);
+                return false;
             } finally {
                 finishAction();
             }
@@ -352,15 +355,24 @@ export function useCompartidos() {
     );
 
     const aprobarEdicion = useCallback(
-        (editId) =>
-            runEdicionAction(
+        async (editId) => {
+            const edicion = ediciones.porConfirmar.find((e) => String(e.id) === String(editId));
+            const changes = edicion?.changes;
+            const approved = await runEdicionAction(
                 editId,
                 'aprobar',
                 CompartidoAction.APROBAR_EDICION,
                 aprobarEdicionCompartida,
-                t('common.editApproved'),
-            ),
-        [runEdicionAction],
+                isPauseRequest(changes)
+                    ? t(changes.paused ? 'common.expensePaused' : 'common.expenseResumed')
+                    : t('common.editApproved'),
+            );
+            if (approved && changes?.paused === true && edicion?.gasto_id != null) {
+                useSettlementStore.getState().applyUnmarked([edicion.gasto_id]);
+            }
+            return approved;
+        },
+        [runEdicionAction, ediciones.porConfirmar],
     );
 
     const rechazarEdicion = useCallback(

@@ -14,6 +14,7 @@ import { useUIStore } from '@/store/use-ui-store';
 import Loader from '@/components/Loader';
 import useAuth from '@/store/use-auth-store';
 import { salaryOf, summaryWithSalary } from '@/utils/salary';
+import { expenseFacets } from '@/utils/expense-filters';
 import { t } from '@/i18n';
 
 export default function Dashboard() {
@@ -187,7 +188,7 @@ export default function Dashboard() {
 
             {ui.openFilters && (
                 <ExpenseFiltersModal
-                    items={allItems}
+                    facets={expenseFacets(allItems)}
                     filters={ui.filters}
                     onApply={ui.applyFilters}
                     onClose={ui.closeFilters}

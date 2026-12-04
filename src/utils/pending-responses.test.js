@@ -22,7 +22,11 @@ const shared = {
         ],
     },
     reversiones: {
-        porConfirmar: [{ movement_id: 200 }, { movement_id: 201 }, { movement_id: 202 }],
+        porConfirmar: [
+            { movement_id: 200, purchase_id: 10, sibling_purchase_id: 20 },
+            { movement_id: 201, purchase_id: 20, sibling_purchase_id: 10 },
+            { movement_id: 202, purchase_id: 30, sibling_purchase_id: 31 },
+        ],
     },
     ediciones: { porConfirmar: [{ id: 300 }, { id: 301 }] },
 };
@@ -32,11 +36,6 @@ describe('pendingResponsesForGasto', () => {
         const gasto = {
             id: 10,
             pending_edit_request: { id: 301 },
-            movements: [
-                { id: 200, movement_type: 'PAYMENT', paired_movement_id: 900 },
-                { id: 901, movement_type: 'PAYMENT', paired_movement_id: 201 },
-                { id: 202, movement_type: 'REFUND', paired_movement_id: null },
-            ],
         };
 
         const result = pendingResponsesForGasto(shared, gasto);
@@ -49,7 +48,7 @@ describe('pendingResponsesForGasto', () => {
     });
 
     it('no incluye un gasto recibido ya rechazado', () => {
-        const result = pendingResponsesForGasto(shared, { id: 11, movements: [] });
+        const result = pendingResponsesForGasto(shared, { id: 11 });
         expect(result.recibidos).toEqual([]);
     });
 

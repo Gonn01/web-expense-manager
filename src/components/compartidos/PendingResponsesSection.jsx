@@ -18,10 +18,10 @@ export default function PendingResponsesSection({ shared, responses, onResolved 
     const actionFor = (key) => shared.loadingActions.find((action) => action.id === key);
     const pagosByPurchase = countPagosByPurchase(responses.pagos);
 
-    const respond = async (action, id) => {
+    const respond = async (action, id, resolved) => {
         try {
-            await action(id);
-            await onResolved?.();
+            const result = await action(id);
+            await onResolved?.(result === true ? resolved : undefined);
         } catch {}
     };
 
@@ -82,7 +82,9 @@ export default function PendingResponsesSection({ shared, responses, onResolved 
                         edicion={edicion}
                         variant="porConfirmar"
                         loading={actionFor(`edicion-${edicion.id}`)}
-                        onAprobar={(id) => respond(shared.aprobarEdicion, id)}
+                        onAprobar={(id) =>
+                            respond(shared.aprobarEdicion, id, { approvedEdit: edicion })
+                        }
                         onRechazar={(id) => respond(shared.rechazarEdicion, id)}
                     />
                 ))}

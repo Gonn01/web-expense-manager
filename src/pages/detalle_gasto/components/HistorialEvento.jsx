@@ -14,6 +14,7 @@ import {
     revertDialog,
 } from '../utils/historial-eventos';
 import { t } from '@/i18n';
+import { currentSessionNoticeLines, SessionNoticeText } from '@/components/SessionNotice';
 
 function revertLabel(movement, gasto) {
     if (movement.movement_type === 'PENDING_PAYMENT') return t('common.withdraw');
@@ -25,7 +26,6 @@ export default function HistorialEvento({
     gasto,
     number,
     currentUserId,
-    settlementActive,
     onRevert,
     onCancelReversion,
 }) {
@@ -55,10 +55,16 @@ export default function HistorialEvento({
             gasto,
             number,
             counterpartyName,
-            settlementActive,
         });
+        const lines = currentSessionNoticeLines(gasto, 'revert');
         useDialogStore.getState().confirm({
             ...dialog,
+            message: (
+                <>
+                    {dialog.message}
+                    <SessionNoticeText lines={lines} />
+                </>
+            ),
             tone: 'error',
             onConfirm: () => onRevert(movement),
         });

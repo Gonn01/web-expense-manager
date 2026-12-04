@@ -192,7 +192,7 @@
 <text x="157" y="591" font-size="11" fill="#1E293B">eliminada: Boolean</text>
 <text x="157" y="606" font-size="11" fill="#1E293B">aliasMercadoPago: String [0..1]</text>
 <text x="157" y="621" font-size="11" fill="#1E293B">creadaEn: FechaHora</text>
-<rect x="960" y="520" width="340" height="289" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="960" y="520" width="340" height="304" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
 <text x="1130.0" y="537" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">Gasto</text>
 <line x1="960" y1="546" x2="1300" y2="546" stroke="#1F4E79"/>
 <text x="967" y="561" font-size="11" fill="#1E293B">nombre: String</text>
@@ -207,11 +207,12 @@
 <text x="967" y="696" font-size="11" fill="#1E293B">favorito: Boolean</text>
 <text x="967" y="711" font-size="11" fill="#1E293B">eliminado: Boolean</text>
 <text x="967" y="726" font-size="11" fill="#1E293B">eliminadoConEntidad: Boolean</text>
-<text x="967" y="741" font-size="11" fill="#1E293B">creadoEn: FechaHora</text>
-<text x="967" y="756" font-size="11" fill="#1E293B">/montoPorCuota: Decimal</text>
-<text x="967" y="771" font-size="11" fill="#1E293B">/cuotasPagas: Entero</text>
-<text x="967" y="786" font-size="11" fill="#1E293B">/cuotasPendientes: Entero</text>
-<text x="967" y="801" font-size="11" fill="#1E293B">/finalizado: Boolean</text>
+<text x="967" y="741" font-size="11" fill="#1E293B">pausado: Boolean</text>
+<text x="967" y="756" font-size="11" fill="#1E293B">creadoEn: FechaHora</text>
+<text x="967" y="771" font-size="11" fill="#1E293B">/montoPorCuota: Decimal</text>
+<text x="967" y="786" font-size="11" fill="#1E293B">/cuotasPagas: Entero</text>
+<text x="967" y="801" font-size="11" fill="#1E293B">/cuotasPendientes: Entero</text>
+<text x="967" y="816" font-size="11" fill="#1E293B">/finalizado: Boolean</text>
 <rect x="1540" y="520" width="280" height="94" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
 <text x="1680.0" y="537" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">SolicitudEdicion</text>
 <line x1="1540" y1="546" x2="1820" y2="546" stroke="#1F4E79"/>
@@ -329,12 +330,13 @@
 <text x="1510" y="1520" font-size="11" fill="#1E293B">PAYMENT_REJECTED  PAYMENT_WITHDRAWN  PAYMENT_REQUESTED  PAYMENT_REVERTED</text>
 <text x="1510" y="1535" font-size="11" fill="#1E293B">REVERSAL_REQUESTED  REVERSAL_CANCELLED  REVERSAL_REJECTED  SHARED_APPROVED</text>
 <text x="1510" y="1550" font-size="11" fill="#1E293B">SHARED_REJECTED  SHARED_RETRIED  EDIT_REQUESTED  EDIT_APPROVED</text>
-<text x="1510" y="1565" font-size="11" fill="#1E293B">EDIT_REJECTED  EDIT_CANCELLED</text>
-<path d="M2054 1420 h341.0 l14 14 v96 h-355.0 z" fill="#FFFBEB" stroke="#92400E"/>
+<text x="1510" y="1565" font-size="11" fill="#1E293B">EDIT_REJECTED  EDIT_CANCELLED  PAUSED  RESUMED</text>
+<path d="M2054 1420 h341.0 l14 14 v111 h-355.0 z" fill="#FFFBEB" stroke="#92400E"/>
 <text x="2064" y="1440" font-size="11" font-weight="bold" fill="#1E293B">Reglas del dominio</text>
 <text x="2064" y="1456" font-size="11" font-weight="normal" fill="#1E293B">• La copia de un gasto compartido tiene el tipo opuesto.</text>
 <text x="2064" y="1472" font-size="11" font-weight="normal" fill="#1E293B">• La copia no tiene entidad hasta que el receptor la aprueba.</text>
 <text x="2064" y="1488" font-size="11" font-weight="normal" fill="#1E293B">• Máximo una solicitud de edición PENDING por par compartido.</text>
 <text x="2064" y="1504" font-size="11" font-weight="normal" fill="#1E293B">• Las cuotas pagas se derivan de los movimientos PAYMENT.</text>
 <text x="2064" y="1520" font-size="11" font-weight="normal" fill="#1E293B">• Un snapshot conserva sus datos; /estadoPago se calcula al leerlo.</text>
+<text x="2064" y="1535" font-size="11" font-weight="normal" fill="#1E293B">• Un compartido se pausa o reanuda con una solicitud.</text>
 </svg>

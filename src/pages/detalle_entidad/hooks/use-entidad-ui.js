@@ -1,15 +1,31 @@
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { EMPTY_EXPENSE_FILTERS, countActiveExpenseFilters } from '@/utils/expense-filters';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useEntidadData } from './use-entidad-data';
+
+const EMPTY_RANGE = { from: '', to: '' };
 
 export function useEntidadUI() {
     const navigate = useNavigate();
 
+    const [tab, setTab] = useState('activos');
+    const [restoringIds, setRestoringIds] = useState(new Set());
+    const [filters, setFilters] = useState(EMPTY_EXPENSE_FILTERS);
+    const [query, setQuery] = useState('');
+    const [logRange, setLogRange] = useState(EMPTY_RANGE);
+    const [openFilters, setOpenFilters] = useState(false);
+    const searchQuery = useDebouncedValue(query);
+
     const {
         entity,
+        counts,
         stats,
         loading,
+        expenses,
+        history,
+        facets,
+        loadActiveExpenses,
         crearGastoEntidad,
         actualizarEntidad,
         actualizarAliasMercadoPago,
@@ -17,18 +33,13 @@ export function useEntidadUI() {
         vincularUsuario,
         desvincularUsuario,
         settleQuota,
-        gastosEliminados,
         restaurarGasto,
+        reanudarGasto,
+        eliminarGastoPausado,
         shared,
         pendingResponses,
         reloadSilently,
-    } = useEntidadData();
-
-    const [tab, setTab] = useState('activos');
-    const [restoringIds, setRestoringIds] = useState(new Set());
-    const [filters, setFilters] = useState(EMPTY_EXPENSE_FILTERS);
-    const [query, setQuery] = useState('');
-    const [openFilters, setOpenFilters] = useState(false);
+    } = useEntidadData({ tab, filters, query: searchQuery, logRange });
 
     const closeFilters = useCallback(() => setOpenFilters(false), []);
 
@@ -150,14 +161,23 @@ export function useEntidadUI() {
 
     return {
         entity,
+        counts,
         stats,
         loading,
+        expenses,
+        history,
+        facets,
+        loadActiveExpenses,
 
         tab,
         setTab,
 
+        logRange,
+        setLogRange,
+
         filters,
         query,
+        searchQuery,
         setQuery,
         clearSearch,
         activeFiltersCount: countActiveExpenseFilters(filters),
@@ -195,9 +215,10 @@ export function useEntidadUI() {
         setSettleModalOpen,
         loadingSettleIds,
 
-        gastosEliminados,
         onRestaurarGasto,
         restoringIds,
+        reanudarGasto,
+        eliminarGastoPausado,
 
         shared,
         pendingResponses,

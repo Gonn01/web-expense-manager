@@ -38,6 +38,7 @@ Las guías de arquitectura para desarrollar (cómo se construye una feature en c
 | **Gasto fijo** | Gasto recurrente sin cantidad de cuotas (alquiler, suscripción). Nunca se finaliza. |
 | **Cuota** | Cada pago de un gasto. `monto por cuota = monto / cantidad de cuotas`. |
 | **Gasto finalizado** | Gasto no fijo con todas sus cuotas pagas. Deja de aparecer en el dashboard. |
+| **Gasto pausado** | Gasto que no está finalizado ni eliminado, pero que funciona como uno eliminado: baja lógica (`purchases.is_paused` junto con `deleted`), fuera del dashboard, de los totales y de la sesión de cuentas. Se lista en la pestaña Pausados de su entidad y se reanuda en lugar de restaurarse. |
 | **Movimiento** | Registro de historial de un gasto o de una entidad (creación, pago, reembolso, edición, etc.). Algunos solo registran un paso del historial, como el envío o la reversión de un pago compartido, y no cuentan como cuotas. |
 | **Pagar con otra entidad** | Atajo al crear un gasto: crea además, en otra entidad propia, un gasto con los mismos datos y el tipo opuesto. Después son dos gastos independientes, sin enlace entre sí. |
 | **Entidad vinculada** | Entidad asociada a otro usuario de la plataforma (la *contraparte*) mediante su email. |
