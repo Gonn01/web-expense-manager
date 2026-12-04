@@ -5,7 +5,7 @@
                 "message": "No encontramos ese gasto."
             },
             "GASTO_POSTERGADO": {
-                "message": "Ese gasto está postergado para la próxima sesión de cuentas."
+                "message": "Ese gasto está postergado para esta sesión: quitale la postergación para marcarlo."
             },
             "GASTO_PAGADO_NO_POSTERGABLE": {
                 "message": "Un gasto con todas sus cuotas pagas no se puede postergar."

@@ -5,7 +5,7 @@
                 "message": "We couldn't find that expense."
             },
             "GASTO_POSTERGADO": {
-                "message": "That expense is postponed to the next settlement session."
+                "message": "That expense is postponed for this session: reactivate it to mark it."
             },
             "GASTO_PAGADO_NO_POSTERGABLE": {
                 "message": "An expense with all its installments paid can't be postponed."
