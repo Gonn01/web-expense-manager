@@ -690,7 +690,9 @@
         "creationDate": "Creation date",
         "filtersActive_one": "Filters: {{count}} active",
         "filtersActive_other": "Filters: {{count}} active",
-        "includesSalary": "Includes salary: {{amount}}"
+        "salaryLine": "Salary",
+        "installmentIncomeLine": "Income (installments)",
+        "incomeTotalLine": "Total"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Each time you finish a settlement we save a summary so you can compare months.",

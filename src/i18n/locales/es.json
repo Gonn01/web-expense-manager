@@ -690,7 +690,9 @@
         "creationDate": "Fecha de creación",
         "filtersActive_one": "Filtros: {{count}} activo",
         "filtersActive_other": "Filtros: {{count}} activos",
-        "includesSalary": "Incluye sueldo: {{amount}}"
+        "salaryLine": "Sueldo",
+        "installmentIncomeLine": "Ingresos (cuotas)",
+        "incomeTotalLine": "Total"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Cada vez que terminás de hacer las cuentas guardamos un resumen para comparar meses.",
