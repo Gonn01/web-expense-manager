@@ -1105,7 +1105,7 @@
         "open": "Ver política de privacidad",
         "back": "Volver",
         "updatedAt": "Última actualización: {{date}}",
-        "intro": "Esta política explica qué datos guarda Expense Manager, un servicio de Simplifika, en la web y en la app móvil, para qué los usa y con quién los comparte. Al crear tu cuenta aceptás esta política junto con los términos y condiciones.",
+        "intro": "Esta política explica qué datos guarda Expense Manager, un servicio de Gonzalo Miguel Rigoni, en la web y en la app móvil, para qué los usa y con quién los comparte. Al crear tu cuenta aceptás esta política junto con los términos y condiciones.",
         "sections": {
             "data": {
                 "title": "Qué datos guardamos",
@@ -1168,7 +1168,7 @@
                 "title": "Tus derechos",
                 "items": {
                     "access": "Podés ver tus datos en la aplicación y cambiar tu moneda preferida, tu sueldo y tu contraseña desde Configuración.",
-                    "request": "Podés eliminar tu cuenta y tus datos desde Configuración, y pedirnos acceso, rectificación, actualización o supresión de tus datos personales escribiendo a soporte@expensemanager.com.",
+                    "request": "Podés eliminar tu cuenta y tus datos desde Configuración, y pedirnos acceso, rectificación, actualización o supresión de tus datos personales escribiendo a gonzalomiguelrigoni@gmail.com.",
                     "law": "Estos derechos te corresponden según la Ley 25.326 de Protección de los Datos Personales. El acceso es gratuito si lo pedís con un intervalo de al menos seis meses, salvo que acredites un interés legítimo para hacerlo antes.",
                     "authority": "La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias y reclamos de quienes vean afectados sus derechos por el incumplimiento de las normas de protección de datos personales."
                 }
@@ -1192,7 +1192,7 @@
                 "title": "Qué es Expense Manager",
                 "items": {
                     "what": "Expense Manager es una herramienta para registrar tus gastos, ingresos, cuotas y deudas, ordenarlos por entidades financieras y categorías, y compartirlos con otras personas.",
-                    "who": "La ofrece Simplifika, la empresa que la desarrolla y la mantiene.",
+                    "who": "La ofrece Gonzalo Miguel Rigoni, que la desarrolla y la mantiene.",
                     "continuity": "Podemos cambiar, suspender o dejar de ofrecer el servicio o alguna de sus funciones. Si eso afecta tus datos, te vamos a avisar con anticipación."
                 }
             },
@@ -1260,7 +1260,7 @@
                 "title": "Ley aplicable y contacto",
                 "items": {
                     "law": "Estos términos se rigen por las leyes de la República Argentina, incluida la Ley 25.326 de Protección de los Datos Personales.",
-                    "contact": "Para cualquier consulta sobre estos términos o sobre tus datos, escribinos a soporte@expensemanager.com."
+                    "contact": "Para cualquier consulta sobre estos términos o sobre tus datos, escribinos a gonzalomiguelrigoni@gmail.com."
                 }
             }
         }
@@ -1284,7 +1284,7 @@
                 "items": {
                     "forgot": "Si olvidaste la contraseña, pedí una nueva con «¿Olvidaste tu contraseña?» en la pantalla de inicio de sesión y después seguí los pasos de arriba.",
                     "google": "Si entrás con Google, iniciá sesión con esa misma cuenta de Google.",
-                    "contact": "Si así tampoco podés entrar, escribinos a soporte@expensemanager.com indicando el email de tu cuenta."
+                    "contact": "Si así tampoco podés entrar, escribinos a gonzalomiguelrigoni@gmail.com indicando el email de tu cuenta."
                 }
             },
             "deleted": {

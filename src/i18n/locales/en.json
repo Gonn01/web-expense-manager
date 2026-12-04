@@ -1105,7 +1105,7 @@
         "open": "View privacy policy",
         "back": "Back",
         "updatedAt": "Last updated: {{date}}",
-        "intro": "This policy explains what data Expense Manager, a service by Simplifika, keeps on the web and in the mobile app, what it uses it for and who it shares it with. By creating your account you accept this policy together with the terms and conditions.",
+        "intro": "This policy explains what data Expense Manager, a service by Gonzalo Miguel Rigoni, keeps on the web and in the mobile app, what it uses it for and who it shares it with. By creating your account you accept this policy together with the terms and conditions.",
         "sections": {
             "data": {
                 "title": "What data we keep",
@@ -1168,7 +1168,7 @@
                 "title": "Your rights",
                 "items": {
                     "access": "You can see your data in the app and change your preferred currency, your salary and your password from Settings.",
-                    "request": "You can delete your account and your data from Settings, and ask us for access to, rectification, updating or deletion of your personal data by writing to soporte@expensemanager.com.",
+                    "request": "You can delete your account and your data from Settings, and ask us for access to, rectification, updating or deletion of your personal data by writing to gonzalomiguelrigoni@gmail.com.",
                     "law": "These rights are granted to you by Law 25,326 on the Protection of Personal Data. Access is free of charge if you request it at intervals of at least six months, unless you show a legitimate interest in doing so sooner.",
                     "authority": "The Agency for Access to Public Information, the supervisory authority of Law 25,326, handles complaints and claims from anyone whose rights are affected by a breach of the personal data protection rules."
                 }
@@ -1192,7 +1192,7 @@
                 "title": "What Expense Manager is",
                 "items": {
                     "what": "Expense Manager is a tool to record your expenses, income, installments and debts, organize them by financial entity and category, and share them with other people.",
-                    "who": "It is offered by Simplifika, the company that develops and maintains it.",
+                    "who": "It is offered by Gonzalo Miguel Rigoni, who develops and maintains it.",
                     "continuity": "We may change, suspend or stop offering the service or any of its features. If that affects your data, we will let you know in advance."
                 }
             },
@@ -1260,7 +1260,7 @@
                 "title": "Governing law and contact",
                 "items": {
                     "law": "These terms are governed by the laws of the Argentine Republic, including Law 25,326 on the Protection of Personal Data.",
-                    "contact": "For any question about these terms or your data, write to us at soporte@expensemanager.com."
+                    "contact": "For any question about these terms or your data, write to us at gonzalomiguelrigoni@gmail.com."
                 }
             }
         }
@@ -1284,7 +1284,7 @@
                 "items": {
                     "forgot": "If you forgot your password, request a new one with \"Forgot your password?\" on the sign-in screen and then follow the steps above.",
                     "google": "If you sign in with Google, sign in with that same Google account.",
-                    "contact": "If you still cannot sign in, write to us at soporte@expensemanager.com with the email address of your account."
+                    "contact": "If you still cannot sign in, write to us at gonzalomiguelrigoni@gmail.com with the email address of your account."
                 }
             },
             "deleted": {
