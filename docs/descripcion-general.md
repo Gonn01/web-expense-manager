@@ -17,7 +17,7 @@ El sistema centraliza esas deudas en un único lugar:
 - Cada deuda o crédito es un **gasto** (egreso o ingreso), que pertenece a una **entidad financiera**: una persona, una tarjeta, un banco, un comercio.
 - Un gasto puede ser de pago único, en cuotas o fijo (recurrente), en cualquiera de las 36 monedas soportadas: ARS y las 35 extranjeras con cotización en pesos del BCRA (AUD, AWG, BOB, BRL, CAD, CHF, CLP, CNH, CNY, COP, CZK, DKK, EUR, GBP, HKD, ILS, INR, JPY, MXN, NIO, NOK, NZD, PEN, PYG, RSD, RUB, SEK, SGD, TRY, USD, UYU, VES, VND, XDR, ZAR). Quedan fuera `REF` (dólar de referencia) y los metales `XAU` y `XAG`, que el BCRA publica sin cotización en pesos.
 - El usuario registra los pagos y cobros cuota por cuota, y el sistema calcula saldos, totales por moneda, equivalencias en su moneda preferida y qué proporción de su sueldo representan sus gastos.
-- El **modo hacer cuentas** permite el cierre periódico (típicamente mensual): el usuario marca qué va a pagar o cobrar, y al finalizar la sesión se registran todos los pagos juntos y queda un snapshot inmutable del cierre.
+- El **sesión de pago** permite el cierre periódico (típicamente mensual): el usuario marca qué va a pagar o cobrar, y al finalizar la sesión se registran todos los pagos juntos y queda un snapshot inmutable del cierre.
 - Una entidad puede **vincularse** con otro usuario de la plataforma. Los gastos de esa entidad se comparten: la contraparte los aprueba o rechaza, y confirma los pagos, de modo que ambos ven la misma deuda. Los cambios se notifican en tiempo real y quedan guardados en el historial de notificaciones.
 
 ### Componentes
@@ -49,7 +49,7 @@ Brindar a cada persona una visión única, actualizada y confiable de lo que deb
 | OBJ-01 | Registrar deudas y créditos de cualquier tipo (pago único, en cuotas o fijos), en varias monedas, agrupados por entidad. | [ENT](requerimientos-funcionales.md#ent--entidades-financieras), [GAS](requerimientos-funcionales.md#gas--gastos), [CAT](requerimientos-funcionales.md#cat--categorías) |
 | OBJ-02 | Mostrar en todo momento el estado de las finanzas: saldos, cuotas del período y balance por moneda, equivalencias en la moneda preferida y peso de los gastos sobre el sueldo. | [DSH](requerimientos-funcionales.md#dsh--dashboard), [CFG](requerimientos-funcionales.md#cfg--configuración-del-usuario) |
 | OBJ-03 | Llevar el seguimiento de pagos y cobros cuota por cuota, con historial completo y posibilidad de revertir. | [PAG](requerimientos-funcionales.md#pag--pagos-y-cobros) |
-| OBJ-04 | Facilitar el cierre periódico de cuentas, dejando registro inmutable de cada cierre y un resumen fácil de compartir. | [CTA](requerimientos-funcionales.md#cta--hacer-cuentas) |
+| OBJ-04 | Facilitar el cierre periódico de pagos, dejando registro inmutable de cada cierre y un resumen fácil de compartir. | [CTA](requerimientos-funcionales.md#cta--sesión-de-pago) |
 | OBJ-05 | Que dos usuarios que se deben dinero compartan una única versión de la deuda, con aprobación de gastos y confirmación de pagos por ambas partes. | [CMP](requerimientos-funcionales.md#cmp--gastos-compartidos), [NOT](requerimientos-funcionales.md#not--notificaciones-en-tiempo-real) |
 | OBJ-06 | Ofrecer la misma experiencia funcional en la web y en el celular, con los datos sincronizados entre dispositivos. | [AUT](requerimientos-funcionales.md#aut--autenticación), RNF-CON-01 |
 
@@ -66,7 +66,7 @@ Brindar a cada persona una visión única, actualizada y confiable de lo que deb
 | GAS — Gastos | Alta (con entidad nueva, pago con otra entidad propia o cuotas ya pagas), detalle, edición, baja lógica, pausa, postergación, favoritos e historial. |
 | PAG — Pagos y cobros | Pago directo o diferido de una cuota, pago en lote por entidad, reversión de cualquier pago, pagos pendientes de confirmación en gastos compartidos. |
 | CAT — Categorías | Categorías propias con nombre y color, asignables a los gastos. |
-| CTA — Hacer cuentas | Sesión de cierre persistida en el servidor, marcado de gastos, finalización con registro de pagos y snapshot, descarte, historial de cierres con el estado actual de cada pago compartido, y resumen para WhatsApp. |
+| CTA — Sesión de pago | Sesión de cierre persistida en el servidor, marcado de gastos, finalización con registro de pagos y snapshot, descarte, historial de cierres con el estado actual de cada pago compartido, y resumen para WhatsApp. |
 | CMP — Compartidos | Gastos compartidos recibidos y emitidos: compartir un gasto existente de una entidad vinculada, aprobar, rechazar, reintentar y descartar; confirmar, rechazar o retirar pagos pendientes; pedir, responder o cancelar la reversión de un pago confirmado; pedir, aprobar o rechazar la edición, la pausa o la reanudación de un gasto compartido. |
 | NOT — Notificaciones | Campana con historial persistente de actividad (gastos, pagos, ediciones, vínculos y cambios de la otra persona), separada de las acciones pendientes de la sección Compartidos; avisos en tiempo real, actualización automática de las pantallas afectadas y push en la app Android. |
 

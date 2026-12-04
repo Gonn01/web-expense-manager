@@ -63,7 +63,7 @@ export const useSettlementStore = create((set, get) => ({
                 set({ active: false, session: null, checkedExpenses: {} });
             }
         } catch (err) {
-            console.error('Error cargando sesión de cuentas:', err);
+            console.error('Error cargando sesión de pago:', err);
         } finally {
             set({ loading: false, loaded: true });
         }
@@ -76,7 +76,7 @@ export const useSettlementStore = create((set, get) => ({
             set({ active: true, session: data.session, checkedExpenses: itemsToMap(data.items) });
             toast(t('common.settleModeOn'), 'success');
         } catch (err) {
-            console.error('Error iniciando sesión de cuentas:', err);
+            console.error('Error iniciando sesión de pago:', err);
         }
     },
 
@@ -95,7 +95,7 @@ export const useSettlementStore = create((set, get) => ({
             }
             return snapshot;
         } catch (err) {
-            console.error('Error cerrando sesión de cuentas:', err);
+            console.error('Error cerrando sesión de pago:', err);
             if (err?.code === 'SETTLEMENT_EMPTY') get().loadSession();
             return null;
         }
@@ -106,7 +106,7 @@ export const useSettlementStore = create((set, get) => ({
         try {
             await discardSettlementSession(token());
         } catch (err) {
-            console.error('Error descartando sesión de cuentas:', err);
+            console.error('Error descartando sesión de pago:', err);
         } finally {
             set({ active: false, session: null, checkedExpenses: {} });
         }

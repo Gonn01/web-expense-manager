@@ -114,7 +114,7 @@ describe('filterDashboardGroups', () => {
         expect(ids(filterDashboardGroups(conFavorita, { createdFrom: '2026-01-01' }))).toEqual([]);
     });
 
-    it('el modo hacer cuentas no la oculta', () => {
+    it('la sesión de pago no la oculta', () => {
         expect(ids(filterDashboardGroups(groups, { settlementActive: true }))).toContain(1);
     });
 

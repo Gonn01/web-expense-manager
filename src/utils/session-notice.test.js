@@ -39,11 +39,11 @@ describe('sessionNoticeLines', () => {
     it('un gasto postergado avisa con o sin sesión abierta, y aclara qué pasa con la postergación', () => {
         const postergado = { ...egreso, is_postponed: true };
         expect(sessionNoticeLines(postergado, 'revert', { marked: false, active: true })).toEqual([
-            'Este gasto está postergado en la sesión de «Hacer cuentas» actual.',
+            'Este gasto está postergado en la sesión de pago actual.',
             'Esta acción no le quita la postergación.',
         ]);
         expect(sessionNoticeLines(postergado, 'delete', { marked: false, active: false })).toEqual([
-            'Este gasto está postergado: queda fuera de la próxima sesión de «Hacer cuentas».',
+            'Este gasto está postergado: queda fuera de la próxima sesión de pago.',
             'Si lo restaurás, vuelve sin postergar.',
         ]);
         expect(sessionNoticeLines(postergado, 'pause', { marked: false, active: true })[1]).toBe(
