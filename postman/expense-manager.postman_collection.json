@@ -1227,7 +1227,7 @@
                 "{{gastoId}}"
               ]
             },
-            "description": "Incluye categories, edit_locks y last_payment (último pago, con payment_number). El historial se pide paginado con Historial del gasto."
+            "description": "Incluye categories, edit_locks y last_payment (último pago, con payment_number). El historial se pide paginado con Historial del gasto. Un gasto pausado propio responde GASTO_EN_PAUSA (404)."
           },
           "response": []
         },
@@ -1569,7 +1569,7 @@
                 "{{gastoId}}"
               ]
             },
-            "description": "Baja lógica. Alcanza solo a este gasto, aunque se haya creado junto con otro mediante payment_entity_id."
+            "description": "Baja lógica. Alcanza solo a este gasto, aunque se haya creado junto con otro mediante payment_entity_id. Quita la marca del gasto de toda sesión de hacer cuentas abierta."
           },
           "response": []
         },
@@ -1590,6 +1590,46 @@
               ]
             },
             "description": "Un gasto que fue compartido no se puede restaurar."
+          },
+          "response": []
+        },
+        {
+          "name": "Pausar gasto",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}/pausar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}",
+                "pausar"
+              ]
+            },
+            "description": "Lo saca de activos como una baja lógica, pero lo lista en Pausados; quita su marca de toda sesión abierta y su postergación. Rechaza un gasto saldado (GASTO_PAGADO_NO_PAUSABLE) o con pagos o reversiones esperando confirmación (GASTO_PAGOS_EN_CURSO). Sin compartir responde { id, requested: false }. Un gasto compartido no se pausa directo: crea una solicitud de edición con changes { paused: true } que la contraparte aprueba con Aprobar edición, y responde { id, requested: true, edit_request }; si la contraparte todavía no aceptó el compartido responde GASTO_COMPARTIDO_NO_PAUSABLE. DELETE /gastos/:id sobre un gasto pausado lo pasa a eliminados."
+          },
+          "response": []
+        },
+        {
+          "name": "Reanudar gasto",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gastos/{{gastoId}}/reanudar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gastos",
+                "{{gastoId}}",
+                "reanudar"
+              ]
+            },
+            "description": "Devuelve un gasto pausado a la entidad, sin postergación. Sin compartir responde el detalle del gasto con requested: false. Un gasto compartido crea una solicitud de edición con changes { paused: false } que la contraparte aprueba, y responde { id, requested: true, edit_request }. Un gasto que no está pausado responde GASTO_NO_PAUSADO; restaurar un gasto pausado responde GASTO_PAUSADO."
           },
           "response": []
         }

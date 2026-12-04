@@ -10,6 +10,7 @@ export default function HeaderDetalle({
     abrirTransferir,
     abrirCompartir,
     abrirEliminar,
+    abrirPausar,
     transferLock,
     onRevertLast,
     revertLastDisabled = false,
@@ -73,6 +74,15 @@ export default function HeaderDetalle({
                                           name: gasto.share_target_name ?? t('people.otherPerson'),
                                       }),
                                       onClick: abrirCompartir,
+                                  },
+                              ]
+                            : []),
+                        ...(abrirPausar
+                            ? [
+                                  {
+                                      icon: 'pause_circle',
+                                      label: t('detalleGasto.pauseExpense'),
+                                      onClick: abrirPausar,
                                   },
                               ]
                             : []),

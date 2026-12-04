@@ -75,6 +75,8 @@ export default function EntidadDetalle() {
         loadingSettleIds,
         onRestaurarGasto,
         restoringIds,
+        reanudarGasto,
+        eliminarGastoPausado,
         shared,
         pendingResponses,
         reloadSilently,
@@ -117,7 +119,11 @@ export default function EntidadDetalle() {
         ? Object.values(matchCounts).reduce((sum, count) => sum + count, 0)
         : 0;
     const totalExpenses =
-        counts.activos + counts.finalizados + counts.eliminados + pendientes.length;
+        counts.activos +
+        counts.finalizados +
+        counts.eliminados +
+        counts.pausados +
+        pendientes.length;
 
     const emptyLabelFor = (key, label) => {
         const total = key === 'pendientes' ? pendientes.length : counts[key];
@@ -420,6 +426,40 @@ export default function EntidadDetalle() {
                     </div>
                 )}
 
+                {tab === 'pausados' && (
+                    <ListContainer
+                        loading={expenses.pausados.loading}
+                        list={expenses.pausados}
+                        empty={expenses.pausados.items.length === 0}
+                        emptyLabel={emptyLabelFor(
+                            'pausados',
+                            t('detalleEntidad.thereAreNoPausedExpensesInThis'),
+                        )}
+                    >
+                        {expenses.pausados.items.map((g) => (
+                            <PausedGastoRow
+                                key={g.id}
+                                gasto={g}
+                                onResume={async () => {
+                                    const result = await reanudarGasto(g.id);
+                                    useSnackbarStore.getState().show(
+                                        result?.requested
+                                            ? t('common.resumeRequestSent', {
+                                                  name:
+                                                      g.paused_counterparty_name ??
+                                                      t('people.otherPerson'),
+                                              })
+                                            : t('common.expenseResumed'),
+                                        'success',
+                                        result?.requested ? 'pending_actions' : 'play_circle',
+                                    );
+                                }}
+                                onDelete={() => eliminarGastoPausado(g)}
+                            />
+                        ))}
+                    </ListContainer>
+                )}
+
                 {tab === 'eliminados' && (
                     <ListContainer
                         loading={expenses.eliminados.loading}
@@ -525,6 +565,8 @@ const MOVEMENT_LABELS = {
     [MovementType.EDITED]: t('detalleEntidad.edited'),
     [MovementType.DELETE]: t('common.expenseDeleted'),
     [MovementType.RESTORE]: t('common.expenseRestored'),
+    [MovementType.PAUSED]: t('common.expensePaused'),
+    [MovementType.RESUMED]: t('common.expenseResumed'),
     [MovementType.LINK]: t('detalleEntidad.userLinked'),
     [MovementType.UNLINK]: t('detalleEntidad.userUnlinked'),
     [MovementType.ENTITY_DELETED]: t('detalleEntidad.entityDeleted'),
@@ -567,23 +609,103 @@ function MovementRow({ mov }) {
     );
 }
 
+function GastoRowSummary({ gasto }) {
+    return (
+        <div className="flex items-center gap-3 min-w-0">
+            <ChipTipoGasto fijo={gasto.fixed_expense} tipo={gasto.type} column={true} />
+            <div className="min-w-0">
+                <p className="font-medium text-zinc-900 dark:text-white truncate">{gasto.name}</p>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                    {formatMoney(gasto.amount, gasto.currency_type)} · {gasto.currency_type}
+                    {gasto.status !== 'ACTIVE' ? ` · ${gasto.status}` : ''}
+                </p>
+            </div>
+        </div>
+    );
+}
+
+function PausedGastoRow({ gasto, onResume, onDelete }) {
+    const counterparty = gasto.paused_counterparty_name;
+    const resumeRequest = gasto.pending_resume_request;
+
+    const confirmResume = () =>
+        useDialogStore.getState().confirm({
+            title: t('detalleEntidad.resumeExpense'),
+            message: counterparty
+                ? t('entity.resumeSharedExpenseMessage', { name: gasto.name, counterparty })
+                : t('entity.resumeExpenseMessage', { name: gasto.name }),
+            tone: 'primary',
+            confirmLabel: t('common.resume'),
+            onConfirm: onResume,
+        });
+
+    const confirmDelete = () =>
+        useDialogStore.getState().confirm({
+            title: t('detalleEntidad.deletePausedExpense'),
+            message:
+                gasto.can_restore === false
+                    ? t('entity.deletePausedNotRestorableMessage', { name: gasto.name })
+                    : t('entity.deletePausedExpenseMessage', { name: gasto.name }),
+            tone: 'error',
+            confirmLabel: t('common.delete'),
+            onConfirm: onDelete,
+        });
+
+    return (
+        <div className="flex flex-wrap items-center justify-between gap-3 py-4 px-2">
+            <div className="min-w-0 flex flex-col gap-1">
+                <GastoRowSummary gasto={gasto} />
+                {counterparty && (
+                    <p className="flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+                        <Icon name="group" className="text-sm" />
+                        {t('entity.pausedSharedWith', { name: counterparty })}
+                    </p>
+                )}
+                {resumeRequest && (
+                    <p className="flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                        <Icon name="pending_actions" className="text-sm" />
+                        {resumeRequest.requested_by_me
+                            ? t('entity.waitingResumeApproval', {
+                                  name: counterparty ?? t('people.otherPerson'),
+                              })
+                            : t('entity.resumeRequestedByName', {
+                                  name: counterparty ?? t('people.otherPerson'),
+                              })}
+                    </p>
+                )}
+            </div>
+
+            <div className="shrink-0 ml-auto flex items-center gap-2">
+                <button
+                    type="button"
+                    onClick={confirmDelete}
+                    title={t('common.delete')}
+                    aria-label={t('common.delete')}
+                    className="flex items-center justify-center size-9 rounded-lg border border-zinc-200 text-zinc-500 hover:bg-red-50 hover:text-red-600 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400 transition-colors cursor-pointer"
+                >
+                    <Icon name="delete" className="text-base" />
+                </button>
+                {!resumeRequest && (
+                    <button
+                        type="button"
+                        onClick={confirmResume}
+                        className="flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+                    >
+                        <Icon name="play_arrow" className="text-base" />
+                        {t('common.resume')}
+                    </button>
+                )}
+            </div>
+        </div>
+    );
+}
+
 function DeletedGastoRow({ gasto, restoring, onRestore }) {
     const [confirmOpen, setConfirmOpen] = useState(false);
 
     return (
         <div className="flex flex-wrap items-center justify-between gap-3 py-4 px-2">
-            <div className="flex items-center gap-3 min-w-0">
-                <ChipTipoGasto fijo={gasto.fixed_expense} tipo={gasto.type} column={true} />
-                <div className="min-w-0">
-                    <p className="font-medium text-zinc-900 dark:text-white truncate">
-                        {gasto.name}
-                    </p>
-                    <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                        {formatMoney(gasto.amount, gasto.currency_type)} · {gasto.currency_type}
-                        {gasto.status !== 'ACTIVE' ? ` · ${gasto.status}` : ''}
-                    </p>
-                </div>
-            </div>
+            <GastoRowSummary gasto={gasto} />
 
             {gasto.can_restore === false ? (
                 <span className="shrink-0 ml-auto flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
@@ -608,7 +730,11 @@ function DeletedGastoRow({ gasto, restoring, onRestore }) {
             <ConfirmDeleteModal
                 open={confirmOpen}
                 title={t('detalleEntidad.restoreExpense')}
-                message={t('entity.restoreExpenseMessage', { name: gasto.name })}
+                message={
+                    gasto.is_postponed
+                        ? `${t('entity.restoreExpenseMessage', { name: gasto.name })} ${t('entity.restoreUnpostponed')}`
+                        : t('entity.restoreExpenseMessage', { name: gasto.name })
+                }
                 confirmLabel={t('common.restore')}
                 cancelLabel={t('common.cancel')}
                 tone="primary"

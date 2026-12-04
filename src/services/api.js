@@ -272,6 +272,7 @@ export const createGasto = async (payload, token) => {
 export const fetchGastoById = async (gastoId, token) => {
     const { data } = await api.get(`/gastos/${gastoId}`, {
         headers: { Authorization: `Bearer ${token}` },
+        meta: { silentCodes: ['GASTO_EN_PAUSA'] },
     });
     return data.data;
 };
@@ -296,6 +297,24 @@ export const deleteGasto = async (gastoId, token) => {
         headers: { Authorization: `Bearer ${token}` },
     });
     return true;
+};
+
+export const pausarGasto = async (gastoId, token) => {
+    const { data } = await api.post(
+        `/gastos/${gastoId}/pausar`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } },
+    );
+    return data.data;
+};
+
+export const reanudarGasto = async (gastoId, token) => {
+    const { data } = await api.post(
+        `/gastos/${gastoId}/reanudar`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } },
+    );
+    return data.data;
 };
 
 export const restaurarGasto = async (gastoId, token) => {

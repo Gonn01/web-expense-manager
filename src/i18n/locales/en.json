@@ -25,6 +25,24 @@
             "GASTO_COMPARTIDO_NO_RESTAURABLE": {
                 "message": "A deleted shared expense can't be restored."
             },
+            "GASTO_COMPARTIDO_NO_PAUSABLE": {
+                "message": "A shared expense the other person hasn't accepted yet can't be paused."
+            },
+            "GASTO_EN_PAUSA": {
+                "message": "The expense is paused: resume it from Paused, in the entity detail."
+            },
+            "GASTO_PAGOS_EN_CURSO": {
+                "message": "There are payments or reversals waiting for confirmation: resolve them before pausing the expense."
+            },
+            "GASTO_PAGADO_NO_PAUSABLE": {
+                "message": "An expense with all its installments paid can't be paused."
+            },
+            "GASTO_PAUSADO": {
+                "message": "That expense is paused: resume it from Paused."
+            },
+            "GASTO_NO_PAUSADO": {
+                "message": "That expense is no longer paused."
+            },
             "GASTO_NO_COMPARTIBLE": {
                 "message": "This expense can't be shared: it must be active, in a linked entity and never shared before."
             },
@@ -348,6 +366,10 @@
         "profilePicture": "Profile picture",
         "expenseCreated": "Expense created",
         "expenseDeleted": "Expense deleted",
+        "expensePaused": "Expense paused",
+        "expenseResumed": "Expense resumed",
+        "pauseRequestSent": "We asked {{name}} to confirm the pause.",
+        "resumeRequestSent": "We asked {{name}} to confirm the resume.",
         "fixedExpense": "Fixed expense",
         "expenseMarkedItSRecordedWhenYou": "Expense marked. It's recorded when you finish the settlement.",
         "expenseRestored": "Expense restored",
@@ -401,6 +423,8 @@
         "youReceivedANewSharedExpense": "You received a new shared expense",
         "recordCollection": "Record collection",
         "restore": "Restore",
+        "resume": "Resume",
+        "pause": "Pause",
         "withdrawn": "Withdrawn",
         "withdraw": "Withdraw",
         "reversal": "Reversal",
@@ -530,6 +554,8 @@
         "toShareAnExpenseWithSomeoneLink": "To share an expense with someone, link an entity to their user with their email, from the entity's detail. The expense will be sent to them for approval.",
         "reversalRequestCancelled": "Reversal request cancelled",
         "youAskedToEditThisExpense": "You asked to edit this expense",
+        "youAskedToPauseThisExpense": "You asked to pause this expense",
+        "youAskedToResumeThisExpense": "You asked to resume this expense",
         "rejectedByYou": "Rejected by you",
         "reject": "Reject",
         "rejectExpense": "Reject expense",
@@ -540,6 +566,8 @@
         "editRequestCancelled": "Edit request cancelled",
         "rejectedThisExpense": "rejected this expense.",
         "approveTheEdit": "Approve the edit?",
+        "approveThePause": "Accept the pause?",
+        "approveTheResume": "Accept the resume?",
         "revertThePayment": "Revert the payment?",
         "markedPaymentConfirmTitle": "Confirm the payment",
         "markedPaymentConfirmMessage": "\"{{expense}}\" is marked in your settlement session. If you confirm the payment now, the installment is paid and the expense is removed from the session, so it is not recorded again when you finish.",
@@ -558,6 +586,10 @@
         "editExpense": "Edit expense",
         "deleted": "Deleted",
         "deleteExpense": "Delete expense",
+        "pauseExpense": "Pause expense",
+        "pauseExpenseQuestion": "Pause expense?",
+        "pauseExpenseMessage": "\"{{name}}\" stops counting in the dashboard, in the totals and in \"Settle up\", and can't be paid, until you resume it from Paused, in the entity detail.",
+        "pauseSharedExpenseMessage": "We will ask {{counterparty}} to confirm. Once they accept, \"{{name}}\" is paused on both sides: it stops counting in the dashboard, in the totals and in \"Settle up\", and can't be paid, until it is resumed from Paused.",
         "deleteRestorableHint": "You can restore it from Deleted, in the entity detail.",
         "deleteSharedWarning": "This expense is shared with {{name}}. If you delete it, it can't be restored. {{name}} keeps their expense, which is no longer shared, their unconfirmed payments become confirmed and they get a notice asking whether they want to delete theirs too.",
         "deleteUnacceptedWarning": "{{name}} hasn't accepted this expense yet. If you delete it, the request is withdrawn, they get a notice and it can't be restored.",
@@ -587,6 +619,8 @@
         "requestReversal": "Request reversal",
         "requestReversalOfTheLastPayment": "Request reversal of the last payment",
         "postponed": "Postponed",
+        "paused": "Paused",
+        "resumed": "Resumed",
         "paymentProgress": "Payment progress",
         "reactivated": "Reactivated",
         "resent": "Resent",
@@ -782,6 +816,7 @@
         "editEntity": "Edit entity",
         "editEntity2": "Edit entity",
         "deleted": "Deleted",
+        "paused": "Paused",
         "entityNotFound": "Entity not found",
         "errorUnlinkingUser": "Error unlinking user",
         "errorLinkingUser": "Error linking user",
@@ -793,6 +828,7 @@
         "save": "Save",
         "enterTheUserSEmailThisEntity": "Enter the user's email. This entity's expenses will be shared with them automatically.",
         "thereAreNoDeletedExpensesInThis": "There are no deleted expenses in this entity.",
+        "thereAreNoPausedExpensesInThis": "There are no paused expenses in this entity.",
         "youCanTLinkYourOwnAccount": "You can't link your own account.",
         "couldnTUpdateTheEntity": "Couldn't update the entity.",
         "entityOptions": "Entity options",
@@ -813,6 +849,8 @@
         "link": "Link",
         "linkUser": "Link user",
         "restoreExpense": "Restore expense?",
+        "resumeExpense": "Resume expense?",
+        "deletePausedExpense": "Delete paused expense?",
         "searchExpenseByName": "Search expense by name...",
         "clearSearch": "Clear search",
         "searchScope_one": "{{count}} expense matches. Search and filters apply to active, finished, pending and deleted.",
@@ -873,6 +911,14 @@
         "ofExpense": " of \"{{expense}}\"",
         "editApproved": "{{who}} approved the edit{{expense}}",
         "editRejected": "{{who}} rejected the edit{{expense}}",
+        "pauseRequested": "{{who}} asked to pause {{expense}}. Reply in Shared",
+        "resumeRequested": "{{who}} asked to resume {{expense}}. Reply in Shared",
+        "pauseCancelled": "{{who}} cancelled the request to pause an expense",
+        "resumeCancelled": "{{who}} cancelled the request to resume an expense",
+        "pauseApproved": "{{who}} agreed to pause {{expense}}",
+        "resumeApproved": "{{who}} agreed to resume {{expense}}",
+        "pauseRejected": "{{who}} refused to pause {{expense}}",
+        "resumeRejected": "{{who}} refused to resume {{expense}}",
         "newSharedFrom": "{{who}} shared {{expense}} with you",
         "entityLinked": "{{who}} linked you to one of their entities",
         "entityUnlinked": "{{who}} no longer has their entity linked to you",
@@ -958,6 +1004,14 @@
         "receivedPendingBanner_other": "{{name}} sent you {{count}} expenses to approve",
         "pendingExplain": "You created these expenses in a linked entity: they're waiting for {{name}} to approve them. They become active once approved.",
         "restoreExpenseMessage": "\"{{name}}\" returns to the entity and appears again in active / finished / pending.",
+        "resumeExpenseMessage": "\"{{name}}\" returns to the entity and appears again in active.",
+        "resumeSharedExpenseMessage": "We will ask {{counterparty}} to confirm. Once they accept, \"{{name}}\" is resumed on both sides and returns to active.",
+        "pausedSharedWith": "Shared with {{name}}",
+        "waitingResumeApproval": "Waiting for {{name}} to confirm the resume",
+        "resumeRequestedByName": "{{name}} asked to resume it. Reply in Shared",
+        "restoreUnpostponed": "It comes back without the postponement.",
+        "deletePausedNotRestorableMessage": "\"{{name}}\" moves to Deleted. Since it was a shared expense, it can't be restored.",
+        "deletePausedExpenseMessage": "\"{{name}}\" moves to Deleted. You can restore it from there.",
         "unlinkConfirm": "Are you sure you want to unlink <name>{{name}}</name>? New expenses will no longer be shared automatically.",
         "emptyExplain": "An <strong>entity</strong> is any card, bank account, digital wallet or person you share expenses with — for example <em>“Visa card”</em>, <em>“Cash”</em> or <em>“Mom”</em>.",
         "headingInfo": "An entity is any card, bank account, digital wallet or person you share expenses with. Create one for each place where you want to record your expenses and payments.",
@@ -1035,6 +1089,10 @@
         "transferred": "Expense transferred to \"{{name}}\".",
         "waitingEditApproval": "Waiting for {{name}} to approve the edit",
         "editRequestedByName": "{{name}} asked to edit this expense",
+        "waitingPauseApproval": "Waiting for {{name}} to confirm the pause",
+        "waitingResumeApproval": "Waiting for {{name}} to confirm the resume",
+        "pauseRequestedByName": "{{name}} asked to pause this expense",
+        "resumeRequestedByName": "{{name}} asked to resume this expense",
         "timesPaid": "Times paid: {{count}}",
         "installmentsPaidAmount": "{{paid}} of {{total}} installments paid ({{paidAmount}} / {{totalAmount}})",
         "installmentsShort": "Installments: {{paid}}/{{total}}",
@@ -1068,6 +1126,8 @@
         "reversalRequestedByYou": "You asked to revert the payment of <amount>{{amount}}</amount>",
         "discardMessage": "\"{{name}}\" will no longer appear for you or for {{receiver}}.",
         "approveEditMessage": "The changes to \"{{name}}\" apply to both expenses.\n{{changes}}",
+        "approvePauseMessage": "\"{{name}}\" is paused on both expenses: it stops counting in the dashboard, in the totals and in \"Settle up\", until it is resumed from Paused.",
+        "approveResumeMessage": "\"{{name}}\" is resumed on both expenses and returns to active.",
         "quotasSuffix_one": " · {{count}} installment",
         "quotasSuffix_other": " · {{count}} installments"
     },
@@ -1089,6 +1149,8 @@
         "frequency": "Frequency",
         "installments": "In installments ({{count}})",
         "singlePayment": "Single payment",
+        "pause": "Pause the expense on both sides",
+        "resume": "Resume the expense on both sides",
         "amount": "Amount",
         "currency": "Currency",
         "type": "Type"
@@ -1343,6 +1405,9 @@
         "postponedKept": "This action does not remove the postponement.",
         "markedEdit": "If you change the amount, currency or type, it is recorded with the new data when you finish the session.",
         "markedDelete": "If you delete it, it will not be recorded when you finish the session.",
+        "markedPause": "If you pause it, it will not be recorded when you finish the session.",
+        "postponedPause": "Pausing it removes the postponement: when resumed it comes back without it.",
+        "postponedDelete": "If you restore it, it comes back without the postponement.",
         "markedRevert": "Reverting this payment does not unmark it: when you finish the session, another installment is still paid.",
         "markedShare": "It stays marked: when you finish the session, the payment stays pending until {{name}} accepts the expense and confirms it.",
         "markedTransfer": "It stays marked, and when you finish the session the payment is recorded in the new entity."

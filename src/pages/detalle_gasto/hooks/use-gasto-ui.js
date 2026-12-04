@@ -22,6 +22,8 @@ export function useGastoUI() {
         cancelarReversion,
         cancelarEdicion,
         eliminar,
+        pausar,
+        leavePaused,
         load,
         loading,
         shared,
@@ -74,10 +76,12 @@ export function useGastoUI() {
         cancelarReversion,
         cancelarEdicion,
         eliminar,
+        pausar,
         onSeleccionAdjuntos,
         volverALista,
         shared,
         pendingResponses,
-        reloadSilently: () => load(true),
+        reloadSilently: (resolved) =>
+            resolved?.approvedEdit?.changes?.paused === true ? leavePaused() : load(true),
     };
 }

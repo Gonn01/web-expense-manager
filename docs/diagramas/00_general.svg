@@ -32,7 +32,7 @@
 <text x="520" y="432.0" text-anchor="middle" fill="#1F2937" font-size="13">Gestionar entidades</text>
 <text x="520" y="448.0" text-anchor="middle" fill="#1F2937" font-size="13">financieras</text>
 <ellipse cx="520" cy="516.0" rx="128" ry="34" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
-<text x="520" y="512.0" text-anchor="middle" font-weight="bold" fill="#2E75B6" font-size="11">CU-17 a CU-25</text>
+<text x="520" y="512.0" text-anchor="middle" font-weight="bold" fill="#2E75B6" font-size="11">CU-17 a CU-25, 56</text>
 <text x="520" y="528.0" text-anchor="middle" fill="#1F2937" font-size="13">Gestionar gastos</text>
 <ellipse cx="520" cy="604.0" rx="128" ry="34" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
 <text x="520" y="600.0" text-anchor="middle" font-weight="bold" fill="#2E75B6" font-size="11">CU-26 a CU-31</text>

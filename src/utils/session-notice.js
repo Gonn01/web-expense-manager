@@ -3,9 +3,15 @@ import { t } from '@/i18n';
 const MARKED_CONSEQUENCE = {
     edit: 'sessionNotice.markedEdit',
     delete: 'sessionNotice.markedDelete',
+    pause: 'sessionNotice.markedPause',
     revert: 'sessionNotice.markedRevert',
     share: 'sessionNotice.markedShare',
     transfer: 'sessionNotice.markedTransfer',
+};
+
+const POSTPONED_CONSEQUENCE = {
+    delete: 'sessionNotice.postponedDelete',
+    pause: 'sessionNotice.postponedPause',
 };
 
 export function sessionNoticeLines(gasto, action, { marked, active, name } = {}) {
@@ -17,7 +23,7 @@ export function sessionNoticeLines(gasto, action, { marked, active, name } = {})
     }
     if (gasto.is_postponed) {
         const state = active ? 'sessionNotice.postponedCurrent' : 'sessionNotice.postponedNext';
-        return action === 'delete' ? [t(state)] : [t(state), t('sessionNotice.postponedKept')];
+        return [t(state), t(POSTPONED_CONSEQUENCE[action] ?? 'sessionNotice.postponedKept')];
     }
     return [];
 }

@@ -3,6 +3,7 @@ import { t as translate } from '@/i18n';
 export function TabHeader({ tab, setTab, pendingCount = 0, matchCounts = null }) {
     const tabs = ['activos', 'finalizados'];
     if (pendingCount > 0) tabs.push('pendientes');
+    tabs.push('pausados');
     tabs.push('eliminados');
     tabs.push('log');
 
@@ -15,9 +16,11 @@ export function TabHeader({ tab, setTab, pendingCount = 0, matchCounts = null })
                 ? translate('detalleEntidad.fixedExpenses')
                 : t === 'pendientes'
                   ? translate('detalleEntidad.pending')
-                  : t === 'eliminados'
-                    ? translate('detalleEntidad.deleted')
-                    : translate('common.history');
+                  : t === 'pausados'
+                    ? translate('detalleEntidad.paused')
+                    : t === 'eliminados'
+                      ? translate('detalleEntidad.deleted')
+                      : translate('common.history');
 
     return (
         <div className="shrink-0 border-b border-zinc-200 dark:border-zinc-800 mb-4 -mx-3 px-3 sm:mx-0 sm:px-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

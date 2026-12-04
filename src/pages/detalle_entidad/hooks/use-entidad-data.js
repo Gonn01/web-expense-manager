@@ -12,6 +12,8 @@ import {
     vincularUsuarioEntidad,
     desvincularUsuarioEntidad,
     restaurarGasto as restaurarGastoApi,
+    reanudarGasto as reanudarGastoApi,
+    deleteGasto,
     settleQuota as settleQuotaApi,
 } from '@/services/api';
 import useAuth from '@/store/use-auth-store';
@@ -85,17 +87,20 @@ export function useEntidadData({ tab, filters, query, logRange }) {
     const fetchActivos = useMemo(() => fetchPageOf('activos'), [fetchPageOf]);
     const fetchFinalizados = useMemo(() => fetchPageOf('finalizados'), [fetchPageOf]);
     const fetchEliminados = useMemo(() => fetchPageOf('eliminados'), [fetchPageOf]);
+    const fetchPausados = useMemo(() => fetchPageOf('pausados'), [fetchPageOf]);
 
     const listOptions = { enabled: false };
     const activosList = usePagedList(fetchActivos, listOptions);
     const finalizadosList = usePagedList(fetchFinalizados, listOptions);
     const eliminadosList = usePagedList(fetchEliminados, listOptions);
+    const pausadosList = usePagedList(fetchPausados, listOptions);
 
     const [firstPagesLoading, setFirstPagesLoading] = useState(true);
     const firstPagesRequest = useRef(0);
     const replaceActivos = activosList.replace;
     const replaceFinalizados = finalizadosList.replace;
     const replaceEliminados = eliminadosList.replace;
+    const replacePausados = pausadosList.replace;
 
     const loadFirstPages = useCallback(
         async ({ silent = false } = {}) => {
@@ -113,6 +118,7 @@ export function useEntidadData({ tab, filters, query, logRange }) {
                 replaceActivos({ ...pageOf('activos'), meta });
                 replaceFinalizados(pageOf('finalizados'));
                 replaceEliminados(pageOf('eliminados'));
+                replacePausados(pageOf('pausados'));
                 if (data.facets) setFacets(data.facets);
             } catch (err) {
                 console.error('Error cargando los gastos de la entidad', err);
@@ -120,7 +126,15 @@ export function useEntidadData({ tab, filters, query, logRange }) {
                 if (request === firstPagesRequest.current) setFirstPagesLoading(false);
             }
         },
-        [id, token, filterParams, replaceActivos, replaceFinalizados, replaceEliminados],
+        [
+            id,
+            token,
+            filterParams,
+            replaceActivos,
+            replaceFinalizados,
+            replaceEliminados,
+            replacePausados,
+        ],
     );
 
     useEffect(() => {
@@ -134,7 +148,8 @@ export function useEntidadData({ tab, filters, query, logRange }) {
     const activos = withFirstPagesLoading(activosList);
     const finalizados = withFirstPagesLoading(finalizadosList);
     const eliminados = withFirstPagesLoading(eliminadosList);
-    const expenses = { activos, finalizados, eliminados };
+    const pausados = withFirstPagesLoading(pausadosList);
+    const expenses = { activos, finalizados, eliminados, pausados };
     const filteredCounts = activosList.meta?.counts ?? null;
 
     const logParams = useMemo(
@@ -155,13 +170,15 @@ export function useEntidadData({ tab, filters, query, logRange }) {
     const reloadActivos = activosList.reload;
     const reloadFinalizados = finalizadosList.reload;
     const reloadEliminados = eliminadosList.reload;
+    const reloadPausados = pausadosList.reload;
     const reloaders = useMemo(
         () => ({
             activos: reloadActivos,
             finalizados: reloadFinalizados,
             eliminados: reloadEliminados,
+            pausados: reloadPausados,
         }),
-        [reloadActivos, reloadFinalizados, reloadEliminados],
+        [reloadActivos, reloadFinalizados, reloadEliminados, reloadPausados],
     );
     const reloadExpenses = loadFirstPages;
     const reloadHistory = history.reload;
@@ -192,7 +209,10 @@ export function useEntidadData({ tab, filters, query, logRange }) {
             'pago.reversion_cancelada': reloadSilently,
             'pago.reversion_aceptada': reloadSilently,
             'pago.reversion_rechazada': reloadSilently,
+            'edicion.solicitada': reloadSilently,
             'edicion.aprobada': reloadSilently,
+            'edicion.rechazada': reloadSilently,
+            'edicion.cancelada': reloadSilently,
         }),
         [reloadSilently],
     );
@@ -272,8 +292,9 @@ export function useEntidadData({ tab, filters, query, logRange }) {
             activos: activosList.update,
             finalizados: finalizadosList.update,
             eliminados: eliminadosList.update,
+            pausados: pausadosList.update,
         }),
-        [activosList.update, finalizadosList.update, eliminadosList.update],
+        [activosList.update, finalizadosList.update, eliminadosList.update, pausadosList.update],
     );
 
     const moveListItem = useCallback(
@@ -313,6 +334,48 @@ export function useEntidadData({ tab, filters, query, logRange }) {
             moveCounts('eliminados', estado);
         },
         [token, moveListItem, moveCounts],
+    );
+
+    const reanudarGasto = useCallback(
+        async (gastoId) => {
+            const resumed = await reanudarGastoApi(gastoId, token);
+            if (resumed?.requested) {
+                const request = { id: resumed.edit_request?.id, requested_by_me: true };
+                moveListItem(
+                    { id: gastoId, pending_resume_request: request },
+                    'pausados',
+                    'pausados',
+                );
+                reloadHistoryIfOpen();
+                return resumed;
+            }
+            const gasto = {
+                ...resumed,
+                id: resumed?.id ?? gastoId,
+                deleted: false,
+                is_paused: false,
+            };
+            const estado = entityExpenseState(gasto);
+            moveListItem(gasto, 'pausados', estado);
+            moveCounts('pausados', estado);
+            reloadHistoryIfOpen();
+            return resumed;
+        },
+        [token, moveListItem, moveCounts, reloadHistoryIfOpen],
+    );
+
+    const eliminarGastoPausado = useCallback(
+        async (gasto) => {
+            await deleteGasto(gasto.id, token);
+            moveListItem(
+                { ...gasto, is_paused: false, can_restore: gasto.can_restore !== false },
+                'pausados',
+                'eliminados',
+            );
+            moveCounts('pausados', 'eliminados');
+            reloadHistoryIfOpen();
+        },
+        [token, moveListItem, moveCounts, reloadHistoryIfOpen],
     );
 
     const vincularUsuario = useCallback(
@@ -379,6 +442,8 @@ export function useEntidadData({ tab, filters, query, logRange }) {
         desvincularUsuario,
         settleQuota,
         restaurarGasto,
+        reanudarGasto,
+        eliminarGastoPausado,
         shared,
         pendingResponses,
         reloadSilently,

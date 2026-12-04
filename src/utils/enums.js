@@ -92,6 +92,8 @@ export const MovementType = Object.freeze({
     REFUND: 'REFUND',
     DELETE: 'DELETE',
     RESTORE: 'RESTORE',
+    PAUSED: 'PAUSED',
+    RESUMED: 'RESUMED',
     EDITED: 'EDITED',
     POSTPONED: 'POSTPONED',
     UNPOSTPONED: 'UNPOSTPONED',

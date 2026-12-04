@@ -9,6 +9,7 @@ import {
     fetchGastoMovements,
     updateGasto,
     deleteGasto,
+    pausarGasto,
     compartirGasto,
     solicitarEdicionCompartida,
     cancelarEdicionCompartida,
@@ -35,6 +36,7 @@ export function useGastoData({ historyRange }) {
 
     const sharedRef = useRef(false);
     const entityIdRef = useRef(null);
+    const leavePausedRef = useRef(() => {});
 
     useEffect(() => {
         sharedRef.current = Boolean(gasto?.was_shared);
@@ -48,6 +50,10 @@ export function useGastoData({ historyRange }) {
                 const res = await fetchGastoById(id, token);
                 setGasto(res);
             } catch (err) {
+                if (err?.code === 'GASTO_EN_PAUSA') {
+                    leavePausedRef.current();
+                    return;
+                }
                 console.error('Error cargando gasto', err);
                 const entityId = entityIdRef.current;
                 navigate(entityId ? `/app/entidades/${entityId}` : '/app/entidades');
@@ -95,7 +101,8 @@ export function useGastoData({ historyRange }) {
             try {
                 setGasto(await fetchGastoById(id, token));
             } catch (err) {
-                console.error('Error actualizando gasto', err);
+                if (err?.code === 'GASTO_EN_PAUSA') leavePausedRef.current();
+                else console.error('Error actualizando gasto', err);
             }
         };
         return {
@@ -113,13 +120,27 @@ export function useGastoData({ historyRange }) {
             'pago.reversion_aceptada': refreshIfShared,
             'pago.reversion_rechazada': refreshIfShared,
             'edicion.solicitada': refreshIfShared,
-            'edicion.aprobada': refreshIfShared,
+            'edicion.aprobada': (data) =>
+                data?.paused === true && String(data.purchaseId) === String(id)
+                    ? leavePausedRef.current()
+                    : refreshIfShared(),
             'edicion.rechazada': refreshIfShared,
             'edicion.cancelada': refreshIfShared,
         };
     }, [id, token]);
 
     usePusherChannel(userRealtimeChannel(user?.id), pusherEvents);
+
+    const leavePaused = useCallback(() => {
+        useSettlementStore.getState().applyUnmarked([id]);
+        useSnackbarStore.getState().show(t('common.expensePaused'), 'success', 'pause_circle');
+        const entityId = entityIdRef.current;
+        navigate(entityId ? `/app/entidades/${entityId}` : '/app/entidades');
+    }, [id, navigate]);
+
+    useEffect(() => {
+        leavePausedRef.current = leavePaused;
+    }, [leavePaused]);
 
     async function actualizar(payload) {
         if (!gasto) return;
@@ -224,6 +245,31 @@ export function useGastoData({ historyRange }) {
         if (!gasto) return false;
         try {
             await deleteGasto(gasto.id, token);
+            useSettlementStore.getState().applyUnmarked([gasto.id]);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    async function pausar() {
+        if (!gasto) return false;
+        try {
+            const result = await pausarGasto(gasto.id, token);
+            if (result?.requested) {
+                await load(true);
+                const otra = gasto.shared_counterparty?.name ?? t('people.otherPerson');
+                useSnackbarStore
+                    .getState()
+                    .show(
+                        t('common.pauseRequestSent', { name: otra }),
+                        'success',
+                        'pending_actions',
+                    );
+                return false;
+            }
+            useSettlementStore.getState().applyUnmarked([gasto.id]);
+            useSnackbarStore.getState().show(t('common.expensePaused'), 'success', 'pause_circle');
             return true;
         } catch {
             return false;
@@ -241,6 +287,8 @@ export function useGastoData({ historyRange }) {
         cancelarReversion,
         cancelarEdicion,
         eliminar,
+        pausar,
+        leavePaused,
         load,
         loading,
         shared,

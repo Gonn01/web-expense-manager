@@ -194,7 +194,7 @@
 <text x="1367" y="218" font-size="11" fill="#1E293B">+ getMovements()</text>
 <text x="1367" y="233" font-size="11" fill="#1E293B">+ update()</text>
 <text x="1367" y="248" font-size="11" fill="#1E293B">+ delete()</text>
-<text x="1367" y="263" font-size="11" fill="#1E293B">+ restaurar()</text>
+<text x="1367" y="263" font-size="11" fill="#1E293B">+ restaurar(), pausar(), reanudar()</text>
 <text x="1367" y="278" font-size="11" fill="#1E293B">+ compartir()</text>
 <text x="1367" y="293" font-size="11" fill="#1E293B">+ postergar()</text>
 <text x="1367" y="308" font-size="11" fill="#1E293B">+ favorito()</text>
@@ -313,65 +313,66 @@
 <line x1="1100" y1="803" x2="1336" y2="803" stroke="#166534"/>
 <text x="1107" y="818" font-size="11" fill="#1E293B">+ listar()</text>
 <text x="1107" y="833" font-size="11" fill="#1E293B">+ crear()</text>
-<rect x="1360" y="740" width="236" height="866" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
+<rect x="1360" y="740" width="236" height="881" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
 <text x="1478.0" y="754" font-size="10" text-anchor="middle" fill="#166534">«service»</text>
 <text x="1478.0" y="771" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">GastosService</text>
 <line x1="1360" y1="780" x2="1596" y2="780" stroke="#166534"/>
 <text x="1367" y="795" font-size="11" fill="#1E293B">- categoriasRepository</text>
-<text x="1367" y="810" font-size="11" fill="#1E293B">- edicionesRepository</text>
-<text x="1367" y="825" font-size="11" fill="#1E293B">- entidadesFinancierasRepository</text>
-<text x="1367" y="840" font-size="11" fill="#1E293B">- gastosRepository</text>
-<text x="1367" y="855" font-size="11" fill="#1E293B">- movementsRepository</text>
-<text x="1367" y="870" font-size="11" fill="#1E293B">- pagosCompartidosService</text>
-<text x="1367" y="885" font-size="11" fill="#1E293B">- settlementRepository</text>
-<text x="1367" y="900" font-size="11" fill="#1E293B">- tx: runInTransaction</text>
-<line x1="1360" y1="908" x2="1596" y2="908" stroke="#166534"/>
-<text x="1367" y="923" font-size="11" fill="#1E293B">+ requireSettlementSession()</text>
-<text x="1367" y="938" font-size="11" fill="#1E293B">+ getOpenSettlementSession()</text>
-<text x="1367" y="953" font-size="11" fill="#1E293B">+ assertOwnedAll()</text>
-<text x="1367" y="968" font-size="11" fill="#1E293B">+ errorDeMarcado()</text>
-<text x="1367" y="983" font-size="11" fill="#1E293B">+ getById()</text>
-<text x="1367" y="998" font-size="11" fill="#1E293B">+ getMovements()</text>
-<text x="1367" y="1013" font-size="11" fill="#1E293B">+ update()</text>
-<text x="1367" y="1028" font-size="11" fill="#1E293B">+ delete()</text>
-<text x="1367" y="1043" font-size="11" fill="#1E293B">+ restaurar()</text>
-<text x="1367" y="1058" font-size="11" fill="#1E293B">+ compartir()</text>
-<text x="1367" y="1073" font-size="11" fill="#1E293B">+ crearGasto()</text>
-<text x="1367" y="1088" font-size="11" fill="#1E293B">+ postergarGasto()</text>
-<text x="1367" y="1103" font-size="11" fill="#1E293B">+ marcarFavorito()</text>
-<text x="1367" y="1118" font-size="11" fill="#1E293B">+ actualizarCategorias()</text>
-<text x="1367" y="1133" font-size="11" fill="#1E293B">+ settleQuota()</text>
-<text x="1367" y="1148" font-size="11" fill="#1E293B">+ effectSettlementBatch()</text>
-<text x="1367" y="1163" font-size="11" fill="#1E293B">+ revertirPago()</text>
-<text x="1367" y="1178" font-size="11" fill="#1E293B">+ refundCuota()</text>
-<text x="1367" y="1193" font-size="11" fill="#1E293B">+ settleQuotasLote()</text>
-<text x="1367" y="1208" font-size="11" fill="#1E293B">+ obtenerMovementsPorGasto()</text>
-<text x="1367" y="1223" font-size="11" fill="#1E293B">- #logEntidad()</text>
-<text x="1367" y="1238" font-size="11" fill="#1E293B">- #avisarContraparte()</text>
-<text x="1367" y="1253" font-size="11" fill="#1E293B">- #nombreDe()</text>
-<text x="1367" y="1268" font-size="11" fill="#1E293B">- #assertOwner()</text>
-<text x="1367" y="1283" font-size="11" fill="#1E293B">- #getOwned()</text>
-<text x="1367" y="1298" font-size="11" fill="#1E293B">- #getOwnedWithOwner()</text>
-<text x="1367" y="1313" font-size="11" fill="#1E293B">- #isFullyPaid()</text>
-<text x="1367" y="1328" font-size="11" fill="#1E293B">- #assertQuotasRestantes()</text>
-<text x="1367" y="1343" font-size="11" fill="#1E293B">- #cuotasCubiertas()</text>
-<text x="1367" y="1358" font-size="11" fill="#1E293B">- #sinAceptar()</text>
-<text x="1367" y="1373" font-size="11" fill="#1E293B">- #assertCuotasLibres()</text>
-<text x="1367" y="1388" font-size="11" fill="#1E293B">- #detalle()</text>
-<text x="1367" y="1403" font-size="11" fill="#1E293B">- #historial()</text>
-<text x="1367" y="1418" font-size="11" fill="#1E293B">- #datosParaCompartir()</text>
-<text x="1367" y="1433" font-size="11" fill="#1E293B">- #modoLabel()</text>
-<text x="1367" y="1448" font-size="11" fill="#1E293B">- #normalizarUpdate()</text>
-<text x="1367" y="1463" font-size="11" fill="#1E293B">- #modo()</text>
-<text x="1367" y="1478" font-size="11" fill="#1E293B">- #editLockContext()</text>
-<text x="1367" y="1493" font-size="11" fill="#1E293B">- #computeEditLocks()</text>
-<text x="1367" y="1508" font-size="11" fill="#1E293B">- #editLocks()</text>
-<text x="1367" y="1523" font-size="11" fill="#1E293B">- #copiarPagos()</text>
-<text x="1367" y="1538" font-size="11" fill="#1E293B">- #crearCompraConLogs()</text>
-<text x="1367" y="1553" font-size="11" fill="#1E293B">- #esperaAprobacion()</text>
-<text x="1367" y="1568" font-size="11" fill="#1E293B">- #registrarPagoOPendiente()</text>
-<text x="1367" y="1583" font-size="11" fill="#1E293B">- #ultimoPago()</text>
-<text x="1367" y="1598" font-size="11" fill="#1E293B">- #revertirMovimiento()</text>
+<text x="1367" y="810" font-size="11" fill="#1E293B">- edicionesCompartidasService</text>
+<text x="1367" y="825" font-size="11" fill="#1E293B">- edicionesRepository</text>
+<text x="1367" y="840" font-size="11" fill="#1E293B">- entidadesFinancierasRepository</text>
+<text x="1367" y="855" font-size="11" fill="#1E293B">- gastosRepository</text>
+<text x="1367" y="870" font-size="11" fill="#1E293B">- movementsRepository</text>
+<text x="1367" y="885" font-size="11" fill="#1E293B">- pagosCompartidosService</text>
+<text x="1367" y="900" font-size="11" fill="#1E293B">- settlementRepository</text>
+<text x="1367" y="915" font-size="11" fill="#1E293B">- tx: runInTransaction</text>
+<line x1="1360" y1="923" x2="1596" y2="923" stroke="#166534"/>
+<text x="1367" y="938" font-size="11" fill="#1E293B">+ requireSettlementSession()</text>
+<text x="1367" y="953" font-size="11" fill="#1E293B">+ getOpenSettlementSession()</text>
+<text x="1367" y="968" font-size="11" fill="#1E293B">+ assertOwnedAll()</text>
+<text x="1367" y="983" font-size="11" fill="#1E293B">+ errorDeMarcado()</text>
+<text x="1367" y="998" font-size="11" fill="#1E293B">+ getById()</text>
+<text x="1367" y="1013" font-size="11" fill="#1E293B">+ getMovements()</text>
+<text x="1367" y="1028" font-size="11" fill="#1E293B">+ update()</text>
+<text x="1367" y="1043" font-size="11" fill="#1E293B">+ delete()</text>
+<text x="1367" y="1058" font-size="11" fill="#1E293B">+ restaurar(), pausar(), reanudar()</text>
+<text x="1367" y="1073" font-size="11" fill="#1E293B">+ compartir()</text>
+<text x="1367" y="1088" font-size="11" fill="#1E293B">+ crearGasto()</text>
+<text x="1367" y="1103" font-size="11" fill="#1E293B">+ postergarGasto()</text>
+<text x="1367" y="1118" font-size="11" fill="#1E293B">+ marcarFavorito()</text>
+<text x="1367" y="1133" font-size="11" fill="#1E293B">+ actualizarCategorias()</text>
+<text x="1367" y="1148" font-size="11" fill="#1E293B">+ settleQuota()</text>
+<text x="1367" y="1163" font-size="11" fill="#1E293B">+ effectSettlementBatch()</text>
+<text x="1367" y="1178" font-size="11" fill="#1E293B">+ revertirPago()</text>
+<text x="1367" y="1193" font-size="11" fill="#1E293B">+ refundCuota()</text>
+<text x="1367" y="1208" font-size="11" fill="#1E293B">+ settleQuotasLote()</text>
+<text x="1367" y="1223" font-size="11" fill="#1E293B">+ obtenerMovementsPorGasto()</text>
+<text x="1367" y="1238" font-size="11" fill="#1E293B">- #logEntidad()</text>
+<text x="1367" y="1253" font-size="11" fill="#1E293B">- #avisarContraparte()</text>
+<text x="1367" y="1268" font-size="11" fill="#1E293B">- #nombreDe()</text>
+<text x="1367" y="1283" font-size="11" fill="#1E293B">- #assertOwner()</text>
+<text x="1367" y="1298" font-size="11" fill="#1E293B">- #getOwned()</text>
+<text x="1367" y="1313" font-size="11" fill="#1E293B">- #getOwnedWithOwner()</text>
+<text x="1367" y="1328" font-size="11" fill="#1E293B">- #isFullyPaid()</text>
+<text x="1367" y="1343" font-size="11" fill="#1E293B">- #assertQuotasRestantes()</text>
+<text x="1367" y="1358" font-size="11" fill="#1E293B">- #cuotasCubiertas()</text>
+<text x="1367" y="1373" font-size="11" fill="#1E293B">- #sinAceptar()</text>
+<text x="1367" y="1388" font-size="11" fill="#1E293B">- #assertCuotasLibres()</text>
+<text x="1367" y="1403" font-size="11" fill="#1E293B">- #detalle()</text>
+<text x="1367" y="1418" font-size="11" fill="#1E293B">- #historial()</text>
+<text x="1367" y="1433" font-size="11" fill="#1E293B">- #datosParaCompartir()</text>
+<text x="1367" y="1448" font-size="11" fill="#1E293B">- #modoLabel()</text>
+<text x="1367" y="1463" font-size="11" fill="#1E293B">- #normalizarUpdate()</text>
+<text x="1367" y="1478" font-size="11" fill="#1E293B">- #modo()</text>
+<text x="1367" y="1493" font-size="11" fill="#1E293B">- #editLockContext()</text>
+<text x="1367" y="1508" font-size="11" fill="#1E293B">- #computeEditLocks()</text>
+<text x="1367" y="1523" font-size="11" fill="#1E293B">- #editLocks()</text>
+<text x="1367" y="1538" font-size="11" fill="#1E293B">- #copiarPagos()</text>
+<text x="1367" y="1553" font-size="11" fill="#1E293B">- #crearCompraConLogs()</text>
+<text x="1367" y="1568" font-size="11" fill="#1E293B">- #esperaAprobacion()</text>
+<text x="1367" y="1583" font-size="11" fill="#1E293B">- #registrarPagoOPendiente()</text>
+<text x="1367" y="1598" font-size="11" fill="#1E293B">- #ultimoPago()</text>
+<text x="1367" y="1613" font-size="11" fill="#1E293B">- #revertirMovimiento()</text>
 <rect x="1620" y="740" width="236" height="326" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
 <text x="1738.0" y="754" font-size="10" text-anchor="middle" fill="#166534">«service»</text>
 <text x="1738.0" y="771" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">SettlementService</text>
@@ -434,28 +435,32 @@
 <text x="1887" y="1268" font-size="11" fill="#1E293B">- #getPagoConPartes()</text>
 <text x="1887" y="1283" font-size="11" fill="#1E293B">- #idsDelPar()</text>
 <text x="1887" y="1298" font-size="11" fill="#1E293B">- #assertPuedeResponder()</text>
-<rect x="2140" y="740" width="236" height="341" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
+<rect x="2140" y="740" width="236" height="401" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
 <text x="2258.0" y="754" font-size="10" text-anchor="middle" fill="#166534">«service»</text>
 <text x="2258.0" y="771" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">EdicionesCompartidasService</text>
 <line x1="2140" y1="780" x2="2376" y2="780" stroke="#166534"/>
 <text x="2147" y="795" font-size="11" fill="#1E293B">- edicionesRepository</text>
 <text x="2147" y="810" font-size="11" fill="#1E293B">- gastosRepository</text>
 <text x="2147" y="825" font-size="11" fill="#1E293B">- movementsRepository</text>
-<text x="2147" y="840" font-size="11" fill="#1E293B">- tx: runInTransaction</text>
-<line x1="2140" y1="848" x2="2376" y2="848" stroke="#166534"/>
-<text x="2147" y="863" font-size="11" fill="#1E293B">+ listar()</text>
-<text x="2147" y="878" font-size="11" fill="#1E293B">+ solicitar()</text>
-<text x="2147" y="893" font-size="11" fill="#1E293B">+ aprobar()</text>
-<text x="2147" y="908" font-size="11" fill="#1E293B">+ rechazar()</text>
-<text x="2147" y="923" font-size="11" fill="#1E293B">+ cancelar()</text>
-<text x="2147" y="938" font-size="11" fill="#1E293B">- #nombreDe()</text>
-<text x="2147" y="953" font-size="11" fill="#1E293B">- #assertAplicable()</text>
-<text x="2147" y="968" font-size="11" fill="#1E293B">- #logAmbos()</text>
-<text x="2147" y="983" font-size="11" fill="#1E293B">- #gastoYCopia()</text>
-<text x="2147" y="998" font-size="11" fill="#1E293B">- #logRenombre()</text>
-<text x="2147" y="1013" font-size="11" fill="#1E293B">- #pendiente()</text>
-<text x="2147" y="1028" font-size="11" fill="#1E293B">- #pendienteBloqueada()</text>
-<text x="2147" y="1043" font-size="11" fill="#1E293B">- #assertContraparte()</text>
+<text x="2147" y="840" font-size="11" fill="#1E293B">- settlementRepository</text>
+<text x="2147" y="855" font-size="11" fill="#1E293B">- tx: runInTransaction</text>
+<line x1="2140" y1="863" x2="2376" y2="863" stroke="#166534"/>
+<text x="2147" y="878" font-size="11" fill="#1E293B">+ listar()</text>
+<text x="2147" y="893" font-size="11" fill="#1E293B">+ solicitar()</text>
+<text x="2147" y="908" font-size="11" fill="#1E293B">+ aprobar()</text>
+<text x="2147" y="923" font-size="11" fill="#1E293B">+ rechazar()</text>
+<text x="2147" y="938" font-size="11" fill="#1E293B">+ cancelar()</text>
+<text x="2147" y="953" font-size="11" fill="#1E293B">+ solicitarPausa()</text>
+<text x="2147" y="968" font-size="11" fill="#1E293B">- #nombreDe()</text>
+<text x="2147" y="983" font-size="11" fill="#1E293B">- #assertAplicable()</text>
+<text x="2147" y="998" font-size="11" fill="#1E293B">- #logAmbos()</text>
+<text x="2147" y="1013" font-size="11" fill="#1E293B">- #gastoYCopia()</text>
+<text x="2147" y="1028" font-size="11" fill="#1E293B">- #logRenombre()</text>
+<text x="2147" y="1043" font-size="11" fill="#1E293B">- #pendiente()</text>
+<text x="2147" y="1058" font-size="11" fill="#1E293B">- #pendienteBloqueada()</text>
+<text x="2147" y="1073" font-size="11" fill="#1E293B">- #assertContraparte()</text>
+<text x="2147" y="1088" font-size="11" fill="#1E293B">- #assertPausaAplicable()</text>
+<text x="2147" y="1103" font-size="11" fill="#1E293B">- #aprobarPausa()</text>
 <rect x="2400" y="740" width="236" height="476" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
 <text x="2518.0" y="754" font-size="10" text-anchor="middle" fill="#166534">«service»</text>
 <text x="2518.0" y="771" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">CompartidosService</text>
@@ -601,10 +606,10 @@
 <text x="1367" y="2087" font-size="11" fill="#1E293B">+ getPendingByEntidad()</text>
 <text x="1367" y="2102" font-size="11" fill="#1E293B">+ countEntityExpenses()</text>
 <text x="1367" y="2117" font-size="11" fill="#1E293B">+ getEntityExpenseFacets()</text>
-<text x="1367" y="2132" font-size="11" fill="#1E293B">+ restore()</text>
+<text x="1367" y="2132" font-size="11" fill="#1E293B">+ restore(), pause(), resume()</text>
 <text x="1367" y="2147" font-size="11" fill="#1E293B">+ countPendingByEntidad()</text>
 <text x="1367" y="2162" font-size="11" fill="#1E293B">+ update()</text>
-<text x="1367" y="2177" font-size="11" fill="#1E293B">+ delete()</text>
+<text x="1367" y="2177" font-size="11" fill="#1E293B">+ delete(), deletePaused()</text>
 <text x="1367" y="2192" font-size="11" fill="#1E293B">+ deleteMany()</text>
 <text x="1367" y="2207" font-size="11" fill="#1E293B">+ getIdsByEntidad()</text>
 <text x="1367" y="2222" font-size="11" fill="#1E293B">+ deleteByEntidad()</text>
@@ -630,7 +635,7 @@
 <text x="1367" y="2522" font-size="11" fill="#1E293B">+ getPagosCompartidos()</text>
 <text x="1367" y="2537" font-size="11" fill="#1E293B">+ getCompartidosRecibidos()</text>
 <text x="1367" y="2552" font-size="11" fill="#1E293B">+ getCompartidosEmitidos()</text>
-<rect x="1620" y="1919" width="236" height="341" fill="#FEF3C7" stroke="#92400E" stroke-width="1.5"/>
+<rect x="1620" y="1919" width="236" height="356" fill="#FEF3C7" stroke="#92400E" stroke-width="1.5"/>
 <text x="1738.0" y="1933" font-size="10" text-anchor="middle" fill="#92400E">«repository»</text>
 <text x="1738.0" y="1950" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">SettlementRepository</text>
 <line x1="1620" y1="1959" x2="1856" y2="1959" stroke="#92400E"/>
@@ -644,16 +649,17 @@
 <text x="1627" y="2072" font-size="11" fill="#1E293B">+ upsertItems()</text>
 <text x="1627" y="2087" font-size="11" fill="#1E293B">+ removeItem()</text>
 <text x="1627" y="2102" font-size="11" fill="#1E293B">+ removeItems()</text>
-<text x="1627" y="2117" font-size="11" fill="#1E293B">+ addItems()</text>
-<text x="1627" y="2132" font-size="11" fill="#1E293B">+ getSnapshotSourceItems()</text>
-<text x="1627" y="2147" font-size="11" fill="#1E293B">+ finishSession()</text>
-<text x="1627" y="2162" font-size="11" fill="#1E293B">+ releasePostponedForUser()</text>
-<text x="1627" y="2177" font-size="11" fill="#1E293B">+ deleteOpenSession()</text>
-<text x="1627" y="2192" font-size="11" fill="#1E293B">+ insertSnapshot()</text>
-<text x="1627" y="2207" font-size="11" fill="#1E293B">+ listSnapshots()</text>
-<text x="1627" y="2222" font-size="11" fill="#1E293B">+ getSnapshot()</text>
-<text x="1627" y="2237" font-size="11" fill="#1E293B">+ listSnapshotsForCharts()</text>
-<text x="1627" y="2252" font-size="11" fill="#1E293B">+ getCurrentCategories()</text>
+<text x="1627" y="2117" font-size="11" fill="#1E293B">+ removeFromOpenSessions()</text>
+<text x="1627" y="2132" font-size="11" fill="#1E293B">+ addItems()</text>
+<text x="1627" y="2147" font-size="11" fill="#1E293B">+ getSnapshotSourceItems()</text>
+<text x="1627" y="2162" font-size="11" fill="#1E293B">+ finishSession()</text>
+<text x="1627" y="2177" font-size="11" fill="#1E293B">+ releasePostponedForUser()</text>
+<text x="1627" y="2192" font-size="11" fill="#1E293B">+ deleteOpenSession()</text>
+<text x="1627" y="2207" font-size="11" fill="#1E293B">+ insertSnapshot()</text>
+<text x="1627" y="2222" font-size="11" fill="#1E293B">+ listSnapshots()</text>
+<text x="1627" y="2237" font-size="11" fill="#1E293B">+ getSnapshot()</text>
+<text x="1627" y="2252" font-size="11" fill="#1E293B">+ listSnapshotsForCharts()</text>
+<text x="1627" y="2267" font-size="11" fill="#1E293B">+ getCurrentCategories()</text>
 <rect x="1880" y="1919" width="236" height="401" fill="#FEF3C7" stroke="#92400E" stroke-width="1.5"/>
 <text x="1998.0" y="1933" font-size="10" text-anchor="middle" fill="#92400E">«repository»</text>
 <text x="1998.0" y="1950" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">MovementsRepository</text>
@@ -834,4 +840,5 @@
 <text x="60" y="3130" font-size="12" fill="#334155">AuthService y UserService usan AuthRateLimitService para limitar los intentos con contraseña, y FirebaseIdentity (utils/firebase-identity.js) para validar y guardar contraseñas en Firebase y mandar los mails de verificación y recuperación.</text>
 <text x="60" y="3152" font-size="12" fill="#334155">UserService.deleteAccount() también recibe EntidadesFinancierasService, para eliminar cada entidad activa con sus reglas, y MovementsRepository, para registrar en el historial de las otras personas los gastos y entidades que se desvinculan; FirebaseIdentity borra la cuenta en Firebase.</text>
 <text x="60" y="3174" font-size="12" fill="#334155">Las listas paginadas usan utils/pagination.js (parsePageParams(), takePage(): cursor before/after, limit 10 por defecto y 100 como máximo), utils/entity-expenses-query.js (parseEntityExpensesQuery()) y utils/movement-history.js (compareHistory(), withPaymentNumbers(), lastPayment()), que no se dibujan como cajas.</text>
+<text x="60" y="3192" font-size="12" fill="#334155">GastosService y EdicionesCompartidasService comparten services/pausa-gastos.js (assertPausable(), aplicarPausa(), isPaused()): validan la pausa, pausan o reanudan un gasto, lo sacan de las sesiones abiertas y le quitan la postergación.</text>
 </svg>

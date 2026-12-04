@@ -2,6 +2,7 @@ import Icon from '@/components/Icon';
 import { ChipTipoGasto } from '@/components/ChipTipoGasto';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { describeSharedEdit } from '@/utils/shared-edit';
+import { isPauseRequest } from '@/utils/expense-pause';
 import TypeBadge from './TypeBadge';
 import { getIntlLocale } from '@/i18n';
 import { t } from '@/i18n';
@@ -19,14 +20,37 @@ export default function EdicionCard({
     const porConfirmar = variant === 'porConfirmar';
     const requester = edicion.requester_name ?? t('common.theOtherPerson');
     const lines = describeSharedEdit(edicion.changes, edicion);
+    const pause = isPauseRequest(edicion.changes) ? edicion.changes.paused : null;
+    const requestTitle =
+        pause === null
+            ? porConfirmar
+                ? t('detail.editRequestedByName', { name: requester })
+                : t('compartidos.youAskedToEditThisExpense')
+            : porConfirmar
+              ? t(pause ? 'detail.pauseRequestedByName' : 'detail.resumeRequestedByName', {
+                    name: requester,
+                })
+              : t(
+                    pause
+                        ? 'compartidos.youAskedToPauseThisExpense'
+                        : 'compartidos.youAskedToResumeThisExpense',
+                );
 
     const handleAprobar = () =>
         useDialogStore.getState().confirm({
-            title: t('compartidos.approveTheEdit'),
-            message: t('shared.approveEditMessage', {
-                name: edicion.gasto_name,
-                changes: lines.join('\n'),
-            }),
+            title:
+                pause === null
+                    ? t('compartidos.approveTheEdit')
+                    : t(pause ? 'compartidos.approveThePause' : 'compartidos.approveTheResume'),
+            message:
+                pause === null
+                    ? t('shared.approveEditMessage', {
+                          name: edicion.gasto_name,
+                          changes: lines.join('\n'),
+                      })
+                    : t(pause ? 'shared.approvePauseMessage' : 'shared.approveResumeMessage', {
+                          name: edicion.gasto_name,
+                      }),
             tone: 'info',
             confirmLabel: t('compartidos.approve'),
             onConfirm: () => onAprobar(edicion.id),
@@ -41,11 +65,7 @@ export default function EdicionCard({
                         {edicion.type && <ChipTipoGasto tipo={edicion.type} />}
                     </div>
                     <p className="font-semibold dark:text-white truncate">{edicion.gasto_name}</p>
-                    <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                        {porConfirmar
-                            ? t('detail.editRequestedByName', { name: requester })
-                            : t('compartidos.youAskedToEditThisExpense')}
-                    </p>
+                    <p className="text-sm text-zinc-500 dark:text-zinc-400">{requestTitle}</p>
                 </div>
                 <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold px-2 py-1">
                     <Icon name="hourglass_empty" className="text-sm" />

@@ -46,6 +46,23 @@ describe('buildNotification', () => {
         expect(result.icon).toBeTruthy();
     });
 
+    it('distingue los pedidos de pausa y reanudación de una edición', () => {
+        expect(
+            buildNotification('edicion.solicitada', {
+                actorName: 'Ana',
+                gastoName: 'Luz',
+                paused: true,
+            }).message,
+        ).toBe('Ana pidió pausar "Luz". Respondé en Compartidos');
+        expect(
+            buildNotification('edicion.aprobada', {
+                actorName: 'Ana',
+                gastoName: 'Luz',
+                paused: false,
+            }).message,
+        ).toBe('Ana aceptó reanudar "Luz"');
+    });
+
     it('usa un texto genérico si no sabe quién actuó', () => {
         expect(buildNotification('entidad.desvinculada', {}).message).toContain('La otra persona');
     });
@@ -70,6 +87,28 @@ describe('notificationTarget', () => {
         expect(notificationTarget({ event: 'pago.confirmado', data: { ownGastoId: 8 } }, [])).toBe(
             '/app/gastos/8',
         );
+    });
+
+    it('no lleva al detalle de un gasto que quedó pausado', () => {
+        const ownGastoId = 9;
+        expect(
+            notificationTarget(
+                { event: 'edicion.aprobada', data: { ownGastoId, paused: true } },
+                [],
+            ),
+        ).toBeNull();
+        expect(
+            notificationTarget(
+                { event: 'edicion.rechazada', data: { ownGastoId, paused: false } },
+                [],
+            ),
+        ).toBeNull();
+        expect(
+            notificationTarget(
+                { event: 'edicion.aprobada', data: { ownGastoId, paused: false } },
+                [],
+            ),
+        ).toBe('/app/gastos/9');
     });
 
     it('lleva a la entidad solo si sigue existiendo', () => {

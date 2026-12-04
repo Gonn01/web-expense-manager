@@ -44,6 +44,8 @@ const MOVEMENT_STYLES = {
     [MovementType.UNPOSTPONED]: { icon: 'event_available', tone: 'postpone' },
     [MovementType.DELETE]: { icon: 'delete', tone: 'danger' },
     [MovementType.RESTORE]: { icon: 'restore', tone: 'success' },
+    [MovementType.PAUSED]: { icon: 'pause_circle', tone: 'neutral' },
+    [MovementType.RESUMED]: { icon: 'play_circle', tone: 'success' },
     [MovementType.LINK]: { icon: 'link', tone: 'info' },
     [MovementType.UNLINK]: { icon: 'link_off', tone: 'info' },
     [MovementType.ENTITY_DELETED]: { icon: 'delete', tone: 'danger' },

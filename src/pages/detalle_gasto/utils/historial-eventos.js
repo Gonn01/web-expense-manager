@@ -14,6 +14,8 @@ const LABELS = {
     UNPOSTPONED: t('detalleGasto.reactivated'),
     DELETE: t('detalleGasto.deleted'),
     RESTORE: t('detalleGasto.restored'),
+    PAUSED: t('detalleGasto.paused'),
+    RESUMED: t('detalleGasto.resumed'),
     UNSHARED: t('detalleGasto.unshared'),
     PAYMENT_REQUESTED: t('detalleGasto.sent'),
     PAYMENT_RECEIVED: t('detalleGasto.received'),
@@ -168,6 +170,10 @@ export function eventTitle(movement, gasto, { number, counterpartyName, currentU
             return t('common.expenseDeleted');
         case 'RESTORE':
             return t('common.expenseRestored');
+        case 'PAUSED':
+            return t('common.expensePaused');
+        case 'RESUMED':
+            return t('common.expenseResumed');
         case 'UNSHARED':
             return t('detalleGasto.noLongerShared');
         default:

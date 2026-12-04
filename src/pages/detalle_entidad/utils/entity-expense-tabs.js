@@ -1,9 +1,15 @@
-export const ENTITY_LIST_TABS = Object.freeze(['activos', 'finalizados', 'eliminados']);
+export const ENTITY_LIST_TABS = Object.freeze(['activos', 'finalizados', 'eliminados', 'pausados']);
 
-export const EMPTY_ENTITY_COUNTS = Object.freeze({ activos: 0, finalizados: 0, eliminados: 0 });
+export const EMPTY_ENTITY_COUNTS = Object.freeze({
+    activos: 0,
+    finalizados: 0,
+    eliminados: 0,
+    pausados: 0,
+});
 
 export function entityExpenseState(gasto) {
     if (!gasto) return null;
+    if (gasto.deleted && gasto.is_paused) return 'pausados';
     if (gasto.deleted) return 'eliminados';
     if (gasto.status && gasto.status !== 'ACTIVE') return null;
     const pending = Number(gasto.payed_quotas ?? 0) < Number(gasto.number_of_quotas ?? 0);
@@ -22,6 +28,7 @@ const ENTITY_LIST_DESCENDING = Object.freeze({
     activos: false,
     finalizados: false,
     eliminados: true,
+    pausados: true,
 });
 
 function compareCreated(a, b) {

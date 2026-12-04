@@ -19,6 +19,7 @@ import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentMo
 import { useDialogStore } from '@/store/use-dialog-store';
 import { revertDialog } from './utils/historial-eventos';
 import { deleteExpenseNotice } from '@/utils/delete-expense-notice';
+import { canPause, needsPauseConfirmation } from '@/utils/expense-pause';
 import {
     currentSessionNoticeLines,
     SessionNoticeText,
@@ -43,6 +44,7 @@ export default function DetalleGasto() {
         compartir,
         transferLock,
         eliminar,
+        pausar,
         loading,
         volverALista,
         shared,
@@ -104,6 +106,30 @@ export default function DetalleGasto() {
 
     const avisoEliminar = deleteExpenseNotice(gasto);
 
+    const confirmarPausar = () => {
+        const lines = currentSessionNoticeLines(gasto, 'pause');
+        useDialogStore.getState().confirm({
+            title: t('detalleGasto.pauseExpenseQuestion'),
+            message: (
+                <>
+                    {needsPauseConfirmation(gasto)
+                        ? t('detalleGasto.pauseSharedExpenseMessage', {
+                              name: gasto.name,
+                              counterparty:
+                                  gasto.shared_counterparty.name ?? t('people.otherPerson'),
+                          })
+                        : t('detalleGasto.pauseExpenseMessage', { name: gasto.name })}
+                    <SessionNoticeText lines={lines} />
+                </>
+            ),
+            tone: 'primary',
+            confirmLabel: t('common.pause'),
+            onConfirm: async () => {
+                if (await pausar()) volverALista();
+            },
+        });
+    };
+
     return (
         <div className="w-full bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display">
             <div className="sm:px-2 md:px-6 lg:px-10 py-2 sm:py-6 flex justify-center">
@@ -116,6 +142,7 @@ export default function DetalleGasto() {
                             abrirTransferir={() => setTransferOpen(true)}
                             abrirCompartir={confirmarCompartir}
                             abrirEliminar={() => setDeleteOpen(true)}
+                            abrirPausar={canPause(gasto) ? confirmarPausar : undefined}
                             transferLock={transferLock}
                             onRevertLast={ultimoPago ? revertirUltimoPago : undefined}
                             revertLastDisabled={ultimoPago?.reversal_requested_by_user_id != null}

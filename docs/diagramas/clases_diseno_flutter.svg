@@ -94,10 +94,10 @@
 <polyline points="867.0,1831.0 867.0,2159.0" fill="none" stroke="#C2410C" stroke-width="1.3"/>
 
 <polyline points="872.0,2149.0 867.0,2159.0 862.0,2149.0" fill="none" stroke="#C2410C" stroke-width="1.4"/>
-<polyline points="1101.0,1565.0 1101.0,1237.0" fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="6 4"/>
+<polyline points="1101.0,1565.0 1101.0,1282.0" fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="6 4"/>
 
-<polygon points="1101.0,1237.0 1093.0,1251.0 1109.0,1251.0" fill="white" stroke="#475569" stroke-width="1.4"/>
-<polyline points="1101.0,1846.0 1101.0,2159.0" fill="none" stroke="#475569" stroke-width="1.3"/>
+<polygon points="1101.0,1282.0 1093.0,1296.0 1109.0,1296.0" fill="white" stroke="#475569" stroke-width="1.4"/>
+<polyline points="1101.0,1876.0 1101.0,2159.0" fill="none" stroke="#475569" stroke-width="1.3"/>
 
 <polyline points="1106.0,2149.0 1101.0,2159.0 1096.0,2149.0" fill="none" stroke="#475569" stroke-width="1.4"/>
 <polyline points="1335.0,1565.0 1335.0,1267.0" fill="none" stroke="#A21CAF" stroke-width="1.3" stroke-dasharray="6 4"/>
@@ -236,7 +236,7 @@
 <text x="1003" y="308" font-size="11" fill="#1E293B">+ restaurar()</text>
 <text x="1003" y="323" font-size="11" fill="#1E293B">+ toggleFavorito()</text>
 <text x="1003" y="338" font-size="11" fill="#1E293B">+ setQuery()</text>
-<rect x="1230" y="110" width="210" height="506" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
+<rect x="1230" y="110" width="210" height="536" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
 <text x="1335.0" y="124" font-size="10" text-anchor="middle" fill="#166534">«cubit»</text>
 <text x="1335.0" y="141" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">EntidadDetalleCubit</text>
 <line x1="1230" y1="150" x2="1440" y2="150" stroke="#166534"/>
@@ -256,22 +256,24 @@
 <text x="1237" y="353" font-size="11" fill="#1E293B">+ eliminar()</text>
 <text x="1237" y="368" font-size="11" fill="#1E293B">+ settleQuotaDirecta()</text>
 <text x="1237" y="383" font-size="11" fill="#1E293B">+ restaurarGasto()</text>
-<text x="1237" y="398" font-size="11" fill="#1E293B">+ loadExpenses()</text>
-<text x="1237" y="413" font-size="11" fill="#1E293B">+ loadMoreExpenses()</text>
-<text x="1237" y="428" font-size="11" fill="#1E293B">+ loadHistory()</text>
-<text x="1237" y="443" font-size="11" fill="#1E293B">+ loadMoreHistory()</text>
-<text x="1237" y="458" font-size="11" fill="#1E293B">+ setTab()</text>
-<text x="1237" y="473" font-size="11" fill="#1E293B">+ setSearch()</text>
-<text x="1237" y="488" font-size="11" fill="#1E293B">+ clearSearch()</text>
-<text x="1237" y="503" font-size="11" fill="#1E293B">+ setHistoryRange()</text>
-<text x="1237" y="518" font-size="11" fill="#1E293B">+ activeExpenses()</text>
-<text x="1237" y="533" font-size="11" fill="#1E293B">- _reloadTab()</text>
-<text x="1237" y="548" font-size="11" fill="#1E293B">- _loadList()</text>
-<text x="1237" y="563" font-size="11" fill="#1E293B">- _setList()</text>
-<text x="1237" y="578" font-size="11" fill="#1E293B">- _moveCounts()</text>
-<text x="1237" y="593" font-size="11" fill="#1E293B">- _moveListItem()</text>
-<text x="1237" y="608" font-size="11" fill="#1E293B">- _reloadHistoryIfOpen()</text>
-<rect x="1464" y="110" width="210" height="341" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
+<text x="1237" y="398" font-size="11" fill="#1E293B">+ reanudarGasto()</text>
+<text x="1237" y="413" font-size="11" fill="#1E293B">+ eliminarGastoPausado()</text>
+<text x="1237" y="428" font-size="11" fill="#1E293B">+ loadExpenses()</text>
+<text x="1237" y="443" font-size="11" fill="#1E293B">+ loadMoreExpenses()</text>
+<text x="1237" y="458" font-size="11" fill="#1E293B">+ loadHistory()</text>
+<text x="1237" y="473" font-size="11" fill="#1E293B">+ loadMoreHistory()</text>
+<text x="1237" y="488" font-size="11" fill="#1E293B">+ setTab()</text>
+<text x="1237" y="503" font-size="11" fill="#1E293B">+ setSearch()</text>
+<text x="1237" y="518" font-size="11" fill="#1E293B">+ clearSearch()</text>
+<text x="1237" y="533" font-size="11" fill="#1E293B">+ setHistoryRange()</text>
+<text x="1237" y="548" font-size="11" fill="#1E293B">+ activeExpenses()</text>
+<text x="1237" y="563" font-size="11" fill="#1E293B">- _reloadTab()</text>
+<text x="1237" y="578" font-size="11" fill="#1E293B">- _loadList()</text>
+<text x="1237" y="593" font-size="11" fill="#1E293B">- _setList()</text>
+<text x="1237" y="608" font-size="11" fill="#1E293B">- _moveCounts()</text>
+<text x="1237" y="623" font-size="11" fill="#1E293B">- _moveListItem()</text>
+<text x="1237" y="638" font-size="11" fill="#1E293B">- _reloadHistoryIfOpen()</text>
+<rect x="1464" y="110" width="210" height="356" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
 <text x="1569.0" y="124" font-size="10" text-anchor="middle" fill="#166534">«cubit»</text>
 <text x="1569.0" y="141" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">GastoDetalleCubit</text>
 <line x1="1464" y1="150" x2="1674" y2="150" stroke="#166534"/>
@@ -290,11 +292,12 @@
 <text x="1471" y="338" font-size="11" fill="#1E293B">+ revertirPago()</text>
 <text x="1471" y="353" font-size="11" fill="#1E293B">+ cancelarReversion()</text>
 <text x="1471" y="368" font-size="11" fill="#1E293B">+ eliminar()</text>
-<text x="1471" y="383" font-size="11" fill="#1E293B">+ loadHistory()</text>
-<text x="1471" y="398" font-size="11" fill="#1E293B">+ loadMoreHistory()</text>
-<text x="1471" y="413" font-size="11" fill="#1E293B">+ setHistoryRange()</text>
-<text x="1471" y="428" font-size="11" fill="#1E293B">+ onChange()</text>
-<text x="1471" y="443" font-size="11" fill="#1E293B">- _reload()</text>
+<text x="1471" y="383" font-size="11" fill="#1E293B">+ pausar()</text>
+<text x="1471" y="398" font-size="11" fill="#1E293B">+ loadHistory()</text>
+<text x="1471" y="413" font-size="11" fill="#1E293B">+ loadMoreHistory()</text>
+<text x="1471" y="428" font-size="11" fill="#1E293B">+ setHistoryRange()</text>
+<text x="1471" y="443" font-size="11" fill="#1E293B">+ onChange()</text>
+<text x="1471" y="458" font-size="11" fill="#1E293B">- _reload()</text>
 <rect x="1698" y="110" width="210" height="416" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
 <text x="1803.0" y="124" font-size="10" text-anchor="middle" fill="#166534">«cubit»</text>
 <text x="1803.0" y="141" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">CompartidosCubit</text>
@@ -461,7 +464,7 @@
 <text x="769" y="1199" font-size="11" fill="#1E293B">+ setFavorite()</text>
 <text x="769" y="1214" font-size="11" fill="#1E293B">+ vincularUsuario()</text>
 <text x="769" y="1229" font-size="11" fill="#1E293B">+ desvincularUsuario()</text>
-<rect x="996" y="971" width="210" height="281" fill="#FFFFFF" stroke="#92400E" stroke-width="1.5"/>
+<rect x="996" y="971" width="210" height="311" fill="#FFFFFF" stroke="#92400E" stroke-width="1.5"/>
 <text x="1101.0" y="985" font-size="10" text-anchor="middle" fill="#92400E">«interface»</text>
 <text x="1101.0" y="1002" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">GastosRepository</text>
 <line x1="996" y1="1011" x2="1206" y2="1011" stroke="#92400E"/>
@@ -474,13 +477,15 @@
 <text x="1003" y="1109" font-size="11" fill="#1E293B">+ transfer()</text>
 <text x="1003" y="1124" font-size="11" fill="#1E293B">+ delete()</text>
 <text x="1003" y="1139" font-size="11" fill="#1E293B">+ restaurar()</text>
-<text x="1003" y="1154" font-size="11" fill="#1E293B">+ compartir()</text>
-<text x="1003" y="1169" font-size="11" fill="#1E293B">+ revertirPago()</text>
-<text x="1003" y="1184" font-size="11" fill="#1E293B">+ settleQuota()</text>
-<text x="1003" y="1199" font-size="11" fill="#1E293B">+ postergar()</text>
-<text x="1003" y="1214" font-size="11" fill="#1E293B">+ setFavorite()</text>
-<text x="1003" y="1229" font-size="11" fill="#1E293B">+ actualizarCategorias()</text>
-<text x="1003" y="1244" font-size="11" fill="#1E293B">+ settleLote()</text>
+<text x="1003" y="1154" font-size="11" fill="#1E293B">+ pausar()</text>
+<text x="1003" y="1169" font-size="11" fill="#1E293B">+ reanudar()</text>
+<text x="1003" y="1184" font-size="11" fill="#1E293B">+ compartir()</text>
+<text x="1003" y="1199" font-size="11" fill="#1E293B">+ revertirPago()</text>
+<text x="1003" y="1214" font-size="11" fill="#1E293B">+ settleQuota()</text>
+<text x="1003" y="1229" font-size="11" fill="#1E293B">+ postergar()</text>
+<text x="1003" y="1244" font-size="11" fill="#1E293B">+ setFavorite()</text>
+<text x="1003" y="1259" font-size="11" fill="#1E293B">+ actualizarCategorias()</text>
+<text x="1003" y="1274" font-size="11" fill="#1E293B">+ settleLote()</text>
 <rect x="1230" y="971" width="210" height="296" fill="#FFFFFF" stroke="#92400E" stroke-width="1.5"/>
 <text x="1335.0" y="985" font-size="10" text-anchor="middle" fill="#92400E">«interface»</text>
 <text x="1335.0" y="1002" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">CompartidosRepository</text>
@@ -613,7 +618,7 @@
 <text x="769" y="1793" font-size="11" fill="#1E293B">+ setFavorite()</text>
 <text x="769" y="1808" font-size="11" fill="#1E293B">+ vincularUsuario()</text>
 <text x="769" y="1823" font-size="11" fill="#1E293B">+ desvincularUsuario()</text>
-<rect x="996" y="1565" width="210" height="281" fill="#FEF3C7" stroke="#92400E" stroke-width="1.5"/>
+<rect x="996" y="1565" width="210" height="311" fill="#FEF3C7" stroke="#92400E" stroke-width="1.5"/>
 <text x="1101.0" y="1579" font-size="10" text-anchor="middle" fill="#92400E">«implementation»</text>
 <text x="1101.0" y="1596" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">GastosRepositoryImpl</text>
 <line x1="996" y1="1605" x2="1206" y2="1605" stroke="#92400E"/>
@@ -626,13 +631,15 @@
 <text x="1003" y="1703" font-size="11" fill="#1E293B">+ transfer()</text>
 <text x="1003" y="1718" font-size="11" fill="#1E293B">+ delete()</text>
 <text x="1003" y="1733" font-size="11" fill="#1E293B">+ restaurar()</text>
-<text x="1003" y="1748" font-size="11" fill="#1E293B">+ compartir()</text>
-<text x="1003" y="1763" font-size="11" fill="#1E293B">+ revertirPago()</text>
-<text x="1003" y="1778" font-size="11" fill="#1E293B">+ settleQuota()</text>
-<text x="1003" y="1793" font-size="11" fill="#1E293B">+ postergar()</text>
-<text x="1003" y="1808" font-size="11" fill="#1E293B">+ setFavorite()</text>
-<text x="1003" y="1823" font-size="11" fill="#1E293B">+ actualizarCategorias()</text>
-<text x="1003" y="1838" font-size="11" fill="#1E293B">+ settleLote()</text>
+<text x="1003" y="1748" font-size="11" fill="#1E293B">+ pausar()</text>
+<text x="1003" y="1763" font-size="11" fill="#1E293B">+ reanudar()</text>
+<text x="1003" y="1778" font-size="11" fill="#1E293B">+ compartir()</text>
+<text x="1003" y="1793" font-size="11" fill="#1E293B">+ revertirPago()</text>
+<text x="1003" y="1808" font-size="11" fill="#1E293B">+ settleQuota()</text>
+<text x="1003" y="1823" font-size="11" fill="#1E293B">+ postergar()</text>
+<text x="1003" y="1838" font-size="11" fill="#1E293B">+ setFavorite()</text>
+<text x="1003" y="1853" font-size="11" fill="#1E293B">+ actualizarCategorias()</text>
+<text x="1003" y="1868" font-size="11" fill="#1E293B">+ settleLote()</text>
 <rect x="1230" y="1565" width="210" height="296" fill="#FEF3C7" stroke="#92400E" stroke-width="1.5"/>
 <text x="1335.0" y="1579" font-size="10" text-anchor="middle" fill="#92400E">«implementation»</text>
 <text x="1335.0" y="1596" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">CompartidosRepositoryImpl</text>
@@ -764,7 +771,7 @@
 <text x="769" y="2387" font-size="11" fill="#1E293B">+ setFavorite()</text>
 <text x="769" y="2402" font-size="11" fill="#1E293B">+ vincularUsuario()</text>
 <text x="769" y="2417" font-size="11" fill="#1E293B">+ desvincularUsuario()</text>
-<rect x="996" y="2159" width="210" height="266" fill="#FCE7F3" stroke="#9D174D" stroke-width="1.5"/>
+<rect x="996" y="2159" width="210" height="296" fill="#FCE7F3" stroke="#9D174D" stroke-width="1.5"/>
 <text x="1101.0" y="2173" font-size="10" text-anchor="middle" fill="#9D174D">«provider»</text>
 <text x="1101.0" y="2190" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">GastosHttpProvider</text>
 <line x1="996" y1="2199" x2="1206" y2="2199" stroke="#9D174D"/>
@@ -776,13 +783,15 @@
 <text x="1003" y="2282" font-size="11" fill="#1E293B">+ update()</text>
 <text x="1003" y="2297" font-size="11" fill="#1E293B">+ delete()</text>
 <text x="1003" y="2312" font-size="11" fill="#1E293B">+ restaurar()</text>
-<text x="1003" y="2327" font-size="11" fill="#1E293B">+ compartir()</text>
-<text x="1003" y="2342" font-size="11" fill="#1E293B">+ revertirPago()</text>
-<text x="1003" y="2357" font-size="11" fill="#1E293B">+ settleQuota()</text>
-<text x="1003" y="2372" font-size="11" fill="#1E293B">+ postergar()</text>
-<text x="1003" y="2387" font-size="11" fill="#1E293B">+ setFavorite()</text>
-<text x="1003" y="2402" font-size="11" fill="#1E293B">+ actualizarCategorias()</text>
-<text x="1003" y="2417" font-size="11" fill="#1E293B">+ settleLote()</text>
+<text x="1003" y="2327" font-size="11" fill="#1E293B">+ pausar()</text>
+<text x="1003" y="2342" font-size="11" fill="#1E293B">+ reanudar()</text>
+<text x="1003" y="2357" font-size="11" fill="#1E293B">+ compartir()</text>
+<text x="1003" y="2372" font-size="11" fill="#1E293B">+ revertirPago()</text>
+<text x="1003" y="2387" font-size="11" fill="#1E293B">+ settleQuota()</text>
+<text x="1003" y="2402" font-size="11" fill="#1E293B">+ postergar()</text>
+<text x="1003" y="2417" font-size="11" fill="#1E293B">+ setFavorite()</text>
+<text x="1003" y="2432" font-size="11" fill="#1E293B">+ actualizarCategorias()</text>
+<text x="1003" y="2447" font-size="11" fill="#1E293B">+ settleLote()</text>
 <rect x="1230" y="2159" width="210" height="311" fill="#FCE7F3" stroke="#9D174D" stroke-width="1.5"/>
 <text x="1335.0" y="2173" font-size="10" text-anchor="middle" fill="#9D174D">«provider»</text>
 <text x="1335.0" y="2190" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">CompartidosHttpProvider</text>

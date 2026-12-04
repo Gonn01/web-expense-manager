@@ -11,23 +11,37 @@ describe('entityExpenseState', () => {
         expect(entityExpenseState({ deleted: true, payed_quotas: 0, number_of_quotas: 1 })).toBe(
             'eliminados',
         );
+        expect(
+            entityExpenseState({
+                deleted: true,
+                is_paused: true,
+                payed_quotas: 0,
+                number_of_quotas: 1,
+            }),
+        ).toBe('pausados');
         expect(entityExpenseState({ status: 'PENDING_APPROVAL', number_of_quotas: 1 })).toBeNull();
     });
 });
 
 describe('moveEntityCount', () => {
     it('pasa un gasto de una pestaña a otra sin bajar de cero', () => {
-        const counts = { activos: 2, finalizados: 0, eliminados: 0 };
+        const counts = { activos: 2, finalizados: 0, eliminados: 0, pausados: 0 };
 
         expect(moveEntityCount(counts, 'activos', 'finalizados')).toEqual({
             activos: 1,
             finalizados: 1,
             eliminados: 0,
+            pausados: 0,
         });
         expect(moveEntityCount(counts, 'eliminados', 'activos')).toEqual({
             activos: 3,
             finalizados: 0,
             eliminados: 0,
+            pausados: 0,
+        });
+        expect(moveEntityCount(counts, 'activos', 'pausados')).toMatchObject({
+            activos: 1,
+            pausados: 1,
         });
         expect(moveEntityCount(counts, null, 'activos').activos).toBe(3);
         expect(moveEntityCount(counts, 'activos', 'activos')).toEqual(counts);

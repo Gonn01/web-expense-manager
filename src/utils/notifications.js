@@ -1,6 +1,8 @@
 import { t } from '@/i18n';
 
 const quoted = (name) => (name ? `"${name}"` : t('realtime.anExpense'));
+const isPausedFlag = (paused) => typeof paused === 'boolean';
+const pauseIcon = (paused) => (paused ? 'pause_circle' : 'play_circle');
 
 const BUILDERS = {
     'compartido.nuevo': ({ actorName, who, gastoName }) => ({
@@ -77,28 +79,45 @@ const BUILDERS = {
         icon: 'cancel',
         tone: 'error',
     }),
-    'edicion.solicitada': ({ who, gastoName }) => ({
-        message: t('realtime.editRequested', { who, expense: ` ${quoted(gastoName)}` }),
-        icon: 'edit',
+    'edicion.solicitada': ({ who, gastoName, paused }) => ({
+        message: isPausedFlag(paused)
+            ? t(paused ? 'realtime.pauseRequested' : 'realtime.resumeRequested', {
+                  who,
+                  expense: quoted(gastoName),
+              })
+            : t('realtime.editRequested', { who, expense: ` ${quoted(gastoName)}` }),
+        icon: isPausedFlag(paused) ? pauseIcon(paused) : 'edit',
         tone: 'success',
     }),
-    'edicion.cancelada': ({ who }) => ({
-        message: t('realtime.editCancelled', { who }),
+    'edicion.cancelada': ({ who, paused }) => ({
+        message: isPausedFlag(paused)
+            ? t(paused ? 'realtime.pauseCancelled' : 'realtime.resumeCancelled', { who })
+            : t('realtime.editCancelled', { who }),
         icon: 'edit_off',
     }),
-    'edicion.aprobada': ({ who, gastoName }) => ({
-        message: t('realtime.editApproved', {
-            who,
-            expense: gastoName ? t('realtime.ofExpense', { expense: gastoName }) : '',
-        }),
-        icon: 'task_alt',
+    'edicion.aprobada': ({ who, gastoName, paused }) => ({
+        message: isPausedFlag(paused)
+            ? t(paused ? 'realtime.pauseApproved' : 'realtime.resumeApproved', {
+                  who,
+                  expense: quoted(gastoName),
+              })
+            : t('realtime.editApproved', {
+                  who,
+                  expense: gastoName ? t('realtime.ofExpense', { expense: gastoName }) : '',
+              }),
+        icon: isPausedFlag(paused) ? pauseIcon(paused) : 'task_alt',
         tone: 'success',
     }),
-    'edicion.rechazada': ({ who, gastoName }) => ({
-        message: t('realtime.editRejected', {
-            who,
-            expense: gastoName ? t('realtime.ofExpense', { expense: gastoName }) : '',
-        }),
+    'edicion.rechazada': ({ who, gastoName, paused }) => ({
+        message: isPausedFlag(paused)
+            ? t(paused ? 'realtime.pauseRejected' : 'realtime.resumeRejected', {
+                  who,
+                  expense: quoted(gastoName),
+              })
+            : t('realtime.editRejected', {
+                  who,
+                  expense: gastoName ? t('realtime.ofExpense', { expense: gastoName }) : '',
+              }),
         icon: 'cancel',
         tone: 'error',
     }),
@@ -178,10 +197,16 @@ export function deletedByAnswer(notification) {
     return { entityId: null, gastoIds: data.ownGastoId != null ? [String(data.ownGastoId)] : [] };
 }
 
+function leftExpensePaused(event, data) {
+    if (typeof data.paused !== 'boolean') return false;
+    return event === 'edicion.aprobada' ? data.paused : !data.paused;
+}
+
 export function notificationTarget(notification, entities) {
     const { event, data = {} } = notification;
     if (ACTION_EVENTS.has(event)) return '/app/compartidos';
     if (data.deleteAnswer === DeleteAnswer.DELETED) return null;
+    if (leftExpensePaused(event, data)) return null;
     if (data.ownGastoId != null) return `/app/gastos/${data.ownGastoId}`;
     if (!event.startsWith('entidad.') || data.entityId == null) return null;
     const exists = entities.some((entity) => String(entity.id) === String(data.entityId));

@@ -30,13 +30,13 @@ describe('sessionNoticeLines', () => {
     });
 
     it('cada acción explica qué pasa con la marca', () => {
-        const textos = ['edit', 'delete', 'revert', 'share', 'transfer'].map(
+        const textos = ['edit', 'delete', 'pause', 'revert', 'share', 'transfer'].map(
             (action) => sessionNoticeLines(egreso, action, { marked: true, active: true })[1],
         );
-        expect(new Set(textos).size).toBe(5);
+        expect(new Set(textos).size).toBe(6);
     });
 
-    it('un gasto postergado avisa con o sin sesión abierta, y aclara que la acción no le quita la postergación salvo al eliminar', () => {
+    it('un gasto postergado avisa con o sin sesión abierta, y aclara qué pasa con la postergación', () => {
         const postergado = { ...egreso, is_postponed: true };
         expect(sessionNoticeLines(postergado, 'revert', { marked: false, active: true })).toEqual([
             'Este gasto está postergado en la sesión de «Hacer cuentas» actual.',
@@ -44,6 +44,10 @@ describe('sessionNoticeLines', () => {
         ]);
         expect(sessionNoticeLines(postergado, 'delete', { marked: false, active: false })).toEqual([
             'Este gasto está postergado: queda fuera de la próxima sesión de «Hacer cuentas».',
+            'Si lo restaurás, vuelve sin postergar.',
         ]);
+        expect(sessionNoticeLines(postergado, 'pause', { marked: false, active: true })[1]).toBe(
+            'Pausarlo le quita la postergación: al reanudarlo vuelve sin postergar.',
+        );
     });
 });

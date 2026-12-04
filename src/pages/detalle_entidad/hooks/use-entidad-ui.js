@@ -34,6 +34,8 @@ export function useEntidadUI() {
         desvincularUsuario,
         settleQuota,
         restaurarGasto,
+        reanudarGasto,
+        eliminarGastoPausado,
         shared,
         pendingResponses,
         reloadSilently,
@@ -215,6 +217,8 @@ export function useEntidadUI() {
 
         onRestaurarGasto,
         restoringIds,
+        reanudarGasto,
+        eliminarGastoPausado,
 
         shared,
         pendingResponses,

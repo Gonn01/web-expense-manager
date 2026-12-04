@@ -1,4 +1,5 @@
 import { formatMoney } from './FormatMoney';
+import { isPauseRequest } from './expense-pause';
 import { t } from '@/i18n';
 
 function frequencyLabel(fixed, quotas) {
@@ -33,6 +34,8 @@ export function sharedEditChanges(gasto, payload) {
 }
 
 export function describeSharedEdit(changes, gasto) {
+    if (isPauseRequest(changes))
+        return [t(changes.paused ? 'sharedEdit.pause' : 'sharedEdit.resume')];
     const lines = [];
     if (changes.name) {
         lines.push(
