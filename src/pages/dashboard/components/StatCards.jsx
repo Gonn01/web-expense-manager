@@ -80,15 +80,23 @@ function balanceLines(summary, currency) {
     const sueldo = Number(summary?.sueldo ?? 0);
     return [
         {
-            label: `+ ${t('dashboard.incomeLine')}`,
-            value: formatMoney(installmentIncome(summary), currency),
+            label: t('dashboard.incomeLine'),
+            value: `+${formatMoney(installmentIncome(summary), currency)}`,
+            tone: INCOME_TONE,
         },
         ...(sueldo > 0
-            ? [{ label: `+ ${t('dashboard.salaryLine')}`, value: formatMoney(sueldo, currency) }]
+            ? [
+                  {
+                      label: t('dashboard.salaryLine'),
+                      value: `+${formatMoney(sueldo, currency)}`,
+                      tone: INCOME_TONE,
+                  },
+              ]
             : []),
         {
-            label: `− ${t('dashboard.expensesLine')}`,
-            value: formatMoney(summary?.cuota_egreso ?? 0, currency),
+            label: t('dashboard.expensesLine'),
+            value: `−${formatMoney(summary?.cuota_egreso ?? 0, currency)}`,
+            tone: EXPENSE_TONE,
         },
     ];
 }
@@ -99,10 +107,10 @@ function LinesWithTotal({ lines, total, totalClass }) {
             {lines.map((line) => (
                 <div
                     key={line.label}
-                    className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400"
+                    className={`flex items-center justify-between gap-2 text-xs ${line.tone ?? 'text-slate-500 dark:text-slate-400'}`}
                 >
                     <span>{line.label}</span>
-                    <span className="whitespace-nowrap">{line.value}</span>
+                    <span className="whitespace-nowrap font-semibold">{line.value}</span>
                 </div>
             ))}
             <div className="flex items-center justify-between gap-2 mt-1 pt-1 border-t border-black/10 dark:border-white/10">
