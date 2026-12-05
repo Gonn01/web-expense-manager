@@ -196,15 +196,25 @@ export function useGastoData({ historyRange }) {
         }
     }
 
-    async function settleQuota({ comment = null } = {}) {
+    async function settleQuota({ comment = null, quotas = 1 } = {}) {
         if (!gasto) return;
         try {
-            const updated = await settleQuotaApi(gasto.id, token, { direct: true, comment });
+            const updated = await settleQuotaApi(gasto.id, token, {
+                direct: true,
+                comment,
+                quotas,
+            });
             useSettlementStore.getState().applyUnmarked([gasto.id]);
             setGasto(updated);
             useSnackbarStore
                 .getState()
-                .show(t('common.paymentRecordedInTheExpenseHistory'), 'success', 'check_circle');
+                .show(
+                    quotas > 1
+                        ? t('detalleGasto.paymentsRecorded', { count: quotas })
+                        : t('common.paymentRecordedInTheExpenseHistory'),
+                    'success',
+                    'check_circle',
+                );
         } catch (err) {
             console.error('Error registrando pago', err);
         }

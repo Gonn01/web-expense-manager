@@ -1444,14 +1444,14 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"direct\": true,\n  \"comment\": \"transferencia del 5/12\"\n}",
+              "raw": "{\n  \"direct\": true,\n  \"comment\": \"transferencia del 5/12\",\n  \"quotas\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "direct: true registra el pago en el momento, haya o no una sesión de cuentas abierta; si el gasto estaba marcado en la sesión, lo quita de ella. Con {} y una sesión de cuentas abierta, solo marca el gasto. comment es opcional (hasta 200 caracteres) y solo se acepta en un pago directo: si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR."
+            "description": "direct: true registra el pago en el momento, haya o no una sesión de pago abierta; si el gasto estaba marcado en la sesión, lo quita de ella. Con {} y una sesión de pago abierta, solo marca el gasto. comment es opcional (hasta 200 caracteres) y solo se acepta en un pago directo: si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR. quotas es opcional (entero de 1 a 360, por defecto 1): en un pago directo registra un pago por cuota; si supera las cuotas libres de un gasto en cuotas (un gasto fijo no tiene ese límite) o si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR con details.field = quotas."
           },
           "response": []
         },
@@ -1484,7 +1484,7 @@
                 }
               }
             },
-            "description": "Requiere una sesión de cuentas abierta. Sin ella responde 409 SETTLEMENT_REQUIRED."
+            "description": "Requiere una sesión de pago abierta. Sin ella responde 409 SETTLEMENT_REQUIRED."
           },
           "response": []
         },
@@ -1569,7 +1569,7 @@
                 "{{gastoId}}"
               ]
             },
-            "description": "Baja lógica. Alcanza solo a este gasto, aunque se haya creado junto con otro mediante payment_entity_id. Quita la marca del gasto de toda sesión de hacer cuentas abierta."
+            "description": "Baja lógica. Alcanza solo a este gasto, aunque se haya creado junto con otro mediante payment_entity_id. Quita la marca del gasto de toda sesión de pago abierta."
           },
           "response": []
         },
@@ -1636,7 +1636,7 @@
       ]
     },
     {
-      "name": "08 Modo hacer cuentas",
+      "name": "08 Sesión de pago",
       "item": [
         {
           "name": "Obtener sesión",
@@ -1657,7 +1657,7 @@
           "response": []
         },
         {
-          "name": "Iniciar sesión de cuentas",
+          "name": "Iniciar sesión de pago",
           "request": {
             "method": "POST",
             "header": [],
@@ -1845,7 +1845,7 @@
                 }
               ]
             },
-            "description": "Historial de cuentas paginado, del más reciente al más antiguo por finished_at. Devuelve items y next_before; from y to filtran por la fecha de cierre. limit: 10 por defecto, 100 como máximo."
+            "description": "Historial de sesiones paginado, del más reciente al más antiguo por finished_at. Devuelve items y next_before; from y to filtran por la fecha de cierre. limit: 10 por defecto, 100 como máximo."
           },
           "response": []
         },
@@ -1901,7 +1901,7 @@
                 }
               ]
             },
-            "description": "Sesiones de cuentas terminadas, de la más nueva a la más vieja, para los gráficos por sesión de pago. limit: de 1 a 24 (por defecto 6). Responde { sessions: [{ id, month, finished_at, items: [{ purchase_id, entity_id, type, currency, amount_per_quota, fixed_expense, categories }] }], next_before }. Cada sesión trae solo los pagos y cobros confirmados. Las categorías son las guardadas en el snapshot o, en sesiones viejas que no las guardaban, las actuales del gasto. 400 si limit, before o entity_id no son enteros positivos."
+            "description": "Sesiones de pago terminadas, de la más nueva a la más vieja, para los gráficos por sesión de pago. limit: de 1 a 24 (por defecto 6). Responde { sessions: [{ id, month, finished_at, items: [{ purchase_id, entity_id, type, currency, amount_per_quota, fixed_expense, categories }] }], next_before }. Cada sesión trae solo los pagos y cobros confirmados. Las categorías son las guardadas en el snapshot o, en sesiones viejas que no las guardaban, las actuales del gasto. 400 si limit, before o entity_id no son enteros positivos."
           },
           "response": []
         }

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="874" viewBox="0 0 1200 874" font-family="Helvetica">
 <rect width="1200" height="874" fill="white"/>
-<text x="600.0" y="42" font-size="21" font-weight="bold" text-anchor="middle" fill="#1F4E79">Hacer cuentas (conciliación)</text>
+<text x="600.0" y="42" font-size="21" font-weight="bold" text-anchor="middle" fill="#1F4E79">Sesión de pago (conciliación)</text>
 <rect x="270" y="76" width="660" height="768" rx="8" fill="#FBFCFE" stroke="#1F4E79" stroke-width="1.6"/>
 <text x="600.0" y="100" font-size="14" font-weight="bold" text-anchor="middle" fill="#1F4E79">Expense Manager</text>
 <line x1="142.0" y1="420.0" x2="312.0" y2="164.0" stroke="#1F2937" stroke-width="1.3"/>
@@ -29,7 +29,7 @@
 <ellipse cx="440" cy="164.0" rx="128" ry="34" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
 <text x="440" y="152.0" text-anchor="middle" font-weight="bold" fill="#2E75B6" font-size="11">CU-26</text>
 <text x="440" y="168.0" text-anchor="middle" fill="#1F2937" font-size="13">Iniciar sesión de</text>
-<text x="440" y="184.0" text-anchor="middle" fill="#1F2937" font-size="13">cuentas</text>
+<text x="440" y="184.0" text-anchor="middle" fill="#1F2937" font-size="13">pago</text>
 <ellipse cx="440" cy="252.0" rx="128" ry="34" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
 <text x="440" y="240.0" text-anchor="middle" font-weight="bold" fill="#2E75B6" font-size="11">CU-27</text>
 <text x="440" y="256.0" text-anchor="middle" fill="#1F2937" font-size="13">Marcar o desmarcar</text>
@@ -41,7 +41,7 @@
 <ellipse cx="440" cy="428.0" rx="128" ry="34" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
 <text x="440" y="416.0" text-anchor="middle" font-weight="bold" fill="#2E75B6" font-size="11">CU-28</text>
 <text x="440" y="432.0" text-anchor="middle" fill="#1F2937" font-size="13">Finalizar sesión de</text>
-<text x="440" y="448.0" text-anchor="middle" fill="#1F2937" font-size="13">cuentas</text>
+<text x="440" y="448.0" text-anchor="middle" fill="#1F2937" font-size="13">pago</text>
 <ellipse cx="760" cy="428.0" rx="128" ry="34" fill="#F6F6F6" stroke="#1F4E79" stroke-width="1.5"/>
 <text x="760" y="432.0" text-anchor="middle" fill="#1F2937" font-size="13">Generar snapshot</text>
 <ellipse cx="760" cy="516.0" rx="128" ry="34" fill="#F6F6F6" stroke="#1F4E79" stroke-width="1.5"/>
@@ -53,7 +53,7 @@
 <ellipse cx="440" cy="692.0" rx="128" ry="34" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
 <text x="440" y="680.0" text-anchor="middle" font-weight="bold" fill="#2E75B6" font-size="11">CU-30</text>
 <text x="440" y="696.0" text-anchor="middle" fill="#1F2937" font-size="13">Consultar historial de</text>
-<text x="440" y="712.0" text-anchor="middle" fill="#1F2937" font-size="13">cuentas</text>
+<text x="440" y="712.0" text-anchor="middle" fill="#1F2937" font-size="13">sesiones</text>
 <ellipse cx="760" cy="692.0" rx="128" ry="34" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
 <text x="760" y="680.0" text-anchor="middle" font-weight="bold" fill="#2E75B6" font-size="11">CU-31</text>
 <text x="760" y="696.0" text-anchor="middle" fill="#1F2937" font-size="13">Compartir resumen por</text>

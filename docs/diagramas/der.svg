@@ -543,7 +543,7 @@
 <text x="1710" y="995" font-size="12" fill="#1F2937">cero o uno</text>
 <rect x="1830" y="982" width="14" height="14" rx="3" fill="#1F4E79"/><text x="1850" y="994" font-size="12" fill="#1F2937">Núcleo</text>
 <rect x="1922" y="982" width="14" height="14" rx="3" fill="#0F766E"/><text x="1942" y="994" font-size="12" fill="#1F2937">Gastos</text>
-<rect x="2014" y="982" width="14" height="14" rx="3" fill="#7C3AED"/><text x="2034" y="994" font-size="12" fill="#1F2937">Hacer cuentas</text>
+<rect x="2014" y="982" width="14" height="14" rx="3" fill="#7C3AED"/><text x="2034" y="994" font-size="12" fill="#1F2937">Sesión de pago</text>
 <rect x="2155" y="982" width="14" height="14" rx="3" fill="#B45309"/><text x="2175" y="994" font-size="12" fill="#1F2937">Avisos</text>
 <text x="90" y="1018" font-size="12" fill="#64748B">Enums: currency (36 monedas), expense_type (EGRESO, INGRESO), movement_type (31 valores). Estados: purchase_edit_requests.status = PENDING, APPROVED, REJECTED, CANCELLED. Índices únicos parciales: una sesión OPEN por usuario y una solicitud PENDING por par de gastos.</text>
 <rect x="70" y="1060" width="300" height="118" rx="6" fill="white" stroke="#1F4E79" stroke-width="1.6"/>

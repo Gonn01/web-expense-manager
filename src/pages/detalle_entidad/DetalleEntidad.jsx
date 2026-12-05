@@ -193,6 +193,17 @@ export default function EntidadDetalle() {
         }
     };
 
+    const exportCsv = async () => {
+        let items;
+        try {
+            items = await loadActiveExpenses();
+        } catch (err) {
+            console.error('Error cargando los gastos activos', err);
+            return;
+        }
+        exportSummaryCsv(entity.name, csvRowsFromActiveItems(items));
+    };
+
     const mercadoPagoAlias = entity.mercado_pago_alias;
 
     const transferWithMercadoPago = async () => {
@@ -241,11 +252,7 @@ export default function EntidadDetalle() {
                             {
                                 icon: 'download',
                                 label: t('csv.exportCsv'),
-                                onClick: () =>
-                                    exportSummaryCsv(
-                                        whatsappGroup.name,
-                                        csvRowsFromActiveItems(whatsappGroup.items),
-                                    ),
+                                onClick: exportCsv,
                             },
                             {
                                 icon: 'edit',

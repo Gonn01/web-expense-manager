@@ -131,11 +131,11 @@ describe('eventComment', () => {
 describe('revertDialog', () => {
     const gasto = { id: 10, name: 'Netflix', fixed_expense: false, number_of_quotas: 3 };
 
-    it('al revertir un pago propio avisa cómo queda en el historial de cuentas, sin depender de la sesión', () => {
+    it('al revertir un pago propio avisa cómo queda en el historial de sesiones, sin depender de la sesión', () => {
         const dialog = revertDialog({ movement: pago, gasto, number: 1 });
 
         expect(dialog.message).toContain('reembolso');
-        expect(dialog.message).toContain('historial de cuentas va a figurar como revertido');
+        expect(dialog.message).toContain('historial de sesiones va a figurar como revertido');
     });
 
     it('en un gasto compartido pide la reversión a la otra persona', () => {
@@ -147,6 +147,6 @@ describe('revertDialog', () => {
         });
 
         expect(dialog.message).toContain('Beto');
-        expect(dialog.message).not.toContain('historial de cuentas');
+        expect(dialog.message).not.toContain('historial de sesiones');
     });
 });

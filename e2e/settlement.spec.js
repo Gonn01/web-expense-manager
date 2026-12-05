@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import es from '../src/i18n/locales/es.json' with { type: 'json' };
 import { createAccount, createEntity, createExpense, signInBrowser } from './support/api.js';
 
-test('marca un gasto, cierra las cuentas y registra el pago', async ({ page }) => {
+test('marca un gasto, termina la sesión de pago y registra el pago', async ({ page }) => {
     const account = await createAccount('Cuentas');
     const entity = await createEntity(account, 'Banco de cuentas');
     const expense = await createExpense(account, entity.id, { name: 'Alquiler del mes' });

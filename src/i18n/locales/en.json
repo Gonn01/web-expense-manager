@@ -156,16 +156,16 @@
                 "message": "The request doesn't change any expense data."
             },
             "SETTLEMENT_REQUIRED": {
-                "message": "You need an open \"Settle\" session for this."
+                "message": "You need an open payment session for this."
             },
             "NO_OPEN_SESSION": {
-                "message": "You don't have an open settlement session."
+                "message": "You don't have an open payment session."
             },
             "SETTLEMENT_EMPTY": {
-                "message": "Mark at least one expense to finish the settlement, or discard the session."
+                "message": "Mark at least one expense to finish the payment session, or discard the session."
             },
             "SNAPSHOT_NOT_FOUND": {
-                "message": "We couldn't find that settlement session."
+                "message": "We couldn't find that payment session."
             },
             "NOTIFICACION_NOT_FOUND": {
                 "message": "We couldn't find that notification."
@@ -281,7 +281,7 @@
         "totalToPay": "Total to pay",
         "totalToCollect": "Total to collect",
         "postponedSectionTitle": "Postponed",
-        "postponedSectionNote": "They aren't marked in this settlement session. Reactivate them if you want to include them.",
+        "postponedSectionNote": "They aren't marked in this payment session. Reactivate them if you want to include them.",
         "notAvailableAPaidExpenseHasNothing": "Not available: a paid expense has nothing to postpone.",
         "noExpenseIsSelectedRestoreAtLeast": "No expense is selected. Restore at least one to continue.",
         "youDonTHaveAnyCategoriesYet": "You don't have any categories yet",
@@ -294,14 +294,14 @@
         "paid": "Paid",
         "payWithAnotherEntity": "Pay with another entity",
         "installments": "Installments",
-        "itStaysOutOfTheCurrentSettlement": "It stays out of the current settlement session (or the next one you open). It's available again once you close it.",
+        "itStaysOutOfTheCurrentSettlement": "It stays out of the current payment session (or the next one you open). It's available again once you close it.",
         "removedFromThisPayment": "Removed from this payment:",
         "removeFromThisPayment": "Remove from this payment",
         "recordInstallmentPayment": "Record installment payment",
         "recordInstallmentPayments": "Record installment payments",
         "check": "Check:",
         "itSRecordedNowInThisExpense": "It's recorded now in this expense's history.",
-        "itSRecordedWhenYouFinishThe": "It's recorded when you finish the settlement.",
+        "itSRecordedWhenYouFinishThe": "It's recorded when you finish the payment session.",
         "selectCategories": "Select categories...",
         "selectPaymentEntity": "Select payment entity...",
         "select": "Select...",
@@ -320,8 +320,8 @@
         "arsArgentinePesos": "ARS (Argentine pesos)",
         "openMenu": "Open menu",
         "accept": "Accept",
-        "turnOnSettleModeToMarkPayments": "Turn on \"Settle\" mode to mark payments from here.",
-        "turnOnSettleModeToRecordPayments": "Turn on \"Settle\" mode to record payments",
+        "turnOnSettleModeToMarkPayments": "Start a payment session to mark payments from here.",
+        "turnOnSettleModeToRecordPayments": "Start a payment session to record payments",
         "approved": "Approved",
         "avatar": "Avatar",
         "brlBrazilianReais": "BRL (Brazilian reais)",
@@ -371,14 +371,14 @@
         "pauseRequestSent": "We asked {{name}} to confirm the pause.",
         "resumeRequestSent": "We asked {{name}} to confirm the resume.",
         "fixedExpense": "Fixed expense",
-        "expenseMarkedItSRecordedWhenYou": "Expense marked. It's recorded when you finish the settlement.",
+        "expenseMarkedItSRecordedWhenYou": "Expense marked. It's recorded when you finish the payment session.",
         "expenseRestored": "Expense restored",
         "saving": "Saving...",
         "saveChanges": "Save changes",
-        "settle": "Settle",
+        "settle": "Start payment session",
         "to": "To",
         "history": "History",
-        "settlementHistory": "Settlement history",
+        "settlementHistory": "Payment session history",
         "income": "Income",
         "fixedIncome": "Fixed income",
         "income2": "Income",
@@ -392,7 +392,7 @@
         "markEntityAsFavorite": "Mark entity as favorite",
         "markExpenseAsFavorite": "Mark expense as favorite",
         "markPayment": "Mark payment",
-        "settleModeOn": "Settle mode on.",
+        "settleModeOn": "Payment session started.",
         "currency": "Currency",
         "moreInformation": "More information",
         "nothingToRecord": "Nothing to record",
@@ -410,9 +410,9 @@
         "pending": "Pending",
         "postponementRemoved": "Postponement removed",
         "postponed": "Postponed",
-        "postponedItSNotPartOfThe": "Postponed: it's not part of the current settlement session",
+        "postponedItSNotPartOfThe": "Postponed: it's not part of the current payment session",
         "postpone": "Postpone",
-        "postponeToTheNextSettlementSession": "Postpone to the next settlement session",
+        "postponeToTheNextSettlementSession": "Postpone to the next payment session",
         "preparingInformation": "Preparing information...",
         "progress": "Progress",
         "removeFromFavorites": "Remove from favorites",
@@ -442,7 +442,7 @@
         "aUser": "A user",
         "youLlNeedToSignInAgain": "You'll need to sign in again to access your account.",
         "viewCharts": "View charts",
-        "includeInTheSettlementSessionAgain": "Include in the settlement session again",
+        "includeInTheSettlementSessionAgain": "Include in the payment session again",
         "copied": "Copied!",
         "fromIsAfterToShowingTheRange": "\"From\" is after \"To\": showing the range between both dates.",
         "signOut2": "Sign out?",
@@ -464,7 +464,7 @@
         "yourInstallmentsClearAndInOnePlace": "Your installments, clear and in one place.",
         "finish": "Finish",
         "hiWelcomeToExpenseManager": "Hi! Welcome to Expense Manager",
-        "canTMakeItThisMonthPostpone": "Can't make it this month? Postpone a payment and pay it in the next settlement period.",
+        "canTMakeItThisMonthPostpone": "Can't make it this month? Postpone a payment and pay it in the next payment session.",
         "stepOf": "Step {{step}} of {{total}}",
         "goToStep": "Go to step {{step}} of {{total}}"
     },
@@ -479,7 +479,7 @@
         "deleteAccountAction": "Delete my account",
         "deleteAccountLearnMore": "What is deleted and what is kept",
         "deleteAccountDialogTitle": "Delete your account?",
-        "deleteAccountDialogMessage": "Your entities, expenses, payments, categories, settlement sessions and notifications are deleted forever. People you shared expenses with keep their copy, no longer linked to you.",
+        "deleteAccountDialogMessage": "Your entities, expenses, payments, categories, payment sessions and notifications are deleted forever. People you shared expenses with keep their copy, no longer linked to you.",
         "deleteAccountPasswordHint": "To confirm, enter your password.",
         "deleteAccountGoogleHint": "To confirm, sign in with your Google account again.",
         "deleteAccountGoogleUnavailable": "Google sign-in is not available on this site. Delete the account from the app.",
@@ -542,7 +542,7 @@
         "expenseDiscarded": "Expense discarded",
         "sharedExpensesAndPaymentsThatAreStill": "Shared expenses and payments that are still pending",
         "theEntityIsNoLongerLinkedTo": "The entity is no longer linked to this person: you can only discard it.",
-        "markedInYourSettlementSession": "Marked in your settlement session.",
+        "markedInYourSettlementSession": "Marked in your payment session.",
         "nothingHere": "Nothing here.",
         "needsYourAction": "Needs your action",
         "filteredByEntity": "Showing only “{{name}}”",
@@ -561,7 +561,7 @@
         "rejectExpense": "Reject expense",
         "retry": "Retry",
         "withdrawPayment": "Withdraw payment",
-        "itSConfirmedWhenYouFinishThe": "It's confirmed when you finish the settlement.",
+        "itSConfirmedWhenYouFinishThe": "It's confirmed when you finish the payment session.",
         "selectAnEntity": "Select an entity",
         "editRequestCancelled": "Edit request cancelled",
         "rejectedThisExpense": "rejected this expense.",
@@ -570,9 +570,9 @@
         "approveTheResume": "Accept the resume?",
         "revertThePayment": "Revert the payment?",
         "markedPaymentConfirmTitle": "Confirm the payment",
-        "markedPaymentConfirmMessage": "\"{{expense}}\" is marked in your settlement session. If you confirm the payment now, the installment is paid and the expense is removed from the session, so it is not recorded again when you finish.",
+        "markedPaymentConfirmMessage": "\"{{expense}}\" is marked in your payment session. If you confirm the payment now, the installment is paid and the expense is removed from the session, so it is not recorded again when you finish.",
         "markedPaymentRejectTitle": "Reject the payment",
-        "markedPaymentRejectMessage": "\"{{expense}}\" is marked in your settlement session. If you reject the payment, the expense is removed from the session; if you later want to record your own payment, mark it again."
+        "markedPaymentRejectMessage": "\"{{expense}}\" is marked in your payment session. If you reject the payment, the expense is removed from the session; if you later want to record your own payment, mark it again."
     },
     "detalleGasto": {
         "attachments": "Attachments",
@@ -588,8 +588,8 @@
         "deleteExpense": "Delete expense",
         "pauseExpense": "Pause expense",
         "pauseExpenseQuestion": "Pause expense?",
-        "pauseExpenseMessage": "\"{{name}}\" stops counting in the dashboard, in the totals and in \"Settle up\", and can't be paid, until you resume it from Paused, in the entity detail.",
-        "pauseSharedExpenseMessage": "We will ask {{counterparty}} to confirm. Once they accept, \"{{name}}\" is paused on both sides: it stops counting in the dashboard, in the totals and in \"Settle up\", and can't be paid, until it is resumed from Paused.",
+        "pauseExpenseMessage": "\"{{name}}\" stops counting in the dashboard, in the totals and in the payment session, and can't be paid, until you resume it from Paused, in the entity detail.",
+        "pauseSharedExpenseMessage": "We will ask {{counterparty}} to confirm. Once they accept, \"{{name}}\" is paused on both sides: it stops counting in the dashboard, in the totals and in the payment session, and can't be paid, until it is resumed from Paused.",
         "deleteRestorableHint": "You can restore it from Deleted, in the entity detail.",
         "deleteSharedWarning": "This expense is shared with {{name}}. If you delete it, it can't be restored. {{name}} keeps their expense, which is no longer shared, their unconfirmed payments become confirmed and they get a notice asking whether they want to delete theirs too.",
         "deleteUnacceptedWarning": "{{name}} hasn't accepted this expense yet. If you delete it, the request is withdrawn, they get a notice and it can't be restored.",
@@ -638,7 +638,9 @@
         "transferToAnotherEntity": "Transfer to another entity",
         "viewEntity": "View entity",
         "requestTheReversal": "Request the reversal?",
-        "revertPayment": "Revert payment?"
+        "revertPayment": "Revert payment?",
+        "paymentsRecorded_one": "Payment recorded in the expense history.",
+        "paymentsRecorded_other": "{{count}} payments recorded in the expense history."
     },
     "entidadesFinancieras": {
         "youDonTHaveAnyEntitiesYet": "You don't have any entities yet",
@@ -662,7 +664,7 @@
         "collect": "Collect",
         "collapseEntity": "Collapse entity",
         "copiedWithActiveFilters1ExpenseWas": "Copied with active filters: 1 expense was left out.",
-        "settlementClosedWeSavedThisMonthS": "Settlement closed. We saved this month's summary.",
+        "settlementClosedWeSavedThisMonthS": "Payment session finished. We saved this month's summary.",
         "discardSession": "Discard session",
         "entities": "Entities",
         "expandEntity": "Expand entity",
@@ -673,8 +675,8 @@
         "markCollections": "Mark collections",
         "markPayments": "Mark payments",
         "markPaymentsCollections": "Mark payments / collections",
-        "markAtLeastOneExpenseToFinish": "Mark at least one expense to finish the settlement, or discard the session.",
-        "settleMode": "Settle mode",
+        "markAtLeastOneExpenseToFinish": "Mark at least one expense to finish the payment session, or discard the session.",
+        "settleMode": "Payment session",
         "showBalances": "Show balances",
         "thereAreNoEntitiesWithActiveExpenses": "There are no entities with active expenses for this filter.",
         "hideBalances": "Hide balances",
@@ -682,7 +684,7 @@
         "pay": "Pay",
         "payCollect": "Pay / Collect",
         "noExpensesMatchTheFilter": "No expenses match the filter.",
-        "finishSettlement": "Finish settlement",
+        "finishSettlement": "Finish payment session",
         "type": "Type",
         "all": "All",
         "aSummaryOfYourPersonalFinances": "A summary of your personal finances.",
@@ -694,13 +696,18 @@
         "discardThisSessionTheMarksAreLost": "Discard this session? The marks are lost and no summary is saved.",
         "postponeExpense": "Postpone expense?",
         "reactivateExpense": "Reactivate expense?",
-        "finishThisMonthSSettlementPaymentsFor": "Finish this month's settlement? Payments for the marked expenses will be recorded and a summary will be saved.",
+        "finishThisMonthSSettlementPaymentsFor": "Finish the payment session? Payments for the marked expenses will be recorded and a summary will be saved.",
+        "expenseInstallment": "EXPENSE installment ({{currency}})",
+        "incomeInstallment": "INCOME installment ({{currency}})",
+        "balancePerInstallmentShort": "Balance per installment",
+        "expenseInstallmentShort": "EXPENSE installment",
+        "incomeInstallmentShort": "INCOME installment",
         "totalIn": "Total in {{currency}}",
         "allCount": "All ({{count}})",
         "theExpense": "The expense",
-        "postponeMessage": "{{name}} stays out of the current settlement session (or the next one you open) until you close it.",
+        "postponeMessage": "{{name}} stays out of the current payment session (or the next one you open) until you close it.",
         "postponeMarkedNote": " Since it's marked in the session, the mark will be removed.",
-        "reactivateMessage": "{{name}} can be marked in the settlement session again.",
+        "reactivateMessage": "{{name}} can be marked in the payment session again.",
         "copyEntity": "Copy summary of {{name}}",
         "copiedFilteredMany": "Copied with active filters: {{count}} expenses were left out.",
         "pendingApproval_one": "{{count}} expense awaiting response",
@@ -735,10 +742,10 @@
         "incomeLine": "Income"
     },
     "cuentas": {
-        "eachTimeYouFinishASettlementWe": "Each time you finish a settlement we save a summary so you can compare months.",
+        "eachTimeYouFinishASettlementWe": "Each time you finish a payment session we save a summary so you can compare months.",
         "shareMonthSSummary": "Share month's summary",
         "copyMonthSSummary": "Copy month's summary",
-        "thePaymentWasRevertedAfterTheSettlement": "The payment was reverted after the settlement was closed",
+        "thePaymentWasRevertedAfterTheSettlement": "The payment was reverted after the payment session was finished",
         "thisSummaryHasNoMarkedExpenses": "This summary has no marked expenses.",
         "export": "Export",
         "theOtherPersonStillHasToConfirm": "The other person still has to confirm the payment",
@@ -748,12 +755,12 @@
         "movements": "Movements",
         "net": "Net",
         "confirmedNet": "Confirmed net",
-        "noClosedSettlementsInThatDateRange": "No closed settlements in that date range.",
+        "noClosedSettlementsInThatDateRange": "No finished payment sessions in that date range.",
         "summaryNotFound": "Summary not found.",
         "youWithdrewThePaymentBeforeItWas": "You withdrew the payment before it was confirmed",
         "reverted": "Reverted",
         "noMovements": "No movements",
-        "youHavenTClosedAnySettlementSession": "You haven't closed any settlement session yet.",
+        "youHavenTClosedAnySettlementSession": "You haven't closed any payment session yet.",
         "backToHistory": "Back to history",
         "fixed": "· Fixed"
     },
@@ -892,7 +899,7 @@
         "paymentRejectedBy": "Payment rejected by {{name}}",
         "withdrawMessage": "The payment for {{which}} you sent to {{name}} is withdrawn. The installment goes back to unpaid.",
         "requestReversalMessage": "{{name}} will be asked to confirm reverting the payment for {{which}}. Once accepted, the payment is reverted in both expenses.",
-        "revertMessage": "The payment for {{which}} will be reverted in the history and a refund will be recorded. If the payment was recorded when a settlement session was finished, it will show as reverted in the settlement history. This action cannot be undone."
+        "revertMessage": "The payment for {{which}} will be reverted in the history and a refund will be recorded. If the payment was recorded when a payment session was finished, it will show as reverted in the payment session history. This action cannot be undone."
     },
     "realtime": {
         "expenseAccepted": "{{who}} accepted your expense{{expense}}",
@@ -975,7 +982,7 @@
         "totalPaid": "*Total paid:*",
         "collected": "*Collected ({{currency}}):*",
         "totalCollected": "*Total collected:*",
-        "settlementOf": "*Settlement for {{month}}*",
+        "settlementOf": "*Payment session for {{month}}*",
         "monthTotals": "*MONTH TOTALS*",
         "currencyLine": "{{currency}}: paid {{paid}} · collected {{collected}} · net {{net}}",
         "itemsEntities": "{{items}} expenses · {{entities}} entities",
@@ -988,8 +995,8 @@
         "pendingHint_other": "You recorded the payments: {{name}} has to confirm them for them to count",
         "pendingBadge_one": "Waiting for {{name}} to confirm the payment",
         "pendingBadge_other": "Waiting for {{name}} to confirm {{count}} payments",
-        "counterpartyHint_one": "{{name}} already recorded a payment for this expense. If you mark it in your session, it's confirmed when you finish the settlement; you can also confirm it from Shared.",
-        "counterpartyHint_other": "{{name}} already recorded {{count}} payments for this expense. If you mark it in your session, it's confirmed when you finish the settlement; you can also confirm it from Shared.",
+        "counterpartyHint_one": "{{name}} already recorded a payment for this expense. If you mark it in your payment session, it's confirmed when you finish it; you can also confirm it from Shared.",
+        "counterpartyHint_other": "{{name}} already recorded {{count}} payments for this expense. If you mark it in your payment session, it's confirmed when you finish it; you can also confirm it from Shared.",
         "counterpartyPaidMark": "{{name}} already paid it: mark it to confirm",
         "counterpartyPaid": "{{name}} already recorded the payment",
         "exhausted": "There are no installments left to record: {{paid}} paid + {{pending}} pending the other person's confirmation already cover all {{total}} installments.",
@@ -998,7 +1005,7 @@
         "installmentsProgress": "{{paid}}/{{total}} installments"
     },
     "entity": {
-        "deleteBase": "All its expenses are deleted too and removed from the settlement session.",
+        "deleteBase": "All its expenses are deleted too and removed from the payment session.",
         "deleteLinked": " The entity is unlinked from {{name}} and, if you restore it, comes back unlinked. Shared expenses are no longer linked to theirs and the payments they recorded without confirmation become confirmed. If you restore the entity, those expenses come back as individual expenses.",
         "notRestorable": "Shared: can't be restored",
         "deleteRestore": " You can restore it later from 'View deleted', in Financial entities: it comes back with the expenses deleted along with it.",
@@ -1053,7 +1060,7 @@
         "followingSession": "Following session",
         "noExpensesInSession": "There are no expenses to pay in this session.",
         "loadingSessions": "Loading sessions…",
-        "pastSessionsNote": "Each upcoming session adds one installment of every active expense. Past sessions come from your settlement history and only show confirmed payments and collections: reverted, rejected and pending ones are left out.",
+        "pastSessionsNote": "Each upcoming session adds one installment of every active expense. Past sessions come from your payment session history and only show confirmed payments and collections: reverted, rejected and pending ones are left out.",
         "postponedNote_one": "There is 1 postponed expense: it is left out of the next session and counted from the one after.",
         "postponedNote_other": "There are {{count}} postponed expenses: they are left out of the next session and counted from the one after.",
         "incomeCategoriesTitle": "Income by category for the session",
@@ -1071,14 +1078,14 @@
         "paymentNumber": "payment #{{number}}",
         "installmentProgress": "installment {{number}}/{{total}}",
         "installmentNumber": "installment {{number}}",
-        "emptyHint": "Turn on <strong>Settle</strong> on the dashboard and tap <strong>Finish</strong> when you're done.",
+        "emptyHint": "Tap <strong>Start payment session</strong> on the dashboard and tap <strong>Finish</strong> when you're done.",
         "expenses_one": "{{count}} expense",
         "expenses_other": "{{count}} expenses",
         "entities_one": "{{count}} entity",
         "entities_other": "{{count}} entities",
-        "modeInfo": "With this mode on, paying or collecting an expense only marks it — the payment isn't recorded yet. When you tap \"Finish\", all marked payments are recorded at once and a monthly summary is saved. You can leave and come back anytime: the session stays saved until you finish it.",
+        "modeInfo": "During a payment session, paying or collecting an expense only marks it — the payment isn't recorded yet. When you tap \"Finish\", all marked payments are recorded at once and a monthly summary is saved. You can leave and come back anytime: the session stays saved until you finish it.",
         "activeInfo": "\"Finish\" records all marked payments and saves a monthly summary. \"Discard\" closes the session without recording anything: the marks are lost and no summary is kept.",
-        "markedMany": "{{count}} expenses marked. They're recorded when you finish the settlement.",
+        "markedMany": "{{count}} expenses marked. They're recorded when you finish the payment session.",
         "since": {
             "now": "just now",
             "minutes": "{{count}} min ago",
@@ -1117,7 +1124,12 @@
         "inCurrency": "In {{currency}}",
         "commentLabel": "Comment (optional)",
         "commentPlaceholder": "For example: bank transfer on 12/5 or paid in cash",
-        "markedInSessionNotice": "This expense is marked in your settlement session. If you pay it now, it is removed from the session and won't be paid again when you finish it."
+        "markedInSessionNotice": "This expense is marked in your payment session. If you pay it now, it is removed from the session and won't be paid again when you finish it.",
+        "quotasLabel": "Installments to pay",
+        "quotasAvailable_one": "{{count}} installment left to pay",
+        "quotasAvailable_other": "{{count}} installments left to pay",
+        "fewerQuotas": "Pay one installment less",
+        "moreQuotas": "Pay one more installment"
     },
     "shared": {
         "rejectConfirm": "Reject \"{{name}}\"? This cannot be undone: only {{sender}} can send it to you again.",
@@ -1131,7 +1143,7 @@
         "reversalRequestedByYou": "You asked to revert the payment of <amount>{{amount}}</amount>",
         "discardMessage": "\"{{name}}\" will no longer appear for you or for {{receiver}}.",
         "approveEditMessage": "The changes to \"{{name}}\" apply to both expenses.\n{{changes}}",
-        "approvePauseMessage": "\"{{name}}\" is paused on both expenses: it stops counting in the dashboard, in the totals and in \"Settle up\", until it is resumed from Paused.",
+        "approvePauseMessage": "\"{{name}}\" is paused on both expenses: it stops counting in the dashboard, in the totals and in the payment session, until it is resumed from Paused.",
         "approveResumeMessage": "\"{{name}}\" is resumed on both expenses and returns to active.",
         "quotasSuffix_one": " · {{count}} installment",
         "quotasSuffix_other": " · {{count}} installments"
@@ -1198,7 +1210,7 @@
                 "title": "What data we keep",
                 "items": {
                     "account": "Your account details: name, email and, if you sign in with Google, your profile picture.",
-                    "finances": "What you enter: entities, expenses, installments, categories, payments (with any comment you add to them), settlement sessions with their summaries, and the history of each entity and expense.",
+                    "finances": "What you enter: entities, expenses, installments, categories, payments (with any comment you add to them), payment sessions with their summaries, and the history of each entity and expense.",
                     "preferences": "Your preferred currency and, if you enter it, your salary and the currency you are paid in.",
                     "notifications": "The activity notifications you receive and how you answered them.",
                     "password": "Your password is kept by Firebase Authentication (Google), not by our database. If an older account still has it in our database, it is only stored as a hash, never readable."
@@ -1246,7 +1258,7 @@
             "retention": {
                 "title": "How long we keep it",
                 "items": {
-                    "logical": "When you delete an entity or an expense it is not erased: it is kept so you can restore it. Payment history and settlement session summaries are not erased either.",
+                    "logical": "When you delete an entity or an expense it is not erased: it is kept so you can restore it. Payment history and payment session summaries are not erased either.",
                     "shared": "What you shared with another person stays in their copy even if you delete it from yours.",
                     "account": "You can delete your account from Settings: your account and all your data are deleted right away, except what is kept in other people's accounts. The details are on the \"Delete your account\" page."
                 }
@@ -1379,7 +1391,7 @@
                 "items": {
                     "account": "Your account: name, email, profile picture, preferred currency, salary and notification language.",
                     "login": "Your access in Firebase Authentication: your password and Google sign-in.",
-                    "finances": "All your entities, expenses, installments, payments, categories and settlement sessions with their summaries, with their history, including the ones you had deleted and could still restore.",
+                    "finances": "All your entities, expenses, installments, payments, categories and payment sessions with their summaries, with their history, including the ones you had deleted and could still restore.",
                     "notifications": "Your notifications and the registration of your devices for push notifications.",
                     "links": "Your links with other people: their entities are no longer linked to you."
                 }
@@ -1434,10 +1446,10 @@
         "noEntities": "There are no entities with expenses to export."
     },
     "sessionNotice": {
-        "markedPaid": "This expense is marked as paid in the current settlement session.",
-        "markedCollected": "This expense is marked as collected in the current settlement session.",
-        "postponedCurrent": "This expense is postponed in the current settlement session.",
-        "postponedNext": "This expense is postponed: it is left out of the next settlement session.",
+        "markedPaid": "This expense is marked as paid in the current payment session.",
+        "markedCollected": "This expense is marked as collected in the current payment session.",
+        "postponedCurrent": "This expense is postponed in the current payment session.",
+        "postponedNext": "This expense is postponed: it is left out of the next payment session.",
         "postponedKept": "This action does not remove the postponement.",
         "markedEdit": "If you change the amount, currency or type, it is recorded with the new data when you finish the session.",
         "markedDelete": "If you delete it, it will not be recorded when you finish the session.",

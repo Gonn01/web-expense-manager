@@ -70,7 +70,7 @@ describe('buildSettlementSnapshotText', () => {
 
         expect(
             text.startsWith(
-                '*Cuentas de noviembre de 2026*\n_01/11/2026 → 10/11/2026_\n\n────────\n\n*Juan*',
+                '*Sesión de pago de noviembre de 2026*\n_01/11/2026 → 10/11/2026_\n\n────────\n\n*Juan*',
             ),
         ).toBe(true);
         expect(text).toContain(buildSettlementEntityText('Juan', ITEMS_JUAN));
@@ -90,7 +90,7 @@ describe('buildSettlementSnapshotText', () => {
 
         const text = buildSettlementSnapshotText(snapshot, 'octubre de 2026');
 
-        expect(text.startsWith('*Cuentas de octubre de 2026*\n\n────────\n\n*Juan*')).toBe(true);
+        expect(text.startsWith('*Sesión de pago de octubre de 2026*\n\n────────\n\n*Juan*')).toBe(true);
         expect(text).toContain(
             'Cena: 10.00 ARS · Pago\n*Total pagado:* 10.00 ARS\n\n────────\n\n*Ana*',
         );

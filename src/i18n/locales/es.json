@@ -156,16 +156,16 @@
                 "message": "La solicitud no cambia ningún dato del gasto."
             },
             "SETTLEMENT_REQUIRED": {
-                "message": "Necesitás una sesión de \"Hacer cuentas\" abierta para esto."
+                "message": "Necesitás una sesión de pago abierta para esto."
             },
             "NO_OPEN_SESSION": {
-                "message": "No tenés una sesión de cuentas abierta."
+                "message": "No tenés una sesión de pago abierta."
             },
             "SETTLEMENT_EMPTY": {
-                "message": "Marcá al menos un gasto para terminar las cuentas, o descartá la sesión."
+                "message": "Marcá al menos un gasto para terminar la sesión de pago, o descartala."
             },
             "SNAPSHOT_NOT_FOUND": {
-                "message": "No encontramos esa sesión de cuentas."
+                "message": "No encontramos esa sesión de pago."
             },
             "NOTIFICACION_NOT_FOUND": {
                 "message": "No encontramos esa notificación."
@@ -281,7 +281,7 @@
         "totalToPay": "Total a pagar",
         "totalToCollect": "Total a cobrar",
         "postponedSectionTitle": "Postergados",
-        "postponedSectionNote": "No se marcan en esta sesión de cuentas. Reactivalos si querés incluirlos.",
+        "postponedSectionNote": "No se marcan en esta sesión de pago. Reactivalos si querés incluirlos.",
         "notAvailableAPaidExpenseHasNothing": "No disponible: un gasto pagado no tiene nada para postergar.",
         "noExpenseIsSelectedRestoreAtLeast": "No queda ningún gasto seleccionado. Restaurá al menos uno para continuar.",
         "youDonTHaveAnyCategoriesYet": "No tenés categorías creadas aún",
@@ -294,14 +294,14 @@
         "paid": "Pagado",
         "payWithAnotherEntity": "Pagar con otra entidad",
         "installments": "Por cuotas",
-        "itStaysOutOfTheCurrentSettlement": "Queda fuera de la sesión de cuentas actual (o de la próxima que abras). Se habilita cuando la cierres.",
+        "itStaysOutOfTheCurrentSettlement": "Queda fuera de la sesión de pago actual (o de la próxima que abras). Se habilita cuando la cierres.",
         "removedFromThisPayment": "Quitados de este pago:",
         "removeFromThisPayment": "Quitar de este pago",
         "recordInstallmentPayment": "Registrar Pago de Cuota",
         "recordInstallmentPayments": "Registrar Pago de Cuotas",
         "check": "Revisá:",
         "itSRecordedNowInThisExpense": "Se registra ahora en el historial de este gasto.",
-        "itSRecordedWhenYouFinishThe": "Se registra al terminar las cuentas.",
+        "itSRecordedWhenYouFinishThe": "Se registra al terminar la sesión de pago.",
         "selectCategories": "Seleccionar categorías...",
         "selectPaymentEntity": "Seleccionar entidad de pago...",
         "select": "Seleccionar...",
@@ -320,8 +320,8 @@
         "arsArgentinePesos": "ARS (Pesos Argentinos)",
         "openMenu": "Abrir menú",
         "accept": "Aceptar",
-        "turnOnSettleModeToMarkPayments": "Activá el modo \"Hacer cuentas\" para marcar pagos desde acá.",
-        "turnOnSettleModeToRecordPayments": "Activá el modo \"Hacer cuentas\" para registrar pagos",
+        "turnOnSettleModeToMarkPayments": "Iniciá una sesión de pago para marcar pagos desde acá.",
+        "turnOnSettleModeToRecordPayments": "Iniciá una sesión de pago para registrar pagos",
         "approved": "Aprobado",
         "avatar": "Avatar",
         "brlBrazilianReais": "BRL (Reales Brasileños)",
@@ -371,14 +371,14 @@
         "pauseRequestSent": "Le pedimos a {{name}} que confirme la pausa.",
         "resumeRequestSent": "Le pedimos a {{name}} que confirme la reanudación.",
         "fixedExpense": "Gasto fijo",
-        "expenseMarkedItSRecordedWhenYou": "Gasto marcado. Se registra al terminar las cuentas.",
+        "expenseMarkedItSRecordedWhenYou": "Gasto marcado. Se registra al terminar la sesión de pago.",
         "expenseRestored": "Gasto restaurado",
         "saving": "Guardando...",
         "saveChanges": "Guardar cambios",
-        "settle": "Hacer cuentas",
+        "settle": "Iniciar sesión de pago",
         "to": "Hasta",
         "history": "Historial",
-        "settlementHistory": "Historial de cuentas",
+        "settlementHistory": "Historial de sesiones",
         "income": "Ingreso",
         "fixedIncome": "Ingreso fijo",
         "income2": "Ingresos",
@@ -392,7 +392,7 @@
         "markEntityAsFavorite": "Marcar entidad como favorita",
         "markExpenseAsFavorite": "Marcar gasto como favorito",
         "markPayment": "Marcar pago",
-        "settleModeOn": "Modo hacer cuentas activado.",
+        "settleModeOn": "Sesión de pago iniciada.",
         "currency": "Moneda",
         "moreInformation": "Más información",
         "nothingToRecord": "Nada para registrar",
@@ -410,9 +410,9 @@
         "pending": "Pendiente",
         "postponementRemoved": "Postergación quitada",
         "postponed": "Postergada",
-        "postponedItSNotPartOfThe": "Postergada: no entra en la sesión de cuentas actual",
+        "postponedItSNotPartOfThe": "Postergada: no entra en la sesión de pago actual",
         "postpone": "Postergar",
-        "postponeToTheNextSettlementSession": "Postergar para la próxima sesión de cuentas",
+        "postponeToTheNextSettlementSession": "Postergar para la próxima sesión de pago",
         "preparingInformation": "Preparando información...",
         "progress": "Progreso",
         "removeFromFavorites": "Quitar de favoritos",
@@ -442,7 +442,7 @@
         "aUser": "Un usuario",
         "youLlNeedToSignInAgain": "Vas a tener que volver a iniciar sesión para acceder a tu cuenta.",
         "viewCharts": "Ver gráficos",
-        "includeInTheSettlementSessionAgain": "Volver a incluir en la sesión de cuentas",
+        "includeInTheSettlementSessionAgain": "Volver a incluir en la sesión de pago",
         "copied": "¡Copiado!",
         "fromIsAfterToShowingTheRange": "«Desde» es posterior a «Hasta»: se muestra el rango entre las dos fechas.",
         "signOut2": "¿Cerrar sesión?",
@@ -464,7 +464,7 @@
         "yourInstallmentsClearAndInOnePlace": "Tus cuotas, claras y en un solo lugar.",
         "finish": "Finalizar",
         "hiWelcomeToExpenseManager": "¡Hola! Bienvenido/a a Expense Manager",
-        "canTMakeItThisMonthPostpone": "¿No llegás este mes? Postergá un pago y lo pagás en el próximo período de cuentas.",
+        "canTMakeItThisMonthPostpone": "¿No llegás este mes? Postergá un pago y lo pagás en la próxima sesión de pago.",
         "stepOf": "Paso {{step}} de {{total}}",
         "goToStep": "Ir al paso {{step}} de {{total}}"
     },
@@ -479,7 +479,7 @@
         "deleteAccountAction": "Eliminar mi cuenta",
         "deleteAccountLearnMore": "Qué se borra y qué se conserva",
         "deleteAccountDialogTitle": "¿Eliminar tu cuenta?",
-        "deleteAccountDialogMessage": "Se borran para siempre tus entidades, gastos, pagos, categorías, sesiones de cuentas y notificaciones. Las personas con las que compartiste gastos conservan su copia, ya sin vínculo con vos.",
+        "deleteAccountDialogMessage": "Se borran para siempre tus entidades, gastos, pagos, categorías, sesiones de pago y notificaciones. Las personas con las que compartiste gastos conservan su copia, ya sin vínculo con vos.",
         "deleteAccountPasswordHint": "Para confirmar, ingresá tu contraseña.",
         "deleteAccountGoogleHint": "Para confirmar, volvé a iniciar sesión con tu cuenta de Google.",
         "deleteAccountGoogleUnavailable": "El inicio de sesión con Google no está disponible en esta web. Eliminá la cuenta desde la app.",
@@ -542,7 +542,7 @@
         "expenseDiscarded": "Gasto descartado",
         "sharedExpensesAndPaymentsThatAreStill": "Gastos y pagos compartidos que todavía están pendientes",
         "theEntityIsNoLongerLinkedTo": "La entidad ya no está vinculada a esta persona: solo podés descartarlo.",
-        "markedInYourSettlementSession": "Marcado en tu sesión de cuentas.",
+        "markedInYourSettlementSession": "Marcado en tu sesión de pago.",
         "nothingHere": "Nada por acá.",
         "needsYourAction": "Necesita tu acción",
         "filteredByEntity": "Mostrando solo los de «{{name}}»",
@@ -561,7 +561,7 @@
         "rejectExpense": "Rechazar gasto",
         "retry": "Reintentar",
         "withdrawPayment": "Retirar pago",
-        "itSConfirmedWhenYouFinishThe": "Se confirma solo al terminar las cuentas.",
+        "itSConfirmedWhenYouFinishThe": "Se confirma solo al terminar la sesión de pago.",
         "selectAnEntity": "Seleccioná una entidad",
         "editRequestCancelled": "Solicitud de edición cancelada",
         "rejectedThisExpense": "rechazó este gasto.",
@@ -570,9 +570,9 @@
         "approveTheResume": "¿Aceptar la reanudación?",
         "revertThePayment": "¿Revertir el pago?",
         "markedPaymentConfirmTitle": "Confirmar el pago",
-        "markedPaymentConfirmMessage": "«{{expense}}» está marcado en tu sesión de «Hacer cuentas». Si confirmás el pago ahora, la cuota queda paga y el gasto se quita de la sesión, así no se vuelve a registrar al terminar las cuentas.",
+        "markedPaymentConfirmMessage": "«{{expense}}» está marcado en tu sesión de pago. Si confirmás el pago ahora, la cuota queda paga y el gasto se quita de la sesión, así no se vuelve a registrar al terminarla.",
         "markedPaymentRejectTitle": "Rechazar el pago",
-        "markedPaymentRejectMessage": "«{{expense}}» está marcado en tu sesión de «Hacer cuentas». Si rechazás el pago, el gasto se quita de la sesión; si después querés registrar tu propio pago, marcalo de nuevo."
+        "markedPaymentRejectMessage": "«{{expense}}» está marcado en tu sesión de pago. Si rechazás el pago, el gasto se quita de la sesión; si después querés registrar tu propio pago, marcalo de nuevo."
     },
     "detalleGasto": {
         "attachments": "Archivos Adjuntos",
@@ -588,8 +588,8 @@
         "deleteExpense": "Eliminar gasto",
         "pauseExpense": "Pausar gasto",
         "pauseExpenseQuestion": "¿Pausar gasto?",
-        "pauseExpenseMessage": "«{{name}}» deja de contar en el dashboard, en los totales y en «Hacer cuentas», y no se puede pagar, hasta que lo reanudes desde Pausados, en el detalle de la entidad.",
-        "pauseSharedExpenseMessage": "Le vamos a pedir a {{counterparty}} que confirme. Cuando acepte, «{{name}}» se pausa en los dos lados: deja de contar en el dashboard, en los totales y en «Hacer cuentas», y no se puede pagar, hasta que lo reanuden desde Pausados.",
+        "pauseExpenseMessage": "«{{name}}» deja de contar en el dashboard, en los totales y en la sesión de pago, y no se puede pagar, hasta que lo reanudes desde Pausados, en el detalle de la entidad.",
+        "pauseSharedExpenseMessage": "Le vamos a pedir a {{counterparty}} que confirme. Cuando acepte, «{{name}}» se pausa en los dos lados: deja de contar en el dashboard, en los totales y en la sesión de pago, y no se puede pagar, hasta que lo reanuden desde Pausados.",
         "deleteRestorableHint": "Vas a poder restaurarlo desde Eliminados, en el detalle de la entidad.",
         "deleteSharedWarning": "Este gasto está compartido con {{name}}. Si lo eliminás, no se puede restaurar. {{name}} conserva su gasto, que deja de ser compartido, sus pagos sin confirmar quedan confirmados y recibe un aviso que le pregunta si quiere eliminar el suyo también.",
         "deleteUnacceptedWarning": "Este gasto todavía no fue aceptado por {{name}}. Si lo eliminás, se retira el pedido, recibe un aviso y no se puede restaurar.",
@@ -638,7 +638,9 @@
         "transferToAnotherEntity": "Transferir a otra entidad",
         "viewEntity": "Ver entidad",
         "requestTheReversal": "¿Pedir la reversión?",
-        "revertPayment": "¿Revertir pago?"
+        "revertPayment": "¿Revertir pago?",
+        "paymentsRecorded_one": "Pago registrado en el historial del gasto.",
+        "paymentsRecorded_other": "{{count}} pagos registrados en el historial del gasto."
     },
     "entidadesFinancieras": {
         "youDonTHaveAnyEntitiesYet": "Aún no tienes entidades creadas",
@@ -662,7 +664,7 @@
         "collect": "Cobrar",
         "collapseEntity": "Colapsar entidad",
         "copiedWithActiveFilters1ExpenseWas": "Copiado con filtros activos: quedó afuera 1 gasto.",
-        "settlementClosedWeSavedThisMonthS": "Cuentas cerradas. Guardamos el resumen del mes.",
+        "settlementClosedWeSavedThisMonthS": "Sesión de pago terminada. Guardamos el resumen del mes.",
         "discardSession": "Descartar sesión",
         "entities": "Entidades",
         "expandEntity": "Expandir entidad",
@@ -673,8 +675,8 @@
         "markCollections": "Marcar cobros",
         "markPayments": "Marcar pagos",
         "markPaymentsCollections": "Marcar pagos / cobros",
-        "markAtLeastOneExpenseToFinish": "Marcá al menos un gasto para terminar las cuentas, o descartá la sesión.",
-        "settleMode": "Modo hacer cuentas",
+        "markAtLeastOneExpenseToFinish": "Marcá al menos un gasto para terminar la sesión de pago, o descartala.",
+        "settleMode": "Sesión de pago",
         "showBalances": "Mostrar balances",
         "thereAreNoEntitiesWithActiveExpenses": "No hay entidades con gastos activos para este filtro.",
         "hideBalances": "Ocultar balances",
@@ -682,7 +684,7 @@
         "pay": "Pagar",
         "payCollect": "Pagar / Cobrar",
         "noExpensesMatchTheFilter": "Sin gastos que coincidan con el filtro.",
-        "finishSettlement": "Terminar cuentas",
+        "finishSettlement": "Terminar sesión de pago",
         "type": "Tipo",
         "all": "Todos",
         "aSummaryOfYourPersonalFinances": "Un resumen de tus finanzas personales.",
@@ -694,13 +696,18 @@
         "discardThisSessionTheMarksAreLost": "¿Descartar esta sesión? Se pierden las marcas y no se guarda resumen.",
         "postponeExpense": "¿Postergar gasto?",
         "reactivateExpense": "¿Reactivar gasto?",
-        "finishThisMonthSSettlementPaymentsFor": "¿Terminar las cuentas de este mes? Se van a registrar los pagos de los gastos marcados y se guardará un resumen.",
+        "finishThisMonthSSettlementPaymentsFor": "¿Terminar la sesión de pago? Se van a registrar los pagos de los gastos marcados y se guardará un resumen.",
+        "expenseInstallment": "Cuota EGRESO ({{currency}})",
+        "incomeInstallment": "Cuota INGRESO ({{currency}})",
+        "balancePerInstallmentShort": "Balance por cuota",
+        "expenseInstallmentShort": "Cuota EGRESO",
+        "incomeInstallmentShort": "Cuota INGRESO",
         "totalIn": "Total en {{currency}}",
         "allCount": "Todos ({{count}})",
         "theExpense": "El gasto",
-        "postponeMessage": "{{name}} queda fuera de la sesión de cuentas actual (o de la próxima que abras) hasta que la cierres.",
+        "postponeMessage": "{{name}} queda fuera de la sesión de pago actual (o de la próxima que abras) hasta que la cierres.",
         "postponeMarkedNote": " Como está marcado en la sesión, se le quita la marca.",
-        "reactivateMessage": "{{name}} vuelve a poder marcarse en la sesión de cuentas.",
+        "reactivateMessage": "{{name}} vuelve a poder marcarse en la sesión de pago.",
         "copyEntity": "Copiar resumen de {{name}}",
         "copiedFilteredMany": "Copiado con filtros activos: quedaron afuera {{count}} gastos.",
         "pendingApproval_one": "{{count}} gasto esperando respuesta",
@@ -735,10 +742,10 @@
         "incomeLine": "Ingresos"
     },
     "cuentas": {
-        "eachTimeYouFinishASettlementWe": "Cada vez que terminás de hacer las cuentas guardamos un resumen para comparar meses.",
+        "eachTimeYouFinishASettlementWe": "Cada vez que terminás una sesión de pago guardamos un resumen para comparar meses.",
         "shareMonthSSummary": "Compartir resumen del mes",
         "copyMonthSSummary": "Copiar resumen del mes",
-        "thePaymentWasRevertedAfterTheSettlement": "El pago se revirtió después de cerrar las cuentas",
+        "thePaymentWasRevertedAfterTheSettlement": "El pago se revirtió después de terminar la sesión de pago",
         "thisSummaryHasNoMarkedExpenses": "Este resumen no tiene gastos marcados.",
         "export": "Exportar",
         "theOtherPersonStillHasToConfirm": "Falta que la otra persona confirme el pago",
@@ -748,12 +755,12 @@
         "movements": "Movimientos",
         "net": "Neto",
         "confirmedNet": "Neto confirmado",
-        "noClosedSettlementsInThatDateRange": "No hay cuentas cerradas en ese rango de fechas.",
+        "noClosedSettlementsInThatDateRange": "No hay sesiones de pago terminadas en ese rango de fechas.",
         "summaryNotFound": "No se encontró el resumen.",
         "youWithdrewThePaymentBeforeItWas": "Retiraste el pago antes de que lo confirmaran",
         "reverted": "Revertido",
         "noMovements": "Sin movimientos",
-        "youHavenTClosedAnySettlementSession": "Todavía no cerraste ninguna sesión de cuentas.",
+        "youHavenTClosedAnySettlementSession": "Todavía no cerraste ninguna sesión de pago.",
         "backToHistory": "Volver al historial",
         "fixed": "· Fijo"
     },
@@ -892,7 +899,7 @@
         "paymentRejectedBy": "Pago rechazado por {{name}}",
         "withdrawMessage": "Se retira el pago de {{which}} que le mandaste a {{name}}. La cuota vuelve a quedar sin pagar.",
         "requestReversalMessage": "Se le va a pedir a {{name}} que confirme la reversión del pago de {{which}}. Cuando la acepte, el pago queda revertido en los dos gastos.",
-        "revertMessage": "El pago de {{which}} quedará revertido en el historial y se registrará un reembolso. Si el pago se registró al terminar una sesión de «Hacer cuentas», en el historial de cuentas va a figurar como revertido. Esta acción no se puede deshacer."
+        "revertMessage": "El pago de {{which}} quedará revertido en el historial y se registrará un reembolso. Si el pago se registró al terminar una sesión de pago, en el historial de sesiones va a figurar como revertido. Esta acción no se puede deshacer."
     },
     "realtime": {
         "expenseAccepted": "{{who}} ha aceptado tu gasto{{expense}}",
@@ -975,7 +982,7 @@
         "totalPaid": "*Total pagado:*",
         "collected": "*Cobrado ({{currency}}):*",
         "totalCollected": "*Total cobrado:*",
-        "settlementOf": "*Cuentas de {{month}}*",
+        "settlementOf": "*Sesión de pago de {{month}}*",
         "monthTotals": "*TOTALES DEL MES*",
         "currencyLine": "{{currency}}: pagado {{paid}} · cobrado {{collected}} · neto {{net}}",
         "itemsEntities": "{{items}} gastos · {{entities}} entidades",
@@ -988,8 +995,8 @@
         "pendingHint_other": "Registraste los pagos: {{name}} tiene que confirmarlos para que cuenten",
         "pendingBadge_one": "Esperando que {{name}} confirme el pago",
         "pendingBadge_other": "Esperando que {{name}} confirme {{count}} pagos",
-        "counterpartyHint_one": "{{name}} ya registró un pago de este gasto. Si lo marcás en tu sesión, se confirma al terminar las cuentas; también podés confirmarlo desde Compartidos.",
-        "counterpartyHint_other": "{{name}} ya registró {{count}} pagos de este gasto. Si lo marcás en tu sesión, se confirma al terminar las cuentas; también podés confirmarlo desde Compartidos.",
+        "counterpartyHint_one": "{{name}} ya registró un pago de este gasto. Si lo marcás en tu sesión de pago, se confirma al terminarla; también podés confirmarlo desde Compartidos.",
+        "counterpartyHint_other": "{{name}} ya registró {{count}} pagos de este gasto. Si lo marcás en tu sesión de pago, se confirma al terminarla; también podés confirmarlo desde Compartidos.",
         "counterpartyPaidMark": "{{name}} ya lo pagó: marcalo para confirmar",
         "counterpartyPaid": "{{name}} ya registró el pago",
         "exhausted": "Ya no hay cuotas para registrar: {{paid}} pagadas + {{pending}} pendientes de confirmación de la otra persona cubren las {{total}} cuotas del gasto.",
@@ -998,7 +1005,7 @@
         "installmentsProgress": "{{paid}}/{{total}} cuotas"
     },
     "entity": {
-        "deleteBase": "También se eliminan todos sus gastos y se quitan de la sesión de cuentas.",
+        "deleteBase": "También se eliminan todos sus gastos y se quitan de la sesión de pago.",
         "deleteLinked": " La entidad se desvincula de {{name}} y, si la restaurás, vuelve sin vínculo. Los gastos compartidos dejan de estar vinculados con los suyos y los pagos que registró sin confirmar quedan confirmados. Si restaurás la entidad, esos gastos vuelven como gastos individuales.",
         "notRestorable": "Compartido: no se puede restaurar",
         "deleteRestore": " Podés restaurarla más tarde desde 'Ver eliminadas', dentro de Entidades Financieras: vuelve con los gastos que se eliminaron con ella.",
@@ -1053,7 +1060,7 @@
         "followingSession": "Sesión siguiente",
         "noExpensesInSession": "No hay gastos a pagar en esta sesión.",
         "loadingSessions": "Cargando sesiones…",
-        "pastSessionsNote": "Cada sesión futura suma una cuota de cada gasto activo. Las sesiones pasadas salen del historial de cuentas y muestran solo los pagos y cobros confirmados: no incluyen los revertidos, los rechazados ni los que esperan confirmación.",
+        "pastSessionsNote": "Cada sesión futura suma una cuota de cada gasto activo. Las sesiones pasadas salen del historial de sesiones y muestran solo los pagos y cobros confirmados: no incluyen los revertidos, los rechazados ni los que esperan confirmación.",
         "postponedNote_one": "Hay 1 gasto postergado: no entra en la próxima sesión y se cuenta desde la siguiente.",
         "postponedNote_other": "Hay {{count}} gastos postergados: no entran en la próxima sesión y se cuentan desde la siguiente.",
         "incomeCategoriesTitle": "Ingresos por categoría de la sesión",
@@ -1071,14 +1078,14 @@
         "paymentNumber": "pago n° {{number}}",
         "installmentProgress": "cuota {{number}}/{{total}}",
         "installmentNumber": "cuota {{number}}",
-        "emptyHint": "Activá <strong>Hacer cuentas</strong> en el dashboard y tocá <strong>Terminar</strong> cuando termines.",
+        "emptyHint": "Tocá <strong>Iniciar sesión de pago</strong> en el dashboard y tocá <strong>Terminar</strong> cuando termines.",
         "expenses_one": "{{count}} gasto",
         "expenses_other": "{{count}} gastos",
         "entities_one": "{{count}} entidad",
         "entities_other": "{{count}} entidades",
-        "modeInfo": "Al activar este modo, pagar o cobrar un gasto solo lo marca — todavía no registra el pago. Cuando toques \"Terminar\" se registran de una vez todos los pagos marcados y se guarda un resumen del mes. Podés salir y volver cuando quieras: la sesión queda guardada hasta que la termines.",
+        "modeInfo": "Durante una sesión de pago, pagar o cobrar un gasto solo lo marca — todavía no registra el pago. Cuando toques \"Terminar\" se registran de una vez todos los pagos marcados y se guarda un resumen del mes. Podés salir y volver cuando quieras: la sesión queda guardada hasta que la termines.",
         "activeInfo": "\"Terminar\" registra todos los pagos marcados y guarda un resumen del mes. \"Descartar\" cierra la sesión sin registrar nada: se pierden las marcas y no queda resumen.",
-        "markedMany": "{{count}} gastos marcados. Se registran al terminar las cuentas.",
+        "markedMany": "{{count}} gastos marcados. Se registran al terminar la sesión de pago.",
         "since": {
             "now": "recién",
             "minutes": "hace {{count}} min",
@@ -1117,7 +1124,12 @@
         "inCurrency": "En {{currency}}",
         "commentLabel": "Comentario (opcional)",
         "commentPlaceholder": "Por ejemplo: transferencia del 5/12 o pagado en efectivo",
-        "markedInSessionNotice": "Este gasto está marcado en tu sesión de «Hacer cuentas». Si lo pagás ahora, se quita de la sesión y no se vuelve a pagar al terminarla."
+        "markedInSessionNotice": "Este gasto está marcado en tu sesión de pago. Si lo pagás ahora, se quita de la sesión y no se vuelve a pagar al terminarla.",
+        "quotasLabel": "Cuotas a pagar",
+        "quotasAvailable_one": "Queda {{count}} cuota sin pagar",
+        "quotasAvailable_other": "Quedan {{count}} cuotas sin pagar",
+        "fewerQuotas": "Pagar una cuota menos",
+        "moreQuotas": "Pagar una cuota más"
     },
     "shared": {
         "rejectConfirm": "¿Rechazar \"{{name}}\"? No lo vas a poder deshacer: solo {{sender}} puede volver a enviártelo.",
@@ -1131,7 +1143,7 @@
         "reversalRequestedByYou": "Pediste revertir el pago de <amount>{{amount}}</amount>",
         "discardMessage": "\"{{name}}\" deja de aparecer para vos y para {{receiver}}.",
         "approveEditMessage": "Los cambios en \"{{name}}\" se aplican en los dos gastos.\n{{changes}}",
-        "approvePauseMessage": "«{{name}}» se pausa en los dos gastos: deja de contar en el dashboard, en los totales y en «Hacer cuentas», hasta que lo reanuden desde Pausados.",
+        "approvePauseMessage": "«{{name}}» se pausa en los dos gastos: deja de contar en el dashboard, en los totales y en la sesión de pago, hasta que lo reanuden desde Pausados.",
         "approveResumeMessage": "«{{name}}» se reanuda en los dos gastos y vuelve a activos.",
         "quotasSuffix_one": " · {{count}} cuota",
         "quotasSuffix_other": " · {{count}} cuotas"
@@ -1198,7 +1210,7 @@
                 "title": "Qué datos guardamos",
                 "items": {
                     "account": "Los datos de tu cuenta: nombre, email y, si entrás con Google, tu foto de perfil.",
-                    "finances": "Lo que cargás: entidades, gastos, cuotas, categorías, pagos (con el comentario que les agregues), sesiones de cuentas con sus resúmenes y el historial de cada entidad y gasto.",
+                    "finances": "Lo que cargás: entidades, gastos, cuotas, categorías, pagos (con el comentario que les agregues), sesiones de pago con sus resúmenes y el historial de cada entidad y gasto.",
                     "preferences": "Tu moneda preferida y, si lo cargás, tu sueldo y la moneda en la que lo cobrás.",
                     "notifications": "Las notificaciones de actividad que recibís y lo que respondiste en ellas.",
                     "password": "Tu contraseña la guarda Firebase Authentication (Google), no nuestra base de datos. Si una cuenta anterior todavía la tiene en nuestra base, es solo como hash, nunca legible."
@@ -1246,7 +1258,7 @@
             "retention": {
                 "title": "Cuánto tiempo los conservamos",
                 "items": {
-                    "logical": "Cuando eliminás una entidad o un gasto no se borra: queda guardado para que puedas restaurarlo. El historial de pagos y los resúmenes de las sesiones de cuentas tampoco se borran.",
+                    "logical": "Cuando eliminás una entidad o un gasto no se borra: queda guardado para que puedas restaurarlo. El historial de pagos y los resúmenes de las sesiones de pago tampoco se borran.",
                     "shared": "Lo que compartiste con otra persona sigue en su copia aunque lo elimines de la tuya.",
                     "account": "Podés eliminar tu cuenta desde Configuración: en ese momento se borran tu cuenta y todos tus datos, salvo lo que se conserva en las cuentas de otras personas. El detalle está en la página «Eliminar tu cuenta»."
                 }
@@ -1379,7 +1391,7 @@
                 "items": {
                     "account": "Tu cuenta: nombre, email, foto de perfil, moneda preferida, sueldo e idioma de las notificaciones.",
                     "login": "Tu acceso en Firebase Authentication: la contraseña y el inicio de sesión con Google.",
-                    "finances": "Todas tus entidades, gastos, cuotas, pagos, categorías y sesiones de cuentas con sus resúmenes, con su historial, incluidos los que habías eliminado y se podían restaurar.",
+                    "finances": "Todas tus entidades, gastos, cuotas, pagos, categorías y sesiones de pago con sus resúmenes, con su historial, incluidos los que habías eliminado y se podían restaurar.",
                     "notifications": "Tus notificaciones y el registro de tus dispositivos para las notificaciones push.",
                     "links": "Los vínculos con otras personas: sus entidades dejan de estar vinculadas a vos."
                 }
@@ -1434,18 +1446,18 @@
         "noEntities": "No hay entidades con gastos para exportar."
     },
     "sessionNotice": {
-        "markedPaid": "Este gasto está marcado como pagado en la sesión de «Hacer cuentas» actual.",
-        "markedCollected": "Este gasto está marcado como cobrado en la sesión de «Hacer cuentas» actual.",
-        "postponedCurrent": "Este gasto está postergado en la sesión de «Hacer cuentas» actual.",
-        "postponedNext": "Este gasto está postergado: queda fuera de la próxima sesión de «Hacer cuentas».",
+        "markedPaid": "Este gasto está marcado como pagado en la sesión de pago actual.",
+        "markedCollected": "Este gasto está marcado como cobrado en la sesión de pago actual.",
+        "postponedCurrent": "Este gasto está postergado en la sesión de pago actual.",
+        "postponedNext": "Este gasto está postergado: queda fuera de la próxima sesión de pago.",
         "postponedKept": "Esta acción no le quita la postergación.",
-        "markedEdit": "Si cambiás el monto, la moneda o el tipo, al terminar las cuentas se registra con los datos nuevos.",
-        "markedDelete": "Si lo eliminás, no se va a registrar al terminar las cuentas.",
-        "markedPause": "Si lo pausás, no se va a registrar al terminar las cuentas.",
+        "markedEdit": "Si cambiás el monto, la moneda o el tipo, al terminar la sesión de pago se registra con los datos nuevos.",
+        "markedDelete": "Si lo eliminás, no se va a registrar al terminar la sesión de pago.",
+        "markedPause": "Si lo pausás, no se va a registrar al terminar la sesión de pago.",
         "postponedPause": "Pausarlo le quita la postergación: al reanudarlo vuelve sin postergar.",
         "postponedDelete": "Si lo restaurás, vuelve sin postergar.",
-        "markedRevert": "Revertir este pago no le quita la marca: al terminar las cuentas se registra igual el pago de otra cuota.",
-        "markedShare": "Va a seguir marcado: al terminar las cuentas, el pago va a quedar pendiente hasta que {{name}} acepte el gasto y lo confirme.",
-        "markedTransfer": "Va a seguir marcado, y al terminar las cuentas el pago se registra en la entidad nueva."
+        "markedRevert": "Revertir este pago no le quita la marca: al terminar la sesión de pago se registra igual el pago de otra cuota.",
+        "markedShare": "Va a seguir marcado: al terminar la sesión de pago, el pago va a quedar pendiente hasta que {{name}} acepte el gasto y lo confirme.",
+        "markedTransfer": "Va a seguir marcado, y al terminar la sesión de pago el pago se registra en la entidad nueva."
     }
 }

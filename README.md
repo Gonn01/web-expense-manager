@@ -13,7 +13,7 @@ Funcionalidades principales:
 - **Gastos** (egresos o ingresos) de pago único, en cuotas o fijos, en ARS y las 35 monedas extranjeras con cotización del BCRA, con categorías, historial y reversión de pagos.
 - **Entidades financieras** (personas, tarjetas, bancos, comercios), con favoritos y vinculación con otro usuario.
 - **Gastos compartidos**: al vincular una entidad con otro usuario, la contraparte aprueba o rechaza los gastos y confirma los pagos. Los cambios llegan en tiempo real (Pusher).
-- **Modo "hacer cuentas"**: sesión de cierre periódico en la que se marcan los pagos; al finalizarla se registran todos juntos y queda un snapshot inmutable que se puede compartir.
+- **Sesión de pago**: sesión de cierre periódico en la que se marcan los pagos; al finalizarla se registran todos juntos y queda un snapshot inmutable que se puede compartir.
 - **Configuración**: perfil, moneda preferida, sueldo, tema claro/oscuro, términos y condiciones (públicos, en `/terminos`, y aceptados con una casilla al registrarse), política de privacidad (también pública, en `/privacidad`) y eliminación de la cuenta con todos sus datos (explicada en la página pública `/eliminar-cuenta`).
 
 ## Requisitos previos
@@ -101,7 +101,7 @@ src/
   layouts/         AppLayout: sidebar + barra superior móvil + Outlet
   pages/<feature>/ una carpeta por pantalla: <Feature>.jsx + components/ + hooks/
   components/      componentes compartidos y modales
-  hooks/           hooks compartidos (Pusher, hacer cuentas, cotizaciones, tema, media queries)
+  hooks/           hooks compartidos (Pusher, sesión de pago, cotizaciones, tema, media queries)
   services/        api.js (instancia única de axios + todas las llamadas) y error-handler.js
   store/           stores de zustand, uno por dominio
   lib/             singletons de clientes de terceros (Pusher)
@@ -111,7 +111,7 @@ src/
 
 - **Capas por pantalla**: la página solo compone; `use-<feature>-data.js` pide datos y se conecta a los stores, y `use-<feature>-ui.js` maneja el estado de interfaz (modales, filtros, pestañas).
 - **Capa HTTP centralizada**: todas las llamadas pasan por `src/services/api.js`. Su interceptor normaliza los errores, los muestra como snackbar o diálogo y, ante un 401, cierra la sesión y redirige a `/login`.
-- **Estado global** con zustand (sesión, entidades, categorías, sesión de "hacer cuentas", preferencias de UI, feedback global).
+- **Estado global** con zustand (sesión, entidades, categorías, sesión de pago, preferencias de UI, feedback global).
 - **Tiempo real**: suscripción al canal privado de Pusher `private-notificaciones-<userId>`, autorizada por la API, cuyos eventos solo llevan identificadores, con conteo de referencias para compartir el canal entre componentes.
 - **Responsive** desde 360 px de ancho; tema claro, oscuro o del sistema.
 - **Internacionalización** en español e inglés, a elección en Configuración o según el idioma del navegador; si no está soportado, usa inglés.

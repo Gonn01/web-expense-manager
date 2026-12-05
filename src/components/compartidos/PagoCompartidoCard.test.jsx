@@ -44,7 +44,7 @@ describe('PagoCompartidoCard', () => {
         expect(onRechazar).toHaveBeenCalledWith(50);
     });
 
-    it('avisa si el pago está marcado en la sesión de cuentas', () => {
+    it('avisa si el pago está marcado en la sesión de pago', () => {
         useSettlementStore.setState({ checkedExpenses: { 30: true } });
 
         render(
