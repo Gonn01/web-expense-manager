@@ -243,7 +243,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     2. El sistema valida que sea un número mayor o igual a cero y lo guarda.
 - **Flujos alternativos**
     - 2a. El valor no es numérico o es negativo: el sistema lo rechaza.
-- **Postcondición**: las métricas "porcentaje del sueldo" usan el nuevo valor.
+- **Postcondición**: las métricas "porcentaje del sueldo" usan el nuevo valor, y el sueldo se suma al «Balance general» del dashboard y a los ingresos de las sesiones futuras en los gráficos del dashboard.
 
 ### CU-39 — Elegir tema
 

@@ -1,5 +1,6 @@
 import { getIntlLocale, t } from '@/i18n';
 import { ExpenseType } from './enums';
+import { SALARY_CATEGORY_ID } from './salary';
 
 export const NEXT_SESSION = 0;
 
@@ -142,4 +143,13 @@ export function sessionLabel(column, { short = false } = {}) {
     }
     const count = column.index - NEXT_SESSION;
     return short ? t('charts.sessionAheadShort', { count }) : t('charts.sessionAhead', { count });
+}
+
+export function salaryEntryForSession(salary, index, type) {
+    if (!salary || index < NEXT_SESSION || type !== ExpenseType.INGRESO) return null;
+    return {
+        amount: salary.amount,
+        currency: salary.currency,
+        categories: [{ id: SALARY_CATEGORY_ID, name: t('charts.salary') }],
+    };
 }

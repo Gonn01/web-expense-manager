@@ -1,9 +1,10 @@
 import ChartsModal from '@/components/modals/ChartsModal';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import Icon from '@/components/Icon';
 import StatCards from './components/StatCards';
 import ActiveExpenses from './components/ActiveExpenses';
 import ExpenseFiltersModal from '@/components/modals/ExpenseFiltersModal';
+import DashboardExportCsvModal from './components/DashboardExportCsvModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
 import { SettlementToggle, SettlementBar } from './components/SettlementBar';
 import { useDashboardUI } from './hooks/use-dashboard-ui';
@@ -11,6 +12,8 @@ import { useDashboardData } from './hooks/use-dashboard-data';
 import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import { useUIStore } from '@/store/use-ui-store';
 import Loader from '@/components/Loader';
+import useAuth from '@/store/use-auth-store';
+import { salaryOf, summaryWithSalary } from '@/utils/salary';
 import { expenseFacets } from '@/utils/expense-filters';
 import { t } from '@/i18n';
 
@@ -23,6 +26,12 @@ export default function Dashboard() {
     const { rates } = useExchangeRates();
     const balancesHidden = useUIStore((s) => s.balancesHidden);
     const toggleBalances = useUIStore((s) => s.toggleBalances);
+    const { user } = useAuth();
+    const salary = useMemo(() => salaryOf(user), [user]);
+    const summaryByCurrency = useMemo(
+        () => summaryWithSalary(data.summaryByCurrency, salary),
+        [data.summaryByCurrency, salary],
+    );
 
     const handleCreateExpense = async (payload) => {
         ui.setLoadingCreatingExpense(true);
@@ -36,13 +45,15 @@ export default function Dashboard() {
         }
     };
 
-    const summary = data.getSummaryForCurrency(ui.currency);
+    const summary = ui.currency ? (summaryByCurrency?.[ui.currency] ?? null) : null;
     const allItems = useMemo(() => data.groups.flatMap((g) => g.items), [data.groups]);
     const postponedCount = useMemo(
         () => allItems.filter((it) => it.is_postponed).length,
         [allItems],
     );
     const [showCharts, setShowCharts] = useState(false);
+    const [showExportCsv, setShowExportCsv] = useState(false);
+    const closeExportCsv = useCallback(() => setShowExportCsv(false), []);
 
     if (data.loading) {
         return <Loader />;
@@ -85,7 +96,7 @@ export default function Dashboard() {
                 <StatCards
                     summary={summary}
                     currency={ui.currency}
-                    summaryByCurrency={data.summaryByCurrency}
+                    summaryByCurrency={summaryByCurrency}
                     preferredCurrency={ui.preferredCurrency}
                     rates={rates}
                 />
@@ -133,7 +144,7 @@ export default function Dashboard() {
                         <StatCards
                             summary={summary}
                             currency={ui.currency}
-                            summaryByCurrency={data.summaryByCurrency}
+                            summaryByCurrency={summaryByCurrency}
                             preferredCurrency={ui.preferredCurrency}
                             rates={rates}
                             vertical
@@ -150,6 +161,7 @@ export default function Dashboard() {
                         currency={ui.currency}
                         activeFiltersCount={ui.activeFiltersCount}
                         onOpenFilters={() => ui.setOpenFilters(true)}
+                        onOpenExport={() => setShowExportCsv(true)}
                         preferredCurrency={ui.preferredCurrency}
                         rates={rates}
                         settleModal={ui.settleModal}
@@ -183,7 +195,17 @@ export default function Dashboard() {
                 />
             )}
 
-            {showCharts && <ChartsModal gastos={allItems} onClose={() => setShowCharts(false)} />}
+            {showExportCsv && (
+                <DashboardExportCsvModal groups={ui.filteredGroups} onClose={closeExportCsv} />
+            )}
+
+            {showCharts && (
+                <ChartsModal
+                    gastos={allItems}
+                    salary={salary}
+                    onClose={() => setShowCharts(false)}
+                />
+            )}
         </div>
     );
 }

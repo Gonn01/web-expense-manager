@@ -4,6 +4,8 @@ import Icon from '@/components/Icon';
 import Loader from '@/components/Loader';
 import CopyButton from '@/components/CopyButton';
 import ShareButton from '@/components/ShareButton';
+import ExportCsvButton from '@/components/ExportCsvButton';
+import { csvRowsFromSettlementItems } from '@/utils/summary-csv';
 import { formatMoney } from '@/utils/FormatMoney';
 import { formatDateTime } from '@/utils/FormatDate';
 import {
@@ -87,6 +89,11 @@ export default function SettlementDetail() {
                         getText={() =>
                             buildSettlementSnapshotText(snapshot, monthLabel(snapshot.month))
                         }
+                    />
+                    <ExportCsvButton
+                        size="sm"
+                        fileLabel={monthLabel(snapshot.month)}
+                        getRows={() => csvRowsFromSettlementItems(snapshot.items ?? [])}
                     />
                     <ShareButton
                         size="sm"

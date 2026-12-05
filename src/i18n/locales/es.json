@@ -495,7 +495,7 @@
         "passwordDefineAction": "Definir contraseña",
         "passwordChangeAction": "Cambiar contraseña",
         "passwordUpdated": "Contraseña actualizada.",
-        "passwordTooShort": "La contraseña debe tener al menos 6 caracteres.",
+        "passwordTooShort": "La contraseña debe tener al menos 6 caracteres",
         "passwordMismatch": "Las contraseñas no coinciden.",
         "passwordCurrentRequired": "Ingresá tu contraseña actual.",
         "appearance": "Apariencia",
@@ -659,7 +659,6 @@
         "listView": "Vista de lista"
     },
     "dashboard": {
-        "balancePerInstallment": "Balance por cuota ({{currency}})",
         "balances": "Balances",
         "searchExpenseEGPersonalLoan": "Buscar gasto... (ej: Préstamo personal)",
         "collect": "Cobrar",
@@ -730,7 +729,17 @@
         "applyFilters": "Filtrar",
         "creationDate": "Fecha de creación",
         "filtersActive_one": "Filtros: {{count}} activo",
-        "filtersActive_other": "Filtros: {{count}} activos"
+        "filtersActive_other": "Filtros: {{count}} activos",
+        "salaryLine": "Sueldo",
+        "incomeTotalLine": "Total",
+        "periodIncome": "Ingresos del período ({{currency}})",
+        "periodIncomeShort": "Ingresos del período",
+        "periodExpenses": "Egresos del período ({{currency}})",
+        "periodExpensesShort": "Egresos del período",
+        "overallBalance": "Balance general ({{currency}})",
+        "overallBalanceShort": "Balance general",
+        "expensesLine": "Egresos",
+        "incomeLine": "Ingresos"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Cada vez que terminás una sesión de pago guardamos un resumen para comparar meses.",
@@ -769,6 +778,9 @@
         "createYourNewAccount": "Crea tu cuenta nueva.",
         "eGJohnSmith": "Ej: Juan Pérez",
         "eGMypassword123": "Ej: MiClave123",
+        "passwordLabel": "Contraseña",
+        "passwordHelper": "Al menos 6 caracteres",
+        "connecting": "Conectando...",
         "theNameMustBeAtLeast2": "El nombre debe tener al menos 2 caracteres",
         "invalidEmail": "Email inválido",
         "authenticationError": "Error de autenticación",
@@ -1056,7 +1068,8 @@
         "postponedNote_other": "Hay {{count}} gastos postergados: no entran en la próxima sesión y se cuentan desde la siguiente.",
         "incomeCategoriesTitle": "Ingresos por categoría de la sesión",
         "noIncomeInSession": "No hay ingresos a cobrar en esta sesión.",
-        "categoryType": "Tipo de movimiento"
+        "categoryType": "Tipo de movimiento",
+        "salary": "Sueldo"
     },
     "settlement": {
         "dateRange": "Del {{from}} al {{to}}",
@@ -1403,6 +1416,37 @@
                 }
             }
         }
+    },
+    "csv": {
+        "entity": "Entidad",
+        "exportCsv": "Exportar CSV",
+        "exportCsvTitle": "Descargar el resumen como CSV",
+        "exported": "CSV descargado",
+        "exportFailed": "No se pudo exportar el CSV",
+        "name": "Nombre",
+        "type": "Tipo",
+        "currency": "Moneda",
+        "amount": "Monto de la cuota",
+        "quota": "Cuota",
+        "postponed": "Postergado",
+        "status": "Estado",
+        "expense": "Egreso",
+        "income": "Ingreso",
+        "yes": "Sí",
+        "no": "No",
+        "paid": "Pagado",
+        "marked": "Marcado",
+        "pending": "Pendiente",
+        "total": "Total",
+        "exportTitle": "Exportar CSV",
+        "selectAll": "Seleccionar todas ({{count}})",
+        "entityExpenses_one": "{{count}} gasto",
+        "entityExpenses_other": "{{count}} gastos",
+        "includePostponed": "Incluir postergados",
+        "filtersApplied": "Se exportan los gastos que ves con los filtros actuales.",
+        "exportSelected_one": "Exportar {{count}} entidad",
+        "exportSelected_other": "Exportar {{count}} entidades",
+        "noEntities": "No hay entidades con gastos para exportar."
     },
     "sessionNotice": {
         "markedPaid": "Este gasto está marcado como pagado en la sesión de pago actual.",
