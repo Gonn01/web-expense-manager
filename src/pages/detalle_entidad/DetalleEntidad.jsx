@@ -30,6 +30,8 @@ import { ChipTipoGasto } from '@/components/ChipTipoGasto';
 import { formatMoney } from '@/utils/FormatMoney';
 import { Currency, MovementType } from '@/utils/enums';
 import { buildWhatsAppText } from '@/utils/build-whats-app-text';
+import { csvRowsFromActiveItems } from '@/utils/summary-csv';
+import { exportSummaryCsv } from '@/components/ExportCsvButton';
 import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import useAuth from '@/store/use-auth-store';
 import { getIntlLocale } from '@/i18n';
@@ -191,6 +193,17 @@ export default function EntidadDetalle() {
         }
     };
 
+    const exportCsv = async () => {
+        let items;
+        try {
+            items = await loadActiveExpenses();
+        } catch (err) {
+            console.error('Error cargando los gastos activos', err);
+            return;
+        }
+        exportSummaryCsv(entity.name, csvRowsFromActiveItems(items));
+    };
+
     const mercadoPagoAlias = entity.mercado_pago_alias;
 
     const transferWithMercadoPago = async () => {
@@ -235,6 +248,11 @@ export default function EntidadDetalle() {
                                 icon: 'open_in_new',
                                 label: t('detalleEntidad.mercadoPagoTransfer'),
                                 onClick: transferWithMercadoPago,
+                            },
+                            {
+                                icon: 'download',
+                                label: t('csv.exportCsv'),
+                                onClick: exportCsv,
                             },
                             {
                                 icon: 'edit',

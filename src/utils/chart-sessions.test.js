@@ -9,6 +9,7 @@ import {
     postponedExpenseCount,
     pastQuotaTotal,
     pendingQuotaSessions,
+    salaryEntryForSession,
     sessionAt,
     sessionColumns,
 } from './chart-sessions';
@@ -197,5 +198,24 @@ describe('postponedExpenseCount', () => {
             ]),
         ).toBe(2);
         expect(postponedExpenseCount([])).toBe(0);
+    });
+});
+
+describe('salaryEntryForSession', () => {
+    const salary = { amount: 1000, currency: 'USD' };
+
+    it('suma el sueldo como categoría de ingresos en las sesiones próximas', () => {
+        expect(salaryEntryForSession(salary, 0, 'INGRESO')).toMatchObject({
+            amount: 1000,
+            currency: 'USD',
+            categories: [{ id: 'sueldo' }],
+        });
+        expect(salaryEntryForSession(salary, 3, 'INGRESO')).not.toBeNull();
+    });
+
+    it('no lo suma en egresos, en sesiones pasadas ni sin sueldo', () => {
+        expect(salaryEntryForSession(salary, 0, 'EGRESO')).toBeNull();
+        expect(salaryEntryForSession(salary, -1, 'INGRESO')).toBeNull();
+        expect(salaryEntryForSession(null, 0, 'INGRESO')).toBeNull();
     });
 });

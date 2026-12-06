@@ -495,7 +495,7 @@
         "passwordDefineAction": "Set password",
         "passwordChangeAction": "Change password",
         "passwordUpdated": "Password updated.",
-        "passwordTooShort": "The password must be at least 6 characters.",
+        "passwordTooShort": "The password must be at least 6 characters long",
         "passwordMismatch": "The passwords don't match.",
         "passwordCurrentRequired": "Enter your current password.",
         "appearance": "Appearance",
@@ -659,7 +659,6 @@
         "listView": "List view"
     },
     "dashboard": {
-        "balancePerInstallment": "Balance per installment ({{currency}})",
         "balances": "Balances",
         "searchExpenseEGPersonalLoan": "Search expense... (e.g. Personal loan)",
         "collect": "Collect",
@@ -730,7 +729,17 @@
         "applyFilters": "Filter",
         "creationDate": "Creation date",
         "filtersActive_one": "Filters: {{count}} active",
-        "filtersActive_other": "Filters: {{count}} active"
+        "filtersActive_other": "Filters: {{count}} active",
+        "salaryLine": "Salary",
+        "incomeTotalLine": "Total",
+        "periodIncome": "Period income ({{currency}})",
+        "periodIncomeShort": "Period income",
+        "periodExpenses": "Period expenses ({{currency}})",
+        "periodExpensesShort": "Period expenses",
+        "overallBalance": "Overall balance ({{currency}})",
+        "overallBalanceShort": "Overall balance",
+        "expensesLine": "Expenses",
+        "incomeLine": "Income"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Each time you finish a payment session we save a summary so you can compare months.",
@@ -769,6 +778,9 @@
         "createYourNewAccount": "Create your new account.",
         "eGJohnSmith": "e.g. John Smith",
         "eGMypassword123": "e.g. MyPassword123",
+        "passwordLabel": "Password",
+        "passwordHelper": "At least 6 characters",
+        "connecting": "Connecting...",
         "theNameMustBeAtLeast2": "The name must be at least 2 characters long",
         "invalidEmail": "Invalid email",
         "authenticationError": "Authentication error",
@@ -1056,7 +1068,8 @@
         "postponedNote_other": "There are {{count}} postponed expenses: they are left out of the next session and counted from the one after.",
         "incomeCategoriesTitle": "Income by category for the session",
         "noIncomeInSession": "There is no income to collect in this session.",
-        "categoryType": "Movement type"
+        "categoryType": "Movement type",
+        "salary": "Salary"
     },
     "settlement": {
         "dateRange": "From {{from}} to {{to}}",
@@ -1403,6 +1416,37 @@
                 }
             }
         }
+    },
+    "csv": {
+        "entity": "Entity",
+        "exportCsv": "Export CSV",
+        "exportCsvTitle": "Download the summary as CSV",
+        "exported": "CSV downloaded",
+        "exportFailed": "Couldn't export the CSV",
+        "name": "Name",
+        "type": "Type",
+        "currency": "Currency",
+        "amount": "Installment amount",
+        "quota": "Installment",
+        "postponed": "Postponed",
+        "status": "Status",
+        "expense": "Expense",
+        "income": "Income",
+        "yes": "Yes",
+        "no": "No",
+        "paid": "Paid",
+        "marked": "Marked",
+        "pending": "Pending",
+        "total": "Total",
+        "exportTitle": "Export CSV",
+        "selectAll": "Select all ({{count}})",
+        "entityExpenses_one": "{{count}} expense",
+        "entityExpenses_other": "{{count}} expenses",
+        "includePostponed": "Include postponed",
+        "filtersApplied": "Exports the expenses you see with the current filters.",
+        "exportSelected_one": "Export {{count}} entity",
+        "exportSelected_other": "Export {{count}} entities",
+        "noEntities": "There are no entities with expenses to export."
     },
     "sessionNotice": {
         "markedPaid": "This expense is marked as paid in the current payment session.",

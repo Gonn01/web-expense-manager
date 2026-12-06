@@ -16,7 +16,13 @@ import {
 import { useChartHistory } from '@/hooks/use-chart-history';
 import { t } from '@/i18n';
 
-export default function ChartsModal({ gastos, entityId = null, entityName = null, onClose }) {
+export default function ChartsModal({
+    gastos,
+    entityId = null,
+    entityName = null,
+    salary = null,
+    onClose,
+}) {
     const hasActiveData = hasChartData(gastos, []);
     const { sessions, loading, loadingMore, hasMore, loadMore } = useChartHistory(entityId, {
         loadFirstPage: !hasActiveData,
@@ -41,6 +47,7 @@ export default function ChartsModal({ gastos, entityId = null, entityName = null
         history: sessions,
         selectedIndex: selected,
         onSelectSession: selectSession,
+        salary,
     };
 
     return createPortal(

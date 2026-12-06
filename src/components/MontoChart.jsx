@@ -29,13 +29,14 @@ function lastIndex(totals) {
     return keys.length ? Math.max(...keys) : null;
 }
 
-function buildChartData(gastos, history, preferredCurrency, rates) {
+function buildChartData(gastos, history, preferredCurrency, rates, salary) {
     const valueOf = (amount, currency) =>
         convertCurrency(amount, currency, preferredCurrency, rates);
     const egreso = futureQuotaTotals(gastos, 'EGRESO', valueOf);
     const ingreso = futureQuotaTotals(gastos, 'INGRESO', valueOf);
     const lastEgreso = lastIndex(egreso);
     const lastIngreso = lastIndex(ingreso);
+    const salaryValue = salary ? (valueOf(salary.amount, salary.currency) ?? 0) : 0;
 
     const data = sessionColumns(gastos, history).map((column) => {
         const label = sessionLabel(column, { short: true });
@@ -55,8 +56,8 @@ function buildChartData(gastos, history, preferredCurrency, rates) {
                     ? (egreso.get(column.index) ?? 0)
                     : null,
             ingreso:
-                lastIngreso !== null && column.index <= lastIngreso
-                    ? (ingreso.get(column.index) ?? 0)
+                salaryValue > 0 || (lastIngreso !== null && column.index <= lastIngreso)
+                    ? (ingreso.get(column.index) ?? 0) + salaryValue
                     : null,
         };
     });
@@ -88,14 +89,20 @@ const CustomTooltip = ({ active, payload, currency }) => {
     );
 };
 
-export default function MontoChart({ gastos, history = [], selectedIndex, onSelectSession }) {
+export default function MontoChart({
+    gastos,
+    history = [],
+    selectedIndex,
+    onSelectSession,
+    salary = null,
+}) {
     const { rates } = useExchangeRates();
     const { user } = useAuth();
 
     const pref = user?.preferred_currency;
     const preferredCurrency = CURRENCY_VALUES.includes(pref) ? pref : Currency.ARS;
 
-    const data = buildChartData(gastos, history, preferredCurrency, rates);
+    const data = buildChartData(gastos, history, preferredCurrency, rates, salary);
 
     if (data.length === 0) return null;
 
