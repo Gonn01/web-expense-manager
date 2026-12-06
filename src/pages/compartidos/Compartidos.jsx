@@ -1,26 +1,21 @@
 import { useCompartidos } from '@/hooks/use-compartidos';
+import { useCompartidosUI } from './hooks/use-compartidos-ui';
 import RecibidoCard from '@/components/compartidos/RecibidoCard';
 import EmitidoCard from './components/EmitidoCard';
 import PagoCompartidoCard from '@/components/compartidos/PagoCompartidoCard';
 import ReversionCard from '@/components/compartidos/ReversionCard';
 import EdicionCard from '@/components/compartidos/EdicionCard';
 import AprobarModal from '@/components/compartidos/AprobarModal';
-import { confirmRejectReceived } from '@/components/compartidos/confirm-reject-received';
 import DescartarModal from './components/DescartarModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
 import Loader from '@/components/Loader';
 import Icon from '@/components/Icon';
-import Collapse from '@/components/Collapse';
 import InfoTooltip from '@/components/InfoTooltip';
-import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { SHARED_ENTITY_PARAM } from '@/pages/dashboard/utils/shared-entity-path';
 import useAuth from '@/store/use-auth-store';
 import { useEntitiesStore } from '@/store/use-entities-store';
 import {
     edicionGroup,
     emitidoGroup,
-    groupByEntity,
     onlyEntity,
     pagoGroup,
     recibidoGroup,
@@ -28,6 +23,9 @@ import {
 } from './utils/group-by-entity';
 import { countPagosByPurchase } from '@/utils/compartidos-pending';
 import { t } from '@/i18n';
+import EmptyState from './components/EmptyState';
+import SubSection from './components/SubSection';
+import { ExpenseStatus } from '@/utils/enums';
 
 export default function Compartidos() {
     const {
@@ -52,48 +50,37 @@ export default function Compartidos() {
         cancelarReversion,
         crearGasto,
     } = useCompartidos();
-    const [searchParams, setSearchParams] = useSearchParams();
-    const entityFilter = searchParams.get(SHARED_ENTITY_PARAM);
-    const [aprobarTarget, setAprobarTarget] = useState(null);
-    const [descartarTarget, setDescartarTarget] = useState(null);
+    const {
+        entityFilter,
+        clearFilter,
+        aprobarTarget,
+        setAprobarTarget,
+        descartarTarget,
+        setDescartarTarget,
+        openNewExpense,
+        setOpenNewExpense,
+        savingExpense,
+        handleAprobar,
+        handleRechazar,
+        handleDescartar,
+        handleCreateExpense,
+    } = useCompartidosUI({ aprobar, rechazar, descartar, crearGasto });
     const { user } = useAuth();
     const entities = useEntitiesStore((s) => s.entities);
-    const [openNewExpense, setOpenNewExpense] = useState(false);
-    const [savingExpense, setSavingExpense] = useState(false);
     const actionFor = (key) => loadingActions.find((action) => action.id === key);
 
-    const handleAprobar = async (entityId, newEntityName) => {
-        await aprobar(aprobarTarget.id, entityId, newEntityName);
-        setAprobarTarget(null);
-    };
-
-    const handleRechazar = (item) => confirmRejectReceived(item, () => rechazar(item.id));
-
-    const handleDescartar = async () => {
-        const done = await descartar(descartarTarget.id);
-        if (done) setDescartarTarget(null);
-    };
-
-    const handleCreateExpense = async (payload) => {
-        setSavingExpense(true);
-        try {
-            await crearGasto(payload);
-            setOpenNewExpense(false);
-        } catch (err) {
-            console.error('Error creando gasto:', err);
-        } finally {
-            setSavingExpense(false);
-        }
-    };
-
     const recibidosPendientes = compartidos.recibidos.filter(
-        (r) => r.status === 'PENDING_APPROVAL',
+        (r) => r.status === ExpenseStatus.PENDING_APPROVAL,
     );
-    const recibidosRechazados = compartidos.recibidos.filter((r) => r.status === 'REJECTED');
+    const recibidosRechazados = compartidos.recibidos.filter(
+        (r) => r.status === ExpenseStatus.REJECTED,
+    );
     const emitidosPendientes = compartidos.emitidos.filter(
-        (e) => e.copy_status === 'PENDING_APPROVAL',
+        (e) => e.copy_status === ExpenseStatus.PENDING_APPROVAL,
     );
-    const emitidosRechazados = compartidos.emitidos.filter((e) => e.copy_status === 'REJECTED');
+    const emitidosRechazados = compartidos.emitidos.filter(
+        (e) => e.copy_status === ExpenseStatus.REJECTED,
+    );
     const porConfirmarByPurchase = countPagosByPurchase(pagos.porConfirmar);
     const esperandoByPurchase = countPagosByPurchase(pagos.esperando);
 
@@ -239,15 +226,6 @@ export default function Compartidos() {
         allNeedsAction.length === 0 && allWaitingOther.length === 0 && allRejected.length === 0;
     const filterEmpty =
         !isEmpty && needsAction.length === 0 && waitingOther.length === 0 && rejected.length === 0;
-    const clearFilter = () =>
-        setSearchParams(
-            (prev) => {
-                const next = new URLSearchParams(prev);
-                next.delete(SHARED_ENTITY_PARAM);
-                return next;
-            },
-            { replace: true },
-        );
 
     if (loading) return <Loader />;
 
@@ -346,91 +324,5 @@ export default function Compartidos() {
                 />
             )}
         </>
-    );
-}
-
-function EmptyState({ onNewExpense }) {
-    return (
-        <div className="flex flex-col items-center text-center gap-3 rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700 px-6 py-10">
-            <Icon name="group" className="text-4xl text-zinc-400 dark:text-zinc-500" />
-            <p className="text-lg font-bold text-zinc-800 dark:text-white">
-                {t('compartidos.youHaveNoPendingSharedExpenses')}
-            </p>
-            <p className="max-w-md text-sm text-zinc-500 dark:text-zinc-400">
-                {t('compartidos.toShareAnExpenseWithSomeoneLink')}
-            </p>
-            <button
-                onClick={onNewExpense}
-                className="cursor-pointer mt-2 flex items-center h-11 px-5 rounded-lg bg-primary text-background-dark font-bold"
-            >
-                <Icon name="add_circle" className="mr-2" />
-                {t('common.createExpenseDebt')}
-            </button>
-        </div>
-    );
-}
-
-function SubSection({ title, icon, items }) {
-    const groups = groupByEntity(items);
-
-    return (
-        <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-zinc-700 dark:text-zinc-200">
-                <Icon name={icon} className="text-base" />
-                {title}
-                <span className="text-xs font-bold rounded-full min-w-5 h-5 flex items-center justify-center px-1 bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300">
-                    {items.length}
-                </span>
-            </div>
-
-            {items.length === 0 ? (
-                <p className="text-sm text-zinc-400 dark:text-zinc-600 pl-6">
-                    {t('compartidos.nothingHere')}
-                </p>
-            ) : (
-                <div className="flex flex-col gap-2">
-                    {groups.map((group) => (
-                        <EntityGroup key={group.key} group={group} />
-                    ))}
-                </div>
-            )}
-        </div>
-    );
-}
-
-function EntityGroup({ group }) {
-    const [open, setOpen] = useState(true);
-
-    return (
-        <div className="rounded-xl border border-zinc-200 dark:border-[#29382f] bg-white/60 dark:bg-white/[0.02]">
-            <button
-                type="button"
-                onClick={() => setOpen((v) => !v)}
-                aria-expanded={open}
-                className="cursor-pointer flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/5 rounded-xl transition-colors"
-            >
-                <Icon
-                    name={group.isPerson ? 'person' : 'account_balance'}
-                    className="text-base text-zinc-500 dark:text-zinc-400"
-                />
-                <span className="flex-1 truncate">{group.name}</span>
-                <span className="text-xs font-bold rounded-full min-w-5 h-5 flex items-center justify-center px-1 bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300">
-                    {group.items.length}
-                </span>
-                <Icon
-                    name="expand_more"
-                    className={`text-xl text-zinc-500 dark:text-zinc-400 transition-transform duration-300 ease-snappy ${
-                        open ? 'rotate-180' : ''
-                    }`}
-                />
-            </button>
-            <Collapse open={open}>
-                <div className="flex flex-col gap-3 px-3 pb-3">
-                    {group.items.map((item) => (
-                        <div key={item.key}>{item.element}</div>
-                    ))}
-                </div>
-            </Collapse>
-        </div>
     );
 }

@@ -3,7 +3,7 @@ import SearchBox from './components/SearchBox';
 import EntitiesList from './components/EntitiesList';
 import EmptyState from './components/EmptyState';
 import DeletedEntitiesModal from './components/DeletedEntitiesModal';
-import NewEntityModal from '@/components/modals/NewEntityModal';
+import NewEntityModal from './components/NewEntityModal';
 import Loader from '@/components/Loader';
 
 import { useEntidadesUI } from './hooks/use-entidades-ui';

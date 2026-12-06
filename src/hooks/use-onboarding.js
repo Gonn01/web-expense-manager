@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import useAuth from '@/store/use-auth-store';
 import { hasSeenOnboarding, useOnboardingStore } from '@/store/use-onboarding-store';
-import { ONBOARDING_STEPS } from '@/components/onboarding/onboarding-steps';
+import { ONBOARDING_STEPS } from '@/utils/onboarding-steps';
 
 const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
 

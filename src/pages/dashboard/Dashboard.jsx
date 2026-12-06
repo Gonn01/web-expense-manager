@@ -1,12 +1,13 @@
-import ChartsModal from '@/components/modals/ChartsModal';
-import { useCallback, useMemo, useState } from 'react';
+import ChartsModal from '@/components/modals/LazyChartsModal';
+import { useMemo } from 'react';
 import Icon from '@/components/Icon';
 import StatCards from './components/StatCards';
 import ActiveExpenses from './components/ActiveExpenses';
 import ExpenseFiltersModal from '@/components/modals/ExpenseFiltersModal';
 import DashboardExportCsvModal from './components/DashboardExportCsvModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
-import { SettlementToggle, SettlementBar } from './components/SettlementBar';
+import { SettlementBar } from './components/SettlementBar';
+import SettlementToggle from './components/SettlementToggle';
 import { useDashboardUI } from './hooks/use-dashboard-ui';
 import { useDashboardData } from './hooks/use-dashboard-data';
 import { useExchangeRates } from '@/hooks/use-exchange-rates';
@@ -51,9 +52,6 @@ export default function Dashboard() {
         () => allItems.filter((it) => it.is_postponed).length,
         [allItems],
     );
-    const [showCharts, setShowCharts] = useState(false);
-    const [showExportCsv, setShowExportCsv] = useState(false);
-    const closeExportCsv = useCallback(() => setShowExportCsv(false), []);
 
     if (data.loading) {
         return <Loader />;
@@ -74,7 +72,7 @@ export default function Dashboard() {
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     <SettlementToggle />
                     <button
-                        onClick={() => setShowCharts(true)}
+                        onClick={() => ui.setShowCharts(true)}
                         className="cursor-pointer shrink-0 flex items-center h-11 px-4 sm:px-5 rounded-lg border border-primary/60 text-primary font-bold hover:bg-primary/10 transition-colors"
                     >
                         <Icon name="bar_chart" className="mr-2" />
@@ -161,7 +159,7 @@ export default function Dashboard() {
                         currency={ui.currency}
                         activeFiltersCount={ui.activeFiltersCount}
                         onOpenFilters={() => ui.setOpenFilters(true)}
-                        onOpenExport={() => setShowExportCsv(true)}
+                        onOpenExport={() => ui.setShowExportCsv(true)}
                         preferredCurrency={ui.preferredCurrency}
                         rates={rates}
                         settleModal={ui.settleModal}
@@ -195,15 +193,15 @@ export default function Dashboard() {
                 />
             )}
 
-            {showExportCsv && (
-                <DashboardExportCsvModal groups={ui.filteredGroups} onClose={closeExportCsv} />
+            {ui.showExportCsv && (
+                <DashboardExportCsvModal groups={ui.filteredGroups} onClose={ui.closeExportCsv} />
             )}
 
-            {showCharts && (
+            {ui.showCharts && (
                 <ChartsModal
                     gastos={allItems}
                     salary={salary}
-                    onClose={() => setShowCharts(false)}
+                    onClose={() => ui.setShowCharts(false)}
                 />
             )}
         </div>

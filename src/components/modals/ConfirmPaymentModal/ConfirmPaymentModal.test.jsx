@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@/i18n';
 import { buttonNamed } from '@/test/ui-helpers';
-import { formatMoney } from '@/utils/FormatMoney';
+import { formatMoney } from '@/utils/format-money';
 import ConfirmInstallmentPaymentModal from './ConfirmPaymentModal';
 
 const gasto = {

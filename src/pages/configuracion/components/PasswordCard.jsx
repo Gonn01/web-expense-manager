@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { validatePasswordChange } from '@/utils/validate-password-change';
+import { validatePasswordChange } from '../utils/validate-password-change';
 import { t } from '@/i18n';
 
 const EMPTY_FORM = { currentPassword: '', newPassword: '', confirmPassword: '' };

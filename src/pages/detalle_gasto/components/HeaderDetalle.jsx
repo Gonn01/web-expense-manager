@@ -2,6 +2,7 @@ import { ChipTipoGasto } from '@/components/ChipTipoGasto';
 import ActionsMenu from '@/components/ActionsMenu';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
 import { t } from '@/i18n';
+import { ExpenseType } from '@/utils/enums';
 
 export default function HeaderDetalle({
     gasto,
@@ -35,7 +36,7 @@ export default function HeaderDetalle({
                         onClick={marcarProxima}
                         className="flex-1 sm:flex-none cursor-pointer h-10 px-4 rounded-lg bg-primary text-background-dark text-sm font-bold hover:bg-opacity-90 transition-opacity"
                     >
-                        {gasto.type === 'INGRESO'
+                        {gasto.type === ExpenseType.INGRESO
                             ? t('detalleGasto.markInstallmentAsCollected')
                             : t('detalleGasto.markInstallmentAsPaid')}
                     </button>

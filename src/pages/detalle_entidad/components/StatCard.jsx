@@ -1,4 +1,4 @@
-import { formatMoney } from '@/utils/FormatMoney';
+import { formatMoney } from '@/utils/format-money';
 
 export function StatCard({ label, value, currency, onClick }) {
     const displayValue = currency ? formatMoney(value, currency) : value;

@@ -1,6 +1,7 @@
-import { formatMoney } from './FormatMoney';
+import { formatMoney } from './format-money';
 import { isPauseRequest } from './expense-pause';
 import { t } from '@/i18n';
+import { ExpenseType } from '@/utils/enums';
 
 function frequencyLabel(fixed, quotas) {
     if (fixed) return t('common.fixed');
@@ -10,7 +11,7 @@ function frequencyLabel(fixed, quotas) {
 }
 
 function typeLabel(type) {
-    return type === 'INGRESO' ? t('common.income') : t('common.expense');
+    return type === ExpenseType.INGRESO ? t('common.income') : t('common.expense');
 }
 
 export function sharedEditChanges(gasto, payload) {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Icon from '../Icon';
-import EntityLinkFailedNotice from '../EntityLinkFailedNotice';
+import Icon from '@/components/Icon';
+import EntityLinkFailedNotice from '@/components/EntityLinkFailedNotice';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { t } from '@/i18n';
 

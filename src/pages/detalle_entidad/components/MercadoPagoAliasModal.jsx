@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
-import { isValidMercadoPagoAlias } from '@/utils/mercado-pago';
+import { isValidMercadoPagoAlias } from '../utils/mercado-pago';
 import { t } from '@/i18n';
 
 export default function MercadoPagoAliasModal({ initialAlias, onClose, onSave, saving }) {

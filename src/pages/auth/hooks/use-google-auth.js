@@ -4,7 +4,7 @@ import useAuth from '@/store/use-auth-store';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { notifyError } from '@/services/error-handler';
 import { t } from '@/i18n';
-import { auth, googleProvider } from '../../../../firebase';
+import { auth, googleProvider } from '@/lib/firebase';
 import { signInWithPopup } from 'firebase/auth';
 
 export function useGoogleAuth() {

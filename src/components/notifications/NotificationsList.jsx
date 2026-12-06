@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Icon from '@/components/Icon';
 import Loader from '@/components/Loader';
-import { desvincularUsuarioEntidad } from '@/services/api';
 import useAuth from '@/store/use-auth-store';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { useEntitiesStore } from '@/store/use-entities-store';
@@ -91,12 +90,7 @@ export default function NotificationsList({ onNavigate }) {
             tone: 'danger',
             confirmLabel: t('notifications.unlinkToo'),
             onConfirm: async () => {
-                await desvincularUsuarioEntidad(entity.id, token);
-                useEntitiesStore.getState().updateEntity(entity.id, {
-                    linked_user_id: null,
-                    linked_user_name: null,
-                    linked_user_email: null,
-                });
+                await useEntitiesStore.getState().unlinkUser(entity.id, token);
                 await handleMarkRead(notification.id);
                 useSnackbarStore.getState().show(t('notifications.unlinked'), 'success');
             },

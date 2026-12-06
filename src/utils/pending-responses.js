@@ -1,8 +1,10 @@
+import { ExpenseStatus } from '@/utils/enums';
+
 const sameId = (a, b) => a != null && b != null && String(a) === String(b);
 
 const EMPTY_RESPONSES = { recibidos: [], pagos: [], reversiones: [], ediciones: [] };
 
-const isPendingReceived = (item) => item.status === 'PENDING_APPROVAL';
+const isPendingReceived = (item) => item.status === ExpenseStatus.PENDING_APPROVAL;
 
 export function pendingResponsesForGasto(shared, gasto) {
     if (!gasto) return EMPTY_RESPONSES;
@@ -41,7 +43,8 @@ export function countPendingResponses({ recibidos, pagos, reversiones, ediciones
 export function pendingSentForEntity(shared, entityId) {
     return (shared.compartidos?.emitidos ?? []).filter(
         (item) =>
-            item.copy_status === 'PENDING_APPROVAL' && sameId(item.financial_entity_id, entityId),
+            item.copy_status === ExpenseStatus.PENDING_APPROVAL &&
+            sameId(item.financial_entity_id, entityId),
     );
 }
 

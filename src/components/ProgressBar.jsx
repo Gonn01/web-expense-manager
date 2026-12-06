@@ -1,3 +1,5 @@
+import { ExpenseType } from '@/utils/enums';
+
 export default function ProgressBar({
     progress,
     type,
@@ -6,11 +8,15 @@ export default function ProgressBar({
     height = 'h-1.5',
     previewProgress = null,
 }) {
-    const color = fixed ? 'bg-yellow-400' : type === 'INGRESO' ? 'bg-green-500' : 'bg-red-500';
+    const color = fixed
+        ? 'bg-yellow-400'
+        : type === ExpenseType.INGRESO
+          ? 'bg-green-500'
+          : 'bg-red-500';
 
     const previewColor = fixed
         ? 'bg-yellow-300/50'
-        : type === 'INGRESO'
+        : type === ExpenseType.INGRESO
           ? 'bg-green-400/40'
           : 'bg-red-400/40';
 

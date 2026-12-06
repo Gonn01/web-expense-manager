@@ -1,5 +1,5 @@
-import Icon from '@/components/Icon';
 import AmountInput from './AmountInput';
+import FieldError from './FieldError';
 
 const INPUT_CLASS =
     'form-input block h-12 w-full rounded-lg border bg-white dark:bg-background-dark px-3 text-slate-900 dark:text-white disabled:opacity-60 disabled:cursor-not-allowed';
@@ -42,14 +42,5 @@ export default function TextInput({
             )}
             {error && <FieldError message={error} />}
         </div>
-    );
-}
-
-export function FieldError({ message }) {
-    return (
-        <p role="alert" className="flex items-center gap-1 text-red-600 dark:text-red-400 text-sm">
-            <Icon name="error" className="text-base" />
-            {message}
-        </p>
     );
 }

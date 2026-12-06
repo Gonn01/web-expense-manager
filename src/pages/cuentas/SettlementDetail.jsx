@@ -3,18 +3,20 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import Icon from '@/components/Icon';
 import Loader from '@/components/Loader';
 import CopyButton from '@/components/CopyButton';
-import ShareButton from '@/components/ShareButton';
+import ShareButton from './components/ShareButton';
 import ExportCsvButton from '@/components/ExportCsvButton';
 import { csvRowsFromSettlementItems } from '@/utils/summary-csv';
-import { formatMoney } from '@/utils/FormatMoney';
-import { formatDateTime } from '@/utils/FormatDate';
+import { formatMoney } from '@/utils/format-money';
+import { formatDateTime } from '@/utils/format-date';
 import {
     buildSettlementEntityText,
     buildSettlementSnapshotText,
-} from '@/utils/build-settlement-text';
-import { useSettlementDetail, monthLabel } from './hooks/use-settlement-history';
+} from './utils/build-settlement-text';
+import { useSettlementDetail } from './hooks/use-settlement-detail-data';
+import { monthLabel } from './utils/month-label';
 import PaymentStatusBadge from './components/PaymentStatusBadge';
 import { t } from '@/i18n';
+import { ExpenseType } from '@/utils/enums';
 
 export default function SettlementDetail() {
     const { id } = useParams();
@@ -213,12 +215,12 @@ export default function SettlementDetail() {
                                                 <p className="text-xs text-slate-400 dark:text-slate-500 flex items-center gap-2">
                                                     <span
                                                         className={
-                                                            it.type === 'INGRESO'
+                                                            it.type === ExpenseType.INGRESO
                                                                 ? 'text-emerald-500'
                                                                 : 'text-red-400'
                                                         }
                                                     >
-                                                        {it.type === 'INGRESO'
+                                                        {it.type === ExpenseType.INGRESO
                                                             ? t('common.income')
                                                             : t('common.expense')}
                                                     </span>

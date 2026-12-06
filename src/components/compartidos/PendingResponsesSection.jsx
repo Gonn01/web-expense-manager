@@ -4,7 +4,7 @@ import { countPagosByPurchase } from '@/utils/compartidos-pending';
 import { countPendingResponses } from '@/utils/pending-responses';
 import { t } from '@/i18n';
 import AprobarModal from './AprobarModal';
-import { confirmRejectReceived } from './confirm-reject-received';
+import { confirmRejectReceived } from '@/utils/confirm-reject-received';
 import EdicionCard from './EdicionCard';
 import PagoCompartidoCard from './PagoCompartidoCard';
 import RecibidoCard from './RecibidoCard';

@@ -1,7 +1,8 @@
 import { convertCurrency } from '@/utils/convert-currency';
-import { formatAmount } from '@/utils/FormatMoney';
+import { formatAmount } from '@/utils/format-money';
 import { Currency } from '@/utils/enums';
 import { t } from '@/i18n';
+import { isIncome } from '@/utils/expense-type';
 
 const RATE_NAMES = {
     [Currency.USD]: 'share.rateUsd',
@@ -10,8 +11,6 @@ const RATE_NAMES = {
     [Currency.CLP]: 'share.rateClp',
     [Currency.UYU]: 'share.rateUyu',
 };
-
-const isIncome = (it) => it.type === 'INGRESO';
 
 function nextInstallment(it) {
     const total = Number(it.number_of_quotas ?? 0);

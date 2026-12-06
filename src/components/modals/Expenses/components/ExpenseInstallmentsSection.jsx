@@ -1,5 +1,5 @@
 import TextInput from '@/components/TextInput';
-import { LockReason } from './LockedField';
+import LockReason from './LockReason';
 import { t } from '@/i18n';
 
 export default function ExpenseInstallmentsSection({

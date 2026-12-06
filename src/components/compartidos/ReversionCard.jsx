@@ -1,6 +1,6 @@
 import Icon from '@/components/Icon';
 import { ChipTipoGasto } from '@/components/ChipTipoGasto';
-import { formatMoney } from '@/utils/FormatMoney';
+import { formatMoney } from '@/utils/format-money';
 import { useDialogStore } from '@/store/use-dialog-store';
 import TypeBadge from './TypeBadge';
 import { getIntlLocale } from '@/i18n';

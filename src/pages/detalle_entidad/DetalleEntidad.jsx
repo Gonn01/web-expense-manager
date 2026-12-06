@@ -1,13 +1,11 @@
-import ChartsModal from '@/components/modals/ChartsModal';
-import { useMemo, useState } from 'react';
+import ChartsModal from '@/components/modals/LazyChartsModal';
+import { useMemo } from 'react';
 import Icon from '@/components/Icon';
-import { TONES, movementStyle } from '@/utils/movement-styles';
 import DateRangeFilter from '@/components/DateRangeFilter';
 import { expenseFacets, filterExpenses } from '@/utils/expense-filters';
 import ExpenseFiltersModal from '@/components/modals/ExpenseFiltersModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
 import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentModal/ConfirmPaymentModal';
-import ConfirmDeleteModal from '@/components/modals/ConfirmDeleteModal';
 import ExpenseCard from '@/components/ExpenseCard';
 import PendingResponsesSection from '@/components/compartidos/PendingResponsesSection';
 
@@ -18,7 +16,7 @@ import GastoItem from './components/GastoItem';
 import { StatCard } from './components/StatCard';
 import EditEntityModal from './components/EditEntityModal';
 import LinkUserDialog from './components/LinkUserDialog';
-import { MERCADO_PAGO_URL } from '@/utils/mercado-pago';
+import { MERCADO_PAGO_URL } from './utils/mercado-pago';
 import MercadoPagoAliasModal from './components/MercadoPagoAliasModal';
 import ActionsMenu from '@/components/ActionsMenu';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
@@ -26,16 +24,16 @@ import { useSnackbarStore } from '@/store/use-snackbar-store';
 import { useEntidadUI } from './hooks/use-entidad-ui';
 import Loader from '@/components/Loader';
 import { useDialogStore } from '@/store/use-dialog-store';
-import { ChipTipoGasto } from '@/components/ChipTipoGasto';
-import { formatMoney } from '@/utils/FormatMoney';
-import { Currency, MovementType } from '@/utils/enums';
+import { Currency } from '@/utils/enums';
 import { buildWhatsAppText } from '@/utils/build-whats-app-text';
 import { csvRowsFromActiveItems } from '@/utils/summary-csv';
 import { exportSummaryCsv } from '@/components/ExportCsvButton';
 import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import useAuth from '@/store/use-auth-store';
-import { getIntlLocale } from '@/i18n';
 import { t } from '@/i18n';
+import MovementRow from './components/MovementRow';
+import PausedGastoRow from './components/PausedGastoRow';
+import DeletedGastoRow from './components/DeletedGastoRow';
 
 export default function EntidadDetalle() {
     const {
@@ -92,10 +90,11 @@ export default function EntidadDetalle() {
         setOpenFilters,
         closeFilters,
         applyFilters,
+        chartGastos,
+        setChartGastos,
+        linkDialog,
+        setLinkDialog,
     } = useEntidadUI();
-
-    const [chartGastos, setChartGastos] = useState(null);
-    const [linkDialog, setLinkDialog] = useState(null);
 
     const { user } = useAuth();
     const { rates } = useExchangeRates();
@@ -573,199 +572,6 @@ export default function EntidadDetalle() {
                     onClose={() => setChartGastos(null)}
                 />
             )}
-        </div>
-    );
-}
-
-const MOVEMENT_LABELS = {
-    [MovementType.CREATION]: t('common.entityCreated'),
-    [MovementType.PURCHASE_CREATED]: t('common.expenseCreated'),
-    [MovementType.EDITED]: t('detalleEntidad.edited'),
-    [MovementType.DELETE]: t('common.expenseDeleted'),
-    [MovementType.RESTORE]: t('common.expenseRestored'),
-    [MovementType.PAUSED]: t('common.expensePaused'),
-    [MovementType.RESUMED]: t('common.expenseResumed'),
-    [MovementType.LINK]: t('detalleEntidad.userLinked'),
-    [MovementType.UNLINK]: t('detalleEntidad.userUnlinked'),
-    [MovementType.ENTITY_DELETED]: t('detalleEntidad.entityDeleted'),
-    [MovementType.ENTITY_RESTORED]: t('detalleEntidad.entityRestored'),
-    [MovementType.POSTPONED]: t('detalleEntidad.postponementAdded'),
-    [MovementType.UNPOSTPONED]: t('common.postponementRemoved'),
-    [MovementType.PAYMENT]: t('common.payment'),
-    [MovementType.REFUND]: t('detalleEntidad.refund'),
-    [MovementType.PENDING_PAYMENT]: t('detalleEntidad.pendingPayment'),
-    [MovementType.PAYMENT_REJECTED]: t('common.paymentRejected'),
-    [MovementType.PAYMENT_WITHDRAWN]: t('common.paymentWithdrawn'),
-};
-
-function MovementRow({ mov }) {
-    const style = movementStyle(mov.movement_type);
-    const meta = { ...style, label: MOVEMENT_LABELS[mov.movement_type] ?? mov.movement_type };
-    const tone = TONES[style.tone];
-
-    return (
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-3 py-3">
-            <div className="flex items-start gap-3 min-w-0">
-                <span
-                    className={`shrink-0 flex items-center justify-center size-8 rounded-full ${tone.badge}`}
-                >
-                    <Icon name={meta.icon} className="text-lg" />
-                </span>
-                <div className="min-w-0 pt-0.5">
-                    <p className="text-sm text-zinc-700 dark:text-zinc-200">{meta.label}</p>
-                    {mov.detail && (
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400 break-words">
-                            {mov.detail}
-                        </p>
-                    )}
-                </div>
-            </div>
-            <span className="text-xs text-zinc-400 dark:text-zinc-500 shrink-0 pl-11 sm:pl-0">
-                {new Date(mov.created_at).toLocaleString(getIntlLocale())}
-            </span>
-        </div>
-    );
-}
-
-function GastoRowSummary({ gasto }) {
-    return (
-        <div className="flex items-center gap-3 min-w-0">
-            <ChipTipoGasto fijo={gasto.fixed_expense} tipo={gasto.type} column={true} />
-            <div className="min-w-0">
-                <p className="font-medium text-zinc-900 dark:text-white truncate">{gasto.name}</p>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                    {formatMoney(gasto.amount, gasto.currency_type)} · {gasto.currency_type}
-                    {gasto.status !== 'ACTIVE' ? ` · ${gasto.status}` : ''}
-                </p>
-            </div>
-        </div>
-    );
-}
-
-function PausedGastoRow({ gasto, onResume, onDelete }) {
-    const counterparty = gasto.paused_counterparty_name;
-    const resumeRequest = gasto.pending_resume_request;
-
-    const confirmResume = () =>
-        useDialogStore.getState().confirm({
-            title: t('detalleEntidad.resumeExpense'),
-            message: counterparty
-                ? t('entity.resumeSharedExpenseMessage', { name: gasto.name, counterparty })
-                : t('entity.resumeExpenseMessage', { name: gasto.name }),
-            tone: 'primary',
-            confirmLabel: t('common.resume'),
-            onConfirm: onResume,
-        });
-
-    const confirmDelete = () =>
-        useDialogStore.getState().confirm({
-            title: t('detalleEntidad.deletePausedExpense'),
-            message:
-                gasto.can_restore === false
-                    ? t('entity.deletePausedNotRestorableMessage', { name: gasto.name })
-                    : t('entity.deletePausedExpenseMessage', { name: gasto.name }),
-            tone: 'error',
-            confirmLabel: t('common.delete'),
-            onConfirm: onDelete,
-        });
-
-    return (
-        <div className="flex flex-wrap items-center justify-between gap-3 py-4 px-2">
-            <div className="min-w-0 flex flex-col gap-1">
-                <GastoRowSummary gasto={gasto} />
-                {counterparty && (
-                    <p className="flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
-                        <Icon name="group" className="text-sm" />
-                        {t('entity.pausedSharedWith', { name: counterparty })}
-                    </p>
-                )}
-                {resumeRequest && (
-                    <p className="flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
-                        <Icon name="pending_actions" className="text-sm" />
-                        {resumeRequest.requested_by_me
-                            ? t('entity.waitingResumeApproval', {
-                                  name: counterparty ?? t('people.otherPerson'),
-                              })
-                            : t('entity.resumeRequestedByName', {
-                                  name: counterparty ?? t('people.otherPerson'),
-                              })}
-                    </p>
-                )}
-            </div>
-
-            <div className="shrink-0 ml-auto flex items-center gap-2">
-                <button
-                    type="button"
-                    onClick={confirmDelete}
-                    title={t('common.delete')}
-                    aria-label={t('common.delete')}
-                    className="flex items-center justify-center size-9 rounded-lg border border-zinc-200 text-zinc-500 hover:bg-red-50 hover:text-red-600 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400 transition-colors cursor-pointer"
-                >
-                    <Icon name="delete" className="text-base" />
-                </button>
-                {!resumeRequest && (
-                    <button
-                        type="button"
-                        onClick={confirmResume}
-                        className="flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/20 transition-colors cursor-pointer"
-                    >
-                        <Icon name="play_arrow" className="text-base" />
-                        {t('common.resume')}
-                    </button>
-                )}
-            </div>
-        </div>
-    );
-}
-
-function DeletedGastoRow({ gasto, restoring, onRestore }) {
-    const [confirmOpen, setConfirmOpen] = useState(false);
-
-    return (
-        <div className="flex flex-wrap items-center justify-between gap-3 py-4 px-2">
-            <GastoRowSummary gasto={gasto} />
-
-            {gasto.can_restore === false ? (
-                <span className="shrink-0 ml-auto flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
-                    <Icon name="lock" className="text-base" />
-                    {t('entity.notRestorable')}
-                </span>
-            ) : (
-                <button
-                    type="button"
-                    onClick={() => setConfirmOpen(true)}
-                    disabled={restoring}
-                    className="shrink-0 ml-auto flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                >
-                    <Icon
-                        name={restoring ? 'progress_activity' : 'restore_from_trash'}
-                        className={`text-base ${restoring ? 'animate-spin' : ''}`}
-                    />
-                    {t('common.restore')}
-                </button>
-            )}
-
-            <ConfirmDeleteModal
-                open={confirmOpen}
-                title={t('detalleEntidad.restoreExpense')}
-                message={
-                    gasto.is_postponed
-                        ? `${t('entity.restoreExpenseMessage', { name: gasto.name })} ${t('entity.restoreUnpostponed')}`
-                        : t('entity.restoreExpenseMessage', { name: gasto.name })
-                }
-                confirmLabel={t('common.restore')}
-                cancelLabel={t('common.cancel')}
-                tone="primary"
-                loading={restoring}
-                onConfirm={async () => {
-                    try {
-                        await onRestore();
-                    } finally {
-                        setConfirmOpen(false);
-                    }
-                }}
-                onCancel={() => setConfirmOpen(false)}
-            />
         </div>
     );
 }

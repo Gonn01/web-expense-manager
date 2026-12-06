@@ -1,7 +1,7 @@
 import Icon from '@/components/Icon';
 import TextInput from '@/components/TextInput';
 import { Currency } from '@/utils/enums';
-import { LockReason } from './LockedField';
+import LockReason from './LockReason';
 import Select from '@/components/Select';
 import { t } from '@/i18n';
 

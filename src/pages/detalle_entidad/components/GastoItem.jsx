@@ -1,7 +1,7 @@
 import { ChipTipoGasto } from '@/components/ChipTipoGasto';
 import ProgressBar from '@/components/ProgressBar';
-import { formatDate } from '@/utils/FormatDate';
-import { formatMoney } from '@/utils/FormatMoney';
+import { formatDate } from '@/utils/format-date';
+import { formatMoney } from '@/utils/format-money';
 import { t } from '@/i18n';
 
 export default function GastoItem({ gasto, variant = 'activo', onClick }) {

@@ -10,12 +10,17 @@ import ExpenseAmountSection from '../components/ExpenseAmountSection';
 import ExpenseInstallmentsSection from '../components/ExpenseInstallmentsSection';
 import CategorySelector from '../components/CategorySelector';
 import ExpenseModeSelector from '../components/ExpenseModeSelector';
-import LockedField, { LockReason } from '../components/LockedField';
+import LockedField from '../components/LockedField';
+import LockReason from '../components/LockReason';
 import { useCategoriesStore } from '@/store/use-categories-store';
 import { transferTargets } from '@/utils/expense-transfer';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import ExpenseFormErrors from '../components/ExpenseFormErrors';
-import { validateExpenseForm, focusFirstError, exceedsMaxInstallments } from '../validate-expense';
+import {
+    validateExpenseForm,
+    focusFirstError,
+    exceedsMaxInstallments,
+} from '@/utils/validate-expense';
 import { t } from '@/i18n';
 import SessionNotice from '@/components/SessionNotice';
 import {

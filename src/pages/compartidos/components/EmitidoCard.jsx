@@ -34,7 +34,7 @@ export default function EmitidoCard({ item, onReintentar, onDescartar, loading }
                 <StatusBadge status={item.copy_status} />
             </div>
 
-            {item.copy_status === 'ACTIVE' && item.copy_entity_name && (
+            {item.copy_status === ExpenseStatus.ACTIVE && item.copy_entity_name && (
                 <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
                     <Icon name="check_circle" className="text-base" />
                     <span>

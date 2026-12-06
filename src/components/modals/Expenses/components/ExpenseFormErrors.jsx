@@ -1,5 +1,5 @@
 import Icon from '@/components/Icon';
-import { EXPENSE_FIELD_LABELS } from '../validate-expense';
+import { EXPENSE_FIELD_LABELS } from '@/utils/validate-expense';
 import { t } from '@/i18n';
 
 export default function ExpenseFormErrors({ errors }) {

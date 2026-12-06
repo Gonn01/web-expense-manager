@@ -1,5 +1,15 @@
 import { create } from 'zustand';
-import { fetchFinancialEntities, createEntity as apiCreateEntity } from '@/services/api';
+import {
+    fetchFinancialEntities,
+    createEntity as apiCreateEntity,
+    desvincularUsuarioEntidad,
+} from '@/services/api';
+
+export const UNLINKED_USER = {
+    linked_user_id: null,
+    linked_user_name: null,
+    linked_user_email: null,
+};
 
 export const useEntitiesStore = create((set, get) => ({
     entities: [],
@@ -37,6 +47,11 @@ export const useEntitiesStore = create((set, get) => ({
         set((state) => ({
             entities: state.entities.map((e) => (e.id == id ? { ...e, ...patch } : e)),
         }));
+    },
+
+    unlinkUser: async (id, token) => {
+        await desvincularUsuarioEntidad(id, token);
+        get().updateEntity(id, UNLINKED_USER);
     },
 
     removeEntity: (id) => {

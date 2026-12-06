@@ -9,6 +9,11 @@ const EMPTY_RANGE = { from: '', to: '' };
 export function useGastoUI() {
     const nav = useNavigate();
     const [historyRange, setHistoryRange] = useState(EMPTY_RANGE);
+    const [editOpen, setEditOpen] = useState(false);
+    const [transferOpen, setTransferOpen] = useState(false);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [confirmLoading, setConfirmLoading] = useState(false);
+    const [deleteOpen, setDeleteOpen] = useState(false);
 
     const {
         gasto,
@@ -81,6 +86,16 @@ export function useGastoUI() {
         volverALista,
         shared,
         pendingResponses,
+        editOpen,
+        setEditOpen,
+        transferOpen,
+        setTransferOpen,
+        confirmOpen,
+        setConfirmOpen,
+        confirmLoading,
+        setConfirmLoading,
+        deleteOpen,
+        setDeleteOpen,
         reloadSilently: (resolved) =>
             resolved?.approvedEdit?.changes?.paused === true ? leavePaused() : load(true),
     };

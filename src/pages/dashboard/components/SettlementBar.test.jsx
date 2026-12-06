@@ -6,7 +6,8 @@ import { useSettlementStore } from '@/store/use-settlement-store';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
 import { acceptDialog, buttonNamed, closeDialog, currentDialog } from '@/test/ui-helpers';
 import { t } from '@/i18n';
-import { SettlementBar, SettlementToggle } from './SettlementBar';
+import { SettlementBar } from './SettlementBar';
+import SettlementToggle from './SettlementToggle';
 
 const renderBar = (props = { totalItems: 2 }) =>
     render(

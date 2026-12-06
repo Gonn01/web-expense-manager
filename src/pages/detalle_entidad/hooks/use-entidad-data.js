@@ -10,7 +10,6 @@ import {
     updateEntityMercadoPagoAlias,
     deleteFinancialEntity,
     vincularUsuarioEntidad,
-    desvincularUsuarioEntidad,
     restaurarGasto as restaurarGastoApi,
     reanudarGasto as reanudarGastoApi,
     deleteGasto,
@@ -18,7 +17,7 @@ import {
 } from '@/services/api';
 import useAuth from '@/store/use-auth-store';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
-import { useEntitiesStore } from '@/store/use-entities-store';
+import { UNLINKED_USER, useEntitiesStore } from '@/store/use-entities-store';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { useParams } from 'react-router-dom';
 import { usePusherChannel } from '@/hooks/use-pusher-channel';
@@ -35,6 +34,7 @@ import {
     placeInLoadedPage,
 } from '../utils/entity-expense-tabs';
 import { t } from '@/i18n';
+import { ExpenseStatus } from '@/utils/enums';
 
 export function useEntidadData({ tab, filters, query, logRange }) {
     const { id } = useParams();
@@ -241,7 +241,7 @@ export function useEntidadData({ tab, filters, query, logRange }) {
     const crearGastoEntidad = useCallback(
         async (payload) => {
             const nuevo = await createGasto(payload, token);
-            if (nuevo.status === 'PENDING_APPROVAL') {
+            if (nuevo.status === ExpenseStatus.PENDING_APPROVAL) {
                 setEntity((prev) => ({
                     ...prev,
                     gastos_pendientes: [...(prev.gastos_pendientes ?? []), nuevo],
@@ -394,10 +394,8 @@ export function useEntidadData({ tab, filters, query, logRange }) {
     );
 
     const desvincularUsuario = useCallback(async () => {
-        await desvincularUsuarioEntidad(id, token);
-        const link = { linked_user_id: null, linked_user_name: null, linked_user_email: null };
-        useEntitiesStore.getState().updateEntity(id, link);
-        setEntity((prev) => ({ ...prev, ...link }));
+        await useEntitiesStore.getState().unlinkUser(id, token);
+        setEntity((prev) => ({ ...prev, ...UNLINKED_USER }));
         reloadHistoryIfOpen();
     }, [id, token, reloadHistoryIfOpen]);
 

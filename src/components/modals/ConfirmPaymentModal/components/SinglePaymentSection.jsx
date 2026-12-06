@@ -1,5 +1,5 @@
 import { ChipTipoGasto } from '@/components/ChipTipoGasto';
-import { formatMoney } from '@/utils/FormatMoney';
+import { formatMoney } from '@/utils/format-money';
 import ProgressBar from '@/components/ProgressBar';
 import CurrencyBadge from './CurrencyBadge';
 import { t } from '@/i18n';

@@ -1,5 +1,5 @@
 import Icon from '@/components/Icon';
-import { FieldError } from '@/components/TextInput';
+import FieldError from '@/components/FieldError';
 import Select from '@/components/Select';
 import NewEntityInlineForm from './NewEntityInlineForm';
 import { t } from '@/i18n';

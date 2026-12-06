@@ -4,6 +4,7 @@ import { useUIStore } from '@/store/use-ui-store';
 import { useOnboardingStore } from '@/store/use-onboarding-store';
 import { useConfiguracionData } from './use-configuracion-data';
 import { getLanguagePreference, setLanguagePreference, t } from '@/i18n';
+import { useSnackbarStore } from '@/store/use-snackbar-store';
 
 export function useConfiguracionUI() {
     const {
@@ -51,7 +52,6 @@ export function useConfiguracionUI() {
     const [loadingMoneda, setLoadingMoneda] = useState(false);
     const [loadingSueldo, setLoadingSueldo] = useState(false);
     const [loadingPassword, setLoadingPassword] = useState(false);
-    const [snackbar, setSnackbar] = useState(null);
     const [languagePreference, setLanguagePreferenceState] = useState(getLanguagePreference);
 
     const onChangeLanguage = (preference) => {
@@ -71,8 +71,8 @@ export function useConfiguracionUI() {
         setSueldoMoneda(sueldoMonedaActual);
     }, [sueldoMonedaActual]);
 
-    const showSnackbar = (message, type = 'success') => setSnackbar({ message, type });
-    const closeSnackbar = () => setSnackbar(null);
+    const showSnackbar = (message, type = 'success') =>
+        useSnackbarStore.getState().show(message, type);
 
     const onSaveMoneda = async () => {
         try {
@@ -186,9 +186,5 @@ export function useConfiguracionUI() {
         onChangeLanguage,
 
         onOpenTutorial,
-
-        snackbar,
-
-        closeSnackbar,
     };
 }

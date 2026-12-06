@@ -1,4 +1,5 @@
 import { t } from '@/i18n';
+import { ExpenseType } from '@/utils/enums';
 
 const MARKED_CONSEQUENCE = {
     edit: 'sessionNotice.markedEdit',
@@ -18,7 +19,9 @@ export function sessionNoticeLines(gasto, action, { marked, active, name } = {})
     if (!gasto) return [];
     if (marked) {
         const state =
-            gasto.type === 'INGRESO' ? 'sessionNotice.markedCollected' : 'sessionNotice.markedPaid';
+            gasto.type === ExpenseType.INGRESO
+                ? 'sessionNotice.markedCollected'
+                : 'sessionNotice.markedPaid';
         return [t(state), t(MARKED_CONSEQUENCE[action], { name: name ?? t('people.otherPerson') })];
     }
     if (gasto.is_postponed) {

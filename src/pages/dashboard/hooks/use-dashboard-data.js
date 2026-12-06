@@ -14,7 +14,7 @@ import { useCompartidos } from '@/hooks/use-compartidos';
 import { sharedPendingByEntity } from '@/utils/pending-responses';
 import { userRealtimeChannel } from '@/utils/realtime-channel';
 import { useSettlementStore } from '@/store/use-settlement-store';
-import { Currency, ExpenseStatus } from '@/utils/enums';
+import { Currency, ExpenseStatus, ExpenseType } from '@/utils/enums';
 import { useEntitiesStore } from '@/store/use-entities-store';
 import { beginScreenRequest, hasScreenCache, useCachedState } from '@/store/use-screen-cache-store';
 import {
@@ -92,7 +92,7 @@ export function useDashboardData() {
                 const restante = g.amount - g.payed_quotas * g.amount_per_quota;
                 const cuota = Number(g.amount_per_quota || 0);
 
-                if (g.type === 'INGRESO') {
+                if (g.type === ExpenseType.INGRESO) {
                     totals[curr].ingreso += restante;
                     totals[curr].cuotaIngreso += cuota;
                 } else {

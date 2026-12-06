@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Icon from '@/components/Icon';
-import { formatMoney } from '@/utils/FormatMoney';
+import { formatMoney } from '@/utils/format-money';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { TONES } from '@/utils/movement-styles';
 import {
@@ -14,10 +14,12 @@ import {
     revertDialog,
 } from '../utils/historial-eventos';
 import { t } from '@/i18n';
-import { currentSessionNoticeLines, SessionNoticeText } from '@/components/SessionNotice';
+import { currentSessionNoticeLines } from '@/components/SessionNotice';
+import SessionNoticeText from '@/components/SessionNoticeText';
+import { MovementType } from '@/utils/enums';
 
 function revertLabel(movement, gasto) {
-    if (movement.movement_type === 'PENDING_PAYMENT') return t('common.withdraw');
+    if (movement.movement_type === MovementType.PENDING_PAYMENT) return t('common.withdraw');
     return gasto.shared_counterparty ? t('detalleGasto.requestReversal') : t('common.revert');
 }
 
@@ -36,15 +38,17 @@ export default function HistorialEvento({
     const type = movement.movement_type;
 
     const reversalRequestedBy = movement.reversal_requested_by_user_id ?? null;
-    const reversalPending = type === 'PAYMENT' && reversalRequestedBy != null;
+    const reversalPending = type === MovementType.PAYMENT && reversalRequestedBy != null;
     const reversalIsMine = reversalPending && String(reversalRequestedBy) === String(currentUserId);
     const canRevert =
-        (type === 'PAYMENT' && !reversalPending) ||
-        (type === 'PENDING_PAYMENT' &&
+        (type === MovementType.PAYMENT && !reversalPending) ||
+        (type === MovementType.PENDING_PAYMENT &&
             String(movement.created_by_user_id) === String(currentUserId));
 
     const closed =
-        type === 'PAYMENT_REJECTED' || type === 'PAYMENT_WITHDRAWN' || type === 'PAYMENT_REVERTED';
+        type === MovementType.PAYMENT_REJECTED ||
+        type === MovementType.PAYMENT_WITHDRAWN ||
+        type === MovementType.PAYMENT_REVERTED;
     const showAmount = isPaymentEvent(movement) && movement.amount != null;
     const date = formatEventDate(eventDate(movement));
     const comment = eventComment(movement);

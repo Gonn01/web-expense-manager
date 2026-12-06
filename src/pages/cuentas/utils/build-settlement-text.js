@@ -1,6 +1,7 @@
-import { formatAmount } from '@/utils/FormatMoney';
+import { formatAmount } from '@/utils/format-money';
 import { getIntlLocale } from '@/i18n';
 import { t } from '@/i18n';
+import { ExpenseType } from '@/utils/enums';
 
 function shortDate(iso) {
     return new Date(iso).toLocaleDateString(getIntlLocale(), {
@@ -15,7 +16,7 @@ function itemLine(it) {
 
     let sub;
     if (it.fixed_expense) {
-        sub = it.type === 'INGRESO' ? t('common.fixedIncome') : t('common.fixedExpense');
+        sub = it.type === ExpenseType.INGRESO ? t('common.fixedIncome') : t('common.fixedExpense');
     } else if (it.quota_number) {
         sub = it.number_of_quotas
             ? t('share.installmentProgress', {
@@ -24,7 +25,7 @@ function itemLine(it) {
               })
             : t('share.installmentNumber', { number: it.quota_number });
     } else {
-        sub = it.type === 'INGRESO' ? t('common.collection') : t('common.payment');
+        sub = it.type === ExpenseType.INGRESO ? t('common.collection') : t('common.payment');
     }
 
     return `• ${it.name}: ${amount} · ${sub}`;
@@ -54,8 +55,8 @@ export function buildSettlementEntityText(entityName, items = []) {
     const blocks = [`*${entityName}*`];
 
     for (const [cur, curItems] of groupByCurrency(items)) {
-        const egresos = curItems.filter((i) => i.type !== 'INGRESO');
-        const ingresos = curItems.filter((i) => i.type === 'INGRESO');
+        const egresos = curItems.filter((i) => i.type !== ExpenseType.INGRESO);
+        const ingresos = curItems.filter((i) => i.type === ExpenseType.INGRESO);
 
         if (egresos.length) {
             blocks.push(

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import EntityCard from '@/pages/entidades_financieras/components/EntityCard';
+import EntityCard from './EntityCard';
 import ConfirmDeleteModal from '@/components/modals/ConfirmDeleteModal';
 import { t } from '@/i18n';
 

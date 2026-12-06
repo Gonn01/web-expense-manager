@@ -13,7 +13,7 @@ import {
 } from '@/services/api';
 import { Currency } from '@/utils/enums';
 import { t } from '@/i18n';
-import { auth, googleProvider } from '../../../../firebase';
+import { auth, googleProvider } from '@/lib/firebase';
 
 const CURRENCY_VALUES = Object.values(Currency);
 

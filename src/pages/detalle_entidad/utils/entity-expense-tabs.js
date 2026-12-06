@@ -1,3 +1,5 @@
+import { ExpenseStatus } from '@/utils/enums';
+
 export const ENTITY_LIST_TABS = Object.freeze(['activos', 'finalizados', 'eliminados', 'pausados']);
 
 export const EMPTY_ENTITY_COUNTS = Object.freeze({
@@ -11,7 +13,7 @@ export function entityExpenseState(gasto) {
     if (!gasto) return null;
     if (gasto.deleted && gasto.is_paused) return 'pausados';
     if (gasto.deleted) return 'eliminados';
-    if (gasto.status && gasto.status !== 'ACTIVE') return null;
+    if (gasto.status && gasto.status !== ExpenseStatus.ACTIVE) return null;
     const pending = Number(gasto.payed_quotas ?? 0) < Number(gasto.number_of_quotas ?? 0);
     return gasto.fixed_expense || pending ? 'activos' : 'finalizados';
 }

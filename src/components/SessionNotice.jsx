@@ -16,14 +16,6 @@ export function useSessionNoticeLines(gasto, action, name) {
     return sessionNoticeLines(gasto, action, { ...mark, name });
 }
 
-export function SessionNoticeText({ lines }) {
-    return lines.map((line) => (
-        <span key={line} className="block mt-2">
-            {line}
-        </span>
-    ));
-}
-
 export default function SessionNotice({ gasto, action, name }) {
     const lines = useSessionNoticeLines(gasto, action, name);
     if (!lines.length) return null;

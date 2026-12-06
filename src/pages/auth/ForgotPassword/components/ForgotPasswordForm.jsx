@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import TextInput from '@/components/TextInput';
-import SubmitButton from '@/components/SubmitButton';
+import SubmitButton from '../../components/SubmitButton';
 import ErrorMessage from '../../components/ErrorMessage';
 import { t } from '@/i18n';
 

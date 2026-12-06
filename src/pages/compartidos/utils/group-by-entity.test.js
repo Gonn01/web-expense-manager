@@ -9,7 +9,7 @@ import {
     pagoGroup,
     recibidoGroup,
     reversionGroup,
-} from '@/pages/compartidos/utils/group-by-entity';
+} from './group-by-entity';
 
 const entities = [
     { id: 1, name: 'Banco', linked_user_id: null },

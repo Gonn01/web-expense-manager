@@ -18,7 +18,7 @@ import {
 import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import useAuth from '@/store/use-auth-store';
 import { convertCurrency } from '@/utils/convert-currency';
-import { formatMoney } from '@/utils/FormatMoney';
+import { formatMoney } from '@/utils/format-money';
 import { Currency } from '@/utils/enums';
 import { t } from '@/i18n';
 

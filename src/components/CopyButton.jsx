@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Icon from '@/components/Icon';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
-import { ACTION_BUTTON_CLASS, ACTION_BUTTON_SIZES } from './action-button-styles';
+import { ACTION_BUTTON_CLASS, ACTION_BUTTON_SIZES } from '@/utils/action-button-styles';
 import { t } from '@/i18n';
 
 export default function CopyButton({

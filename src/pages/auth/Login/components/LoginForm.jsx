@@ -2,7 +2,7 @@ import { useState } from 'react';
 import TextInput from '@/components/TextInput';
 import PasswordInput from '../../components/PasswordInput';
 import ErrorMessage from '../../components/ErrorMessage';
-import SubmitButton from '@/components/SubmitButton';
+import SubmitButton from '../../components/SubmitButton';
 import { t } from '@/i18n';
 
 export default function LoginForm({ loading, error, onErrorClear, onSubmit }) {

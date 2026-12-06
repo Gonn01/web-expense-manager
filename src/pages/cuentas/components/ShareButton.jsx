@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Icon from '@/components/Icon';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
 import { ShareOutcome, canShareText, shareText } from '@/utils/share-text';
-import { ACTION_BUTTON_CLASS, ACTION_BUTTON_SIZES } from './action-button-styles';
+import { ACTION_BUTTON_CLASS, ACTION_BUTTON_SIZES } from '@/utils/action-button-styles';
 import { t } from '@/i18n';
 
 const SUPPORT_PROBE_TEXT = 'Expense Manager';

@@ -1,4 +1,3 @@
-import Snackbar from '@/components/Snackbar';
 import { AparienciaCard } from './components/AparienciaCard';
 import { EliminarCuentaCard } from './components/EliminarCuentaCard';
 import EliminarCuentaDialog from './components/EliminarCuentaDialog';
@@ -50,18 +49,10 @@ export default function Configuracion() {
         onChangeLanguage,
 
         onOpenTutorial,
-
-        snackbar,
-
-        closeSnackbar,
     } = useConfiguracionUI();
 
     return (
         <div className="sm:p-2 lg:p-6 flex flex-col gap-6">
-            {snackbar && (
-                <Snackbar message={snackbar.message} type={snackbar.type} onClose={closeSnackbar} />
-            )}
-
             <header>
                 <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
                     {t('configuracion.accountSettings')}

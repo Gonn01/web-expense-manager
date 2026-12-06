@@ -4,11 +4,12 @@ import StatusBadge from './StatusBadge';
 import TypeBadge from './TypeBadge';
 import { getIntlLocale } from '@/i18n';
 import { t } from '@/i18n';
+import { ExpenseStatus } from '@/utils/enums';
 
 export default function RecibidoCard({ item, onAprobar, onRechazar, loading }) {
     const isLoading = Boolean(loading);
     const loadingKind = loading?.kind ?? null;
-    const isPending = item.status === 'PENDING_APPROVAL';
+    const isPending = item.status === ExpenseStatus.PENDING_APPROVAL;
 
     return (
         <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 flex flex-col gap-3">
@@ -31,7 +32,7 @@ export default function RecibidoCard({ item, onAprobar, onRechazar, loading }) {
                 <StatusBadge status={item.status} />
             </div>
 
-            {item.status === 'ACTIVE' && item.assigned_entity_name && (
+            {item.status === ExpenseStatus.ACTIVE && item.assigned_entity_name && (
                 <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
                     <Icon name="account_balance" className="text-base" />
                     <span>

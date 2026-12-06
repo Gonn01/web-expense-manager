@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import useAuth from '@/store/use-auth-store';
 import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import { convertCurrency } from '@/utils/convert-currency';
-import { formatMoney } from '@/utils/FormatMoney';
+import { formatMoney } from '@/utils/format-money';
 import { Currency, ExpenseType } from '@/utils/enums';
 import {
     categoryEntriesForSession,

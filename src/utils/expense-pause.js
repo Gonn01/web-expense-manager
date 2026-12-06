@@ -1,6 +1,8 @@
+import { ExpenseStatus } from '@/utils/enums';
+
 export function canPause(gasto) {
     if (!gasto || gasto.deleted) return false;
-    if (gasto.status && gasto.status !== 'ACTIVE') return false;
+    if (gasto.status && gasto.status !== ExpenseStatus.ACTIVE) return false;
     if (gasto.pending_edit_request) return false;
     if (Number(gasto.pending_quotas ?? 0) > 0) return false;
     if (gasto.fixed_expense) return true;

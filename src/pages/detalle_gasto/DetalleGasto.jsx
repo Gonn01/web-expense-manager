@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import HeaderDetalle from './components/HeaderDetalle';
@@ -11,20 +10,17 @@ import PendingResponsesSection from '@/components/compartidos/PendingResponsesSe
 import { useGastoUI } from './hooks/use-gasto-ui';
 import Loader from '@/components/Loader';
 import { useEntitiesStore } from '@/store/use-entities-store';
-import { formatMoney } from '@/utils/FormatMoney';
+import { formatMoney } from '@/utils/format-money';
 import UpdateExpenseModal from '@/components/modals/Expenses/UpdateExpense/UpdateExpenseModal';
 import TransferExpenseModal from '@/components/modals/Expenses/TransferExpense/TransferExpenseModal';
 import CategoryBadges from '@/components/CategoryBadges';
 import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentModal/ConfirmPaymentModal';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { revertDialog } from './utils/historial-eventos';
-import { deleteExpenseNotice } from '@/utils/delete-expense-notice';
+import { deleteExpenseNotice } from './utils/delete-expense-notice';
 import { canPause, needsPauseConfirmation } from '@/utils/expense-pause';
-import {
-    currentSessionNoticeLines,
-    SessionNoticeText,
-    useSessionNoticeLines,
-} from '@/components/SessionNotice';
+import { currentSessionNoticeLines, useSessionNoticeLines } from '@/components/SessionNotice';
+import SessionNoticeText from '@/components/SessionNoticeText';
 import { t } from '@/i18n';
 
 export default function DetalleGasto() {
@@ -50,13 +46,18 @@ export default function DetalleGasto() {
         shared,
         pendingResponses,
         reloadSilently,
+        editOpen,
+        setEditOpen,
+        transferOpen,
+        setTransferOpen,
+        confirmOpen,
+        setConfirmOpen,
+        confirmLoading,
+        setConfirmLoading,
+        deleteOpen,
+        setDeleteOpen,
     } = useGastoUI();
     const { getEntityById } = useEntitiesStore();
-    const [editOpen, setEditOpen] = useState(false);
-    const [transferOpen, setTransferOpen] = useState(false);
-    const [confirmOpen, setConfirmOpen] = useState(false);
-    const [confirmLoading, setConfirmLoading] = useState(false);
-    const [deleteOpen, setDeleteOpen] = useState(false);
     const deleteSessionLines = useSessionNoticeLines(gasto, 'delete');
 
     if (loading) {

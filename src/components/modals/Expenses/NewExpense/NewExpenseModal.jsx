@@ -17,7 +17,11 @@ import CategorySelector from '../components/CategorySelector';
 import ExpenseModeSelector from '../components/ExpenseModeSelector';
 import PaymentEntitySection from '../components/PaymentEntitySection';
 import ExpenseFormErrors from '../components/ExpenseFormErrors';
-import { validateExpenseForm, focusFirstError, exceedsMaxInstallments } from '../validate-expense';
+import {
+    validateExpenseForm,
+    focusFirstError,
+    exceedsMaxInstallments,
+} from '@/utils/validate-expense';
 import { t } from '@/i18n';
 import { paidQuotasStayPending } from '@/utils/expense-approval';
 import {

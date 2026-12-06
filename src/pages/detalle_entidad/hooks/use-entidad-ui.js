@@ -15,6 +15,8 @@ export function useEntidadUI() {
     const [query, setQuery] = useState('');
     const [logRange, setLogRange] = useState(EMPTY_RANGE);
     const [openFilters, setOpenFilters] = useState(false);
+    const [chartGastos, setChartGastos] = useState(null);
+    const [linkDialog, setLinkDialog] = useState(null);
     const searchQuery = useDebouncedValue(query);
 
     const {
@@ -223,6 +225,11 @@ export function useEntidadUI() {
         shared,
         pendingResponses,
         reloadSilently,
+
+        chartGastos,
+        setChartGastos,
+        linkDialog,
+        setLinkDialog,
 
         navigate,
     };

@@ -81,12 +81,14 @@ src/
   pages/<feature>/  # one folder per screen: <Feature>.jsx + components/ + hooks/
   services/      # api.js (single axios instance + all API calls), error-handler.js
   store/         # zustand stores, one per domain
-  lib/           # third-party client singletons (pusher.js, null without its env vars)
+  lib/           # third-party client singletons (pusher.js and firebase.js, null without their env vars)
   i18n/          # i18next setup and locales/es.json + locales/en.json
   utils/         # formatting, enums, error-catalog
 ```
 
-**Per-page hook split**: each `pages/<feature>/hooks/` folder separates `use-<feature>-data.js` (data fetching/store wiring) from `use-<feature>-ui.js` (local UI state like modal open/close). Follow this split when adding pages rather than putting everything in one hook.
+**Per-page hook split**: each `pages/<feature>/hooks/` folder separates `use-<feature>-data.js` (data fetching/store wiring) from `use-<feature>-ui.js` (local UI state like modal open/close). Follow this split when adding pages rather than putting everything in one hook; page components keep no `useState` of their own.
+
+**Placement**: a component, util or hook used by a single screen lives in `pages/<feature>/components|utils|hooks/` (with its test next to it) and moves to `src/components|utils|hooks/` only when a second screen uses it. One component per file, except tiny private subcomponents (a spinner, an arrow, a chart tooltip); non-component code never lives in `components/`. Components do not call `services/api.js` directly: use a hook or a store action.
 
 **API layer is centralized**: all HTTP calls go through the single axios instance in `src/services/api.js`. Its response interceptor:
 

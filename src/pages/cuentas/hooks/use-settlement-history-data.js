@@ -1,0 +1,33 @@
+import { useCallback, useMemo } from 'react';
+import useAuth from '@/store/use-auth-store';
+import { fetchSettlementSnapshots } from '@/services/api';
+import { usePagedList } from '@/hooks/use-paged-list';
+import { rangeToInstants } from '@/utils/date-range';
+import { usePaymentStatusEvents } from './use-payment-status-events';
+
+const HISTORY_CACHE_KEY = 'settlementHistory';
+
+export function useSettlementHistoryList(range) {
+    const { token, user } = useAuth();
+    const rangeActive = Boolean(range.from || range.to);
+    const params = useMemo(() => rangeToInstants(range.from, range.to), [range.from, range.to]);
+
+    const fetchPage = useCallback(
+        async (before) => {
+            const page = await fetchSettlementSnapshots({ before, ...params }, token);
+            return { items: page.items, next: page.next_before };
+        },
+        [token, params],
+    );
+
+    const list = usePagedList(fetchPage, {
+        enabled: Boolean(token),
+        cacheKey: rangeActive ? null : HISTORY_CACHE_KEY,
+    });
+
+    const reload = list.reload;
+    const reloadSilently = useCallback(() => reload({ silent: true }), [reload]);
+    usePaymentStatusEvents(user?.id, reloadSilently);
+
+    return { ...list, snapshots: list.items, rangeActive };
+}

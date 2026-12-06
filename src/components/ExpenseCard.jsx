@@ -4,10 +4,10 @@ import ProgressBar from '@/components/ProgressBar';
 import CategoryBadges from '@/components/CategoryBadges';
 import Icon from '@/components/Icon';
 import AlertModal from '@/components/modals/AlertModal';
-import { formatMoney } from '@/utils/FormatMoney';
-import { formatDateShort } from '@/utils/FormatDate';
+import { formatMoney } from '@/utils/format-money';
+import { formatDateShort } from '@/utils/format-date';
 import { useSettlementStore } from '@/store/use-settlement-store';
-import { ExpenseStatus } from '@/utils/enums';
+import { ExpenseStatus, ExpenseType } from '@/utils/enums';
 import { t } from '@/i18n';
 
 export default function ExpenseCard({
@@ -296,7 +296,7 @@ export default function ExpenseCard({
                             }}
                         >
                             <span className={loading ? 'invisible' : ''}>
-                                {gasto.type === 'INGRESO'
+                                {gasto.type === ExpenseType.INGRESO
                                     ? settlementActive
                                         ? t('common.markCollection')
                                         : t('common.recordCollection')

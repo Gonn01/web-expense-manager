@@ -1,4 +1,5 @@
 import i18n, { getActiveLanguage, t } from '@/i18n';
+import { ExpenseType } from '@/utils/enums';
 
 export const CsvStatus = Object.freeze({
     PAID: 'paid',
@@ -103,7 +104,7 @@ export function csvRowsFromActiveItems(items = [], isPaid = () => false) {
         const number = total > 0 ? Math.min(next, total) : next;
         return {
             name: it.name,
-            isIncome: it.type === 'INGRESO',
+            isIncome: it.type === ExpenseType.INGRESO,
             currency: it.currency_type,
             amount: it.amount_per_quota,
             quota: it.fixed_expense ? '' : `${number}/${total}`,
@@ -145,7 +146,7 @@ export function csvRowsFromSettlementItems(items = []) {
         return {
             entity: it.entity_name ?? t('common.noEntity'),
             name: it.name,
-            isIncome: it.type === 'INGRESO',
+            isIncome: it.type === ExpenseType.INGRESO,
             currency: it.currency ?? '',
             amount: it.amount_per_quota,
             quota,

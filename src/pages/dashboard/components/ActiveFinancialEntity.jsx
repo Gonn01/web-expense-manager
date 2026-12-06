@@ -4,7 +4,7 @@ import Icon from '@/components/Icon';
 import ExpenseCard from '@/components/ExpenseCard';
 import CopyButton from '@/components/CopyButton';
 import { buildWhatsAppText } from '@/utils/build-whats-app-text';
-import GroupBalance from '@/pages/dashboard/components/GroupBalance';
+import GroupBalance from './GroupBalance';
 import Collapse from '@/components/Collapse';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { ExpenseType } from '@/utils/enums';
@@ -15,26 +15,7 @@ import { pendingApprovalLabel } from '../utils/pending-approval-text';
 import { filteredCopyWarning, hiddenSummaryCount } from '../utils/copy-summary';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
 import { t } from '@/i18n';
-
-function EntityAvatar({ name, done }) {
-    const initials =
-        (name ?? '?')
-            .trim()
-            .split(/\s+/)
-            .slice(0, 2)
-            .map((w) => w[0]?.toUpperCase() ?? '')
-            .join('') || '?';
-
-    return (
-        <div
-            className={`flex items-center justify-center rounded-lg shrink-0 size-9 text-sm font-bold ${
-                done ? 'bg-emerald-500/15 text-emerald-500' : 'bg-primary/15 text-primary'
-            }`}
-        >
-            {initials}
-        </div>
-    );
-}
+import EntityAvatar from './EntityAvatar';
 
 function groupSettleLabel(items, settlementActive) {
     const hasEgreso = items.some((it) => it.type !== ExpenseType.INGRESO);
