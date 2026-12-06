@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import Icon from '@/components/Icon';
-import BrandHeader from '../components/BrandHeader';
+import BrandHeader from '@/components/BrandHeader.jsx';
 import ForgotPasswordForm from './components/ForgotPasswordForm';
 import { useForgotPasswordUI } from './hooks/use-forgot-password-ui';
 import { t } from '@/i18n';

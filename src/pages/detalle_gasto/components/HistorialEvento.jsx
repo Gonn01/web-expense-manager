@@ -14,8 +14,8 @@ import {
     revertDialog,
 } from '../utils/historial-eventos';
 import { t } from '@/i18n';
-import { currentSessionNoticeLines } from '@/components/SessionNotice';
-import SessionNoticeText from '@/components/SessionNoticeText';
+import { currentSessionNoticeLines } from './SessionNotice.jsx';
+import SessionNoticeText from './SessionNoticeText.jsx';
 import { MovementType } from '@/utils/enums';
 
 function revertLabel(movement, gasto) {

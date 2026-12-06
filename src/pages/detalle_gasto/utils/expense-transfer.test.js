@@ -4,7 +4,7 @@ import {
     SHARED_ENTITY_TRANSFER_REASON,
     transferBlockReason,
     transferTargets,
-} from '@/utils/expense-transfer';
+} from './expense-transfer.js';
 
 const entities = [
     { id: 1, name: 'Banco', linked_user_id: null },

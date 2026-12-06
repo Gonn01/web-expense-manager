@@ -1,5 +1,5 @@
 import { t } from '@/i18n';
-import { ExpenseType } from '@/utils/enums';
+import { ExpenseType } from '@/utils/enums.js';
 
 const MARKED_CONSEQUENCE = {
     edit: 'sessionNotice.markedEdit',

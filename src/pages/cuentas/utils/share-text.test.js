@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ShareOutcome, canShareText, shareText } from './share-text';
+import { ShareOutcome, canShareText, shareText } from './share-text.js';
 
 const TEXTO = '*Cuentas de noviembre de 2026*';
 

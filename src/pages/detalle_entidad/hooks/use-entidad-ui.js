@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { EMPTY_EXPENSE_FILTERS, countActiveExpenseFilters } from '@/utils/expense-filters';
-import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { useDebouncedValue } from './use-debounced-value.js';
 import { useEntidadData } from './use-entidad-data';
 
 const EMPTY_RANGE = { from: '', to: '' };

@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { t } from '@/i18n';
 import EliminarCuenta from './EliminarCuenta';
-import { ACCOUNT_DELETION_SECTIONS } from './account-deletion-sections';
+import { ACCOUNT_DELETION_SECTIONS } from './utils/account-deletion-sections.js';
 
 const renderPage = () =>
     render(

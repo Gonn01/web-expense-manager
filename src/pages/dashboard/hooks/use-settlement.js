@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { useSettlementStore } from '@/store/use-settlement-store';
-import { relativeSince } from '@/utils/relative-since';
+import { useSettlementStore } from '@/store/use-settlement-store.js';
+import { relativeSince } from '../utils/relative-since';
 
 export function useSettlement() {
     const active = useSettlementStore((s) => s.active);

@@ -11,16 +11,16 @@ import { useGastoUI } from './hooks/use-gasto-ui';
 import Loader from '@/components/Loader';
 import { useEntitiesStore } from '@/store/use-entities-store';
 import { formatMoney } from '@/utils/format-money';
-import UpdateExpenseModal from '@/components/modals/Expenses/UpdateExpense/UpdateExpenseModal';
-import TransferExpenseModal from '@/components/modals/Expenses/TransferExpense/TransferExpenseModal';
+import UpdateExpenseModal from './components/UpdateExpenseModal.jsx';
+import TransferExpenseModal from './components/TransferExpenseModal.jsx';
 import CategoryBadges from '@/components/CategoryBadges';
 import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentModal/ConfirmPaymentModal';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { revertDialog } from './utils/historial-eventos';
 import { deleteExpenseNotice } from './utils/delete-expense-notice';
 import { canPause, needsPauseConfirmation } from '@/utils/expense-pause';
-import { currentSessionNoticeLines, useSessionNoticeLines } from '@/components/SessionNotice';
-import SessionNoticeText from '@/components/SessionNoticeText';
+import { currentSessionNoticeLines, useSessionNoticeLines } from './components/SessionNotice.jsx';
+import SessionNoticeText from './components/SessionNoticeText.jsx';
 import { t } from '@/i18n';
 
 export default function DetalleGasto() {

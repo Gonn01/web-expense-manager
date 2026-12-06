@@ -1,8 +1,8 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import Icon from '@/components/Icon';
+import Icon from '@/components/Icon.jsx';
 import { getIntlLocale, t } from '@/i18n';
-import BrandHeader from '../../auth/components/BrandHeader';
-import PrivacySection from './PrivacySection';
+import BrandHeader from '@/components/BrandHeader.jsx';
+import PrivacySection from '@/components/PrivacySection';
 
 export default function PublicDocument({ namespace, sections, updatedAt, links = [] }) {
     const navigate = useNavigate();

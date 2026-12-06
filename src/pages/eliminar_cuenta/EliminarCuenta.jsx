@@ -1,9 +1,9 @@
 import { t } from '@/i18n';
-import PublicDocument from '../privacidad/components/PublicDocument';
+import PublicDocument from '@/components/PublicDocument.jsx';
 import {
     ACCOUNT_DELETION_SECTIONS,
     ACCOUNT_DELETION_UPDATED_AT,
-} from './account-deletion-sections';
+} from './utils/account-deletion-sections.js';
 
 export default function EliminarCuenta() {
     return (

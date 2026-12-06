@@ -3,7 +3,7 @@ import TextInput from '@/components/TextInput';
 import PasswordInput from '../../components/PasswordInput';
 import ErrorMessage from '../../components/ErrorMessage';
 import SubmitButton from '../../components/SubmitButton';
-import TermsCheckbox from '../../components/TermsCheckbox';
+import TermsCheckbox from './TermsCheckbox.jsx';
 import { t } from '@/i18n';
 
 export default function RegisterForm({

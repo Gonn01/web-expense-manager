@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sessionNoticeLines } from './session-notice';
+import { sessionNoticeLines } from './session-notice.js';
 
 const egreso = { id: 1, type: 'EGRESO', is_postponed: false };
 

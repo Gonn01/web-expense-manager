@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { t } from '@/i18n';
 import Terminos from './Terminos';
-import { TERMS_SECTIONS } from './terms-sections';
+import { TERMS_SECTIONS } from './utils/terms-sections.js';
 
 const renderTerms = () =>
     render(

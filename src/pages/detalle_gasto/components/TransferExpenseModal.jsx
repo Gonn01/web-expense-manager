@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Icon from '@/components/Icon';
-import Select from '@/components/Select';
-import { useEntitiesStore } from '@/store/use-entities-store';
-import { transferTargets } from '@/utils/expense-transfer';
+import Icon from '@/components/Icon.jsx';
+import Select from '@/components/Select.jsx';
+import { useEntitiesStore } from '@/store/use-entities-store.js';
+import { transferTargets } from '../utils/expense-transfer';
 import { t } from '@/i18n';
-import SessionNotice from '@/components/SessionNotice';
+import SessionNotice from './SessionNotice';
 
 export default function TransferExpenseModal({ gasto, onClose, onTransfer }) {
     const entities = useEntitiesStore((s) => s.entities);

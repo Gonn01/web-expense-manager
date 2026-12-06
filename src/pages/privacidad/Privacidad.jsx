@@ -1,6 +1,6 @@
 import { t } from '@/i18n';
-import PublicDocument from './components/PublicDocument';
-import { PRIVACY_POLICY_UPDATED_AT, PRIVACY_SECTIONS } from './privacy-sections';
+import PublicDocument from '@/components/PublicDocument.jsx';
+import { PRIVACY_POLICY_UPDATED_AT, PRIVACY_SECTIONS } from './utils/privacy-sections.js';
 
 export default function Privacidad() {
     return (

@@ -4,7 +4,7 @@ import InfoTooltip from '@/components/InfoTooltip';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
 import { useDialogStore } from '@/store/use-dialog-store';
-import { useSettlement } from '@/hooks/use-settlement';
+import { useSettlement } from '../hooks/use-settlement.js';
 import { t } from '@/i18n';
 
 const percentOf = (count, total) =>

@@ -4,6 +4,7 @@ import InfoTooltip from '@/components/InfoTooltip';
 import AmountInput from '@/components/AmountInput';
 import Select from '@/components/Select';
 import { t } from '@/i18n';
+import { applySalaryRaise } from '../utils/apply-salary-raise';
 
 export function SueldoCard({
     sueldo,
@@ -28,8 +29,7 @@ export function SueldoCard({
     const handleAplicarAumento = () => {
         if (!canApplyAumento) return;
 
-        const nuevoSueldo = Math.max(0, base * (1 + porcentaje / 100));
-        setSueldo(String(Math.round(nuevoSueldo * 100) / 100));
+        setSueldo(String(applySalaryRaise(base, porcentaje)));
         setAumento('');
     };
 

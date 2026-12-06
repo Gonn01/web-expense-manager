@@ -21,16 +21,16 @@ ESLint avisa si un archivo no está en PascalCase o kebab-case (`unicorn/filenam
 
 ## 2. Ubicación
 
-| Qué                                                   | Dónde                                                                   |
-| ----------------------------------------------------- | ----------------------------------------------------------------------- |
-| Lo que usa una sola pantalla (componente, hook, util) | `pages/<feature>/components/`, `hooks/` o `utils/`, con su test al lado |
-| Lo que usan dos o más pantallas                       | `src/components/`, `src/hooks/`, `src/utils/`                           |
-| Estado que comparten varias pantallas                 | `src/store/`                                                            |
-| Estado de una sola pantalla                           | sus hooks `-data` y `-ui`, nunca la página                              |
-| Llamadas HTTP                                         | `src/services/`: `api.js` (API propia) y `api-bcra.js` (cotizaciones del BCRA), y nada más |
-| Clientes de terceros (Firebase, Pusher)               | `src/lib/`                                                              |
-| Textos visibles                                       | `src/i18n/locales/es.json` y `en.json`                                  |
-| Funciones o constantes que no son componentes         | `utils/`, nunca `components/`                                           |
+| Qué                                                                              | Dónde                                                                                                                                         |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lo que se usa desde una sola carpeta de `pages/` (componente, hook, util, datos) | `pages/<feature>/components/`, `hooks/` o `utils/`, con su test al lado; en `pages/auth/`, en la subcarpeta de la pantalla si la usa una sola |
+| Lo que usan dos o más carpetas de `pages/`, o `src/` fuera de `pages/`           | `src/components/`, `src/hooks/`, `src/utils/`                                                                                                 |
+| Estado que comparten varias pantallas                                            | `src/store/`                                                                                                                                  |
+| Estado de una sola pantalla                                                      | sus hooks `-data` y `-ui`, nunca la página                                                                                                    |
+| Llamadas HTTP                                                                    | `src/services/`: `api.js` (API propia) y `api-bcra.js` (cotizaciones del BCRA), y nada más                                                    |
+| Clientes de terceros (Firebase, Pusher)                                          | `src/lib/`                                                                                                                                    |
+| Textos visibles                                                                  | `src/i18n/locales/es.json` y `en.json`                                                                                                        |
+| Funciones o constantes que no son componentes                                    | `utils/`, nunca `components/`                                                                                                                 |
 
 Dentro de su pantalla, los archivos se importan con ruta relativa; desde otra parte, con el alias `@/`.
 

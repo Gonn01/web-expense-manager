@@ -1,32 +1,32 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import useAuth from '@/store/use-auth-store';
-import { useEntitiesStore } from '@/store/use-entities-store';
-import Icon from '@/components/Icon';
-import TextInput from '@/components/TextInput';
-import ExpenseTypeSelector from '../components/ExpenseTypeSelector';
-import EntitySelector from '../components/EntitySelector';
-import ExpenseAmountSection from '../components/ExpenseAmountSection';
-import ExpenseInstallmentsSection from '../components/ExpenseInstallmentsSection';
-import CategorySelector from '../components/CategorySelector';
-import ExpenseModeSelector from '../components/ExpenseModeSelector';
-import LockedField from '../components/LockedField';
-import LockReason from '../components/LockReason';
-import { useCategoriesStore } from '@/store/use-categories-store';
-import { transferTargets } from '@/utils/expense-transfer';
-import { useDiscardGuard } from '@/hooks/use-discard-guard';
-import ExpenseFormErrors from '../components/ExpenseFormErrors';
+import useAuth from '@/store/use-auth-store.js';
+import { useEntitiesStore } from '@/store/use-entities-store.js';
+import Icon from '@/components/Icon.jsx';
+import TextInput from '@/components/TextInput.jsx';
+import ExpenseTypeSelector from '@/components/modals/Expenses/components/ExpenseTypeSelector.jsx';
+import EntitySelector from '@/components/modals/Expenses/components/EntitySelector.jsx';
+import ExpenseAmountSection from '@/components/modals/Expenses/components/ExpenseAmountSection.jsx';
+import ExpenseInstallmentsSection from '@/components/modals/Expenses/components/ExpenseInstallmentsSection.jsx';
+import CategorySelector from '@/components/modals/Expenses/components/CategorySelector.jsx';
+import ExpenseModeSelector from '@/components/modals/Expenses/components/ExpenseModeSelector.jsx';
+import LockedField from './LockedField';
+import LockReason from '@/components/modals/Expenses/components/LockReason.jsx';
+import { useCategoriesStore } from '@/store/use-categories-store.js';
+import { transferTargets } from '../utils/expense-transfer';
+import { useDiscardGuard } from '@/hooks/use-discard-guard.js';
+import ExpenseFormErrors from '@/components/modals/Expenses/components/ExpenseFormErrors.jsx';
 import {
     validateExpenseForm,
     focusFirstError,
     exceedsMaxInstallments,
-} from '@/utils/validate-expense';
+} from '@/utils/validate-expense.js';
 import { t } from '@/i18n';
-import SessionNotice from '@/components/SessionNotice';
+import SessionNotice from './SessionNotice';
 import {
     installmentAmountFromTotal,
     totalFromInstallmentAmount,
-} from '@/utils/installment-amounts';
+} from '@/utils/installment-amounts.js';
 
 export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
     const { token } = useAuth();

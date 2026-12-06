@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import BrandHeader from '../components/BrandHeader';
+import BrandHeader from '@/components/BrandHeader.jsx';
 import LoginForm from './components/LoginForm';
 import SessionExpiredNotice from './components/SessionExpiredNotice';
 import RegistrationNotice from './components/RegistrationNotice';

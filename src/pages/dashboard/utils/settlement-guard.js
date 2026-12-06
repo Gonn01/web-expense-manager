@@ -1,5 +1,5 @@
-import { useSettlementStore } from '@/store/use-settlement-store';
-import { useSnackbarStore } from '@/store/use-snackbar-store';
+import { useSettlementStore } from '@/store/use-settlement-store.js';
+import { useSnackbarStore } from '@/store/use-snackbar-store.js';
 import { t } from '@/i18n';
 
 const SETTLEMENT_MSG = t('common.turnOnSettleModeToMarkPayments');

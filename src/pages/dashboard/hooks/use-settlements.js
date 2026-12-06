@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
-import { settleQuota, settleQuotasLote } from '@/services/api';
-import { useSettlementStore } from '@/store/use-settlement-store';
-import { useSnackbarStore } from '@/store/use-snackbar-store';
+import { settleQuota, settleQuotasLote } from '@/services/api.js';
+import { useSettlementStore } from '@/store/use-settlement-store.js';
+import { useSnackbarStore } from '@/store/use-snackbar-store.js';
 import { t } from '@/i18n';
-import { ensureSettlementActive } from '@/utils/settlement-guard';
+import { ensureSettlementActive } from '../utils/settlement-guard';
 
 export function useSettlements(token, onPaid) {
     const handleConfirm = useCallback(

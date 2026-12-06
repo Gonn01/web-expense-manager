@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { t } from '@/i18n';
 import Privacidad from './Privacidad';
-import { PRIVACY_SECTIONS } from './privacy-sections';
+import { PRIVACY_SECTIONS } from './utils/privacy-sections.js';
 
 const renderAt = (entries, index) =>
     render(

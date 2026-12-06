@@ -1,4 +1,4 @@
-import BrandHeader from '../components/BrandHeader';
+import BrandHeader from '@/components/BrandHeader.jsx';
 import GoogleButton from '../components/GoogleButton';
 import GoogleLinkDialog from '../components/GoogleLinkDialog';
 import LegalLinks from '../components/LegalLinks';

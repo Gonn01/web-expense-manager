@@ -8,7 +8,7 @@ import {
 } from '@/services/api';
 
 import useAuth from '@/store/use-auth-store';
-import { useSettlements } from '@/hooks/use-settlements';
+import { useSettlements } from './use-settlements.js';
 import { usePusherChannel } from '@/hooks/use-pusher-channel';
 import { useCompartidos } from '@/hooks/use-compartidos';
 import { sharedPendingByEntity } from '@/utils/pending-responses';

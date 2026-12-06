@@ -1,6 +1,6 @@
 import { t } from '@/i18n';
-import PublicDocument from '../privacidad/components/PublicDocument';
-import { TERMS_SECTIONS, TERMS_UPDATED_AT } from './terms-sections';
+import PublicDocument from '@/components/PublicDocument.jsx';
+import { TERMS_SECTIONS, TERMS_UPDATED_AT } from './utils/terms-sections.js';
 
 export default function Terminos() {
     return (

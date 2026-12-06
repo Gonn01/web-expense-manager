@@ -1,4 +1,4 @@
-import LockReason from './LockReason';
+import LockReason from '@/components/modals/Expenses/components/LockReason.jsx';
 
 export default function LockedField({ reason, children }) {
     if (!reason) return children;
