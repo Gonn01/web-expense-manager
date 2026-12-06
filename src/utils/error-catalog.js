@@ -1,256 +1,261 @@
+import { ErrorCode } from './error-codes';
+
 export const ERROR_PRESENTATION = Object.freeze({
-    VALIDATION_ERROR: { variant: 'snackbar', icon: 'error' },
+    [ErrorCode.VALIDATION_ERROR]: { variant: 'snackbar', icon: 'error' },
 
-    GASTO_NOT_FOUND: { messageKey: 'errors.codes.GASTO_NOT_FOUND.message', variant: 'snackbar' },
-    GASTO_POSTERGADO: {
-        messageKey: 'errors.codes.GASTO_POSTERGADO.message',
+    [ErrorCode.EXPENSE_NOT_FOUND]: {
+        messageKey: 'errors.codes.EXPENSE_NOT_FOUND.message',
+        variant: 'snackbar',
+    },
+    [ErrorCode.EXPENSE_POSTPONED]: {
+        messageKey: 'errors.codes.EXPENSE_POSTPONED.message',
         variant: 'snackbar',
         icon: 'schedule',
     },
-    GASTO_PAGADO_NO_POSTERGABLE: {
-        messageKey: 'errors.codes.GASTO_PAGADO_NO_POSTERGABLE.message',
+    [ErrorCode.PAID_EXPENSE_NOT_POSTPONABLE]: {
+        messageKey: 'errors.codes.PAID_EXPENSE_NOT_POSTPONABLE.message',
         variant: 'snackbar',
         icon: 'schedule',
     },
-    GASTO_NO_PENDIENTE_APROBACION: {
-        messageKey: 'errors.codes.GASTO_NO_PENDIENTE_APROBACION.message',
+    [ErrorCode.EXPENSE_NOT_PENDING_APPROVAL]: {
+        messageKey: 'errors.codes.EXPENSE_NOT_PENDING_APPROVAL.message',
         variant: 'snackbar',
     },
-    GASTO_COMPARTIDO_NO_ASOCIADO: {
-        messageKey: 'errors.codes.GASTO_COMPARTIDO_NO_ASOCIADO.message',
+    [ErrorCode.NO_LINKED_SHARED_EXPENSE]: {
+        messageKey: 'errors.codes.NO_LINKED_SHARED_EXPENSE.message',
         variant: 'snackbar',
     },
-    GASTO_COMPARTIDO_NO_RECHAZADO: {
-        messageKey: 'errors.codes.GASTO_COMPARTIDO_NO_RECHAZADO.message',
+    [ErrorCode.SHARED_EXPENSE_NOT_REJECTED]: {
+        messageKey: 'errors.codes.SHARED_EXPENSE_NOT_REJECTED.message',
         variant: 'snackbar',
     },
-    GASTO_COMPARTIDO_DESVINCULADO: {
-        messageKey: 'errors.codes.GASTO_COMPARTIDO_DESVINCULADO.message',
+    [ErrorCode.SHARED_EXPENSE_UNLINKED]: {
+        messageKey: 'errors.codes.SHARED_EXPENSE_UNLINKED.message',
         variant: 'snackbar',
     },
-    GASTO_COMPARTIDO_NO_RESTAURABLE: {
-        messageKey: 'errors.codes.GASTO_COMPARTIDO_NO_RESTAURABLE.message',
+    [ErrorCode.SHARED_EXPENSE_NOT_RESTORABLE]: {
+        messageKey: 'errors.codes.SHARED_EXPENSE_NOT_RESTORABLE.message',
         variant: 'snackbar',
     },
-    GASTO_COMPARTIDO_NO_PAUSABLE: {
-        messageKey: 'errors.codes.GASTO_COMPARTIDO_NO_PAUSABLE.message',
+    [ErrorCode.SHARED_EXPENSE_NOT_PAUSABLE]: {
+        messageKey: 'errors.codes.SHARED_EXPENSE_NOT_PAUSABLE.message',
         variant: 'snackbar',
     },
-    GASTO_PAGADO_NO_PAUSABLE: {
-        messageKey: 'errors.codes.GASTO_PAGADO_NO_PAUSABLE.message',
+    [ErrorCode.PAID_EXPENSE_NOT_PAUSABLE]: {
+        messageKey: 'errors.codes.PAID_EXPENSE_NOT_PAUSABLE.message',
         variant: 'snackbar',
     },
-    GASTO_EN_PAUSA: {
-        messageKey: 'errors.codes.GASTO_EN_PAUSA.message',
+    [ErrorCode.EXPENSE_PAUSED]: {
+        messageKey: 'errors.codes.EXPENSE_PAUSED.message',
         variant: 'snackbar',
     },
-    GASTO_PAGOS_EN_CURSO: {
-        messageKey: 'errors.codes.GASTO_PAGOS_EN_CURSO.message',
+    [ErrorCode.EXPENSE_PAYMENTS_IN_PROGRESS]: {
+        messageKey: 'errors.codes.EXPENSE_PAYMENTS_IN_PROGRESS.message',
         variant: 'snackbar',
     },
-    GASTO_PAUSADO: {
-        messageKey: 'errors.codes.GASTO_PAUSADO.message',
+    [ErrorCode.PAUSED_EXPENSE_NOT_RESTORABLE]: {
+        messageKey: 'errors.codes.PAUSED_EXPENSE_NOT_RESTORABLE.message',
         variant: 'snackbar',
     },
-    GASTO_NO_PAUSADO: {
-        messageKey: 'errors.codes.GASTO_NO_PAUSADO.message',
+    [ErrorCode.EXPENSE_NOT_PAUSED]: {
+        messageKey: 'errors.codes.EXPENSE_NOT_PAUSED.message',
         variant: 'snackbar',
     },
-    GASTO_NO_COMPARTIBLE: {
-        messageKey: 'errors.codes.GASTO_NO_COMPARTIBLE.message',
+    [ErrorCode.EXPENSE_NOT_SHAREABLE]: {
+        messageKey: 'errors.codes.EXPENSE_NOT_SHAREABLE.message',
         variant: 'snackbar',
     },
-    GASTO_NO_ACTIVO: {
-        messageKey: 'errors.codes.GASTO_NO_ACTIVO.message',
+    [ErrorCode.EXPENSE_NOT_ACTIVE]: {
+        messageKey: 'errors.codes.EXPENSE_NOT_ACTIVE.message',
         variant: 'snackbar',
     },
-    GASTO_YA_SALDADO: {
-        messageKey: 'errors.codes.GASTO_YA_SALDADO.message',
+    [ErrorCode.EXPENSE_ALREADY_PAID]: {
+        messageKey: 'errors.codes.EXPENSE_ALREADY_PAID.message',
         variant: 'snackbar',
     },
-    SIN_CUOTAS_PARA_REVERTIR: {
-        messageKey: 'errors.codes.SIN_CUOTAS_PARA_REVERTIR.message',
+    [ErrorCode.NO_QUOTAS_TO_REVERT]: {
+        messageKey: 'errors.codes.NO_QUOTAS_TO_REVERT.message',
         variant: 'snackbar',
     },
-    LISTA_IDS_INVALIDA: {
-        messageKey: 'errors.codes.LISTA_IDS_INVALIDA.message',
+    [ErrorCode.INVALID_ID_LIST]: {
+        messageKey: 'errors.codes.INVALID_ID_LIST.message',
         variant: 'snackbar',
     },
-    GASTO_ENTIDAD_NO_EDITABLE: {
+    [ErrorCode.EXPENSE_ENTITY_NOT_EDITABLE]: {
         variant: 'dialog',
-        titleKey: 'errors.codes.GASTO_ENTIDAD_NO_EDITABLE.title',
+        titleKey: 'errors.codes.EXPENSE_ENTITY_NOT_EDITABLE.title',
         tone: 'warning',
     },
-    GASTO_CAMPO_NO_EDITABLE: {
+    [ErrorCode.EXPENSE_FIELD_NOT_EDITABLE]: {
         variant: 'dialog',
-        titleKey: 'errors.codes.GASTO_CAMPO_NO_EDITABLE.title',
+        titleKey: 'errors.codes.EXPENSE_FIELD_NOT_EDITABLE.title',
         tone: 'warning',
     },
 
-    ENTIDAD_NOT_FOUND: {
-        messageKey: 'errors.codes.ENTIDAD_NOT_FOUND.message',
+    [ErrorCode.ENTITY_NOT_FOUND]: {
+        messageKey: 'errors.codes.ENTITY_NOT_FOUND.message',
         variant: 'snackbar',
     },
-    ENTIDAD_FINANCIERA_NOT_FOUND: {
-        messageKey: 'errors.codes.ENTIDAD_FINANCIERA_NOT_FOUND.message',
+    [ErrorCode.FINANCIAL_ENTITY_NOT_FOUND]: {
+        messageKey: 'errors.codes.FINANCIAL_ENTITY_NOT_FOUND.message',
         variant: 'snackbar',
     },
-    ENTIDAD_PAGO_NOT_FOUND: {
-        messageKey: 'errors.codes.ENTIDAD_PAGO_NOT_FOUND.message',
+    [ErrorCode.PAYMENT_ENTITY_NOT_FOUND]: {
+        messageKey: 'errors.codes.PAYMENT_ENTITY_NOT_FOUND.message',
         variant: 'snackbar',
     },
-    ENTIDAD_NOT_FOUND_O_AJENA: {
-        messageKey: 'errors.codes.ENTIDAD_NOT_FOUND_O_AJENA.message',
+    [ErrorCode.ENTITY_NOT_FOUND_OR_NOT_OWNED]: {
+        messageKey: 'errors.codes.ENTITY_NOT_FOUND_OR_NOT_OWNED.message',
         variant: 'snackbar',
     },
-    ENTIDAD_YA_EXISTE: {
-        messageKey: 'errors.codes.ENTIDAD_YA_EXISTE.message',
+    [ErrorCode.ENTITY_ALREADY_EXISTS]: {
+        messageKey: 'errors.codes.ENTITY_ALREADY_EXISTS.message',
         variant: 'snackbar',
     },
-    ENTIDAD_O_NOMBRE_REQUERIDO: {
-        messageKey: 'errors.codes.ENTIDAD_O_NOMBRE_REQUERIDO.message',
+    [ErrorCode.ENTITY_OR_NAME_REQUIRED]: {
+        messageKey: 'errors.codes.ENTITY_OR_NAME_REQUIRED.message',
         variant: 'snackbar',
     },
-    VINCULAR_CUENTA_PROPIA: {
-        messageKey: 'errors.codes.VINCULAR_CUENTA_PROPIA.message',
+    [ErrorCode.CANNOT_LINK_OWN_ACCOUNT]: {
+        messageKey: 'errors.codes.CANNOT_LINK_OWN_ACCOUNT.message',
         variant: 'snackbar',
     },
-    ENTIDAD_YA_VINCULADA: {
-        messageKey: 'errors.codes.ENTIDAD_YA_VINCULADA.message',
+    [ErrorCode.ENTITY_ALREADY_LINKED]: {
+        messageKey: 'errors.codes.ENTITY_ALREADY_LINKED.message',
         messageParams: (details) => (details?.entity_name ? { name: details.entity_name } : null),
         variant: 'snackbar',
     },
 
-    USUARIO_NOT_FOUND: {
-        messageKey: 'errors.codes.USUARIO_NOT_FOUND.message',
+    [ErrorCode.USER_NOT_FOUND]: {
+        messageKey: 'errors.codes.USER_NOT_FOUND.message',
         variant: 'snackbar',
     },
-    USUARIO_EMAIL_NOT_FOUND: {
-        messageKey: 'errors.codes.USUARIO_EMAIL_NOT_FOUND.message',
+    [ErrorCode.USER_EMAIL_NOT_FOUND]: {
+        messageKey: 'errors.codes.USER_EMAIL_NOT_FOUND.message',
         variant: 'snackbar',
     },
-    CREDENCIALES_INVALIDAS: {
-        messageKey: 'errors.codes.CREDENCIALES_INVALIDAS.message',
+    [ErrorCode.INVALID_CREDENTIALS]: {
+        messageKey: 'errors.codes.INVALID_CREDENTIALS.message',
         variant: 'snackbar',
     },
-    EMAIL_YA_REGISTRADO: {
-        messageKey: 'errors.codes.EMAIL_YA_REGISTRADO.message',
+    [ErrorCode.EMAIL_ALREADY_REGISTERED]: {
+        messageKey: 'errors.codes.EMAIL_ALREADY_REGISTERED.message',
         variant: 'snackbar',
     },
-    EMAIL_REGISTRADO_CON_GOOGLE: {
-        messageKey: 'errors.codes.EMAIL_REGISTRADO_CON_GOOGLE.message',
+    [ErrorCode.EMAIL_REGISTERED_WITH_GOOGLE]: {
+        messageKey: 'errors.codes.EMAIL_REGISTERED_WITH_GOOGLE.message',
         variant: 'snackbar',
     },
-    GOOGLE_TOKEN_INVALIDO: {
-        messageKey: 'errors.codes.GOOGLE_TOKEN_INVALIDO.message',
+    [ErrorCode.INVALID_GOOGLE_TOKEN]: {
+        messageKey: 'errors.codes.INVALID_GOOGLE_TOKEN.message',
         variant: 'snackbar',
     },
-    GOOGLE_EMAIL_NO_VERIFICADO: {
-        messageKey: 'errors.codes.GOOGLE_EMAIL_NO_VERIFICADO.message',
+    [ErrorCode.GOOGLE_EMAIL_NOT_VERIFIED]: {
+        messageKey: 'errors.codes.GOOGLE_EMAIL_NOT_VERIFIED.message',
         variant: 'snackbar',
     },
-    GOOGLE_NO_CONFIGURADO: {
-        messageKey: 'errors.codes.GOOGLE_NO_CONFIGURADO.message',
+    [ErrorCode.GOOGLE_NOT_CONFIGURED]: {
+        messageKey: 'errors.codes.GOOGLE_NOT_CONFIGURED.message',
         variant: 'snackbar',
     },
-    VINCULACION_REQUIERE_CONTRASENA: {
-        messageKey: 'errors.codes.VINCULACION_REQUIERE_CONTRASENA.message',
+    [ErrorCode.LINK_REQUIRES_PASSWORD]: {
+        messageKey: 'errors.codes.LINK_REQUIRES_PASSWORD.message',
         variant: 'snackbar',
     },
-    CONTRASENA_INCORRECTA: {
-        messageKey: 'errors.codes.CONTRASENA_INCORRECTA.message',
+    [ErrorCode.INCORRECT_PASSWORD]: {
+        messageKey: 'errors.codes.INCORRECT_PASSWORD.message',
         variant: 'snackbar',
     },
-    REAUTENTICACION_REQUERIDA: {
-        messageKey: 'errors.codes.REAUTENTICACION_REQUERIDA.message',
+    [ErrorCode.REAUTHENTICATION_REQUIRED]: {
+        messageKey: 'errors.codes.REAUTHENTICATION_REQUIRED.message',
         variant: 'snackbar',
     },
-    EMAIL_NO_VERIFICADO: {
-        messageKey: 'errors.codes.EMAIL_NO_VERIFICADO.message',
+    [ErrorCode.EMAIL_NOT_VERIFIED]: {
+        messageKey: 'errors.codes.EMAIL_NOT_VERIFIED.message',
         variant: 'snackbar',
     },
-    AUTH_EMAIL_NO_CONFIGURADO: {
-        messageKey: 'errors.codes.AUTH_EMAIL_NO_CONFIGURADO.message',
-        variant: 'snackbar',
-    },
-
-    DEMASIADOS_INTENTOS: {
-        messageKey: 'errors.codes.DEMASIADOS_INTENTOS.message',
+    [ErrorCode.AUTH_EMAIL_NOT_CONFIGURED]: {
+        messageKey: 'errors.codes.AUTH_EMAIL_NOT_CONFIGURED.message',
         variant: 'snackbar',
     },
 
-    NO_AUTORIZADO: {
-        messageKey: 'errors.codes.NO_AUTORIZADO.message',
+    [ErrorCode.TOO_MANY_ATTEMPTS]: {
+        messageKey: 'errors.codes.TOO_MANY_ATTEMPTS.message',
+        variant: 'snackbar',
+    },
+
+    [ErrorCode.NOT_AUTHORIZED]: {
+        messageKey: 'errors.codes.NOT_AUTHORIZED.message',
         variant: 'dialog',
-        titleKey: 'errors.codes.NO_AUTORIZADO.title',
+        titleKey: 'errors.codes.NOT_AUTHORIZED.title',
         tone: 'warning',
     },
-    PAGO_PENDIENTE_NOT_FOUND: {
-        messageKey: 'errors.codes.PAGO_PENDIENTE_NOT_FOUND.message',
+    [ErrorCode.PENDING_PAYMENT_NOT_FOUND]: {
+        messageKey: 'errors.codes.PENDING_PAYMENT_NOT_FOUND.message',
         variant: 'snackbar',
     },
-    PAGO_NOT_FOUND: {
-        messageKey: 'errors.codes.PAGO_NOT_FOUND.message',
+    [ErrorCode.PAYMENT_NOT_FOUND]: {
+        messageKey: 'errors.codes.PAYMENT_NOT_FOUND.message',
         variant: 'snackbar',
     },
-    PAGO_REGISTRADO_POR_OTRO: {
-        messageKey: 'errors.codes.PAGO_REGISTRADO_POR_OTRO.message',
+    [ErrorCode.PAYMENT_REGISTERED_BY_OTHER]: {
+        messageKey: 'errors.codes.PAYMENT_REGISTERED_BY_OTHER.message',
         variant: 'snackbar',
     },
-    GASTO_CUOTAS_CUBIERTAS: {
-        messageKey: 'errors.codes.GASTO_CUOTAS_CUBIERTAS.message',
+    [ErrorCode.EXPENSE_QUOTAS_COVERED]: {
+        messageKey: 'errors.codes.EXPENSE_QUOTAS_COVERED.message',
         variant: 'snackbar',
     },
-    REVERSION_YA_SOLICITADA: {
-        messageKey: 'errors.codes.REVERSION_YA_SOLICITADA.message',
+    [ErrorCode.REVERSAL_ALREADY_REQUESTED]: {
+        messageKey: 'errors.codes.REVERSAL_ALREADY_REQUESTED.message',
         variant: 'snackbar',
     },
-    REVERSION_NOT_FOUND: {
-        messageKey: 'errors.codes.REVERSION_NOT_FOUND.message',
-        variant: 'snackbar',
-    },
-
-    EDICION_NOT_FOUND: {
-        messageKey: 'errors.codes.EDICION_NOT_FOUND.message',
-        variant: 'snackbar',
-    },
-    EDICION_YA_SOLICITADA: {
-        messageKey: 'errors.codes.EDICION_YA_SOLICITADA.message',
-        variant: 'snackbar',
-    },
-    EDICION_SIN_CAMBIOS: {
-        messageKey: 'errors.codes.EDICION_SIN_CAMBIOS.message',
+    [ErrorCode.REVERSAL_NOT_FOUND]: {
+        messageKey: 'errors.codes.REVERSAL_NOT_FOUND.message',
         variant: 'snackbar',
     },
 
-    SETTLEMENT_REQUIRED: {
+    [ErrorCode.EDIT_REQUEST_NOT_FOUND]: {
+        messageKey: 'errors.codes.EDIT_REQUEST_NOT_FOUND.message',
+        variant: 'snackbar',
+    },
+    [ErrorCode.EDIT_ALREADY_REQUESTED]: {
+        messageKey: 'errors.codes.EDIT_ALREADY_REQUESTED.message',
+        variant: 'snackbar',
+    },
+    [ErrorCode.EDIT_WITHOUT_CHANGES]: {
+        messageKey: 'errors.codes.EDIT_WITHOUT_CHANGES.message',
+        variant: 'snackbar',
+    },
+
+    [ErrorCode.SETTLEMENT_REQUIRED]: {
         messageKey: 'errors.codes.SETTLEMENT_REQUIRED.message',
         variant: 'snackbar',
         icon: 'playlist_add_check',
     },
-    NO_OPEN_SESSION: {
+    [ErrorCode.NO_OPEN_SESSION]: {
         messageKey: 'errors.codes.NO_OPEN_SESSION.message',
         variant: 'snackbar',
     },
-    SETTLEMENT_EMPTY: {
+    [ErrorCode.SETTLEMENT_EMPTY]: {
         messageKey: 'errors.codes.SETTLEMENT_EMPTY.message',
         variant: 'snackbar',
         icon: 'playlist_add_check',
     },
-    SNAPSHOT_NOT_FOUND: {
+    [ErrorCode.SNAPSHOT_NOT_FOUND]: {
         messageKey: 'errors.codes.SNAPSHOT_NOT_FOUND.message',
         variant: 'snackbar',
     },
-    NOTIFICACION_NOT_FOUND: {
-        messageKey: 'errors.codes.NOTIFICACION_NOT_FOUND.message',
+    [ErrorCode.NOTIFICATION_NOT_FOUND]: {
+        messageKey: 'errors.codes.NOTIFICATION_NOT_FOUND.message',
         variant: 'snackbar',
     },
-    NOTIFICACION_SIN_ACCION: {
-        messageKey: 'errors.codes.NOTIFICACION_SIN_ACCION.message',
+    [ErrorCode.NOTIFICATION_WITHOUT_ACTION]: {
+        messageKey: 'errors.codes.NOTIFICATION_WITHOUT_ACTION.message',
         variant: 'snackbar',
     },
-    PUSH_NO_CONFIGURADO: {
-        messageKey: 'errors.codes.PUSH_NO_CONFIGURADO.message',
+    [ErrorCode.PUSH_NOT_CONFIGURED]: {
+        messageKey: 'errors.codes.PUSH_NOT_CONFIGURED.message',
         variant: 'snackbar',
     },
 });

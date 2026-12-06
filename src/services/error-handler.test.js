@@ -4,6 +4,7 @@ import { t } from '@/i18n';
 import { normalizeApiError, notifyError } from '@/services/error-handler';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
+import { ErrorCode } from '@/utils/error-codes';
 
 const apiError = (status, data) => ({ response: { status, data } });
 
@@ -15,13 +16,15 @@ describe('normalizeApiError', () => {
     });
 
     it('prioriza la presentación del código sobre la del status', () => {
-        const err = normalizeApiError(apiError(503, { code: 'GASTO_NOT_FOUND', error: 'server' }));
+        const err = normalizeApiError(
+            apiError(503, { code: ErrorCode.EXPENSE_NOT_FOUND, error: 'server' }),
+        );
 
         expect(err).toMatchObject({
             isApiError: true,
-            code: 'GASTO_NOT_FOUND',
+            code: ErrorCode.EXPENSE_NOT_FOUND,
             status: 503,
-            message: t('errors.codes.GASTO_NOT_FOUND.message'),
+            message: t('errors.codes.EXPENSE_NOT_FOUND.message'),
             variant: 'snackbar',
             serverMessage: 'server',
         });
@@ -35,12 +38,12 @@ describe('normalizeApiError', () => {
 
     it('muestra el texto del servidor si el código no tiene mensaje propio', () => {
         const err = normalizeApiError(
-            apiError(409, { code: 'GASTO_CAMPO_NO_EDITABLE', error: 'Campo bloqueado' }),
+            apiError(409, { code: ErrorCode.EXPENSE_FIELD_NOT_EDITABLE, error: 'Campo bloqueado' }),
         );
 
         expect(err).toMatchObject({
             message: 'Campo bloqueado',
-            title: t('errors.codes.GASTO_CAMPO_NO_EDITABLE.title'),
+            title: t('errors.codes.EXPENSE_FIELD_NOT_EDITABLE.title'),
             variant: 'dialog',
             tone: 'warning',
         });
@@ -108,10 +111,12 @@ describe('notifyError', () => {
     });
 
     it('abre un diálogo cuando el error lo pide', () => {
-        notifyError(apiError(409, { code: 'GASTO_CAMPO_NO_EDITABLE', error: 'Campo bloqueado' }));
+        notifyError(
+            apiError(409, { code: ErrorCode.EXPENSE_FIELD_NOT_EDITABLE, error: 'Campo bloqueado' }),
+        );
 
         expect(alert).toHaveBeenCalledWith({
-            title: t('errors.codes.GASTO_CAMPO_NO_EDITABLE.title'),
+            title: t('errors.codes.EXPENSE_FIELD_NOT_EDITABLE.title'),
             message: 'Campo bloqueado',
             tone: 'warning',
         });
@@ -119,10 +124,10 @@ describe('notifyError', () => {
     });
 
     it('muestra un snackbar en los demás casos', () => {
-        notifyError(apiError(404, { code: 'GASTO_NOT_FOUND' }));
+        notifyError(apiError(404, { code: ErrorCode.EXPENSE_NOT_FOUND }));
 
         expect(show).toHaveBeenCalledWith(
-            t('errors.codes.GASTO_NOT_FOUND.message'),
+            t('errors.codes.EXPENSE_NOT_FOUND.message'),
             'error',
             'error',
         );
@@ -130,31 +135,31 @@ describe('notifyError', () => {
     });
 
     it('no repite el mismo error dentro de la ventana', () => {
-        notifyError(apiError(404, { code: 'GASTO_NOT_FOUND' }));
+        notifyError(apiError(404, { code: ErrorCode.EXPENSE_NOT_FOUND }));
         vi.advanceTimersByTime(3999);
-        notifyError(apiError(404, { code: 'GASTO_NOT_FOUND' }));
+        notifyError(apiError(404, { code: ErrorCode.EXPENSE_NOT_FOUND }));
 
         expect(show).toHaveBeenCalledTimes(1);
     });
 
     it('vuelve a mostrarlo cuando pasa la ventana', () => {
-        notifyError(apiError(404, { code: 'GASTO_NOT_FOUND' }));
+        notifyError(apiError(404, { code: ErrorCode.EXPENSE_NOT_FOUND }));
         vi.advanceTimersByTime(4000);
-        notifyError(apiError(404, { code: 'GASTO_NOT_FOUND' }));
+        notifyError(apiError(404, { code: ErrorCode.EXPENSE_NOT_FOUND }));
 
         expect(show).toHaveBeenCalledTimes(2);
     });
 
     it('muestra errores distintos seguidos', () => {
-        notifyError(apiError(404, { code: 'GASTO_NOT_FOUND' }));
-        notifyError(apiError(404, { code: 'ENTIDAD_NOT_FOUND' }));
+        notifyError(apiError(404, { code: ErrorCode.EXPENSE_NOT_FOUND }));
+        notifyError(apiError(404, { code: ErrorCode.ENTITY_NOT_FOUND }));
 
         expect(show).toHaveBeenCalledTimes(2);
     });
 
     it('trata como repetidos dos errores que muestran el mismo texto', () => {
-        notifyError(apiError(404, { code: 'GASTO_NOT_FOUND', error: 'uno' }));
-        notifyError(apiError(404, { code: 'GASTO_NOT_FOUND', error: 'dos' }));
+        notifyError(apiError(404, { code: ErrorCode.EXPENSE_NOT_FOUND, error: 'uno' }));
+        notifyError(apiError(404, { code: ErrorCode.EXPENSE_NOT_FOUND, error: 'dos' }));
 
         expect(show).toHaveBeenCalledTimes(1);
     });

@@ -1,158 +1,158 @@
 {
     "errors": {
         "codes": {
-            "GASTO_NOT_FOUND": {
+            "EXPENSE_NOT_FOUND": {
                 "message": "We couldn't find that expense."
             },
-            "GASTO_POSTERGADO": {
+            "EXPENSE_POSTPONED": {
                 "message": "That expense is postponed for this session: reactivate it to mark it."
             },
-            "GASTO_PAGADO_NO_POSTERGABLE": {
+            "PAID_EXPENSE_NOT_POSTPONABLE": {
                 "message": "An expense with all its installments paid can't be postponed."
             },
-            "GASTO_NO_PENDIENTE_APROBACION": {
+            "EXPENSE_NOT_PENDING_APPROVAL": {
                 "message": "The expense is no longer pending approval."
             },
-            "GASTO_COMPARTIDO_NO_ASOCIADO": {
+            "NO_LINKED_SHARED_EXPENSE": {
                 "message": "There is no associated shared expense."
             },
-            "GASTO_COMPARTIDO_NO_RECHAZADO": {
+            "SHARED_EXPENSE_NOT_REJECTED": {
                 "message": "That shared expense hasn't been rejected."
             },
-            "GASTO_COMPARTIDO_DESVINCULADO": {
+            "SHARED_EXPENSE_UNLINKED": {
                 "message": "The entity is no longer linked to that person: you can only discard the expense."
             },
-            "GASTO_COMPARTIDO_NO_RESTAURABLE": {
+            "SHARED_EXPENSE_NOT_RESTORABLE": {
                 "message": "A deleted shared expense can't be restored."
             },
-            "GASTO_COMPARTIDO_NO_PAUSABLE": {
+            "SHARED_EXPENSE_NOT_PAUSABLE": {
                 "message": "A shared expense the other person hasn't accepted yet can't be paused."
             },
-            "GASTO_EN_PAUSA": {
+            "EXPENSE_PAUSED": {
                 "message": "The expense is paused: resume it from Paused, in the entity detail."
             },
-            "GASTO_PAGOS_EN_CURSO": {
+            "EXPENSE_PAYMENTS_IN_PROGRESS": {
                 "message": "There are payments or reversals waiting for confirmation: resolve them before pausing the expense."
             },
-            "GASTO_PAGADO_NO_PAUSABLE": {
+            "PAID_EXPENSE_NOT_PAUSABLE": {
                 "message": "An expense with all its installments paid can't be paused."
             },
-            "GASTO_PAUSADO": {
+            "PAUSED_EXPENSE_NOT_RESTORABLE": {
                 "message": "That expense is paused: resume it from Paused."
             },
-            "GASTO_NO_PAUSADO": {
+            "EXPENSE_NOT_PAUSED": {
                 "message": "That expense is no longer paused."
             },
-            "GASTO_NO_COMPARTIBLE": {
+            "EXPENSE_NOT_SHAREABLE": {
                 "message": "This expense can't be shared: it must be active, in a linked entity and never shared before."
             },
-            "GASTO_NO_ACTIVO": {
+            "EXPENSE_NOT_ACTIVE": {
                 "message": "This expense isn't active: the other person rejected it."
             },
-            "GASTO_YA_SALDADO": {
+            "EXPENSE_ALREADY_PAID": {
                 "message": "That expense already has all its installments paid."
             },
-            "SIN_CUOTAS_PARA_REVERTIR": {
+            "NO_QUOTAS_TO_REVERT": {
                 "message": "There are no paid installments to revert."
             },
-            "LISTA_IDS_INVALIDA": {
+            "INVALID_ID_LIST": {
                 "message": "The expense selection is not valid."
             },
-            "GASTO_ENTIDAD_NO_EDITABLE": {
+            "EXPENSE_ENTITY_NOT_EDITABLE": {
                 "title": "The expense can't be moved"
             },
-            "GASTO_CAMPO_NO_EDITABLE": {
+            "EXPENSE_FIELD_NOT_EDITABLE": {
                 "title": "That field can't be changed"
             },
-            "ENTIDAD_NOT_FOUND": {
+            "ENTITY_NOT_FOUND": {
                 "message": "We couldn't find that entity."
             },
-            "ENTIDAD_FINANCIERA_NOT_FOUND": {
+            "FINANCIAL_ENTITY_NOT_FOUND": {
                 "message": "The financial entity doesn't exist or was deleted."
             },
-            "ENTIDAD_PAGO_NOT_FOUND": {
+            "PAYMENT_ENTITY_NOT_FOUND": {
                 "message": "The payment entity doesn't exist or was deleted."
             },
-            "ENTIDAD_NOT_FOUND_O_AJENA": {
+            "ENTITY_NOT_FOUND_OR_NOT_OWNED": {
                 "message": "That entity doesn't exist or doesn't belong to you."
             },
-            "ENTIDAD_YA_EXISTE": {
+            "ENTITY_ALREADY_EXISTS": {
                 "message": "You already have an entity with that name."
             },
-            "ENTIDAD_O_NOMBRE_REQUERIDO": {
+            "ENTITY_OR_NAME_REQUIRED": {
                 "message": "Choose an entity or enter a name to create a new one."
             },
-            "VINCULAR_CUENTA_PROPIA": {
+            "CANNOT_LINK_OWN_ACCOUNT": {
                 "message": "You can't link your own account."
             },
-            "ENTIDAD_YA_VINCULADA": {
+            "ENTITY_ALREADY_LINKED": {
                 "message": "You already have the entity “{{name}}” linked to that user."
             },
-            "USUARIO_NOT_FOUND": {
+            "USER_NOT_FOUND": {
                 "message": "We couldn't find your user."
             },
-            "USUARIO_EMAIL_NOT_FOUND": {
+            "USER_EMAIL_NOT_FOUND": {
                 "message": "There is no user registered with that email."
             },
-            "CREDENCIALES_INVALIDAS": {
+            "INVALID_CREDENTIALS": {
                 "message": "Incorrect email or password."
             },
-            "EMAIL_YA_REGISTRADO": {
+            "EMAIL_ALREADY_REGISTERED": {
                 "message": "An account with that email already exists."
             },
-            "EMAIL_REGISTRADO_CON_GOOGLE": {
+            "EMAIL_REGISTERED_WITH_GOOGLE": {
                 "message": "This email already has a Google account. Sign in with Google and set your password in Settings."
             },
-            "GOOGLE_TOKEN_INVALIDO": {
+            "INVALID_GOOGLE_TOKEN": {
                 "message": "We couldn't validate your Google sign-in. Try again."
             },
-            "GOOGLE_EMAIL_NO_VERIFICADO": {
+            "GOOGLE_EMAIL_NOT_VERIFIED": {
                 "message": "Your Google account doesn't have a verified email."
             },
-            "GOOGLE_NO_CONFIGURADO": {
+            "GOOGLE_NOT_CONFIGURED": {
                 "message": "Google sign-in isn't available right now."
             },
-            "VINCULACION_REQUIERE_CONTRASENA": {
+            "LINK_REQUIRES_PASSWORD": {
                 "message": "You already have an account with this email. Enter your password to link Google."
             },
-            "CONTRASENA_INCORRECTA": {
+            "INCORRECT_PASSWORD": {
                 "message": "The password is incorrect."
             },
-            "REAUTENTICACION_REQUERIDA": {
+            "REAUTHENTICATION_REQUIRED": {
                 "message": "Sign in with Google again to confirm it's you."
             },
-            "DEMASIADOS_INTENTOS": {
+            "TOO_MANY_ATTEMPTS": {
                 "message": "Too many attempts. Wait a few minutes and try again."
             },
-            "NO_AUTORIZADO": {
+            "NOT_AUTHORIZED": {
                 "message": "You don't have permission to do this.",
                 "title": "Action not allowed"
             },
-            "PAGO_PENDIENTE_NOT_FOUND": {
+            "PENDING_PAYMENT_NOT_FOUND": {
                 "message": "That pending payment no longer exists."
             },
-            "PAGO_NOT_FOUND": {
+            "PAYMENT_NOT_FOUND": {
                 "message": "That payment no longer exists."
             },
-            "PAGO_REGISTRADO_POR_OTRO": {
+            "PAYMENT_REGISTERED_BY_OTHER": {
                 "message": "The other person recorded this payment: confirm or reject it from Shared."
             },
-            "GASTO_CUOTAS_CUBIERTAS": {
+            "EXPENSE_QUOTAS_COVERED": {
                 "message": "The remaining installments already have payments awaiting confirmation."
             },
-            "REVERSION_YA_SOLICITADA": {
+            "REVERSAL_ALREADY_REQUESTED": {
                 "message": "You already asked to revert this payment: the other person still has to respond."
             },
-            "REVERSION_NOT_FOUND": {
+            "REVERSAL_NOT_FOUND": {
                 "message": "That reversal request is no longer pending."
             },
-            "EDICION_NOT_FOUND": {
+            "EDIT_REQUEST_NOT_FOUND": {
                 "message": "That edit request is no longer pending."
             },
-            "EDICION_YA_SOLICITADA": {
+            "EDIT_ALREADY_REQUESTED": {
                 "message": "This expense already has a pending edit request."
             },
-            "EDICION_SIN_CAMBIOS": {
+            "EDIT_WITHOUT_CHANGES": {
                 "message": "The request doesn't change any expense data."
             },
             "SETTLEMENT_REQUIRED": {
@@ -167,19 +167,19 @@
             "SNAPSHOT_NOT_FOUND": {
                 "message": "We couldn't find that payment session."
             },
-            "NOTIFICACION_NOT_FOUND": {
+            "NOTIFICATION_NOT_FOUND": {
                 "message": "We couldn't find that notification."
             },
-            "NOTIFICACION_SIN_ACCION": {
+            "NOTIFICATION_WITHOUT_ACTION": {
                 "message": "This notification has nothing to reply to."
             },
-            "PUSH_NO_CONFIGURADO": {
+            "PUSH_NOT_CONFIGURED": {
                 "message": "Push notifications are not configured."
             },
-            "EMAIL_NO_VERIFICADO": {
+            "EMAIL_NOT_VERIFIED": {
                 "message": "You haven't verified your email yet. Open the link we sent you or ask for a new one."
             },
-            "AUTH_EMAIL_NO_CONFIGURADO": {
+            "AUTH_EMAIL_NOT_CONFIGURED": {
                 "message": "Email verification and password recovery aren't available right now."
             }
         },

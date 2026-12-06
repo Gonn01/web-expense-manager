@@ -6,6 +6,7 @@ import { notifyError } from '@/services/error-handler';
 import { t } from '@/i18n';
 import { auth, googleProvider } from '@/lib/firebase';
 import { signInWithPopup } from 'firebase/auth';
+import { ErrorCode } from '@/utils/error-codes';
 
 export function useGoogleAuth() {
     const [loading, setLoading] = useState(false);
@@ -32,7 +33,7 @@ export function useGoogleAuth() {
             idToken = await result.user.getIdToken();
             await completeLogin(idToken);
         } catch (err) {
-            if (err.code === 'VINCULACION_REQUIERE_CONTRASENA') {
+            if (err.code === ErrorCode.LINK_REQUIRES_PASSWORD) {
                 setLinkError('');
                 setPendingIdToken(idToken);
             } else if (err.isApiError) {
@@ -51,7 +52,7 @@ export function useGoogleAuth() {
             setLinkError('');
             await completeLogin(pendingIdToken, linkOptions);
         } catch (err) {
-            if (err.code === 'CONTRASENA_INCORRECTA') {
+            if (err.code === ErrorCode.INCORRECT_PASSWORD) {
                 setLinkError(err.message);
             } else {
                 setPendingIdToken(null);

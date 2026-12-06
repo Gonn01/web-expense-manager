@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { requestPasswordReset } from '@/services/api';
+import { useForgotPasswordData } from './use-forgot-password-data';
 import { t } from '@/i18n';
 
-export function useForgotPassword() {
+export function useForgotPasswordUI() {
+    const { sendReset } = useForgotPasswordData();
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [sentTo, setSentTo] = useState('');
@@ -17,7 +19,7 @@ export function useForgotPassword() {
         try {
             setLoading(true);
             setError('');
-            await requestPasswordReset(trimmed);
+            await sendReset(trimmed);
             setSentTo(trimmed);
             return true;
         } catch (err) {
@@ -28,5 +30,7 @@ export function useForgotPassword() {
         }
     };
 
-    return { loading, error, setError, sentTo, handleSubmit };
+    const clearError = () => setError('');
+
+    return { loading, error, clearError, sentTo, handleSubmit };
 }

@@ -1,158 +1,158 @@
 {
     "errors": {
         "codes": {
-            "GASTO_NOT_FOUND": {
+            "EXPENSE_NOT_FOUND": {
                 "message": "No encontramos ese gasto."
             },
-            "GASTO_POSTERGADO": {
+            "EXPENSE_POSTPONED": {
                 "message": "Ese gasto está postergado para esta sesión: quitale la postergación para marcarlo."
             },
-            "GASTO_PAGADO_NO_POSTERGABLE": {
+            "PAID_EXPENSE_NOT_POSTPONABLE": {
                 "message": "Un gasto con todas sus cuotas pagas no se puede postergar."
             },
-            "GASTO_NO_PENDIENTE_APROBACION": {
+            "EXPENSE_NOT_PENDING_APPROVAL": {
                 "message": "El gasto ya no está pendiente de aprobación."
             },
-            "GASTO_COMPARTIDO_NO_ASOCIADO": {
+            "NO_LINKED_SHARED_EXPENSE": {
                 "message": "No hay un gasto compartido asociado."
             },
-            "GASTO_COMPARTIDO_NO_RECHAZADO": {
+            "SHARED_EXPENSE_NOT_REJECTED": {
                 "message": "Ese gasto compartido no está rechazado."
             },
-            "GASTO_COMPARTIDO_DESVINCULADO": {
+            "SHARED_EXPENSE_UNLINKED": {
                 "message": "La entidad ya no está vinculada a esa persona: solo podés descartar el gasto."
             },
-            "GASTO_COMPARTIDO_NO_RESTAURABLE": {
+            "SHARED_EXPENSE_NOT_RESTORABLE": {
                 "message": "Un gasto compartido eliminado no se puede restaurar."
             },
-            "GASTO_COMPARTIDO_NO_PAUSABLE": {
+            "SHARED_EXPENSE_NOT_PAUSABLE": {
                 "message": "Un gasto compartido que la otra persona todavía no aceptó no se puede pausar."
             },
-            "GASTO_EN_PAUSA": {
+            "EXPENSE_PAUSED": {
                 "message": "El gasto está pausado: reanudalo desde Pausados, en el detalle de la entidad."
             },
-            "GASTO_PAGOS_EN_CURSO": {
+            "EXPENSE_PAYMENTS_IN_PROGRESS": {
                 "message": "Hay pagos o reversiones esperando confirmación: resolvelos antes de pausar el gasto."
             },
-            "GASTO_PAGADO_NO_PAUSABLE": {
+            "PAID_EXPENSE_NOT_PAUSABLE": {
                 "message": "Un gasto con todas sus cuotas pagas no se puede pausar."
             },
-            "GASTO_PAUSADO": {
+            "PAUSED_EXPENSE_NOT_RESTORABLE": {
                 "message": "Ese gasto está pausado: reanudalo desde Pausados."
             },
-            "GASTO_NO_PAUSADO": {
+            "EXPENSE_NOT_PAUSED": {
                 "message": "Ese gasto ya no está pausado."
             },
-            "GASTO_NO_COMPARTIBLE": {
+            "EXPENSE_NOT_SHAREABLE": {
                 "message": "Este gasto no se puede compartir: tiene que estar activo, en una entidad vinculada y no haber sido compartido antes."
             },
-            "GASTO_NO_ACTIVO": {
+            "EXPENSE_NOT_ACTIVE": {
                 "message": "Este gasto no está activo: la otra persona lo rechazó."
             },
-            "GASTO_YA_SALDADO": {
+            "EXPENSE_ALREADY_PAID": {
                 "message": "Ese gasto ya tiene todas sus cuotas pagas."
             },
-            "SIN_CUOTAS_PARA_REVERTIR": {
+            "NO_QUOTAS_TO_REVERT": {
                 "message": "No hay cuotas pagadas para revertir."
             },
-            "LISTA_IDS_INVALIDA": {
+            "INVALID_ID_LIST": {
                 "message": "La selección de gastos no es válida."
             },
-            "GASTO_ENTIDAD_NO_EDITABLE": {
+            "EXPENSE_ENTITY_NOT_EDITABLE": {
                 "title": "No se puede mover el gasto"
             },
-            "GASTO_CAMPO_NO_EDITABLE": {
+            "EXPENSE_FIELD_NOT_EDITABLE": {
                 "title": "No se puede cambiar ese dato"
             },
-            "ENTIDAD_NOT_FOUND": {
+            "ENTITY_NOT_FOUND": {
                 "message": "No encontramos esa entidad."
             },
-            "ENTIDAD_FINANCIERA_NOT_FOUND": {
+            "FINANCIAL_ENTITY_NOT_FOUND": {
                 "message": "La entidad financiera no existe o fue eliminada."
             },
-            "ENTIDAD_PAGO_NOT_FOUND": {
+            "PAYMENT_ENTITY_NOT_FOUND": {
                 "message": "La entidad de pago no existe o fue eliminada."
             },
-            "ENTIDAD_NOT_FOUND_O_AJENA": {
+            "ENTITY_NOT_FOUND_OR_NOT_OWNED": {
                 "message": "Esa entidad no existe o no te pertenece."
             },
-            "ENTIDAD_YA_EXISTE": {
+            "ENTITY_ALREADY_EXISTS": {
                 "message": "Ya tenés una entidad con ese nombre."
             },
-            "ENTIDAD_O_NOMBRE_REQUERIDO": {
+            "ENTITY_OR_NAME_REQUIRED": {
                 "message": "Elegí una entidad o escribí un nombre para crear una nueva."
             },
-            "VINCULAR_CUENTA_PROPIA": {
+            "CANNOT_LINK_OWN_ACCOUNT": {
                 "message": "No podés vincular tu propia cuenta."
             },
-            "ENTIDAD_YA_VINCULADA": {
+            "ENTITY_ALREADY_LINKED": {
                 "message": "Ya tenés la entidad «{{name}}» vinculada a ese usuario."
             },
-            "USUARIO_NOT_FOUND": {
+            "USER_NOT_FOUND": {
                 "message": "No encontramos tu usuario."
             },
-            "USUARIO_EMAIL_NOT_FOUND": {
+            "USER_EMAIL_NOT_FOUND": {
                 "message": "No hay ningún usuario registrado con ese email."
             },
-            "CREDENCIALES_INVALIDAS": {
+            "INVALID_CREDENTIALS": {
                 "message": "Email o contraseña incorrectos."
             },
-            "EMAIL_YA_REGISTRADO": {
+            "EMAIL_ALREADY_REGISTERED": {
                 "message": "Ya existe una cuenta con ese email."
             },
-            "EMAIL_REGISTRADO_CON_GOOGLE": {
+            "EMAIL_REGISTERED_WITH_GOOGLE": {
                 "message": "Este email ya tiene una cuenta con Google. Entrá con Google y definí tu contraseña en Configuración."
             },
-            "GOOGLE_TOKEN_INVALIDO": {
+            "INVALID_GOOGLE_TOKEN": {
                 "message": "No pudimos validar el inicio de sesión con Google. Intentá de nuevo."
             },
-            "GOOGLE_EMAIL_NO_VERIFICADO": {
+            "GOOGLE_EMAIL_NOT_VERIFIED": {
                 "message": "Tu cuenta de Google no tiene un email verificado."
             },
-            "GOOGLE_NO_CONFIGURADO": {
+            "GOOGLE_NOT_CONFIGURED": {
                 "message": "El inicio de sesión con Google no está disponible en este momento."
             },
-            "VINCULACION_REQUIERE_CONTRASENA": {
+            "LINK_REQUIRES_PASSWORD": {
                 "message": "Ya tenés una cuenta con este email. Ingresá tu contraseña para vincular Google."
             },
-            "CONTRASENA_INCORRECTA": {
+            "INCORRECT_PASSWORD": {
                 "message": "La contraseña es incorrecta."
             },
-            "REAUTENTICACION_REQUERIDA": {
+            "REAUTHENTICATION_REQUIRED": {
                 "message": "Volvé a iniciar sesión con Google para confirmar que sos vos."
             },
-            "DEMASIADOS_INTENTOS": {
+            "TOO_MANY_ATTEMPTS": {
                 "message": "Demasiados intentos. Esperá unos minutos y volvé a probar."
             },
-            "NO_AUTORIZADO": {
+            "NOT_AUTHORIZED": {
                 "message": "No tenés permiso para hacer esto.",
                 "title": "Acción no permitida"
             },
-            "PAGO_PENDIENTE_NOT_FOUND": {
+            "PENDING_PAYMENT_NOT_FOUND": {
                 "message": "Ese pago pendiente ya no existe."
             },
-            "PAGO_NOT_FOUND": {
+            "PAYMENT_NOT_FOUND": {
                 "message": "Ese pago ya no existe."
             },
-            "PAGO_REGISTRADO_POR_OTRO": {
+            "PAYMENT_REGISTERED_BY_OTHER": {
                 "message": "Este pago lo registró la otra persona: confirmalo o rechazalo desde Compartidos."
             },
-            "GASTO_CUOTAS_CUBIERTAS": {
+            "EXPENSE_QUOTAS_COVERED": {
                 "message": "Las cuotas que quedan ya tienen pagos esperando confirmación."
             },
-            "REVERSION_YA_SOLICITADA": {
+            "REVERSAL_ALREADY_REQUESTED": {
                 "message": "Ya pediste revertir este pago: falta que la otra persona responda."
             },
-            "REVERSION_NOT_FOUND": {
+            "REVERSAL_NOT_FOUND": {
                 "message": "Esa solicitud de reversión ya no está pendiente."
             },
-            "EDICION_NOT_FOUND": {
+            "EDIT_REQUEST_NOT_FOUND": {
                 "message": "Esa solicitud de edición ya no está pendiente."
             },
-            "EDICION_YA_SOLICITADA": {
+            "EDIT_ALREADY_REQUESTED": {
                 "message": "Este gasto ya tiene una solicitud de edición pendiente."
             },
-            "EDICION_SIN_CAMBIOS": {
+            "EDIT_WITHOUT_CHANGES": {
                 "message": "La solicitud no cambia ningún dato del gasto."
             },
             "SETTLEMENT_REQUIRED": {
@@ -167,19 +167,19 @@
             "SNAPSHOT_NOT_FOUND": {
                 "message": "No encontramos esa sesión de pago."
             },
-            "NOTIFICACION_NOT_FOUND": {
+            "NOTIFICATION_NOT_FOUND": {
                 "message": "No encontramos esa notificación."
             },
-            "NOTIFICACION_SIN_ACCION": {
+            "NOTIFICATION_WITHOUT_ACTION": {
                 "message": "Esta notificación no tiene nada para responder."
             },
-            "PUSH_NO_CONFIGURADO": {
+            "PUSH_NOT_CONFIGURED": {
                 "message": "Las notificaciones push no están configuradas."
             },
-            "EMAIL_NO_VERIFICADO": {
+            "EMAIL_NOT_VERIFIED": {
                 "message": "Todavía no verificaste tu email. Abrí el enlace que te mandamos o pedí uno nuevo."
             },
-            "AUTH_EMAIL_NO_CONFIGURADO": {
+            "AUTH_EMAIL_NOT_CONFIGURED": {
                 "message": "La verificación de email y la recuperación de contraseña no están disponibles en este momento."
             }
         },

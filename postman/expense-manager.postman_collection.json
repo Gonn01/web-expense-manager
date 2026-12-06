@@ -128,7 +128,7 @@
                 }
               }
             },
-            "description": "Devuelve user y un token JWT válido por 7 días, hasta que se revoque. Con Firebase configurado en la API valida la contraseña contra Firebase y responde 403 EMAIL_NO_VERIFICADO si el email no está verificado; una cuenta con la contraseña todavía en la base se pasa a Firebase. Responde 429 DEMASIADOS_INTENTOS al superar el límite de intentos."
+            "description": "Devuelve user y un token JWT válido por 7 días, hasta que se revoque. Con Firebase configurado en la API valida la contraseña contra Firebase y responde 403 EMAIL_NOT_VERIFIED si el email no está verificado; una cuenta con la contraseña todavía en la base se pasa a Firebase. Responde 429 TOO_MANY_ATTEMPTS al superar el límite de intentos."
           },
           "response": []
         },
@@ -164,7 +164,7 @@
                 }
               }
             },
-            "description": "Obligatorios: email, password (los del intento de inicio de sesión). Opcional: language (es o en). Responde data.verification_sent y data.already_verified. 401 CREDENCIALES_INVALIDAS si la contraseña no coincide, 429 DEMASIADOS_INTENTOS y 503 AUTH_EMAIL_NO_CONFIGURADO sin Firebase en la API."
+            "description": "Obligatorios: email, password (los del intento de inicio de sesión). Opcional: language (es o en). Responde data.verification_sent y data.already_verified. 401 INVALID_CREDENTIALS si la contraseña no coincide, 429 TOO_MANY_ATTEMPTS y 503 AUTH_EMAIL_NOT_CONFIGURED sin Firebase en la API."
           },
           "response": []
         },
@@ -200,7 +200,7 @@
                 }
               }
             },
-            "description": "Obligatorio: email. Opcional: language (es o en). Firebase manda el mail para crear una contraseña nueva. Responde data.sent: true exista o no la cuenta. 429 DEMASIADOS_INTENTOS y 503 AUTH_EMAIL_NO_CONFIGURADO sin Firebase en la API."
+            "description": "Obligatorio: email. Opcional: language (es o en). Firebase manda el mail para crear una contraseña nueva. Responde data.sent: true exista o no la cuenta. 429 TOO_MANY_ATTEMPTS y 503 AUTH_EMAIL_NOT_CONFIGURED sin Firebase en la API."
           },
           "response": []
         },
@@ -250,7 +250,7 @@
                 }
               }
             },
-            "description": "Obligatorio: idToken, el ID token de Firebase de un login real con Google. La API lo verifica y toma de él la identidad. Opcionales para vincular una cuenta que ya tiene contraseña: password, o discardPassword: true para eliminarla. Sin ellos responde 409 VINCULACION_REQUIERE_CONTRASENA."
+            "description": "Obligatorio: idToken, el ID token de Firebase de un login real con Google. La API lo verifica y toma de él la identidad. Opcionales para vincular una cuenta que ya tiene contraseña: password, o discardPassword: true para eliminarla. Sin ellos responde 409 LINK_REQUIRES_PASSWORD."
           },
           "response": []
         }
@@ -385,7 +385,7 @@
                 }
               }
             },
-            "description": "new_password: mínimo 6 caracteres. current_password es obligatorio solo si la cuenta ya tiene contraseña. Con Firebase configurado en la API, la actual se valida contra Firebase (o la base si todavía estaba ahí) y la nueva se guarda en Firebase. Responde { has_password, token }: el token nuevo reemplaza al anterior, que queda revocado. Responde 429 DEMASIADOS_INTENTOS tras 5 intentos fallidos en 15 minutos."
+            "description": "new_password: mínimo 6 caracteres. current_password es obligatorio solo si la cuenta ya tiene contraseña. Con Firebase configurado en la API, la actual se valida contra Firebase (o la base si todavía estaba ahí) y la nueva se guarda en Firebase. Responde { has_password, token }: el token nuevo reemplaza al anterior, que queda revocado. Responde 429 TOO_MANY_ATTEMPTS tras 5 intentos fallidos en 15 minutos."
           },
           "response": []
         },
@@ -534,7 +534,7 @@
                 }
               }
             },
-            "description": "Elimina la cuenta y todos sus datos; no se puede deshacer. Una cuenta con contraseña envía password (429 DEMASIADOS_INTENTOS tras 5 intentos fallidos en 15 minutos). Una cuenta solo con Google envía id_token: un ID token de Firebase de un inicio de sesión con Google de los últimos 5 minutos, de la misma cuenta; si falta, es viejo o es de otra cuenta responde 400 REAUTENTICACION_REQUERIDA. Responde { deleted: true }; el token queda sin efecto y la colección lo borra."
+            "description": "Elimina la cuenta y todos sus datos; no se puede deshacer. Una cuenta con contraseña envía password (429 TOO_MANY_ATTEMPTS tras 5 intentos fallidos en 15 minutos). Una cuenta solo con Google envía id_token: un ID token de Firebase de un inicio de sesión con Google de los últimos 5 minutos, de la misma cuenta; si falta, es viejo o es de otra cuenta responde 400 REAUTHENTICATION_REQUIRED. Responde { deleted: true }; el token queda sin efecto y la colección lo borra."
           },
           "response": []
         }
@@ -629,7 +629,7 @@
                   "const body = pm.response.json();",
                   "pm.test(\"crea la entidad vinculada o no crea nada\", () => {",
                   "  if (pm.response.code === 201) pm.expect(body.data.linked_user_id).to.not.equal(null);",
-                  "  else pm.expect([\"USUARIO_EMAIL_NOT_FOUND\", \"VINCULAR_CUENTA_PROPIA\", \"ENTIDAD_YA_VINCULADA\"]).to.include(body.code);",
+                  "  else pm.expect([\"USER_EMAIL_NOT_FOUND\", \"CANNOT_LINK_OWN_ACCOUNT\", \"ENTITY_ALREADY_LINKED\"]).to.include(body.code);",
                   "});"
                 ]
               }
@@ -661,7 +661,7 @@
                 }
               }
             },
-            "description": "Crea y vincula en una sola operación. Si el vínculo no se puede hacer (USUARIO_EMAIL_NOT_FOUND, VINCULAR_CUENTA_PROPIA o ENTIDAD_YA_VINCULADA con details.entity_name) no se crea nada."
+            "description": "Crea y vincula en una sola operación. Si el vínculo no se puede hacer (USER_EMAIL_NOT_FOUND, CANNOT_LINK_OWN_ACCOUNT o ENTITY_ALREADY_LINKED con details.entity_name) no se crea nada."
           },
           "response": []
         },
@@ -1227,7 +1227,7 @@
                 "{{gastoId}}"
               ]
             },
-            "description": "Incluye categories, edit_locks y last_payment (último pago, con payment_number). El historial se pide paginado con Historial del gasto. Un gasto pausado propio responde GASTO_EN_PAUSA (404)."
+            "description": "Incluye categories, edit_locks y last_payment (último pago, con payment_number). El historial se pide paginado con Historial del gasto. Un gasto pausado propio responde EXPENSE_PAUSED (404)."
           },
           "response": []
         },
@@ -1318,7 +1318,7 @@
                 }
               }
             },
-            "description": "Los campos omitidos no cambian. Un campo bloqueado responde 409 GASTO_CAMPO_NO_EDITABLE."
+            "description": "Los campos omitidos no cambian. Un campo bloqueado responde 409 EXPENSE_FIELD_NOT_EDITABLE."
           },
           "response": []
         },
@@ -1545,7 +1545,7 @@
                 "compartir"
               ]
             },
-            "description": "Requiere una entidad vinculada. Si no cumple las condiciones responde GASTO_NO_COMPARTIBLE."
+            "description": "Requiere una entidad vinculada. Si no cumple las condiciones responde EXPENSE_NOT_SHAREABLE."
           },
           "response": []
         },
@@ -1609,7 +1609,7 @@
                 "pausar"
               ]
             },
-            "description": "Lo saca de activos como una baja lógica, pero lo lista en Pausados; quita su marca de toda sesión abierta y su postergación. Rechaza un gasto saldado (GASTO_PAGADO_NO_PAUSABLE) o con pagos o reversiones esperando confirmación (GASTO_PAGOS_EN_CURSO). Sin compartir responde { id, requested: false }. Un gasto compartido no se pausa directo: crea una solicitud de edición con changes { paused: true } que la contraparte aprueba con Aprobar edición, y responde { id, requested: true, edit_request }; si la contraparte todavía no aceptó el compartido responde GASTO_COMPARTIDO_NO_PAUSABLE. DELETE /gastos/:id sobre un gasto pausado lo pasa a eliminados."
+            "description": "Lo saca de activos como una baja lógica, pero lo lista en Pausados; quita su marca de toda sesión abierta y su postergación. Rechaza un gasto saldado (PAID_EXPENSE_NOT_PAUSABLE) o con pagos o reversiones esperando confirmación (EXPENSE_PAYMENTS_IN_PROGRESS). Sin compartir responde { id, requested: false }. Un gasto compartido no se pausa directo: crea una solicitud de edición con changes { paused: true } que la contraparte aprueba con Aprobar edición, y responde { id, requested: true, edit_request }; si la contraparte todavía no aceptó el compartido responde SHARED_EXPENSE_NOT_PAUSABLE. DELETE /gastos/:id sobre un gasto pausado lo pasa a eliminados."
           },
           "response": []
         },
@@ -1629,7 +1629,7 @@
                 "reanudar"
               ]
             },
-            "description": "Devuelve un gasto pausado a la entidad, sin postergación. Sin compartir responde el detalle del gasto con requested: false. Un gasto compartido crea una solicitud de edición con changes { paused: false } que la contraparte aprueba, y responde { id, requested: true, edit_request }. Un gasto que no está pausado responde GASTO_NO_PAUSADO; restaurar un gasto pausado responde GASTO_PAUSADO."
+            "description": "Devuelve un gasto pausado a la entidad, sin postergación. Sin compartir responde el detalle del gasto con requested: false. Un gasto compartido crea una solicitud de edición con changes { paused: false } que la contraparte aprueba, y responde { id, requested: true, edit_request }. Un gasto que no está pausado responde EXPENSE_NOT_PAUSED; restaurar un gasto pausado responde PAUSED_EXPENSE_NOT_RESTORABLE."
           },
           "response": []
         }

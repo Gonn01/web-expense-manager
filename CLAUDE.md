@@ -13,8 +13,8 @@ The README.md is the human-facing entry point (setup, env vars, scripts, archite
 ## Documentation and guides
 
 - `docs/` — functional documentation for the **whole system** (web + Flutter app + API): `descripcion-general.md` (system overview, general/specific objectives and scope — the entry point), `mision-vision-valores.md` (mission, vision and core values, each value tied to the RF/RNF that implement it), `requerimientos-funcionales.md`, `requerimientos-no-funcionales.md`, `casos-de-uso.md`, `limitaciones-y-trabajo-futuro.md` (known limitations and future work) and the use-case, entity-relationship and UML class diagrams (domain and design) in `docs/diagramas/`. It lives in this repo but covers all three projects.
-- `.claude/guides/` — development guides of this repo: `arquitectura-web.md` (this project's architecture) and `documentacion.md` (what to update after a change, for all three projects).
-- Each project keeps its own architecture guide in its own repo: `.claude/guides/arquitectura-flutter.md` in the Flutter repo and `.claude/guides/arquitectura-api.md` in the API repo. Read the guide for the project you are about to change before writing code.
+- `.claude/guides/` — development guides of this repo: `arquitectura-web.md` (this project's architecture), `convenciones-web.md` (this project's coding conventions), `convenciones.md` (for all three projects: what counts as an inconsistency, shared rules, values mirrored across projects, recorded and pending decisions) and `documentacion.md` (what to update after a change, for all three projects).
+- Each project keeps its own architecture guide and conventions file in its own repo: `.claude/guides/arquitectura-flutter.md` and `convenciones-flutter.md` in the Flutter repo, `.claude/guides/arquitectura-api.md` and `convenciones-api.md` in the API repo. Read the guide and the conventions file for the project you are about to change before writing code.
 
 ## Documentation update rule
 
@@ -83,14 +83,14 @@ src/
   store/         # zustand stores, one per domain
   lib/           # third-party client singletons (pusher.js and firebase.js, null without their env vars)
   i18n/          # i18next setup and locales/es.json + locales/en.json
-  utils/         # formatting, enums, error-catalog
+  utils/         # formatting, enums, error-codes (ErrorCode), error-catalog
 ```
 
 **Per-page hook split**: each `pages/<feature>/hooks/` folder separates `use-<feature>-data.js` (data fetching/store wiring) from `use-<feature>-ui.js` (local UI state like modal open/close). Follow this split when adding pages rather than putting everything in one hook; page components keep no `useState` of their own.
 
 **Placement**: a component, util or hook used by a single screen lives in `pages/<feature>/components|utils|hooks/` (with its test next to it) and moves to `src/components|utils|hooks/` only when a second screen uses it. One component per file, except tiny private subcomponents (a spinner, an arrow, a chart tooltip); non-component code never lives in `components/`. Components do not call `services/api.js` directly: use a hook or a store action.
 
-**API layer is centralized**: all HTTP calls go through the single axios instance in `src/services/api.js`. Its response interceptor:
+**API layer is centralized**: all HTTP calls go through `src/services/`: the own API through the single axios instance in `src/services/api.js`, the BCRA exchange-rates API through `src/services/api-bcra.js`. Error codes are compared against `ErrorCode` (`src/utils/error-codes.js`), never against a string literal, tests included. The `api.js` response interceptor:
 
 - Normalizes every error via `error-handler.js` + `utils/error-catalog.js`.
 - Automatically shows a global snackbar/dialog on failure, **except** for `SILENT_PATHS` (`/auth/login`, `/auth/register`, `/auth/firebase-login`, `/auth/resend-verification`, `/auth/forgot-password`), where the calling form or hook handles the error instead.

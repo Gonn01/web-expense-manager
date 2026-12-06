@@ -24,6 +24,7 @@ import { userRealtimeChannel } from '@/utils/realtime-channel';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
 import { t } from '@/i18n';
+import { ErrorCode } from '@/utils/error-codes';
 
 export function useGastoData({ historyRange }) {
     const { id } = useParams();
@@ -50,7 +51,7 @@ export function useGastoData({ historyRange }) {
                 const res = await fetchGastoById(id, token);
                 setGasto(res);
             } catch (err) {
-                if (err?.code === 'GASTO_EN_PAUSA') {
+                if (err?.code === ErrorCode.EXPENSE_PAUSED) {
                     leavePausedRef.current();
                     return;
                 }
@@ -101,7 +102,7 @@ export function useGastoData({ historyRange }) {
             try {
                 setGasto(await fetchGastoById(id, token));
             } catch (err) {
-                if (err?.code === 'GASTO_EN_PAUSA') leavePausedRef.current();
+                if (err?.code === ErrorCode.EXPENSE_PAUSED) leavePausedRef.current();
                 else console.error('Error actualizando gasto', err);
             }
         };

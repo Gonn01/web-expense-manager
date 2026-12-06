@@ -1,34 +1,24 @@
-import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import useAuth from '@/store/use-auth-store';
-import { resendVerification } from '@/services/api';
-import { clearSessionExpired, isSessionExpiredMarked } from '@/utils/session-expired';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useLoginData } from './use-login-data';
 import { t } from '@/i18n';
+import { ErrorCode } from '@/utils/error-codes';
 
-const EMAIL_NOT_VERIFIED = 'EMAIL_NO_VERIFICADO';
+const validar = ({ email, password }) => {
+    if (!email.includes('@')) return t('auth.invalidEmail');
+    if (!password || password.length < 6) return t('auth.thePasswordMustBeAtLeast6');
+    return '';
+};
 
-export function useLogin() {
+export function useLoginUI() {
     const nav = useNavigate();
-    const location = useLocation();
-    const auth = useAuth();
+    const { sessionExpired, registration, login, resend } = useLoginData();
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [unverified, setUnverified] = useState(null);
     const [resending, setResending] = useState(false);
     const [verificationMessage, setVerificationMessage] = useState('');
-
-    const [sessionExpired] = useState(isSessionExpiredMarked);
-    const [registration] = useState(() => location.state ?? null);
-    useEffect(() => {
-        clearSessionExpired();
-    }, []);
-
-    const validar = ({ email, password }) => {
-        if (!email.includes('@')) return t('auth.invalidEmail');
-        if (!password || password.length < 6) return t('auth.thePasswordMustBeAtLeast6');
-        return '';
-    };
 
     const handleLogin = async ({ email, password }) => {
         const msg = validar({ email, password });
@@ -42,11 +32,11 @@ export function useLogin() {
             setError('');
             setUnverified(null);
             setVerificationMessage('');
-            await auth.login({ email, password });
+            await login({ email, password });
             nav('/app/dashboard', { replace: true });
             return true;
         } catch (err) {
-            if (err.code === EMAIL_NOT_VERIFIED) {
+            if (err.code === ErrorCode.EMAIL_NOT_VERIFIED) {
                 setUnverified({ email: email.trim(), password });
             } else {
                 setError(err.message || t('auth.authenticationError'));
@@ -62,7 +52,7 @@ export function useLogin() {
         try {
             setResending(true);
             setError('');
-            const result = await resendVerification(unverified);
+            const result = await resend(unverified);
             setVerificationMessage(
                 result?.already_verified
                     ? t('auth.alreadyVerified')

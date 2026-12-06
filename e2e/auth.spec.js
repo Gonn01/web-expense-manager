@@ -25,12 +25,12 @@ test('bloquea el acceso después de varios intentos fallidos', async ({ page }) 
 
     for (let attempt = 0; attempt < 5; attempt += 1) {
         await submitLogin(page, account.email, 'incorrecta');
-        await expect(page.getByText(es.errors.codes.CREDENCIALES_INVALIDAS.message)).toBeVisible();
+        await expect(page.getByText(es.errors.codes.INVALID_CREDENTIALS.message)).toBeVisible();
     }
 
     await submitLogin(page, account.email, account.password);
 
-    await expect(page.getByText(es.errors.codes.DEMASIADOS_INTENTOS.message)).toBeVisible();
+    await expect(page.getByText(es.errors.codes.TOO_MANY_ATTEMPTS.message)).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
 });
 

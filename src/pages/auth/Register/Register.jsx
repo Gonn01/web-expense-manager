@@ -1,16 +1,15 @@
 import BrandHeader from '../components/BrandHeader';
 import GoogleButton from '../components/GoogleButton';
 import GoogleLinkDialog from '../components/GoogleLinkDialog';
-import { useState } from 'react';
 import LegalLinks from '../components/LegalLinks';
 import RegisterForm from './components/RegisterForm';
-import { useRegister } from './hooks/use-register';
+import { useRegisterUI } from './hooks/use-register-ui';
 import { useGoogleAuth } from '../hooks/use-google-auth';
 import { t } from '@/i18n';
 
 export default function Register() {
-    const [termsAccepted, setTermsAccepted] = useState(false);
-    const { loading, error, setError, handleRegister } = useRegister();
+    const { termsAccepted, setTermsAccepted, loading, error, clearError, handleRegister } =
+        useRegisterUI();
     const { loginGoogle, loading: loadingGoogle, googleAvailable, linkDialog } = useGoogleAuth();
 
     return (
@@ -24,7 +23,7 @@ export default function Register() {
                         error={error}
                         termsAccepted={termsAccepted}
                         onTermsChange={setTermsAccepted}
-                        onErrorClear={() => setError('')}
+                        onErrorClear={clearError}
                         onSubmit={handleRegister}
                     />
 

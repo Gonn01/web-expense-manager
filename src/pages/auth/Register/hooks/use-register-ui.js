@@ -1,19 +1,22 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { register } from '@/services/api';
+import { useRegisterData } from './use-register-data';
 import { t } from '@/i18n';
 
-export function useRegister() {
+const validar = ({ name, email, password }) => {
+    if (!name || name.trim().length < 2) return t('auth.theNameMustBeAtLeast2');
+    if (!email.includes('@')) return t('auth.invalidEmail');
+    if (!password || password.length < 6) return t('auth.thePasswordMustBeAtLeast6');
+    return '';
+};
+
+export function useRegisterUI() {
     const nav = useNavigate();
+    const { registerUser } = useRegisterData();
+
+    const [termsAccepted, setTermsAccepted] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-
-    const validar = ({ name, email, password }) => {
-        if (!name || name.trim().length < 2) return t('auth.theNameMustBeAtLeast2');
-        if (!email.includes('@')) return t('auth.invalidEmail');
-        if (!password || password.length < 6) return t('auth.thePasswordMustBeAtLeast6');
-        return '';
-    };
 
     const handleRegister = async ({ name, email, password }) => {
         const msg = validar({ name, email, password });
@@ -25,7 +28,7 @@ export function useRegister() {
         try {
             setLoading(true);
             setError('');
-            const result = await register({ name, email, password });
+            const result = await registerUser({ name, email, password });
             nav('/login', {
                 state: {
                     registeredEmail: email.trim(),
@@ -41,10 +44,14 @@ export function useRegister() {
         }
     };
 
+    const clearError = () => setError('');
+
     return {
+        termsAccepted,
+        setTermsAccepted,
         loading,
         error,
-        setError,
+        clearError,
         handleRegister,
     };
 }

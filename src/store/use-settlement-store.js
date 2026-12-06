@@ -10,6 +10,7 @@ import {
     discardSettlementSession,
 } from '@/services/api';
 import { t } from '@/i18n';
+import { ErrorCode } from '@/utils/error-codes';
 
 const token = () => useAuth.getState().token;
 const toast = (msg, type = 'error') => useSnackbarStore.getState().show(msg, type);
@@ -96,7 +97,7 @@ export const useSettlementStore = create((set, get) => ({
             return snapshot;
         } catch (err) {
             console.error('Error cerrando sesión de pago:', err);
-            if (err?.code === 'SETTLEMENT_EMPTY') get().loadSession();
+            if (err?.code === ErrorCode.SETTLEMENT_EMPTY) get().loadSession();
             return null;
         }
     },

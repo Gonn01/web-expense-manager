@@ -7,7 +7,7 @@ import VerificationNotice from './components/VerificationNotice';
 import GoogleButton from '../components/GoogleButton';
 import GoogleLinkDialog from '../components/GoogleLinkDialog';
 import LegalLinks from '../components/LegalLinks';
-import { useLogin } from './hooks/use-login';
+import { useLoginUI } from './hooks/use-login-ui';
 import { useGoogleAuth } from '../hooks/use-google-auth';
 import { t } from '@/i18n';
 
@@ -23,7 +23,7 @@ export default function Login() {
         verificationMessage,
         handleLogin,
         handleResendVerification,
-    } = useLogin();
+    } = useLoginUI();
     const { loginGoogle, loading: loadingGoogle, googleAvailable, linkDialog } = useGoogleAuth();
 
     return (

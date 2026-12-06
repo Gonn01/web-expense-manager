@@ -11,6 +11,8 @@ La documentación funcional y esta guía describen el sistema completo y viven e
 | Guía de arquitectura de la web | `.claude/guides/arquitectura-web.md` del repo de la web |
 | Guía de arquitectura de la app Flutter | `.claude/guides/arquitectura-flutter.md` del repo de la app Flutter |
 | Guía de arquitectura de la API | `.claude/guides/arquitectura-api.md` del repo de la API |
+| Convenciones comunes a los tres proyectos | `.claude/guides/convenciones.md` del repo de la web |
+| Convenciones de cada proyecto | `.claude/guides/convenciones-<web\|api\|flutter>.md` en el repo de cada uno |
 | Resumen operativo de cada repo | `CLAUDE.md` en la raíz de cada uno de los tres repos |
 | Colección de Postman de la API | `postman/expense-manager.postman_collection.json` del repo de la web |
 
@@ -30,7 +32,9 @@ La documentación funcional y esta guía describen el sistema completo y viven e
 | agrega una limitación conocida | registrarla en el `RF` o el `RNF` correspondiente y sumarla a `docs/limitaciones-y-trabajo-futuro.md` con su riesgo, su mitigación y cómo se resolvería |
 | corrige una limitación conocida | quitarla de `docs/requerimientos-no-funcionales.md` (y la nota de "cumplimiento parcial" del `RF`, si la había) y de `docs/limitaciones-y-trabajo-futuro.md`; si `docs/mision-vision-valores.md` la cita como *compromiso pendiente*, quitarla también de ahí |
 | cambia o renumera un `RF`/`RNF` citado en la tabla de valores, o cambia el comportamiento que esa tabla describe | `docs/mision-vision-valores.md` |
-| cambia la estructura de carpetas, una capa, una convención o un comando | la guía de arquitectura de ese proyecto + su `CLAUDE.md` |
+| cambia la estructura de carpetas, una capa, una convención o un comando | la guía de arquitectura de ese proyecto + su `convenciones-<proyecto>.md` + su `CLAUDE.md` |
+| se decide una convención que no estaba escrita, o cambia una regla común a los tres proyectos | `convenciones.md` del repo de la web (decisiones registradas o pendientes de decidir) |
+| cambia un valor que se repite en varios proyectos (límites, enums, códigos de error) | el mismo valor en los tres proyectos y la tabla de valores espejados de `convenciones.md` |
 | cambia un comando, una variable de entorno, un requisito de instalación o una librería principal | el `README.md` de ese repo |
 | introduce un patrón nuevo o deja uno en desuso | la guía de arquitectura de ese proyecto, incluido su checklist |
 | cambia qué datos se guardan, para qué se usan, con quién se comparten (personas o servicios externos), qué queda en el dispositivo o cuánto se conservan | el texto de la política de privacidad en los dos clientes (claves `privacy.*` de `src/i18n/locales/` en la web y `privacy*` de `lib/l10n/app_*.arb` en la app Flutter) y su fecha de última actualización (`PRIVACY_POLICY_UPDATED_AT` en la web, `privacyPolicyUpdatedAt` en la app) |

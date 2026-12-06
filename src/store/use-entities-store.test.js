@@ -1,5 +1,6 @@
 import axios, { AxiosError } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ErrorCode } from '@/utils/error-codes';
 
 const calls = [];
 let reply;
@@ -43,7 +44,7 @@ describe('crear una entidad con vínculo', () => {
             status: 400,
             body: {
                 error: 'Ya tenés la entidad "Cuenta Beto" vinculada a ese usuario',
-                code: 'ENTIDAD_YA_VINCULADA',
+                code: ErrorCode.ENTITY_ALREADY_LINKED,
                 details: { entity_name: 'Cuenta Beto' },
             },
         });
@@ -55,7 +56,7 @@ describe('crear una entidad con vínculo', () => {
         expect(isEntityLinkError(error)).toBe(true);
         expect(entityLinkFailedMessage(error)).toBe(
             t('entity.linkFailedNotCreated', {
-                reason: t('errors.codes.ENTIDAD_YA_VINCULADA.message', {
+                reason: t('errors.codes.ENTITY_ALREADY_LINKED.message', {
                     name: 'Cuenta Beto',
                 }).replace(/\.$/, ''),
             }),
@@ -83,7 +84,10 @@ describe('crear una entidad con vínculo', () => {
     it('después de un fallo se puede vincular con otro usuario', async () => {
         reply = (body) =>
             body.email === 'nadie@test.com'
-                ? { status: 404, body: { error: 'No existe', code: 'USUARIO_EMAIL_NOT_FOUND' } }
+                ? {
+                      status: 404,
+                      body: { error: 'No existe', code: ErrorCode.USER_EMAIL_NOT_FOUND },
+                  }
                 : linkedTo(body.email);
 
         await store()

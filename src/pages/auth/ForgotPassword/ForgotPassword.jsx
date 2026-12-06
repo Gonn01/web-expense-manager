@@ -2,11 +2,11 @@ import { Link } from 'react-router-dom';
 import Icon from '@/components/Icon';
 import BrandHeader from '../components/BrandHeader';
 import ForgotPasswordForm from './components/ForgotPasswordForm';
-import { useForgotPassword } from './hooks/use-forgot-password';
+import { useForgotPasswordUI } from './hooks/use-forgot-password-ui';
 import { t } from '@/i18n';
 
 export default function ForgotPassword() {
-    const { loading, error, setError, sentTo, handleSubmit } = useForgotPassword();
+    const { loading, error, clearError, sentTo, handleSubmit } = useForgotPasswordUI();
 
     return (
         <div className="min-h-dvh w-full flex justify-center items-center bg-background-light dark:bg-background-dark text-slate-900 dark:text-white px-4 py-8 sm:py-16 font-display">
@@ -34,7 +34,7 @@ export default function ForgotPassword() {
                         <ForgotPasswordForm
                             loading={loading}
                             error={error}
-                            onErrorClear={() => setError('')}
+                            onErrorClear={clearError}
                             onSubmit={handleSubmit}
                         />
                     )}

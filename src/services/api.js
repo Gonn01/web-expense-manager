@@ -5,6 +5,7 @@ import useAuth from '@/store/use-auth-store';
 import { markSessionExpired } from '@/utils/session-expired';
 import { ENTITY_LINK_ERROR_CODES } from '@/utils/entity-link';
 import { getActiveLanguage } from '@/i18n';
+import { ErrorCode } from '@/utils/error-codes';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -272,7 +273,7 @@ export const createGasto = async (payload, token) => {
 export const fetchGastoById = async (gastoId, token) => {
     const { data } = await api.get(`/gastos/${gastoId}`, {
         headers: { Authorization: `Bearer ${token}` },
-        meta: { silentCodes: ['GASTO_EN_PAUSA'] },
+        meta: { silentCodes: [ErrorCode.EXPENSE_PAUSED] },
     });
     return data.data;
 };

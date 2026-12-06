@@ -480,7 +480,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     2. El sistema muestra la primera página de gastos dados de baja de esa entidad, del más reciente al más antiguo; «Cargar más» trae la siguiente.
 - **Flujos alternativos**
     - 2a. *Restaurar gasto eliminado* («extend»): el usuario elige restaurar uno; el sistema lo vuelve a activar, lo registra en el historial de la entidad y el gasto reaparece entre los activos o finalizados. Si estaba postergado, vuelve sin postergar: la confirmación lo avisa y el fin de la postergación queda en los dos historiales.
-    - 2b. El gasto es o fue compartido: se muestra sin la opción de restaurar y el sistema rechaza el intento (`GASTO_COMPARTIDO_NO_RESTAURABLE`).
+    - 2b. El gasto es o fue compartido: se muestra sin la opción de restaurar y el sistema rechaza el intento (`SHARED_EXPENSE_NOT_RESTORABLE`).
     - 2c. El usuario busca o filtra los eliminados con la búsqueda y los filtros del detalle (CU-14, 2e): el sistema muestra solo los que coinciden.
 
 ---
@@ -508,7 +508,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2b. Faltan datos obligatorios o son inválidos (RF-GAS-17): el sistema no crea el gasto, marca cada campo con error con un mensaje concreto, lleva la vista al primero y muestra un resumen de lo que falta, siempre visible. Los mensajes se actualizan a medida que el usuario corrige.
     - 2c. La API recibe un monto que no es mayor a 0 o, en un gasto no fijo, una cantidad de cuotas que no es un entero entre 1 y 360: responde 400 `VALIDATION_ERROR` con un mensaje claro y no crea nada.
     - 2d. *Monto por cuota* (modalidad en cuotas): el usuario carga el monto por cuota en lugar del total; el sistema completa el monto total multiplicándolo por la cantidad de cuotas. Si en cambio carga el total, el sistema completa el monto por cuota. Al cambiar la cantidad de cuotas se recalcula el campo calculado (RF-GAS-18).
-    - 3a. El gasto llega postergado y con todas sus cuotas pagas: el sistema lo rechaza (`GASTO_PAGADO_NO_POSTERGABLE`) y no crea nada.
+    - 3a. El gasto llega postergado y con todas sus cuotas pagas: el sistema lo rechaza (`PAID_EXPENSE_NOT_POSTPONABLE`) y no crea nada.
 - **Postcondición**: el gasto existe; según el caso, también el gasto independiente en la entidad de pago y/o la copia de la contraparte.
 
 ### CU-18 — Ver detalle de gasto
@@ -577,13 +577,13 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2a. El gasto está marcado en la sesión de pago abierta o postergado: la confirmación lo avisa; si está marcado, aclara que al pausarlo no se registra al terminar la sesión de pago; si está postergado, que pausarlo le quita la postergación.
     - 2b. El gasto está compartido con la contraparte: la confirmación explica que se le va a pedir que confirme y que, cuando acepte, se pausa en los dos lados.
     - 3a. El gasto estaba marcado en la sesión de pago: el sistema le quita la marca en la misma operación y el cliente deja de mostrarlo como marcado.
-    - 3b. El gasto tiene todas sus cuotas pagas, o pagos o reversiones esperando confirmación: el sistema rechaza la pausa (`GASTO_PAGADO_NO_PAUSABLE`, `GASTO_PAGOS_EN_CURSO`). Los clientes no ofrecen la opción en esos casos.
-    - 3c. *Gasto compartido* («extend» Confirmar pausa o reanudación): el sistema no pausa el gasto; registra el pedido como solicitud de edición (CU-46) y notifica a la contraparte (CU-38). El usuario sigue en el detalle, que muestra que la pausa espera su confirmación. Cuando la contraparte la aprueba, el sistema pausa los dos gastos (3 y 3a para cada lado) y los dos vuelven a su entidad. Si la rechaza o el usuario la cancela, no cambia nada. Si la contraparte todavía no aceptó el gasto, el sistema rechaza el pedido (`GASTO_COMPARTIDO_NO_PAUSABLE`).
+    - 3b. El gasto tiene todas sus cuotas pagas, o pagos o reversiones esperando confirmación: el sistema rechaza la pausa (`PAID_EXPENSE_NOT_PAUSABLE`, `EXPENSE_PAYMENTS_IN_PROGRESS`). Los clientes no ofrecen la opción en esos casos.
+    - 3c. *Gasto compartido* («extend» Confirmar pausa o reanudación): el sistema no pausa el gasto; registra el pedido como solicitud de edición (CU-46) y notifica a la contraparte (CU-38). El usuario sigue en el detalle, que muestra que la pausa espera su confirmación. Cuando la contraparte la aprueba, el sistema pausa los dos gastos (3 y 3a para cada lado) y los dos vuelven a su entidad. Si la rechaza o el usuario la cancela, no cambia nada. Si la contraparte todavía no aceptó el gasto, el sistema rechaza el pedido (`SHARED_EXPENSE_NOT_PAUSABLE`).
     - 4a. *Reanudar*: en la pestaña "Pausados" del detalle de la entidad, el usuario elige reanudar un gasto y confirma; el sistema lo vuelve a activar, lo registra en los dos historiales y el gasto reaparece entre los activos, sin la marca ni la postergación que perdió al pausarse.
     - 4b. *Reanudar un gasto compartido*: como 3c, la reanudación se pide a la contraparte y se aplica en los dos gastos cuando la aprueba. Mientras tanto, en "Pausados" el gasto indica con quién está compartido y que la reanudación espera su confirmación (o, para la contraparte, que debe responder en Compartidos).
     - 4c. *Eliminar un pausado*: en "Pausados", el usuario elige eliminar un gasto y confirma; el sistema lo pasa a "Eliminados" (CU-16) y lo registra en los dos historiales. Se puede restaurar desde ahí, salvo que haya sido compartido. Si estaba compartido, se desvincula como en CU-20: se cancela la reanudación pendiente y se le pregunta a la contraparte si quiere eliminar el suyo (RF-NOT-07); el suyo sigue pausado y se reanuda sin confirmación.
-    - 4d. Se intenta restaurar un gasto pausado: el sistema lo rechaza (`GASTO_PAUSADO`); se reanuda en lugar de restaurarse.
-    - 4e. Se abre el detalle de un gasto pausado (por ejemplo, desde una notificación vieja o porque la contraparte aprobó la pausa con el detalle abierto): el sistema responde `GASTO_EN_PAUSA` y el cliente vuelve a la entidad.
+    - 4d. Se intenta restaurar un gasto pausado: el sistema lo rechaza (`PAUSED_EXPENSE_NOT_RESTORABLE`); se reanuda en lugar de restaurarse.
+    - 4e. Se abre el detalle de un gasto pausado (por ejemplo, desde una notificación vieja o porque la contraparte aprobó la pausa con el detalle abierto): el sistema responde `EXPENSE_PAUSED` y el cliente vuelve a la entidad.
 - **Postcondición**: el gasto pausado no aparece en el dashboard, en los totales ni en la sesión de pago, no está postergado y no se puede abrir ni pagar hasta que se reanude.
 
 ### CU-21 — Pagar o cobrar cuota
@@ -600,11 +600,11 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 1a. **Pago diferido**: hay una sesión de pago abierta y el usuario paga desde el dashboard. El sistema solo marca el gasto en la sesión (CU-27) e informa que se registrará al terminar la sesión de pago.
     - 1b. El usuario intenta pagar desde el dashboard sin sesión abierta: el sistema lo impide y le indica que inicie una sesión de pago.
-    - 1c. Pago diferido de un gasto postergado: el dashboard no ofrece pagarlo mientras la sesión está abierta, y si se intenta marcarlo el sistema lo impide (`GASTO_POSTERGADO`).
+    - 1c. Pago diferido de un gasto postergado: el dashboard no ofrece pagarlo mientras la sesión está abierta, y si se intenta marcarlo el sistema lo impide (`EXPENSE_POSTPONED`).
     - 1d. El gasto no es de una entidad del usuario: el sistema lo impide.
     - 1e. El gasto no es fijo y ya tiene todas sus cuotas pagas: el sistema lo impide, tanto para el pago directo como para el diferido.
-    - 1f. El gasto es compartido y las cuotas que quedan ya están cubiertas por pagos propios pendientes de confirmación: el sistema lo impide (`GASTO_CUOTAS_CUBIERTAS`).
-    - 1g. El gasto es compartido y fue rechazado: el sistema lo impide (`GASTO_NO_ACTIVO`).
+    - 1f. El gasto es compartido y las cuotas que quedan ya están cubiertas por pagos propios pendientes de confirmación: el sistema lo impide (`EXPENSE_QUOTAS_COVERED`).
+    - 1g. El gasto es compartido y fue rechazado: el sistema lo impide (`EXPENSE_NOT_ACTIVE`).
     - 1h. El gasto es compartido y la otra persona todavía no lo aprobó: el sistema avisa que el pago va a quedar pendiente hasta que lo acepte y lo confirme; si el usuario sigue, continúa como en 3b, pero sin notificar a la contraparte hasta que apruebe el gasto.
     - 1i. El gasto está marcado en la sesión de pago abierta: la confirmación avisa que, al pagarlo, se quita de la sesión. Al registrar el pago, el sistema lo desmarca, así no se vuelve a pagar al terminar la sesión de pago.
     - 2a. El comentario supera los 200 caracteres: el sistema lo rechaza sin registrar el pago (`VALIDATION_ERROR`).
@@ -646,7 +646,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 1a. El usuario quita la postergación: el sistema la revierte y lo registra. La marca que se quitó al postergar no vuelve.
     - 2a. El sistema rechaza el cambio: el gasto no se posterga, la marca de la sesión se conserva y el cliente muestra el error.
-    - 2b. El gasto ya tiene todas sus cuotas pagas: el sistema rechaza la postergación (`GASTO_PAGADO_NO_POSTERGABLE`).
+    - 2b. El gasto ya tiene todas sus cuotas pagas: el sistema rechaza la postergación (`PAID_EXPENSE_NOT_POSTPONABLE`).
 - **Postcondición**: el gasto sigue visible, con la etiqueta «Postergada» en el dashboard, y no puede marcarse en la sesión; cuenta como decidido en la barra de progreso de la sesión (RF-CTA-04). La postergación termina sola al finalizar la sesión (CU-28), y queda registrado en el historial del gasto y de la entidad. Un pago directo no la quita, aunque salde el gasto (CU-21, 3a).
 
 ### CU-24 — Marcar gasto como favorito
@@ -703,11 +703,11 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 1a. El usuario desmarca un gasto: el sistema quita la marca.
     - 1b. *Marcar gastos en lote* («extend»): el usuario marca o desmarca todos los gastos de una entidad; el sistema procesa todos juntos. Los postergados quedan fuera de la selección.
-    - 1c. El gasto está postergado: el dashboard no ofrece marcarlo y el marcado en lote lo omite. Pagarlo desde el detalle del gasto o de la entidad es un pago directo: no lo marca ni le quita la postergación (CU-21, 3a). Si el cliente intenta marcarlo desde la sesión, el sistema lo rechaza (`GASTO_POSTERGADO`); en un lote, lo omite y marca el resto.
+    - 1c. El gasto está postergado: el dashboard no ofrece marcarlo y el marcado en lote lo omite. Pagarlo desde el detalle del gasto o de la entidad es un pago directo: no lo marca ni le quita la postergación (CU-21, 3a). Si el cliente intenta marcarlo desde la sesión, el sistema lo rechaza (`EXPENSE_POSTPONED`); en un lote, lo omite y marca el resto.
     - 1d. El gasto, o alguno de los del lote, no es de una entidad del usuario: el sistema lo impide y no marca ninguno.
     - 1e. Las cuotas que quedan del gasto ya están cubiertas por pagos propios pendientes de confirmación: el sistema no lo marca; en un lote, lo omite y marca el resto.
     - 1f. El gasto es compartido y la otra persona ya registró un pago: el dashboard lo indica, y marcarlo confirma ese pago al finalizar (CU-28, 2d).
-    - 1g. El gasto es compartido y fue rechazado: el sistema no lo marca (`GASTO_NO_ACTIVO`); en un lote, lo omite y marca el resto. Si la otra persona todavía no lo aprobó, lo marca: al terminar la sesión de pago, el pago queda pendiente de confirmación.
+    - 1g. El gasto es compartido y fue rechazado: el sistema no lo marca (`EXPENSE_NOT_ACTIVE`); en un lote, lo omite y marca el resto. Si la otra persona todavía no lo aprobó, lo marca: al terminar la sesión de pago, el pago queda pendiente de confirmación.
     - 3a. El sistema rechaza la marca: el gasto queda como estaba y el cliente muestra el error.
 - **Postcondición**: las marcas quedan guardadas. No se registró ningún pago.
 
@@ -839,7 +839,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 1a. El gasto no es de una entidad del actor: el sistema lo impide.
     - 2a. El gasto no tiene copia compartida o no está rechazado: el sistema lo informa.
-    - 1b. La entidad ya no está vinculada al receptor: la interfaz solo ofrece descartar (CU-45) y el sistema rechaza el reintento (`GASTO_COMPARTIDO_DESVINCULADO`).
+    - 1b. La entidad ya no está vinculada al receptor: la interfaz solo ofrece descartar (CU-45) y el sistema rechaza el reintento (`SHARED_EXPENSE_UNLINKED`).
 - **Postcondición**: el gasto vuelve a estar pendiente para las dos partes; ningún otro gasto cambia.
 
 ### CU-36 — Confirmar pago compartido
@@ -1027,7 +1027,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     3. El usuario confirma; el sistema crea la copia con el tipo opuesto y las mismas cuotas pagas, y deja el original y la copia pendientes de aprobación.
     4. El sistema notifica a la contraparte (CU-38), que puede aprobarlo (CU-33) o rechazarlo (CU-34).
 - **Flujos alternativos**
-    - 1a. El gasto no cumple la precondición: la interfaz no ofrece la acción y el sistema rechaza el pedido (`GASTO_NO_COMPARTIBLE`).
+    - 1a. El gasto no cumple la precondición: la interfaz no ofrece la acción y el sistema rechaza el pedido (`EXPENSE_NOT_SHAREABLE`).
     - 2a. El usuario cancela: el gasto no cambia.
     - 2b. El gasto está marcado en la sesión de pago abierta: la confirmación avisa que sigue marcado y que, al terminar la sesión de pago, el pago va a quedar pendiente hasta que la contraparte acepte el gasto y lo confirme. Si está postergado, avisa que no pierde la postergación.
 - **Postcondición**: el gasto no cuenta en los saldos hasta que la contraparte lo apruebe. Compartirlo no cambia su marca ni su postergación en la sesión de pago.

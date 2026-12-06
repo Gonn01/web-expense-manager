@@ -1,5 +1,6 @@
 import axios, { AxiosError } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ErrorCode } from '@/utils/error-codes';
 
 const routes = new Map();
 const calls = [];
@@ -171,7 +172,7 @@ describe('finishSession', () => {
 
     it('recarga la sesión si el servidor la considera vacía', async () => {
         openSession({ 1: {} });
-        respondError('post', FINISH_URL, 409, 'SETTLEMENT_EMPTY');
+        respondError('post', FINISH_URL, 409, ErrorCode.SETTLEMENT_EMPTY);
         respond('get', SESSION_URL, { session: { id: 1 }, items: [] });
 
         await store().finishSession();
