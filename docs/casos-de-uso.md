@@ -492,7 +492,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-17 — Crear gasto
 
 - **Actores**: Usuario; Contraparte (si la entidad está vinculada)
-- **Requerimientos**: RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-CAT-03, RF-CMP-01
+- **Requerimientos**: RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01
 - **Flujo principal**
     1. El usuario elige "Crear gasto" (desde el dashboard o desde una entidad).
     2. Elige el tipo (egreso o ingreso), que no viene marcado de antemano, e indica el nombre, elige la modalidad (pago único, en cuotas o gasto fijo) antes de cargar el monto, y después indica monto, moneda (y, en cuotas, la cantidad de cuotas) y entidad.
@@ -508,6 +508,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2b. Faltan datos obligatorios o son inválidos (RF-GAS-17): el sistema no crea el gasto, marca cada campo con error con un mensaje concreto, lleva la vista al primero y muestra un resumen de lo que falta, siempre visible. Los mensajes se actualizan a medida que el usuario corrige.
     - 2c. La API recibe un monto que no es mayor a 0 o, en un gasto no fijo, una cantidad de cuotas que no es un entero entre 1 y 360: responde 400 `VALIDATION_ERROR` con un mensaje claro y no crea nada.
     - 2d. *Monto por cuota* (modalidad en cuotas): el usuario carga el monto por cuota en lugar del total; el sistema completa el monto total multiplicándolo por la cantidad de cuotas. Si en cambio carga el total, el sistema completa el monto por cuota. Al cambiar la cantidad de cuotas se recalcula el campo calculado (RF-GAS-18).
+    - 2e. *Monto variable* (modalidad gasto fijo): el usuario marca «Monto variable», y el monto que carga pasa a ser el monto estimado. Cada pago pide después el monto pagado (RF-GAS-20).
     - 3a. El gasto llega postergado y con todas sus cuotas pagas: el sistema lo rechaza (`PAID_EXPENSE_NOT_POSTPONABLE`) y no crea nada.
 - **Postcondición**: el gasto existe; según el caso, también el gasto independiente en la entidad de pago y/o la copia de la contraparte.
 
@@ -529,7 +530,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-19 — Editar gasto
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-GAS-08, RF-GAS-15, RF-GAS-16, RF-GAS-17, RF-GAS-18, RF-CAT-03, RF-CTA-13
+- **Requerimientos**: RF-GAS-08, RF-GAS-15, RF-GAS-16, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CTA-13
 - **Flujo principal**
     1. En el detalle del gasto, el usuario elige editar.
     2. Modifica nombre, monto, moneda, tipo, modalidad, cuotas, entidad y/o categorías. Los campos bloqueados se ven deshabilitados, con el motivo.
@@ -539,6 +540,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2a. Faltan datos obligatorios o son inválidos (RF-GAS-17): el sistema no guarda e indica qué falta, igual que en CU-17 (2b).
     - 2b. *Monto por cuota* (modalidad en cuotas): el usuario cambia el monto por cuota o el total y el sistema completa el otro, igual que en CU-17 (2d) (RF-GAS-18).
     - 2c. El gasto está marcado en la sesión de pago abierta: el sistema avisa que, si cambia el monto, la moneda o el tipo, al terminar la sesión de pago el pago se registra con los datos nuevos, y deja editarlo. Si está postergado, avisa que editarlo no le quita la postergación (RF-CTA-13).
+    - 2d. El gasto es fijo y el usuario marca o desmarca «Monto variable». El sistema guarda el cambio aunque el gasto tenga pagos y lo registra en el historial del gasto. En un gasto compartido, el cambio se pide con una solicitud de edición (CU-46) (RF-GAS-20).
     - 3a. El gasto se creó junto con otro mediante "pagar con otra entidad": el sistema cambia solo este; el otro no se toca.
     - 3b. El usuario intenta cambiar un campo bloqueado (gasto con pagos, finalizado o compartido): el sistema rechaza la edición y explica el motivo.
     - 3c. El gasto tiene pagos y cambió el monto: el sistema avisa que los pagos ya registrados conservan su valor y guarda el cambio.
@@ -589,7 +591,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-21 — Pagar o cobrar cuota
 
 - **Actores**: Usuario; Contraparte (si el gasto es compartido)
-- **Requerimientos**: RF-PAG-01 a RF-PAG-08, RF-PAG-11, RF-PAG-12, RF-CMP-17
+- **Requerimientos**: RF-PAG-01 a RF-PAG-08, RF-PAG-11, RF-PAG-12, RF-PAG-13, RF-CMP-17
 - **Precondición**: el gasto está activo y, si no es fijo, tiene cuotas sin pagar.
 - **Flujo principal (pago directo)**
     1. El usuario elige pagar (egreso) o registrar cobro (ingreso) desde el detalle de una entidad o desde el detalle de un gasto, haya o no una sesión de pago abierta.
@@ -609,6 +611,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 1i. El gasto está marcado en la sesión de pago abierta: la confirmación avisa que, al pagarlo, se quita de la sesión. Al registrar el pago, el sistema lo desmarca, así no se vuelve a pagar al terminar la sesión de pago.
     - 2a. El comentario supera los 200 caracteres: el sistema lo rechaza sin registrar el pago (`VALIDATION_ERROR`).
     - 2b. *Pagar varias cuotas* (solo desde el detalle de un gasto fijo, o de uno en cuotas con más de una cuota libre): el usuario elige cuántas cuotas paga, hasta las que no están pagas ni pendientes (en un gasto fijo, hasta 360), y la confirmación muestra el monto total. El sistema registra un pago por cuota, todos con el mismo comentario, y cada uno sigue el resto del flujo (en un gasto compartido, 3b o 3c por cada cuota). Si la cantidad supera las cuotas libres, por ejemplo porque otro pago se registró mientras tanto, el sistema lo rechaza sin registrar ningún pago (`VALIDATION_ERROR`).
+    - 2c. *Monto variable*: el gasto es fijo de monto variable. La confirmación pide el monto pagado, con el monto estimado como referencia, y no ofrece pagar varias cuotas. No deja confirmar sin un monto mayor a 0; si la API no recibe el monto, responde `VARIABLE_AMOUNT_REQUIRED` sin registrar el pago. El pago se registra por el monto escrito (RF-PAG-13).
     - 3a. Pago directo de un gasto postergado: el pago no quita la postergación, que solo afecta a la sesión de pago, aunque salde el gasto. La postergación termina al finalizar la sesión (CU-28).
     - 3b. *Registrar pago pendiente de confirmación* («extend»): el gasto es compartido. El pago se registra como pendiente, con su comentario, se notifica a la contraparte (CU-38) y la cuota no cuenta como paga hasta que la confirme (CU-36). La contraparte ve el comentario en el pago recibido y en el pago registrado en su copia al confirmarlo.
     - 3c. El gasto es compartido y la contraparte ya registró un pago pendiente sobre él: en lugar de crear otro pendiente, el sistema confirma el más antiguo de la contraparte, como en CU-36, y se lo notifica.
@@ -693,7 +696,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-27 — Marcar o desmarcar gastos
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-CTA-03, RF-CTA-04, RF-PAG-02, RF-PAG-06, RF-PAG-07, RF-PAG-08, RF-PAG-10, RF-CMP-17
+- **Requerimientos**: RF-CTA-03, RF-CTA-04, RF-PAG-02, RF-PAG-06, RF-PAG-07, RF-PAG-08, RF-PAG-10, RF-PAG-13, RF-CMP-17
 - **Precondición**: hay una sesión de pago abierta.
 - **Flujo principal**
     1. El usuario marca un gasto del dashboard.
@@ -708,17 +711,18 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 1e. Las cuotas que quedan del gasto ya están cubiertas por pagos propios pendientes de confirmación: el sistema no lo marca; en un lote, lo omite y marca el resto.
     - 1f. El gasto es compartido y la otra persona ya registró un pago: el dashboard lo indica, y marcarlo confirma ese pago al finalizar (CU-28, 2d).
     - 1g. El gasto es compartido y fue rechazado: el sistema no lo marca (`EXPENSE_NOT_ACTIVE`); en un lote, lo omite y marca el resto. Si la otra persona todavía no lo aprobó, lo marca: al terminar la sesión de pago, el pago queda pendiente de confirmación.
+    - 1h. El gasto es de monto variable: al marcarlo, el cliente pide el monto pagado, como en CU-21 (2c), y el sistema lo guarda junto con la marca. Si la marca llega sin monto, el sistema la rechaza (`VARIABLE_AMOUNT_REQUIRED`). En un lote, el sistema omite el gasto y marca el resto, y el cliente avisa cuántos gastos variables quedaron afuera para marcarlos de a uno (RF-PAG-13).
     - 3a. El sistema rechaza la marca: el gasto queda como estaba y el cliente muestra el error.
 - **Postcondición**: las marcas quedan guardadas. No se registró ningún pago.
 
 ### CU-28 — Finalizar sesión de pago
 
 - **Actores**: Usuario; Contraparte (por los gastos compartidos)
-- **Requerimientos**: RF-CTA-05, RF-CTA-06, RF-CTA-07, RF-CTA-11, RF-PAG-08, RF-CMP-08, RF-CMP-17
+- **Requerimientos**: RF-CTA-05, RF-CTA-06, RF-CTA-07, RF-CTA-11, RF-PAG-08, RF-PAG-13, RF-CMP-08, RF-CMP-17
 - **Precondición**: hay una sesión de pago abierta.
 - **Flujo principal**
     1. El usuario elige "Terminar" y confirma.
-    2. *Registrar pagos marcados* («include»): por cada gasto marcado, el sistema registra el pago de una cuota, todos con la misma fecha. En los gastos compartidos queda como pago pendiente de confirmación.
+    2. *Registrar pagos marcados* («include»): por cada gasto marcado, el sistema registra el pago de una cuota, todos con la misma fecha. Un gasto de monto variable se paga por el monto guardado con la marca. En los gastos compartidos queda como pago pendiente de confirmación.
     3. *Generar snapshot* («include»): el sistema guarda el mes, el inicio y el fin de la sesión, los totales por moneda y el detalle por gasto, con el pago que se registró en cada uno.
     4. El sistema cierra la sesión.
     5. *Liberar gastos postergados* («include»): todos los gastos postergados del usuario dejan de estarlo, y cada uno lo registra en el historial del gasto y de la entidad.

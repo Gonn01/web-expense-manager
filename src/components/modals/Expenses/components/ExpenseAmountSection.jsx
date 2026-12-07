@@ -14,6 +14,7 @@ export default function ExpenseAmountSection({
     currencyLock,
     amountNote,
     error,
+    label = t('modals.totalAmount'),
 }) {
     const liveError =
         amount !== '' && Number(amount) <= 0 ? t('modals.theAmountMustBeGreaterThan0') : null;
@@ -22,7 +23,7 @@ export default function ExpenseAmountSection({
         <div className="grid grid-cols-1 sm:grid-cols-5 gap-4 items-start">
             <div className="sm:col-span-3 space-y-1.5" data-field="amount">
                 <TextInput
-                    label={t('modals.totalAmount')}
+                    label={label}
                     type="amount"
                     placeholder={t('modals.eG150000')}
                     value={amount}

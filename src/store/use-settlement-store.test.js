@@ -278,9 +278,17 @@ describe('applyMarked y applyUnmarked', () => {
         store().applyMarked([1, 2]);
 
         expect(store().checkedExpenses).toEqual({
-            1: { checked_at: 'ayer' },
-            2: { checked_at: null },
+            1: { checked_at: 'ayer', amount: null },
+            2: { checked_at: null, amount: null },
         });
+    });
+
+    it('guarda el monto escrito al marcar un gasto de monto variable', () => {
+        openSession({});
+
+        store().applyMarked([3], { 3: 4200 });
+
+        expect(store().checkedExpenses).toEqual({ 3: { checked_at: null, amount: 4200 } });
     });
 
     it('no agrega marcas sin sesión', () => {

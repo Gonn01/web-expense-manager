@@ -18,7 +18,10 @@ const toast = (msg, type = 'error') => useSnackbarStore.getState().show(msg, typ
 function itemsToMap(items = []) {
     const map = {};
     for (const it of items) {
-        map[String(it.purchase_id)] = { checked_at: it.checked_at };
+        map[String(it.purchase_id)] = {
+            checked_at: it.checked_at,
+            amount: it.amount != null ? Number(it.amount) : null,
+        };
     }
     return map;
 }
@@ -145,11 +148,17 @@ export const useSettlementStore = create((set, get) => ({
         });
     },
 
-    applyMarked: (ids) => {
+    applyMarked: (ids, amounts = {}) => {
         if (!get().session || !ids?.length) return;
         set((s) => {
             const next = { ...s.checkedExpenses };
-            for (const id of ids) next[String(id)] = next[String(id)] ?? { checked_at: null };
+            for (const id of ids) {
+                const previous = next[String(id)];
+                next[String(id)] = {
+                    checked_at: previous?.checked_at ?? null,
+                    amount: amounts[String(id)] ?? previous?.amount ?? null,
+                };
+            }
             return { checkedExpenses: next };
         });
     },

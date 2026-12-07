@@ -197,13 +197,14 @@ export function useGastoData({ historyRange }) {
         }
     }
 
-    async function settleQuota({ comment = null, quotas = 1 } = {}) {
+    async function settleQuota({ comment = null, quotas = 1, amount = null } = {}) {
         if (!gasto) return;
         try {
             const updated = await settleQuotaApi(gasto.id, token, {
                 direct: true,
                 comment,
                 quotas,
+                amount,
             });
             useSettlementStore.getState().applyUnmarked([gasto.id]);
             setGasto(updated);

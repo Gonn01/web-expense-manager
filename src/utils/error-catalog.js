@@ -91,6 +91,10 @@ export const ERROR_PRESENTATION = Object.freeze({
         titleKey: 'errors.codes.EXPENSE_FIELD_NOT_EDITABLE.title',
         tone: 'warning',
     },
+    [ErrorCode.VARIABLE_AMOUNT_REQUIRED]: {
+        messageKey: 'errors.codes.VARIABLE_AMOUNT_REQUIRED.message',
+        variant: 'snackbar',
+    },
 
     [ErrorCode.ENTITY_NOT_FOUND]: {
         messageKey: 'errors.codes.ENTITY_NOT_FOUND.message',

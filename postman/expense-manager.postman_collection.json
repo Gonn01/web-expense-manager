@@ -1201,14 +1201,14 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"financial_entity_id\": {{entityId}},\n  \"name\": \"Heladera\",\n  \"amount\": 300000,\n  \"number_of_quotas\": 3,\n  \"currency_type\": \"ARS\",\n  \"fixed_expense\": false,\n  \"image_url\": null,\n  \"type\": \"EGRESO\",\n  \"payed_quotas\": 0,\n  \"category_ids\": [],\n  \"payment_entity_id\": null,\n  \"postponed\": false\n}",
+              "raw": "{\n  \"financial_entity_id\": {{entityId}},\n  \"name\": \"Heladera\",\n  \"amount\": 300000,\n  \"number_of_quotas\": 3,\n  \"currency_type\": \"ARS\",\n  \"fixed_expense\": false,\n  \"image_url\": null,\n  \"type\": \"EGRESO\",\n  \"payed_quotas\": 0,\n  \"category_ids\": [],\n  \"payment_entity_id\": null,\n  \"postponed\": false,\n  \"variable_amount\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "Obligatorios: financial_entity_id, name, amount, currency_type. type: EGRESO o INGRESO. Máximo 360 cuotas si no es fijo. payment_entity_id (opcional): crea además en esa entidad propia un gasto independiente del tipo opuesto, devuelto en payment_expense."
+            "description": "Obligatorios: financial_entity_id, name, amount, currency_type. type: EGRESO o INGRESO. Máximo 360 cuotas si no es fijo. payment_entity_id (opcional): crea además en esa entidad propia un gasto independiente del tipo opuesto, devuelto en payment_expense. variable_amount (opcional, por defecto false): solo con fixed_expense true; el monto pasa a ser el estimado y cada pago pide el monto pagado. Con fixed_expense false y variable_amount true responde 400 VALIDATION_ERROR con details.field = variable_amount."
           },
           "response": []
         },
@@ -1318,7 +1318,7 @@
                 }
               }
             },
-            "description": "Los campos omitidos no cambian. Un campo bloqueado responde 409 EXPENSE_FIELD_NOT_EDITABLE."
+            "description": "Los campos omitidos no cambian. Un campo bloqueado responde 409 EXPENSE_FIELD_NOT_EDITABLE. variable_amount solo se acepta en un gasto fijo; si el gasto deja de ser fijo, deja de ser variable. En un gasto compartido se pide con una edición compartida (changes.variable_amount)."
           },
           "response": []
         },
@@ -1451,7 +1451,7 @@
                 }
               }
             },
-            "description": "direct: true registra el pago en el momento, haya o no una sesión de pago abierta; si el gasto estaba marcado en la sesión, lo quita de ella. Con {} y una sesión de pago abierta, solo marca el gasto. comment es opcional (hasta 200 caracteres) y solo se acepta en un pago directo: si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR. quotas es opcional (entero de 1 a 360, por defecto 1): en un pago directo registra un pago por cuota; si supera las cuotas libres de un gasto en cuotas (un gasto fijo no tiene ese límite) o si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR con details.field = quotas."
+            "description": "direct: true registra el pago en el momento, haya o no una sesión de pago abierta; si el gasto estaba marcado en la sesión, lo quita de ella. Con {} y una sesión de pago abierta, solo marca el gasto. comment es opcional (hasta 200 caracteres) y solo se acepta en un pago directo: si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR. quotas es opcional (entero de 1 a 360, por defecto 1): en un pago directo registra un pago por cuota; si supera las cuotas libres de un gasto en cuotas (un gasto fijo no tiene ese límite) o si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR con details.field = quotas. amount (monto pagado, mayor a 0) es obligatorio en un gasto fijo de monto variable (sin él responde 400 VARIABLE_AMOUNT_REQUIRED), se registra como monto del pago o se guarda con la marca, y exige quotas = 1; en cualquier otro gasto responde 400 VALIDATION_ERROR con details.field = amount."
           },
           "response": []
         },
@@ -1484,7 +1484,7 @@
                 }
               }
             },
-            "description": "Requiere una sesión de pago abierta. Sin ella responde 409 SETTLEMENT_REQUIRED."
+            "description": "Requiere una sesión de pago abierta. Sin ella responde 409 SETTLEMENT_REQUIRED. Los gastos de monto variable vuelven en failed: se marcan de a uno con su monto."
           },
           "response": []
         },
@@ -1704,7 +1704,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "amount (opcional, mayor a 0): el monto pagado de un gasto fijo de monto variable, que es obligatorio para marcarlo (sin él responde 400 VARIABLE_AMOUNT_REQUIRED). Se guarda con la marca y al finalizar la sesión se registra el pago por ese monto. En un gasto no variable responde 400 VALIDATION_ERROR."
           },
           "response": []
         },
@@ -1737,7 +1738,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Omite sin error los gastos que no se pueden marcar, incluidos los de monto variable, que se marcan de a uno con amount."
           },
           "response": []
         },

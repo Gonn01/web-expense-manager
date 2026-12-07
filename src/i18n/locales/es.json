@@ -181,6 +181,9 @@
             },
             "AUTH_EMAIL_NOT_CONFIGURED": {
                 "message": "La verificación de email y la recuperación de contraseña no están disponibles en este momento."
+            },
+            "VARIABLE_AMOUNT_REQUIRED": {
+                "message": "Es un gasto de monto variable: escribí cuánto pagaste."
             }
         },
         "status": {
@@ -311,7 +314,10 @@
         "transferExpense": "Transferir gasto",
         "linkToAUserOptional": "Vincular a un usuario (opcional)",
         "installmentsPaid": "cuotas pagadas",
-        "delete": "¿Eliminar?"
+        "delete": "¿Eliminar?",
+        "variableAmount": "Monto variable",
+        "variableAmountHint": "Para gastos como la luz o el gas: el monto cambia cada mes y lo escribís al pagar.",
+        "estimatedAmount": "Monto estimado"
     },
     "common": {
         "loadMore": "Cargar más",
@@ -448,7 +454,9 @@
         "signOut2": "¿Cerrar sesión?",
         "discardChanges": "¿Descartar cambios?",
         "withdrawThePayment": "¿Retirar el pago?",
-        "lastPayment": "Último pago:"
+        "lastPayment": "Último pago:",
+        "variableAmount": "Monto variable",
+        "estimated": "estimado"
     },
     "onboarding": {
         "logWhatYouBoughtInInstallmentsYour": "Anotá lo que compraste en cuotas, los gastos fijos y los de una sola vez. Nosotros te llevamos la cuenta.",
@@ -1132,7 +1140,12 @@
         "quotasAvailable_one": "Queda {{count}} cuota sin pagar",
         "quotasAvailable_other": "Quedan {{count}} cuotas sin pagar",
         "fewerQuotas": "Pagar una cuota menos",
-        "moreQuotas": "Pagar una cuota más"
+        "moreQuotas": "Pagar una cuota más",
+        "paidAmountLabel": "Monto pagado ({{currency}})",
+        "paidAmountHint": "Monto estimado: {{amount}}. Escribí lo que pagaste este período.",
+        "paidAmountRequired": "Escribí un monto mayor a 0.",
+        "variableSkipped_one": "{{count}} gasto de monto variable queda afuera: marcalo de a uno para escribir cuánto pagaste.",
+        "variableSkipped_other": "{{count}} gastos de monto variable quedan afuera: marcalos de a uno para escribir cuánto pagaste."
     },
     "shared": {
         "rejectConfirm": "¿Rechazar \"{{name}}\"? No lo vas a poder deshacer: solo {{sender}} puede volver a enviártelo.",
@@ -1173,7 +1186,10 @@
         "resume": "Reanudar el gasto en los dos lados",
         "amount": "Monto",
         "currency": "Moneda",
-        "type": "Tipo"
+        "type": "Tipo",
+        "amountPerPayment": "Monto por pago",
+        "variableAmount": "Variable",
+        "fixedAmount": "Fijo"
     },
     "settings": {
         "salaryInfo": "Se usa en \"Ver gráficos\" (dashboard y detalle de cada entidad) para mostrar qué porcentaje de tu sueldo se lleva lo que pagás en el mes, en total y por categoría. No afecta ningún cálculo de pagos ni balances."

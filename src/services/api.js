@@ -339,7 +339,7 @@ export const compartirGasto = async (gastoId, token) => {
 export const settleQuota = async (
     gastoId,
     token,
-    { direct = false, comment = null, quotas = 1 } = {},
+    { direct = false, comment = null, quotas = 1, amount = null } = {},
 ) => {
     const { data } = await api.post(
         `/gastos/${gastoId}/settle-quota`,
@@ -347,6 +347,7 @@ export const settleQuota = async (
             ...(direct && { direct: true }),
             ...(comment && { comment }),
             ...(quotas > 1 && { quotas }),
+            ...(amount != null && { amount }),
         },
         { headers: { Authorization: `Bearer ${token}` } },
     );

@@ -203,10 +203,10 @@ export default function DetalleGasto() {
             <ConfirmInstallmentPaymentModal
                 open={confirmOpen}
                 onCancel={() => setConfirmOpen(false)}
-                onConfirm={async (_items, { comment, quotas } = {}) => {
+                onConfirm={async (_items, { comment, quotas, amount } = {}) => {
                     setConfirmLoading(true);
                     try {
-                        await settleQuota({ comment, quotas });
+                        await settleQuota({ comment, quotas, amount });
                     } finally {
                         setConfirmLoading(false);
                         setConfirmOpen(false);

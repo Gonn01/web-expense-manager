@@ -181,6 +181,9 @@
             },
             "AUTH_EMAIL_NOT_CONFIGURED": {
                 "message": "Email verification and password recovery aren't available right now."
+            },
+            "VARIABLE_AMOUNT_REQUIRED": {
+                "message": "This expense has a variable amount: enter how much you paid."
             }
         },
         "status": {
@@ -311,7 +314,10 @@
         "transferExpense": "Transfer expense",
         "linkToAUserOptional": "Link to a user (optional)",
         "installmentsPaid": "installments paid",
-        "delete": "Delete?"
+        "delete": "Delete?",
+        "variableAmount": "Variable amount",
+        "variableAmountHint": "For bills like electricity or gas: the amount changes every month and you enter it when you pay.",
+        "estimatedAmount": "Estimated amount"
     },
     "common": {
         "loadMore": "Load more",
@@ -448,7 +454,9 @@
         "signOut2": "Sign out?",
         "discardChanges": "Discard changes?",
         "withdrawThePayment": "Withdraw the payment?",
-        "lastPayment": "Last payment:"
+        "lastPayment": "Last payment:",
+        "variableAmount": "Variable amount",
+        "estimated": "estimated"
     },
     "onboarding": {
         "logWhatYouBoughtInInstallmentsYour": "Log what you bought in installments, your fixed expenses and one-off ones. We keep track for you.",
@@ -1132,7 +1140,12 @@
         "quotasAvailable_one": "{{count}} installment left to pay",
         "quotasAvailable_other": "{{count}} installments left to pay",
         "fewerQuotas": "Pay one installment less",
-        "moreQuotas": "Pay one more installment"
+        "moreQuotas": "Pay one more installment",
+        "paidAmountLabel": "Amount paid ({{currency}})",
+        "paidAmountHint": "Estimated amount: {{amount}}. Enter what you paid this period.",
+        "paidAmountRequired": "Enter an amount greater than 0.",
+        "variableSkipped_one": "{{count}} variable-amount expense is left out: mark it on its own to enter how much you paid.",
+        "variableSkipped_other": "{{count}} variable-amount expenses are left out: mark them one by one to enter how much you paid."
     },
     "shared": {
         "rejectConfirm": "Reject \"{{name}}\"? This cannot be undone: only {{sender}} can send it to you again.",
@@ -1173,7 +1186,10 @@
         "resume": "Resume the expense on both sides",
         "amount": "Amount",
         "currency": "Currency",
-        "type": "Type"
+        "type": "Type",
+        "amountPerPayment": "Amount per payment",
+        "variableAmount": "Variable",
+        "fixedAmount": "Fixed"
     },
     "settings": {
         "salaryInfo": "Used in \"View charts\" (dashboard and each entity's detail) to show what percentage of your salary goes to what you pay each month, in total and by category. It doesn't affect any payment or balance calculation."

@@ -26,7 +26,11 @@ export default function HeaderDetalle({
                     {gasto.name}
                 </p>
                 <div className="mt-2">
-                    <ChipTipoGasto fijo={gasto.fixed_expense} tipo={gasto.type}></ChipTipoGasto>
+                    <ChipTipoGasto
+                        fijo={gasto.fixed_expense}
+                        tipo={gasto.type}
+                        variable={gasto.variable_amount}
+                    />
                 </div>
             </div>
 

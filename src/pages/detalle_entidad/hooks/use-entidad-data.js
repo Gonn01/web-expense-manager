@@ -400,9 +400,13 @@ export function useEntidadData({ tab, filters, query, logRange }) {
     }, [id, token, reloadHistoryIfOpen]);
 
     const settleQuota = useCallback(
-        async (gasto, { comment = null } = {}) => {
+        async (gasto, { comment = null, amount = null } = {}) => {
             try {
-                const updated = await settleQuotaApi(gasto.id, token, { direct: true, comment });
+                const updated = await settleQuotaApi(gasto.id, token, {
+                    direct: true,
+                    comment,
+                    amount,
+                });
                 useSettlementStore.getState().applyUnmarked([gasto.id]);
                 const estado = entityExpenseState(updated);
                 moveListItem(updated, 'activos', estado);

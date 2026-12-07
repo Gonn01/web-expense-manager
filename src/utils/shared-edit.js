@@ -25,6 +25,10 @@ export function sharedEditChanges(gasto, payload) {
     if (Boolean(payload.fixed_expense) !== Boolean(gasto.fixed_expense)) {
         changes.fixed_expense = Boolean(payload.fixed_expense);
     }
+    const variable = Boolean(payload.fixed_expense && payload.variable_amount);
+    if (variable !== Boolean(gasto.fixed_expense && gasto.variable_amount)) {
+        changes.variable_amount = variable;
+    }
     if (
         !payload.fixed_expense &&
         Number(payload.number_of_quotas) !== Number(gasto.number_of_quotas)
@@ -64,6 +68,14 @@ export function describeSharedEdit(changes, gasto) {
         const quotas = changes.number_of_quotas ?? gasto.number_of_quotas;
         lines.push(
             `${t('sharedEdit.frequency')}: ${frequencyLabel(gasto.fixed_expense, gasto.number_of_quotas)} → ${frequencyLabel(fixed, quotas)}`,
+        );
+    }
+    const fixedAfter = changes.fixed_expense ?? Boolean(gasto.fixed_expense);
+    if (changes.variable_amount !== undefined && fixedAfter && gasto.fixed_expense) {
+        const amountLabel = (variable) =>
+            t(variable ? 'sharedEdit.variableAmount' : 'sharedEdit.fixedAmount');
+        lines.push(
+            `${t('sharedEdit.amountPerPayment')}: ${amountLabel(Boolean(gasto.variable_amount))} → ${amountLabel(changes.variable_amount)}`,
         );
     }
     return lines;

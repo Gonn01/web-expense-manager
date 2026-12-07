@@ -15,6 +15,7 @@ import ExpenseAmountSection from '../components/ExpenseAmountSection';
 import ExpenseInstallmentsSection from '../components/ExpenseInstallmentsSection';
 import CategorySelector from '../components/CategorySelector';
 import ExpenseModeSelector from '../components/ExpenseModeSelector';
+import VariableAmountToggle from '../components/VariableAmountToggle';
 import PaymentEntitySection from '../components/PaymentEntitySection';
 import ExpenseFormErrors from '../components/ExpenseFormErrors';
 import {
@@ -74,6 +75,7 @@ export default function NewExpenseModal({
     const [newEntityEmail, setNewEntityEmail] = useState('');
     const [newEntityLinkError, setNewEntityLinkError] = useState(null);
     const [isFixed, setIsFixed] = useState(false);
+    const [isVariableAmount, setIsVariableAmount] = useState(false);
     const [isInstallment, setIsInstallment] = useState(false);
     const [isPaid, setIsPaid] = useState(false);
     const [isPostponed, setIsPostponed] = useState(false);
@@ -181,6 +183,7 @@ export default function NewExpenseModal({
         installments !== '' ||
         paidInstallments !== '' ||
         isFixed ||
+        isVariableAmount ||
         isInstallment ||
         isPaid ||
         isPostponed ||
@@ -222,6 +225,7 @@ export default function NewExpenseModal({
             currency_type: currency,
             first_quota_date: null,
             fixed_expense: isFixed,
+            variable_amount: isFixed && isVariableAmount,
             image: null,
             type,
             payed_quotas: isInstallment ? Number(paidInstallments) || 0 : isPaid ? 1 : 0,
@@ -277,6 +281,7 @@ export default function NewExpenseModal({
                         onChange={({ isInstallment: i, isFixed: f }) => {
                             setIsInstallment(i);
                             setIsFixed(f);
+                            if (!f) setIsVariableAmount(false);
                             setInstallmentAmountDrivesTotal(false);
                             setInstallmentAmount(
                                 i ? installmentAmountFromTotal(amount, installments) : '',
@@ -289,12 +294,24 @@ export default function NewExpenseModal({
                         }}
                     />
 
+                    {isFixed && (
+                        <VariableAmountToggle
+                            checked={isVariableAmount}
+                            onChange={setIsVariableAmount}
+                        />
+                    )}
+
                     <ExpenseAmountSection
                         amount={amount}
                         setAmount={handleTotalAmountChange}
                         currency={currency}
                         setCurrency={setCurrency}
                         error={visibleErrors.amount}
+                        label={
+                            isFixed && isVariableAmount
+                                ? t('modals.estimatedAmount')
+                                : t('modals.totalAmount')
+                        }
                     />
 
                     {isInstallment && (

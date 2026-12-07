@@ -9,6 +9,8 @@ import MultiPaymentSection from './components/MultiPaymentSection';
 import ModalActions from './components/ModalActions';
 import PaymentCommentField from './components/PaymentCommentField';
 import PaymentQuotasField from './components/PaymentQuotasField';
+import PaymentAmountField from './components/PaymentAmountField';
+import { isVariableAmount, parsePaidAmount } from '@/utils/paid-amount';
 import { maxPayableQuotas } from '@/utils/payable-quotas';
 import { t } from '@/i18n';
 import { Trans } from 'react-i18next';
@@ -31,7 +33,10 @@ export default function ConfirmInstallmentPaymentModal({
     const [removedIds, setRemovedIds] = useState(() => new Set());
     const [comment, setComment] = useState('');
     const [quotas, setQuotas] = useState(1);
-    const requestClose = useDiscardGuard(Boolean(comment.trim()), onCancel, { busy: loading });
+    const [paidAmount, setPaidAmount] = useState('');
+    const requestClose = useDiscardGuard(Boolean(comment.trim() || paidAmount), onCancel, {
+        busy: loading,
+    });
 
     useEffect(() => {
         if (!open) return;
@@ -53,6 +58,7 @@ export default function ConfirmInstallmentPaymentModal({
         setRemovedIds(new Set());
         setComment('');
         setQuotas(1);
+        setPaidAmount('');
     }, [open, itemsKey]);
 
     const activeItems = useMemo(
@@ -70,18 +76,34 @@ export default function ConfirmInstallmentPaymentModal({
         (s) => !settlementActive && isSingle && Boolean(s.checkedExpenses[String(single.id)]),
     );
     const skipsPostponed = !isSingle && settlementActive;
+    const variableSingle = isSingle && isVariableAmount(single);
 
     const postponedItems = useMemo(
         () => (skipsPostponed ? items.filter((it) => it.is_postponed) : []),
         [items, skipsPostponed],
     );
+    const variableItems = useMemo(
+        () =>
+            isSingle
+                ? []
+                : items.filter(
+                      (it) => isVariableAmount(it) && !(skipsPostponed && it.is_postponed),
+                  ),
+        [items, isSingle, skipsPostponed],
+    );
     const payableItems = useMemo(
-        () => (skipsPostponed ? activeItems.filter((it) => !it.is_postponed) : activeItems),
-        [activeItems, skipsPostponed],
+        () =>
+            activeItems.filter(
+                (it) => !(skipsPostponed && it.is_postponed) && (isSingle || !isVariableAmount(it)),
+            ),
+        [activeItems, skipsPostponed, isSingle],
     );
     const removedPayableItems = useMemo(
-        () => (skipsPostponed ? removedItems.filter((it) => !it.is_postponed) : removedItems),
-        [removedItems, skipsPostponed],
+        () =>
+            removedItems.filter(
+                (it) => !(skipsPostponed && it.is_postponed) && (isSingle || !isVariableAmount(it)),
+            ),
+        [removedItems, skipsPostponed, isSingle],
     );
 
     if (!open) return null;
@@ -102,14 +124,23 @@ export default function ConfirmInstallmentPaymentModal({
 
     const showComment = allowComment && isSingle && !settlementActive;
     const maxQuotas =
-        allowMultipleQuotas && isSingle && !settlementActive ? maxPayableQuotas(single) : 1;
+        allowMultipleQuotas && isSingle && !settlementActive && !variableSingle
+            ? maxPayableQuotas(single)
+            : 1;
     const quotasToPay = Math.min(quotas, maxQuotas);
+    const parsedPaidAmount = variableSingle ? parsePaidAmount(paidAmount) : null;
+    const missingPaidAmount = variableSingle && parsedPaidAmount === null;
+    const paidAmountError =
+        variableSingle && paidAmount !== '' && missingPaidAmount
+            ? t('payment.paidAmountRequired')
+            : undefined;
 
     const handleConfirm = () => {
-        if (!payableItems.length) return;
+        if (!payableItems.length || missingPaidAmount) return;
         onConfirm?.(payableItems, {
             comment: showComment ? normalizePaymentComment(comment) : null,
             quotas: quotasToPay,
+            amount: parsedPaidAmount,
         });
     };
 
@@ -169,7 +200,11 @@ export default function ConfirmInstallmentPaymentModal({
                 )}
 
                 {isSingle ? (
-                    <SinglePaymentSection item={single} quotas={quotasToPay} />
+                    <SinglePaymentSection
+                        item={single}
+                        quotas={quotasToPay}
+                        paidAmount={variableSingle ? parsedPaidAmount : null}
+                    />
                 ) : (
                     <MultiPaymentSection
                         items={payableItems}
@@ -177,6 +212,23 @@ export default function ConfirmInstallmentPaymentModal({
                         postponedItems={postponedItems}
                         onRemove={removeItem}
                         onRestore={restoreItem}
+                    />
+                )}
+
+                {variableItems.length > 0 && (
+                    <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left text-xs text-amber-700 dark:text-amber-300">
+                        <Icon name="edit_note" className="text-base shrink-0 mt-px" />
+                        <span>{t('payment.variableSkipped', { count: variableItems.length })}</span>
+                    </div>
+                )}
+
+                {variableSingle && (
+                    <PaymentAmountField
+                        item={single}
+                        value={paidAmount}
+                        onChange={setPaidAmount}
+                        disabled={loading}
+                        error={paidAmountError}
                     />
                 )}
 
@@ -198,7 +250,7 @@ export default function ConfirmInstallmentPaymentModal({
                     onCancel={requestClose}
                     onConfirm={handleConfirm}
                     loading={loading}
-                    disabled={!payableItems.length}
+                    disabled={!payableItems.length || missingPaidAmount}
                 />
             </ModalContainer>
         </ModalOverlay>,

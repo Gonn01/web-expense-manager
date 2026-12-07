@@ -86,7 +86,7 @@ export function useDashboardUI(
         openItem,
     };
 
-    async function onConfirmSettle(itemsOverride) {
+    async function onConfirmSettle(itemsOverride, { amount = null } = {}) {
         const itemsToPay =
             Array.isArray(itemsOverride) && itemsOverride.length
                 ? itemsOverride
@@ -95,7 +95,7 @@ export function useDashboardUI(
         setLoadingPayIds((prev) => new Set([...prev, ...ids]));
 
         try {
-            await settleQuotas(itemsToPay);
+            await settleQuotas(itemsToPay, { amount });
         } finally {
             setLoadingPayIds(new Set());
             settleModal.setModalOpen(false);

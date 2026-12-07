@@ -33,6 +33,14 @@ describe('sharedEditChanges', () => {
             sharedEditChanges(gasto, { ...gasto, fixed_expense: true, number_of_quotas: 9 }),
         ).toEqual({ fixed_expense: true });
     });
+
+    it('pasar un gasto fijo a monto variable requiere aprobación', () => {
+        const fijo = { ...gasto, fixed_expense: true, variable_amount: false };
+        const changes = sharedEditChanges(fijo, { ...fijo, variable_amount: true });
+
+        expect(changes).toEqual({ variable_amount: true });
+        expect(describeSharedEdit(changes, fijo)).toEqual(['Monto por pago: Fijo → Variable']);
+    });
 });
 
 describe('describeSharedEdit', () => {
