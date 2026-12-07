@@ -10,6 +10,7 @@ import ModalActions from './components/ModalActions';
 import PaymentCommentField from './components/PaymentCommentField';
 import PaymentQuotasField from './components/PaymentQuotasField';
 import PaymentAmountField from './components/PaymentAmountField';
+import VariableAmountsStepper from './components/VariableAmountsStepper';
 import { isVariableAmount, parsePaidAmount } from '@/utils/paid-amount';
 import { maxPayableQuotas } from '@/utils/payable-quotas';
 import { t } from '@/i18n';
@@ -34,9 +35,15 @@ export default function ConfirmInstallmentPaymentModal({
     const [comment, setComment] = useState('');
     const [quotas, setQuotas] = useState(1);
     const [paidAmount, setPaidAmount] = useState('');
-    const requestClose = useDiscardGuard(Boolean(comment.trim() || paidAmount), onCancel, {
-        busy: loading,
-    });
+    const [variableAmounts, setVariableAmounts] = useState({});
+    const typedAmounts = Object.values(variableAmounts).some((v) => String(v ?? '').trim());
+    const requestClose = useDiscardGuard(
+        Boolean(comment.trim() || paidAmount || typedAmounts),
+        onCancel,
+        {
+            busy: loading,
+        },
+    );
 
     useEffect(() => {
         if (!open) return;
@@ -59,6 +66,7 @@ export default function ConfirmInstallmentPaymentModal({
         setComment('');
         setQuotas(1);
         setPaidAmount('');
+        setVariableAmounts({});
     }, [open, itemsKey]);
 
     const activeItems = useMemo(
@@ -82,28 +90,24 @@ export default function ConfirmInstallmentPaymentModal({
         () => (skipsPostponed ? items.filter((it) => it.is_postponed) : []),
         [items, skipsPostponed],
     );
-    const variableItems = useMemo(
-        () =>
-            isSingle
-                ? []
-                : items.filter(
-                      (it) => isVariableAmount(it) && !(skipsPostponed && it.is_postponed),
-                  ),
-        [items, isSingle, skipsPostponed],
-    );
     const payableItems = useMemo(
-        () =>
-            activeItems.filter(
-                (it) => !(skipsPostponed && it.is_postponed) && (isSingle || !isVariableAmount(it)),
-            ),
-        [activeItems, skipsPostponed, isSingle],
+        () => activeItems.filter((it) => !(skipsPostponed && it.is_postponed)),
+        [activeItems, skipsPostponed],
     );
     const removedPayableItems = useMemo(
+        () => removedItems.filter((it) => !(skipsPostponed && it.is_postponed)),
+        [removedItems, skipsPostponed],
+    );
+    const variableItems = useMemo(
+        () => (isSingle ? [] : payableItems.filter(isVariableAmount)),
+        [payableItems, isSingle],
+    );
+    const parsedVariableAmounts = useMemo(
         () =>
-            removedItems.filter(
-                (it) => !(skipsPostponed && it.is_postponed) && (isSingle || !isVariableAmount(it)),
+            Object.fromEntries(
+                variableItems.map((it) => [it.id, parsePaidAmount(variableAmounts[it.id])]),
             ),
-        [removedItems, skipsPostponed, isSingle],
+        [variableItems, variableAmounts],
     );
 
     if (!open) return null;
@@ -135,12 +139,19 @@ export default function ConfirmInstallmentPaymentModal({
             ? t('payment.paidAmountRequired')
             : undefined;
 
+    const missingVariableAmounts = Object.values(parsedVariableAmounts).some((v) => v === null);
+    const cannotConfirm = !payableItems.length || missingPaidAmount || missingVariableAmounts;
+
+    const setVariableAmount = (id, value) =>
+        setVariableAmounts((prev) => ({ ...prev, [id]: value }));
+
     const handleConfirm = () => {
-        if (!payableItems.length || missingPaidAmount) return;
+        if (cannotConfirm) return;
         onConfirm?.(payableItems, {
             comment: showComment ? normalizePaymentComment(comment) : null,
             quotas: quotasToPay,
             amount: parsedPaidAmount,
+            amounts: parsedVariableAmounts,
         });
     };
 
@@ -210,17 +221,18 @@ export default function ConfirmInstallmentPaymentModal({
                         items={payableItems}
                         removedItems={removedPayableItems}
                         postponedItems={postponedItems}
+                        paidAmounts={parsedVariableAmounts}
                         onRemove={removeItem}
                         onRestore={restoreItem}
                     />
                 )}
 
-                {variableItems.length > 0 && (
-                    <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left text-xs text-amber-700 dark:text-amber-300">
-                        <Icon name="edit_note" className="text-base shrink-0 mt-px" />
-                        <span>{t('payment.variableSkipped', { count: variableItems.length })}</span>
-                    </div>
-                )}
+                <VariableAmountsStepper
+                    items={variableItems}
+                    amounts={variableAmounts}
+                    onChange={setVariableAmount}
+                    disabled={loading}
+                />
 
                 {variableSingle && (
                     <PaymentAmountField
@@ -250,7 +262,7 @@ export default function ConfirmInstallmentPaymentModal({
                     onCancel={requestClose}
                     onConfirm={handleConfirm}
                     loading={loading}
-                    disabled={!payableItems.length || missingPaidAmount}
+                    disabled={cannotConfirm}
                 />
             </ModalContainer>
         </ModalOverlay>,

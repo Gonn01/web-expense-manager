@@ -1208,7 +1208,7 @@
                 }
               }
             },
-            "description": "Obligatorios: financial_entity_id, name, amount, currency_type. type: EGRESO o INGRESO. Máximo 360 cuotas si no es fijo. payment_entity_id (opcional): crea además en esa entidad propia un gasto independiente del tipo opuesto, devuelto en payment_expense. variable_amount (opcional, por defecto false): solo con fixed_expense true; el monto pasa a ser el estimado y cada pago pide el monto pagado. Con fixed_expense false y variable_amount true responde 400 VALIDATION_ERROR con details.field = variable_amount."
+            "description": "Obligatorios: financial_entity_id, name, amount, currency_type. type: EGRESO o INGRESO. Máximo 360 cuotas si no es fijo. payment_entity_id (opcional): crea además en esa entidad propia un gasto independiente del tipo opuesto, devuelto en payment_expense. variable_amount (opcional, por defecto false): solo con fixed_expense true; el monto pasa a ser el estimado y cada pago pide el monto pagado. Con fixed_expense false y variable_amount true responde 400 VALIDATION_ERROR con details.field = variable_amount; con variable_amount true, payed_quotas debe ser 0 (si no, details.field = payed_quotas)."
           },
           "response": []
         },
@@ -1484,7 +1484,7 @@
                 }
               }
             },
-            "description": "Requiere una sesión de pago abierta. Sin ella responde 409 SETTLEMENT_REQUIRED. Los gastos de monto variable vuelven en failed: se marcan de a uno con su monto."
+            "description": "Requiere una sesión de pago abierta. Sin ella responde 409 SETTLEMENT_REQUIRED. amounts (opcional) lleva el monto pagado de cada gasto fijo de monto variable, como { \"<id del gasto>\": monto }: se guarda con la marca y se paga al finalizar la sesión. Un gasto variable sin monto vuelve en failed sin impedir el resto; un monto que no es un número mayor a 0, o de un gasto que no es variable, responde 400 VALIDATION_ERROR con details.field = amounts y no marca ninguno."
           },
           "response": []
         },

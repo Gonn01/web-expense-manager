@@ -2,13 +2,18 @@ import Icon from '@/components/Icon';
 import { formatMoney } from '@/utils/format-money';
 import CurrencyBadge from './CurrencyBadge';
 import { t } from '@/i18n';
+import { isVariableAmount } from '@/utils/paid-amount';
 
-function totalsByCurrency(items) {
+function amountToPay(item, paidAmounts) {
+    return paidAmounts[item.id] ?? item.amount_per_quota;
+}
+
+function totalsByCurrency(items, paidAmounts) {
     return Array.from(
         items
             .reduce((map, it) => {
                 const curr = it.currency_type;
-                const amt = Number(it.amount_per_quota) || 0;
+                const amt = Number(amountToPay(it, paidAmounts)) || 0;
                 map.set(curr, (map.get(curr) || 0) + amt);
                 return map;
             }, new Map())
@@ -16,10 +21,17 @@ function totalsByCurrency(items) {
     ).map(([currency, amount]) => ({ currency, amount }));
 }
 
-export default function TypeSection({ title, tone, items, totalLabel, onRemove }) {
+export default function TypeSection({
+    title,
+    tone,
+    items,
+    totalLabel,
+    onRemove,
+    paidAmounts = {},
+}) {
     if (!items.length) return null;
 
-    const totals = totalsByCurrency(items);
+    const totals = totalsByCurrency(items, paidAmounts);
     const toneClass =
         tone === 'income'
             ? 'text-emerald-700 dark:text-emerald-400'
@@ -42,7 +54,11 @@ export default function TypeSection({ title, tone, items, totalLabel, onRemove }
                             <CurrencyBadge currency={it.currency_type} />
                             {it.name}
                             <span className="text-xs text-slate-500">
-                                ({formatMoney(it.amount_per_quota, it.currency_type)})
+                                ({formatMoney(amountToPay(it, paidAmounts), it.currency_type)}
+                                {isVariableAmount(it) && paidAmounts[it.id] == null
+                                    ? ` · ${t('common.estimated')}`
+                                    : ''}
+                                )
                             </span>
                         </span>
                         <button

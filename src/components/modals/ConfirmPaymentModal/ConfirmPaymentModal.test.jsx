@@ -54,7 +54,12 @@ describe('ConfirmPaymentModal: varias cuotas', () => {
         expect(document.body.textContent).toContain(formatMoney(300, 'ARS'));
 
         await user.click(confirmButton());
-        expect(onConfirm).toHaveBeenCalledWith([gasto], { comment: null, quotas: 3, amount: null });
+        expect(onConfirm).toHaveBeenCalledWith([gasto], {
+            comment: null,
+            quotas: 3,
+            amount: null,
+            amounts: {},
+        });
     });
 
     it('sin allowMultipleQuotas no muestra el selector y paga una cuota', async () => {
@@ -63,7 +68,12 @@ describe('ConfirmPaymentModal: varias cuotas', () => {
 
         expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
         await user.click(confirmButton());
-        expect(onConfirm).toHaveBeenCalledWith([gasto], { comment: null, quotas: 1, amount: null });
+        expect(onConfirm).toHaveBeenCalledWith([gasto], {
+            comment: null,
+            quotas: 1,
+            amount: null,
+            amounts: {},
+        });
     });
 
     it('un gasto fijo permite elegir varias cuotas sin mostrar cuotas libres', async () => {
@@ -76,7 +86,12 @@ describe('ConfirmPaymentModal: varias cuotas', () => {
         expect(quotasInput()).toHaveValue(2);
         expect(screen.queryByText(/sin pagar/)).not.toBeInTheDocument();
         await user.click(confirmButton());
-        expect(onConfirm).toHaveBeenCalledWith([fijo], { comment: null, quotas: 2, amount: null });
+        expect(onConfirm).toHaveBeenCalledWith([fijo], {
+            comment: null,
+            quotas: 2,
+            amount: null,
+            amounts: {},
+        });
     });
 });
 
@@ -107,19 +122,59 @@ describe('ConfirmPaymentModal: gasto fijo de monto variable', () => {
             comment: null,
             quotas: 1,
             amount: 61234.5,
+            amounts: {},
         });
     });
 
-    it('en un marcado de varios gastos lo deja afuera y avisa', async () => {
+    it('en un marcado de varios gastos pide el monto de cada variable, de a uno', async () => {
         const user = userEvent.setup();
-        const onConfirm = renderModal({ items: [gasto, luz], settlementActive: true });
+        const gas = { ...luz, id: 8, name: 'Gas', amount: 9000, amount_per_quota: 9000 };
+        const onConfirm = renderModal({ items: [gasto, luz, gas], settlementActive: true });
+        const amountInput = () => document.querySelector('input[inputmode="decimal"]');
 
-        expect(document.body.textContent).toContain(t('payment.variableSkipped', { count: 1 }));
+        expect(document.body.textContent).toContain(
+            t('payment.variableStepsProgress', { current: 1, total: 2 }),
+        );
+        expect(document.body.textContent).toContain(
+            t('payment.variableStepsMissing', { count: 2 }),
+        );
+        expect(confirmButton()).toBeDisabled();
+
+        await user.type(amountInput(), '61000');
+        await user.click(buttonNamed('payment.variableStepsNext'));
+
+        expect(document.body.textContent).toContain(
+            t('payment.variableStepsProgress', { current: 2, total: 2 }),
+        );
+        expect(amountInput()).toHaveValue('');
+        expect(confirmButton()).toBeDisabled();
+
+        await user.type(amountInput(), '9500');
+
+        expect(document.body.textContent).toContain(t('payment.variableStepsDone'));
         await user.click(confirmButton());
-        expect(onConfirm).toHaveBeenCalledWith([gasto], {
+        expect(onConfirm).toHaveBeenCalledWith([gasto, luz, gas], {
             comment: null,
             quotas: 1,
             amount: null,
+            amounts: { 7: 61000, 8: 9500 },
         });
+    });
+
+    it('al volver a un gasto conserva el monto escrito', async () => {
+        const user = userEvent.setup();
+        const gas = { ...luz, id: 8, name: 'Gas' };
+        renderModal({ items: [luz, gas], settlementActive: true });
+        const amountInput = () => document.querySelector('input[inputmode="decimal"]');
+
+        await user.type(amountInput(), '700');
+        await user.click(
+            screen.getByRole('button', {
+                name: t('payment.variableStepsGoTo', { name: 'Gas' }),
+            }),
+        );
+        await user.click(buttonNamed('payment.variableStepsPrevious'));
+
+        expect(amountInput().value).toContain('700');
     });
 });

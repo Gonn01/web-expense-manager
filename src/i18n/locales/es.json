@@ -1144,8 +1144,15 @@
         "paidAmountLabel": "Monto pagado ({{currency}})",
         "paidAmountHint": "Monto estimado: {{amount}}. Escribí lo que pagaste este período.",
         "paidAmountRequired": "Escribí un monto mayor a 0.",
-        "variableSkipped_one": "{{count}} gasto de monto variable queda afuera: marcalo de a uno para escribir cuánto pagaste.",
-        "variableSkipped_other": "{{count}} gastos de monto variable quedan afuera: marcalos de a uno para escribir cuánto pagaste."
+        "variableStepsTitle": "Montos pagados",
+        "variableStepsHint": "Escribí cuánto pagaste en cada gasto de monto variable.",
+        "variableStepsProgress": "Gasto {{current}} de {{total}}",
+        "variableStepsPrevious": "Gasto anterior",
+        "variableStepsNext": "Gasto siguiente",
+        "variableStepsGoTo": "Ir a {{name}}",
+        "variableStepsMissing_one": "Falta el monto de {{count}} gasto.",
+        "variableStepsMissing_other": "Faltan los montos de {{count}} gastos.",
+        "variableStepsDone": "Están todos los montos."
     },
     "shared": {
         "rejectConfirm": "¿Rechazar \"{{name}}\"? No lo vas a poder deshacer: solo {{sender}} puede volver a enviártelo.",

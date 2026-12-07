@@ -395,10 +395,10 @@ export const createCategory = async (payload, token) => {
     return data.data;
 };
 
-export const settleQuotasLote = async (ids, token) => {
+export const settleQuotasLote = async (ids, token, { amounts = {} } = {}) => {
     const { data } = await api.post(
         `/gastos/settle-lote`,
-        { purchase_ids: ids },
+        Object.keys(amounts).length ? { purchase_ids: ids, amounts } : { purchase_ids: ids },
         { headers: { Authorization: `Bearer ${token}` } },
     );
     return data.data;
