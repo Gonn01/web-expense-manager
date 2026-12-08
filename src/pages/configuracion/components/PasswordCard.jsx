@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { validatePasswordChange } from '../utils/validate-password-change';
 import { t } from '@/i18n';
+import BusyContent from '@/components/BusyContent';
 
 const EMPTY_FORM = { currentPassword: '', newPassword: '', confirmPassword: '' };
 const INPUT_CLASS =
@@ -83,16 +84,16 @@ export function PasswordCard({ hasPassword, loading, onSave }) {
 
                 <button
                     type="submit"
-                    className="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-bold bg-primary text-background-dark hover:bg-primary/90 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="relative inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-bold bg-primary text-background-dark hover:bg-primary/90 transition disabled:opacity-60 disabled:cursor-not-allowed"
                     disabled={loading}
                 >
-                    {loading
-                        ? t('common.saving')
-                        : t(
-                              hasPassword
-                                  ? 'configuracion.passwordChangeAction'
-                                  : 'configuracion.passwordDefineAction',
-                          )}
+                    <BusyContent busy={loading}>
+                        {t(
+                            hasPassword
+                                ? 'configuracion.passwordChangeAction'
+                                : 'configuracion.passwordDefineAction',
+                        )}
+                    </BusyContent>
                 </button>
             </form>
         </div>

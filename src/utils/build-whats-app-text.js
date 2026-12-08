@@ -112,3 +112,18 @@ export function buildWhatsAppText(
 
     return blocks.join('\n\n');
 }
+
+export const DASHBOARD_SUMMARY_SEPARATOR = '\n\n————————\n\n';
+
+export function buildDashboardWhatsAppText(
+    groups,
+    selectedCurrency,
+    preferredCurrency,
+    rates,
+    isPaid = () => false,
+) {
+    return groups
+        .filter((g) => g.items.length > 0)
+        .map((g) => buildWhatsAppText(g, selectedCurrency, preferredCurrency, rates, isPaid))
+        .join(DASHBOARD_SUMMARY_SEPARATOR);
+}

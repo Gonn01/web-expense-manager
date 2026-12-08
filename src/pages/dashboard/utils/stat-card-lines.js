@@ -1,4 +1,5 @@
 import { Currency } from '@/utils/enums';
+import { convertCurrency } from '@/utils/convert-currency';
 import { formatMoney } from '@/utils/format-money';
 import { t } from '@/i18n';
 
@@ -35,6 +36,47 @@ export function balanceLines(summary, currency) {
             tone: EXPENSE_TONE,
         },
     ];
+}
+
+const round2 = (value) => Math.round(value * 100) / 100;
+
+export function overallSummaryIn(summaryByCurrency, targetCurrency, rates) {
+    let income = 0;
+    let salary = 0;
+    let expenses = 0;
+    const unconverted = [];
+
+    Object.values(Currency).forEach((cur) => {
+        const summary = summaryByCurrency?.[cur];
+        const parts = [
+            installmentIncome(summary),
+            Number(summary?.sueldo ?? 0),
+            Number(summary?.cuota_egreso ?? 0),
+        ];
+        if (parts.every((value) => value === 0)) return;
+        const converted = parts.map((value) => convertCurrency(value, cur, targetCurrency, rates));
+        if (converted.some((value) => value == null)) {
+            unconverted.push(cur);
+            return;
+        }
+        income += converted[0];
+        salary += converted[1];
+        expenses += converted[2];
+    });
+
+    income = round2(income);
+    salary = round2(salary);
+    expenses = round2(expenses);
+
+    return {
+        summary: {
+            cuota_ingreso: round2(income + salary),
+            sueldo: salary,
+            cuota_egreso: expenses,
+            cuota_balance: round2(income + salary - expenses),
+        },
+        unconverted,
+    };
 }
 
 export function currenciesWithExpenses(summaryByCurrency, preferredCurrency) {

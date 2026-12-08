@@ -1,23 +1,29 @@
 import Icon from '@/components/Icon';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
-import { buildSummaryCsv, downloadCsv, summaryCsvFileName } from '@/utils/summary-csv';
+import {
+    buildSummarySheet,
+    downloadBlob,
+    summaryFileName,
+    summaryXlsxBlob,
+} from '@/utils/summary-xlsx';
 import { ACTION_BUTTON_CLASS, ACTION_BUTTON_SIZES } from '@/utils/action-button-styles';
 import { t } from '@/i18n';
 
-export function exportSummaryCsv(fileLabel, rows) {
+export async function exportSummaryExcel(fileLabel, rows) {
     try {
-        downloadCsv(buildSummaryCsv(rows), summaryCsvFileName(fileLabel));
+        const blob = await summaryXlsxBlob(buildSummarySheet(rows));
+        downloadBlob(blob, summaryFileName(fileLabel));
     } catch (err) {
-        console.error('Error exportando CSV', err);
-        useSnackbarStore.getState().show(t('csv.exportFailed'), 'error');
+        console.error('Error exportando Excel', err);
+        useSnackbarStore.getState().show(t('export.exportFailed'), 'error');
     }
 }
 
-export default function ExportCsvButton({
+export default function ExportExcelButton({
     fileLabel,
     getRows,
-    label = t('csv.exportCsv'),
-    title = t('csv.exportCsvTitle'),
+    label = t('export.exportExcel'),
+    title = t('export.exportExcelTitle'),
     size = 'md',
 }) {
     const s = ACTION_BUTTON_SIZES[size] ?? ACTION_BUTTON_SIZES.md;
@@ -25,7 +31,7 @@ export default function ExportCsvButton({
     return (
         <button
             type="button"
-            onClick={() => exportSummaryCsv(fileLabel, getRows())}
+            onClick={() => exportSummaryExcel(fileLabel, getRows())}
             title={title}
             aria-label={title}
             className={`${ACTION_BUTTON_CLASS} ${s.button}`}

@@ -82,6 +82,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 | CU-54 | Consultar cómo eliminar la cuenta | Visitante, Usuario | 01 |
 | CU-55 | Consultar términos y condiciones | Visitante, Usuario | 01 |
 | CU-56 | Pausar y reanudar gasto | Usuario, Contraparte | 03 |
+| CU-57 | Retirar gasto compartido pendiente | Usuario, Contraparte | 05 |
 
 **Precondición común**: salvo CU-01, CU-02, CU-03, CU-50, CU-51, CU-52, CU-54 y CU-55, todos los casos de uso requieren que el actor tenga una sesión iniciada. No se repite en cada especificación.
 
@@ -530,7 +531,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-19 — Editar gasto
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-GAS-08, RF-GAS-15, RF-GAS-16, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CTA-13
+- **Requerimientos**: RF-GAS-08, RF-GAS-15, RF-GAS-16, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CTA-13, RF-CMP-22
 - **Flujo principal**
     1. En el detalle del gasto, el usuario elige editar.
     2. Modifica nombre, monto, moneda, tipo, modalidad, cuotas, entidad y/o categorías. Los campos bloqueados se ven deshabilitados, con el motivo.
@@ -541,6 +542,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2b. *Monto por cuota* (modalidad en cuotas): el usuario cambia el monto por cuota o el total y el sistema completa el otro, igual que en CU-17 (2d) (RF-GAS-18).
     - 2c. El gasto está marcado en la sesión de pago abierta: el sistema avisa que, si cambia el monto, la moneda o el tipo, al terminar la sesión de pago el pago se registra con los datos nuevos, y deja editarlo. Si está postergado, avisa que editarlo no le quita la postergación (RF-CTA-13).
     - 2d. El gasto es fijo y el usuario marca o desmarca «Monto variable». El sistema guarda el cambio aunque el gasto tenga pagos y lo registra en el historial del gasto. En un gasto compartido, el cambio se pide con una solicitud de edición (CU-46) (RF-GAS-20).
+    - 1b. El gasto es compartido y la contraparte todavía no lo aceptó o lo rechazó (el usuario lo envió): el usuario también puede llegar desde Compartidos con «Editar». El formulario avisa que el cambio le llega a la contraparte sin pedirle aprobación y solo bloquea la entidad (más los bloqueos por pagos o finalización). Al guardar, el sistema aplica el cambio también a la copia de la contraparte, con el tipo opuesto, lo registra en el historial de los dos gastos y le avisa (CU-38) (RF-CMP-22).
     - 3a. El gasto se creó junto con otro mediante "pagar con otra entidad": el sistema cambia solo este; el otro no se toca.
     - 3b. El usuario intenta cambiar un campo bloqueado (gasto con pagos, finalizado o compartido): el sistema rechaza la edición y explica el motivo.
     - 3c. El gasto tiene pagos y cambió el monto: el sistema avisa que los pagos ya registrados conservan su valor y guarda el cambio.
@@ -696,7 +698,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-27 — Marcar o desmarcar gastos
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-CTA-03, RF-CTA-04, RF-PAG-02, RF-PAG-06, RF-PAG-07, RF-PAG-08, RF-PAG-10, RF-PAG-13, RF-CMP-17
+- **Requerimientos**: RF-CTA-03, RF-CTA-04, RF-CTA-14, RF-PAG-02, RF-PAG-06, RF-PAG-07, RF-PAG-08, RF-PAG-10, RF-PAG-13, RF-CMP-17
 - **Precondición**: hay una sesión de pago abierta.
 - **Flujo principal**
     1. El usuario marca un gasto del dashboard.
@@ -712,13 +714,14 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 1f. El gasto es compartido y la otra persona ya registró un pago: el dashboard lo indica, y marcarlo confirma ese pago al finalizar (CU-28, 2d).
     - 1g. El gasto es compartido y fue rechazado: el sistema no lo marca (`EXPENSE_NOT_ACTIVE`); en un lote, lo omite y marca el resto. Si la otra persona todavía no lo aprobó, lo marca: al terminar la sesión de pago, el pago queda pendiente de confirmación.
     - 1h. El gasto es de monto variable: al marcarlo, el cliente pide el monto pagado, como en CU-21 (2c), y el sistema lo guarda junto con la marca. Si la marca llega sin monto, el sistema la rechaza (`VARIABLE_AMOUNT_REQUIRED`). En un lote, la confirmación recorre los gastos variables de a uno (gasto N de M, con anterior y siguiente) pidiendo el monto de cada uno, y no deja confirmar hasta tenerlos todos; el sistema guarda cada monto con su marca. Si al sistema le llega un gasto variable sin monto en un lote, lo omite y marca el resto (RF-PAG-13).
+    - 1i. *Registrar pago parcial de la entidad* («extend»): en una entidad propia no vinculada con egresos, marcados o no, el usuario elige «Pago parcial», elige la moneda si hay más de una, escribe cuánto pagó y el nombre del gasto remanente. El cliente muestra el total de la entidad y el remanente, y no deja guardar un monto que no sea mayor a 0 y menor al total. El sistema marca los egresos de la entidad que faltaban (los variables, con su monto estimado), guarda el pago parcial en la sesión y el dashboard muestra la entidad marcada, con lo pagado, el total y el remanente. Con el pago parcial guardado (o toda la entidad marcada) el cliente ofrece «Revertir» en lugar de «Pago parcial»: revertir desmarca todos los gastos de la entidad y quita su pago parcial. Si el usuario desmarca algún gasto, puede volver a abrirlo para cambiarlo o quitarlo; quitarlo no desmarca los gastos. Si la entidad no tiene egresos para pagar en esa moneda (`PARTIAL_PAYMENT_NOTHING_TO_PAY`), la entidad está vinculada o alguno es compartido (`PARTIAL_PAYMENT_SHARED`), o el monto no es menor al total (`PARTIAL_PAYMENT_NOT_LESS`), el sistema lo rechaza (RF-CTA-14).
     - 3a. El sistema rechaza la marca: el gasto queda como estaba y el cliente muestra el error.
-- **Postcondición**: las marcas quedan guardadas. No se registró ningún pago.
+- **Postcondición**: las marcas, y los pagos parciales si los hay, quedan guardados. No se registró ningún pago.
 
 ### CU-28 — Finalizar sesión de pago
 
 - **Actores**: Usuario; Contraparte (por los gastos compartidos)
-- **Requerimientos**: RF-CTA-05, RF-CTA-06, RF-CTA-07, RF-CTA-11, RF-PAG-08, RF-PAG-13, RF-CMP-08, RF-CMP-17
+- **Requerimientos**: RF-CTA-05, RF-CTA-06, RF-CTA-07, RF-CTA-11, RF-CTA-14, RF-PAG-08, RF-PAG-13, RF-CMP-08, RF-CMP-17
 - **Precondición**: hay una sesión de pago abierta.
 - **Flujo principal**
     1. El usuario elige "Terminar" y confirma.
@@ -736,7 +739,9 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 1a. No hay sesión abierta: el sistema lo informa.
     - 1b. No hay gastos marcados: la aplicación avisa que hay que marcar al menos uno o descartar la sesión, y no pide confirmación. La sesión sigue abierta.
     - 2c. Después de 2a no queda ningún gasto marcado: el sistema no genera el snapshot ni cierra la sesión y responde `SETTLEMENT_EMPTY`. La aplicación recarga las marcas y muestra el mismo aviso que en 1b.
-- **Postcondición**: los pagos quedan en el historial de cada gasto, existe un snapshot nuevo y no hay sesión abierta.
+    - 2f. *Crear gasto remanente* («extend»): la sesión tiene un pago parcial de una entidad (CU-27, 1i). Después de registrar los pagos, el sistema suma los egresos pagados de esa entidad en esa moneda y, si lo pagado no los cubre, crea en la misma entidad un gasto de 1 cuota por la diferencia, con el nombre elegido y la referencia a la sesión. El snapshot guarda el pago parcial y suma el remanente a los totales de la moneda. Si ya no se pagó ninguno de esos egresos o lo pagado los cubre, no crea nada.
+    - 2g. La entidad del pago parcial quedó vinculada o alguno de sus egresos pagados es compartido: el sistema rechaza el cierre (`PARTIAL_PAYMENT_SHARED`) sin registrar nada, como en 2b; el usuario quita el pago parcial y vuelve a terminar.
+- **Postcondición**: los pagos quedan en el historial de cada gasto, existe un snapshot nuevo, cada pago parcial que dejó remanente creó su gasto, y no hay sesión abierta.
 
 ### CU-29 — Descartar sesión
 
@@ -752,7 +757,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-30 — Consultar historial de sesiones
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-CTA-09, RF-CTA-12
+- **Requerimientos**: RF-CTA-09, RF-CTA-12, RF-CTA-14
 - **Flujo principal**
     1. El usuario abre "Historial de sesiones".
     2. El sistema lista la primera página de sesiones finalizadas, de la más reciente a la más antigua, con su mes, fecha y totales por moneda.
@@ -765,6 +770,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2c. Un snapshot tiene pagos compartidos sin confirmar: el listado lo indica con la cantidad.
     - 3a. El snapshot no existe o no es del usuario: el sistema lo informa.
     - 3b. La otra persona responde un pago mientras el detalle está abierto: el estado se actualiza sin recargar (CU-38).
+    - 3c. La sesión tuvo pagos parciales: los totales de cada moneda muestran lo pagado neto del remanente y una fila con el remanente, y la entidad muestra la línea del pago parcial; el usuario puede abrir desde ahí el gasto remanente, cuyo detalle enlaza de vuelta a este snapshot.
 
 ### CU-31 — Compartir resumen por WhatsApp
 
@@ -900,6 +906,8 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     | `compartido.rechazado` | CU-34 | Emisor |
     | `compartido.descartado` | CU-45 | Las dos partes |
     | `compartido.desvinculado` | CU-20 | La otra parte |
+    | `compartido.retirado` | CU-57 | Las dos partes |
+    | `compartido.editado` | CU-19 | Receptor |
     | `entidad.eliminada` | CU-12 | Usuario vinculado |
     | `pago.pendiente` | CU-21, CU-28 | Contraparte |
     | `pago.confirmado` | CU-36 | Quien registró el pago |
@@ -1036,6 +1044,22 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2b. El gasto está marcado en la sesión de pago abierta: la confirmación avisa que sigue marcado y que, al terminar la sesión de pago, el pago va a quedar pendiente hasta que la contraparte acepte el gasto y lo confirme. Si está postergado, avisa que no pierde la postergación.
 - **Postcondición**: el gasto no cuenta en los saldos hasta que la contraparte lo apruebe. Compartirlo no cambia su marca ni su postergación en la sesión de pago.
 
+### CU-57 — Retirar gasto compartido pendiente
+
+- **Actores**: Usuario (emisor); Contraparte (receptor)
+- **Requerimientos**: RF-CMP-07, RF-CMP-21
+- **Precondición**: el actor emitió el gasto y la contraparte todavía no lo aceptó ni lo rechazó.
+- **Flujo principal**
+    1. En Compartidos ("esperando"), el emisor elige retirar un gasto emitido pendiente.
+    2. El sistema pide confirmación, indicando que el gasto se elimina para las dos partes y no se puede restaurar.
+    3. El emisor confirma; el sistema da de baja el gasto y la copia de la contraparte, retira los pagos del emisor que esperaban confirmación, quita el gasto de la sesión de pago abierta y registra la baja en el historial de los dos gastos y de la entidad.
+    4. El sistema notifica a las dos partes (CU-38).
+- **Flujos alternativos**
+    - 1a. El actor no es el emisor: el sistema lo impide (`NOT_AUTHORIZED`).
+    - 2a. El emisor cancela: el gasto no cambia.
+    - 3a. La contraparte ya lo aceptó o lo rechazó: el sistema lo informa (`EXPENSE_NOT_PENDING_APPROVAL`). Un rechazado se descarta (CU-45).
+- **Postcondición**: el gasto deja de aparecer para las dos partes, queda guardado y no se puede restaurar.
+
 ---
 
 ## Diagramas de comportamiento
@@ -1049,6 +1073,7 @@ stateDiagram-v2
     [*] --> PENDING_APPROVAL: CU-17 crear gasto en entidad vinculada
     ACTIVE --> PENDING_APPROVAL: CU-48 compartir un gasto existente
     PENDING_APPROVAL --> [*]: CU-20 el emisor lo elimina
+    PENDING_APPROVAL --> [*]: CU-57 el emisor lo retira
     ACTIVE --> [*]: CU-20 una de las partes lo elimina
     PENDING_APPROVAL --> ACTIVE: CU-33 la contraparte aprueba
     PENDING_APPROVAL --> REJECTED: CU-34 la contraparte rechaza
@@ -1066,7 +1091,7 @@ stateDiagram-v2
     [*] --> PENDING_PAYMENT: CU-21 / CU-28 quien paga registra el pago
     PENDING_PAYMENT --> PAYMENT: CU-36 la contraparte confirma, paga su copia (CU-21 3c, CU-28 2d) o elimina su copia (CU-20)
     PENDING_PAYMENT --> PAYMENT_REJECTED: CU-37 la contraparte rechaza
-    PENDING_PAYMENT --> PAYMENT_WITHDRAWN: CU-40 quien pagó lo retira, o elimina su gasto (CU-20)
+    PENDING_PAYMENT --> PAYMENT_WITHDRAWN: CU-40 quien pagó lo retira, o elimina o retira su gasto (CU-20, CU-57)
     PAYMENT --> ReversionPendiente: CU-41 cualquiera de las dos partes pide revertirlo
     ReversionPendiente --> PAYMENT: CU-42 la otra parte rechaza, CU-43 se cancela, o una parte elimina el gasto (CU-20)
     ReversionPendiente --> Revertido: CU-42 la otra parte acepta
@@ -1097,6 +1122,12 @@ sequenceDiagram
         Note over A: no se registra ningún pago
     end
 
+    opt pago parcial de una entidad (CU-27, 1i)
+        U->>C: Pago parcial: monto pagado y nombre
+        C->>A: PUT /settlement/session/partials
+        A-->>C: pagos parciales actualizados
+    end
+
     U->>C: Terminar (CU-28)
     C->>A: POST /settlement/session/finish
     loop por cada gasto marcado
@@ -1114,6 +1145,7 @@ sequenceDiagram
         A-->>C: 409 SETTLEMENT_EMPTY, la sesión sigue abierta
         C-->>U: aviso: marcar al menos un gasto o descartar
     else hay gastos marcados
+        A->>A: crea los gastos remanentes (RF-CTA-14)
         A->>A: genera snapshot, cierra sesión, libera postergados
         A-->>C: snapshot
         C-->>U: resumen de la sesión

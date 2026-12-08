@@ -1744,6 +1744,40 @@
           "response": []
         },
         {
+          "name": "Pago parcial de una entidad",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/settlement/session/partials",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "settlement",
+                "session",
+                "partials"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entity_id\": {{entityId}},\n  \"currency\": \"ARS\",\n  \"amount\": 700,\n  \"name\": \"Remanente\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Guarda en la sesión abierta cuánto se pagó de verdad de una entidad, en una moneda (RF-CTA-14), aunque no haya gastos marcados: marca los egresos de esa entidad y moneda que faltaban (los de monto variable, con su monto estimado). amount tiene que ser mayor a 0 y menor al total de la entidad; name es el nombre del gasto que se crea con lo que faltó. Sin amount, quita el pago parcial de esa entidad y moneda, sin desmarcar nada. Si después se desmarcan todos los egresos de la entidad en esa moneda (PUT /settlement/session/items, pago directo, pausa o eliminación), la API quita también el pago parcial. Responde el estado de la sesión (session, items, partials). Al finalizar la sesión, las cuotas se pagan completas y la diferencia se crea como un gasto nuevo en la entidad, con remainder_of_session_id. Errores (no marca nada): 404 ENTITY_NOT_FOUND (la entidad no es del usuario), 409 PARTIAL_PAYMENT_NOTHING_TO_PAY (la entidad no tiene egresos para pagar en esa moneda), 409 PARTIAL_PAYMENT_SHARED (entidad vinculada o gasto compartido), 400 PARTIAL_PAYMENT_NOT_LESS (el monto no es menor al total; details.total), 400 VALIDATION_ERROR (monto o nombre inválidos)."
+          },
+          "response": []
+        },
+        {
           "name": "Finalizar sesión",
           "event": [
             {
@@ -1772,7 +1806,7 @@
                 "finish"
               ]
             },
-            "description": "Registra los pagos reales y genera un snapshot."
+            "description": "Registra los pagos reales y genera un snapshot. Por cada pago parcial de la sesión crea el gasto remanente en su entidad; el snapshot trae partials y el remanente en los totales de cada moneda."
           },
           "response": []
         },
@@ -2150,6 +2184,27 @@
                   ]
                 },
                 "description": "Sin body. Descarta solo el gasto rechazado; el gasto creado con payment_entity_id, si lo hay, sigue activo."
+              },
+              "response": []
+            },
+            {
+              "name": "Retirar gasto compartido pendiente",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/{{sharedGastoId}}/retirar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "{{sharedGastoId}}",
+                    "retirar"
+                  ]
+                },
+                "description": "Sin body. Solo el emisor, con el id de su gasto, mientras la otra persona no lo aceptó (si no, EXPENSE_NOT_PENDING_APPROVAL). Da de baja el gasto y la copia, retira los pagos pendientes del emisor y avisa con compartido.retirado. Responde { id }."
               },
               "response": []
             }

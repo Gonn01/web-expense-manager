@@ -17,6 +17,7 @@ import {
     notificationTarget,
 } from '@/utils/notifications';
 import { getIntlLocale, t } from '@/i18n';
+import BusyContent from '@/components/BusyContent';
 
 const TONE_CLASSES = {
     success: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
@@ -238,32 +239,26 @@ export default function NotificationsList({ onNavigate }) {
                                         onClick={() => handleDeleteOffer(item, true)}
                                         disabled={answeringThis}
                                         aria-busy={answeringThis && answering.eliminar}
-                                        className="cursor-pointer inline-flex min-h-9 items-center gap-1 rounded-lg bg-red-600 px-3 text-xs font-bold text-white hover:bg-red-700 disabled:cursor-wait disabled:opacity-70 dark:bg-red-500 dark:hover:bg-red-600"
+                                        className="relative cursor-pointer inline-flex min-h-9 items-center rounded-lg bg-red-600 px-3 text-xs font-bold text-white hover:bg-red-700 disabled:cursor-wait disabled:opacity-70 dark:bg-red-500 dark:hover:bg-red-600"
                                     >
-                                        <Icon
-                                            name={
-                                                answeringThis && answering.eliminar
-                                                    ? 'progress_activity'
-                                                    : 'delete'
-                                            }
-                                            className={`text-base ${answeringThis && answering.eliminar ? 'animate-spin' : ''}`}
-                                        />
-                                        {t('notifications.deleteTooYes')}
+                                        <BusyContent
+                                            busy={answeringThis && answering.eliminar}
+                                            className="inline-flex items-center gap-1"
+                                        >
+                                            <Icon name="delete" className="text-base" />
+                                            {t('notifications.deleteTooYes')}
+                                        </BusyContent>
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => handleDeleteOffer(item, false)}
                                         disabled={answeringThis}
                                         aria-busy={answeringThis && !answering.eliminar}
-                                        className="cursor-pointer inline-flex min-h-9 items-center gap-1 rounded-lg border border-zinc-300 px-3 text-xs font-bold text-zinc-700 hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-70 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-white/5"
+                                        className="relative cursor-pointer inline-flex min-h-9 items-center rounded-lg border border-zinc-300 px-3 text-xs font-bold text-zinc-700 hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-70 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-white/5"
                                     >
-                                        {answeringThis && !answering.eliminar && (
-                                            <Icon
-                                                name="progress_activity"
-                                                className="text-base animate-spin"
-                                            />
-                                        )}
-                                        {t('notifications.deleteTooNo')}
+                                        <BusyContent busy={answeringThis && !answering.eliminar}>
+                                            {t('notifications.deleteTooNo')}
+                                        </BusyContent>
                                     </button>
                                 </div>
                             )}

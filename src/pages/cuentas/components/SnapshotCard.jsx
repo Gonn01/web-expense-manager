@@ -2,6 +2,7 @@ import Icon from '@/components/Icon';
 import { formatMoney } from '@/utils/format-money';
 import { formatDateTime } from '@/utils/format-date';
 import { monthLabel } from '../utils/month-label';
+import { paidOutOf, remainderOf } from '../utils/snapshot-totals';
 import { t } from '@/i18n';
 
 export default function SnapshotCard({ snap, onClick }) {
@@ -60,9 +61,16 @@ export default function SnapshotCard({ snap, onClick }) {
                                 {cur}
                             </span>
                             <span className="flex flex-wrap justify-end gap-x-3">
-                                {b.egreso > 0 && (
+                                {paidOutOf(b) > 0 && (
                                     <span className="text-red-400 font-semibold">
-                                        −{formatMoney(b.egreso, cur)}
+                                        −{formatMoney(paidOutOf(b), cur)}
+                                    </span>
+                                )}
+                                {remainderOf(b) > 0 && (
+                                    <span className="text-amber-600 dark:text-amber-400 font-semibold">
+                                        {t('cuentas.remainderShort', {
+                                            amount: formatMoney(remainderOf(b), cur),
+                                        })}
                                     </span>
                                 )}
                                 {b.ingreso > 0 && (

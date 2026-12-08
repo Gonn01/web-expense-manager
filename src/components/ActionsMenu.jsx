@@ -1,28 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
+import { useDismiss } from '@/hooks/use-dismiss';
 import { t } from '@/i18n';
 
 export default function ActionsMenu({ items, icon = 'settings', label = t('common.options') }) {
     const [open, setOpen] = useState(false);
     const containerRef = useRef(null);
-
-    useEffect(() => {
-        if (!open) return;
-
-        const handlePointerDown = (e) => {
-            if (!containerRef.current?.contains(e.target)) setOpen(false);
-        };
-        const handleKeyDown = (e) => {
-            if (e.key === 'Escape') setOpen(false);
-        };
-
-        document.addEventListener('mousedown', handlePointerDown);
-        document.addEventListener('keydown', handleKeyDown);
-        return () => {
-            document.removeEventListener('mousedown', handlePointerDown);
-            document.removeEventListener('keydown', handleKeyDown);
-        };
-    }, [open]);
+    const close = useCallback(() => setOpen(false), []);
+    useDismiss(open, containerRef, close);
 
     const visibleItems = items.filter(Boolean);
 

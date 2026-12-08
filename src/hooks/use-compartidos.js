@@ -5,6 +5,7 @@ import {
     rechazarCompartido,
     reintentarCompartido,
     descartarCompartido,
+    retirarCompartido,
     confirmarPago as confirmarPagoApi,
     rechazarPago as rechazarPagoApi,
     retirarPago as retirarPagoApi,
@@ -120,6 +121,8 @@ export function useCompartidos() {
             'compartido.rechazado': reloadSilently,
             'compartido.descartado': reloadSilently,
             'compartido.desvinculado': reloadSilently,
+            'compartido.retirado': reloadSilently,
+            'compartido.editado': reloadSilently,
             'entidad.eliminada': reloadSilently,
             'pago.pendiente': reloadSilently,
             'pago.confirmado': reloadSilently,
@@ -224,6 +227,23 @@ export function useCompartidos() {
             } catch (err) {
                 console.error('Error descartando gasto', err);
                 return false;
+            } finally {
+                finishAction();
+            }
+        },
+        [token, startAction, applyLocal],
+    );
+
+    const retirar = useCallback(
+        async (gastoId) => {
+            const finishAction = startAction(`gasto-${gastoId}`, 'retirar');
+            try {
+                await retirarCompartido(gastoId, token);
+                useSettlementStore.getState().applyUnmarked([gastoId]);
+                useSnackbarStore.getState().show(t('compartidos.expenseWithdrawn'), 'success');
+                applyLocal(CompartidoAction.RETIRAR, gastoId);
+            } catch (err) {
+                console.error('Error retirando gasto', err);
             } finally {
                 finishAction();
             }
@@ -421,6 +441,7 @@ export function useCompartidos() {
         rechazar,
         reintentar,
         descartar,
+        retirar,
         confirmarPago,
         rechazarPago,
         retirarPago,
@@ -428,5 +449,6 @@ export function useCompartidos() {
         rechazarReversion,
         cancelarReversion,
         crearGasto,
+        recargar: () => load({ silent: true }),
     };
 }

@@ -5,6 +5,7 @@ import useAuth from '@/store/use-auth-store';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { t } from '@/i18n';
 import { Trans } from 'react-i18next';
+import BusyContent from '@/components/BusyContent';
 
 export default function LinkUserDialog({
     entity,
@@ -140,21 +141,17 @@ export default function LinkUserDialog({
                                         loading ||
                                         (dialog === 'link' && (!emailInput.trim() || isSelfEmail))
                                     }
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1 ${
+                                    className={`relative px-4 py-2 rounded-lg text-sm font-medium flex items-center ${
                                         dialog === 'link'
                                             ? 'btn-save bg-primary text-background-dark font-bold'
                                             : 'bg-red-600 hover:bg-red-700 text-white'
                                     }`}
                                 >
-                                    {loading && (
-                                        <Icon
-                                            name="progress_activity"
-                                            className="animate-spin text-sm"
-                                        />
-                                    )}
-                                    {dialog === 'link'
-                                        ? t('detalleEntidad.link')
-                                        : t('detalleEntidad.unlink')}
+                                    <BusyContent busy={loading}>
+                                        {dialog === 'link'
+                                            ? t('detalleEntidad.link')
+                                            : t('detalleEntidad.unlink')}
+                                    </BusyContent>
                                 </button>
                             </div>
                         </div>

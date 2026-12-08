@@ -27,8 +27,8 @@ export function useDashboardUI(
     const [loadingCreatingExpense, setLoadingCreatingExpense] = useState(false);
     const [openFilters, setOpenFilters] = useState(false);
     const [showCharts, setShowCharts] = useState(false);
-    const [showExportCsv, setShowExportCsv] = useState(false);
-    const closeExportCsv = useCallback(() => setShowExportCsv(false), []);
+    const [showExportExcel, setShowExportExcel] = useState(false);
+    const closeExportExcel = useCallback(() => setShowExportExcel(false), []);
     const [loadingSettleIds, setLoadingPayIds] = useState(new Set());
 
     const settlementActive = useSettlementStore((s) => s.active);
@@ -127,9 +127,9 @@ export function useDashboardUI(
     return {
         showCharts,
         setShowCharts,
-        showExportCsv,
-        setShowExportCsv,
-        closeExportCsv,
+        showExportExcel,
+        setShowExportExcel,
+        closeExportExcel,
         requestTogglePostpone,
         currency: filters.currency,
         preferredCurrency,

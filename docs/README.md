@@ -51,6 +51,7 @@ Las guías de arquitectura para desarrollar (cómo se construye una feature en c
 | **Sesión de pago** (*settlement*) | Sesión en la que el usuario marca qué gastos paga/cobra; los pagos se registran recién al finalizarla. |
 | **Snapshot** | Foto de una sesión de pago finalizada: totales por moneda y detalle por gasto. Sus datos no cambian; el estado de cada pago compartido se calcula al consultarlo. |
 | **Postergar** | Excluir un gasto de la sesión de pago actual; se libera al finalizar esa sesión. |
+| **Pago parcial** / **remanente** | En la sesión de pago, monto que el usuario dice haber pagado de los egresos marcados de una entidad, menor a su total. Al finalizar, las cuotas se pagan completas y la diferencia (el remanente) se crea como un gasto nuevo en la entidad, con referencia a la sesión (`purchases.remainder_of_session_id`). |
 
 ## Cómo se mantiene
 

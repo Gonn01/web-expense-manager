@@ -4,8 +4,8 @@ import Icon from '@/components/Icon';
 import Loader from '@/components/Loader';
 import CopyButton from '@/components/CopyButton';
 import ShareButton from './components/ShareButton';
-import ExportCsvButton from '@/components/ExportCsvButton';
-import { csvRowsFromSettlementItems } from '@/utils/summary-csv';
+import ExportExcelButton from '@/components/ExportExcelButton';
+import { summaryRowsFromSettlementItems } from '@/utils/summary-xlsx';
 import { formatMoney } from '@/utils/format-money';
 import { formatDateTime } from '@/utils/format-date';
 import {
@@ -14,6 +14,7 @@ import {
 } from './utils/build-settlement-text';
 import { useSettlementDetail } from './hooks/use-settlement-detail-data';
 import { monthLabel } from './utils/month-label';
+import { netOf, paidOutOf, partialsOfEntity, remainderOf } from './utils/snapshot-totals';
 import PaymentStatusBadge from './components/PaymentStatusBadge';
 import { t } from '@/i18n';
 import { ExpenseType } from '@/utils/enums';
@@ -92,10 +93,10 @@ export default function SettlementDetail() {
                             buildSettlementSnapshotText(snapshot, monthLabel(snapshot.month))
                         }
                     />
-                    <ExportCsvButton
+                    <ExportExcelButton
                         size="sm"
                         fileLabel={monthLabel(snapshot.month)}
-                        getRows={() => csvRowsFromSettlementItems(snapshot.items ?? [])}
+                        getRows={() => summaryRowsFromSettlementItems(snapshot.items ?? [])}
                     />
                     <ShareButton
                         size="sm"
@@ -124,9 +125,16 @@ export default function SettlementDetail() {
                         <div className="flex flex-col gap-1 text-sm">
                             <Row
                                 label={t('common.expenses')}
-                                value={`−${formatMoney(b.egreso, cur)}`}
+                                value={`−${formatMoney(paidOutOf(b), cur)}`}
                                 className="text-red-400"
                             />
+                            {remainderOf(b) > 0 && (
+                                <Row
+                                    label={t('cuentas.remainder')}
+                                    value={formatMoney(remainderOf(b), cur)}
+                                    className="text-amber-600 dark:text-amber-400"
+                                />
+                            )}
                             <Row
                                 label={t('common.income2')}
                                 value={`+${formatMoney(b.ingreso, cur)}`}
@@ -134,17 +142,13 @@ export default function SettlementDetail() {
                             />
                             <Row
                                 label={t('cuentas.net')}
-                                value={formatMoney(b.ingreso - b.egreso, cur)}
+                                value={formatMoney(netOf(b), cur)}
                                 className="font-bold text-slate-800 dark:text-slate-100 border-t border-black/5 dark:border-white/5 pt-1 mt-1"
                             />
                             {confirmedByCurrency && (
                                 <Row
                                     label={t('cuentas.confirmedNet')}
-                                    value={formatMoney(
-                                        (confirmedByCurrency[cur]?.ingreso ?? 0) -
-                                            (confirmedByCurrency[cur]?.egreso ?? 0),
-                                        cur,
-                                    )}
+                                    value={formatMoney(netOf(confirmedByCurrency[cur]), cur)}
                                     className="font-semibold text-slate-600 dark:text-slate-300"
                                 />
                             )}
@@ -188,16 +192,46 @@ export default function SettlementDetail() {
                                 </span>
                                 <CopyButton
                                     size="sm"
-                                    getText={() => buildSettlementEntityText(entityName, items)}
+                                    getText={() =>
+                                        buildSettlementEntityText(
+                                            entityName,
+                                            items,
+                                            partialsOfEntity(snapshot, entityId),
+                                        )
+                                    }
                                     title={t('settlement.copyEntity', { name: entityName })}
                                 />
                                 <ShareButton
                                     size="sm"
-                                    getText={() => buildSettlementEntityText(entityName, items)}
+                                    getText={() =>
+                                        buildSettlementEntityText(
+                                            entityName,
+                                            items,
+                                            partialsOfEntity(snapshot, entityId),
+                                        )
+                                    }
                                     title={t('settlement.shareEntity', { name: entityName })}
                                 />
                             </div>
                         </div>
+                        {partialsOfEntity(snapshot, entityId).map((p) => (
+                            <Link
+                                key={p.currency}
+                                to={`/app/gastos/${p.remainder_purchase_id}`}
+                                className="flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border-b border-slate-200 dark:border-white/10 hover:bg-amber-500/15 transition-colors"
+                            >
+                                <Icon name="price_change" className="text-sm shrink-0" />
+                                <span className="min-w-0 flex-1">
+                                    {t('cuentas.partialLine', {
+                                        paid: formatMoney(p.paid_amount, p.currency),
+                                        total: formatMoney(p.total_amount, p.currency),
+                                        remainder: formatMoney(p.remainder_amount, p.currency),
+                                        name: p.remainder_name,
+                                    })}
+                                </span>
+                                <Icon name="chevron_right" className="text-base shrink-0" />
+                            </Link>
+                        ))}
                         <ul className="divide-y divide-slate-100 dark:divide-white/5">
                             {items.map((it) => {
                                 const cuota = cuotaLabel(it);

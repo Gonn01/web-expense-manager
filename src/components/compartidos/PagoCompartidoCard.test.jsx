@@ -139,7 +139,7 @@ describe('PagoCompartidoCard', () => {
             />,
         );
 
-        expect(screen.getByText('INGRESO')).toBeInTheDocument();
+        expect(screen.getByText('Ingreso')).toBeInTheDocument();
     });
 
     it('retirar el pago pide confirmación antes de ejecutarse', async () => {

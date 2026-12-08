@@ -428,6 +428,15 @@ export const setSettlementItem = async ({ purchase_id, purchase_ids, checked }, 
     return data.data;
 };
 
+export const setSettlementPartial = async ({ entityId, currency, amount, name }, token) => {
+    const { data } = await api.put(
+        '/settlement/session/partials',
+        { entity_id: entityId, currency, amount, name },
+        { headers: { Authorization: `Bearer ${token}` } },
+    );
+    return data.data;
+};
+
 export const finishSettlementSession = async (token) => {
     const { data } = await api.post(
         '/settlement/session/finish',
@@ -537,6 +546,15 @@ export const reintentarCompartido = async (gastoId, token) => {
 export const descartarCompartido = async (gastoId, token) => {
     const { data } = await api.post(
         `/notificaciones/pendientes/${gastoId}/descartar`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } },
+    );
+    return data.data;
+};
+
+export const retirarCompartido = async (gastoId, token) => {
+    const { data } = await api.post(
+        `/notificaciones/pendientes/${gastoId}/retirar`,
         {},
         { headers: { Authorization: `Bearer ${token}` } },
     );

@@ -1,5 +1,6 @@
 import Icon from '@/components/Icon';
 import { t } from '@/i18n';
+import BusyContent from '@/components/BusyContent';
 
 export default function VerificationNotice({ email, resending, message, onResend }) {
     return (
@@ -22,12 +23,11 @@ export default function VerificationNotice({ email, resending, message, onResend
                         type="button"
                         onClick={onResend}
                         disabled={resending}
-                        className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-600 dark:text-primary dark:hover:text-primary/80 disabled:opacity-60"
+                        className="relative inline-flex items-center font-semibold text-emerald-700 hover:text-emerald-600 dark:text-primary dark:hover:text-primary/80 disabled:opacity-60"
                     >
-                        {resending && (
-                            <Icon name="progress_activity" className="animate-spin text-sm" />
-                        )}
-                        {t('auth.resendVerification')}
+                        <BusyContent busy={resending} spinnerClassName="w-3.5 h-3.5">
+                            {t('auth.resendVerification')}
+                        </BusyContent>
                     </button>
                 )}
             </div>

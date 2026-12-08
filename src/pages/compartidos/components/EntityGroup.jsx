@@ -29,7 +29,7 @@ export default function EntityGroup({ group }) {
                 />
             </button>
             <Collapse open={open}>
-                <div className="flex flex-col gap-3 px-3 pb-3">
+                <div className="flex flex-col gap-2 px-2 pb-2 sm:px-3 sm:pb-3">
                     {group.items.map((item) => (
                         <div key={item.key}>{item.element}</div>
                     ))}

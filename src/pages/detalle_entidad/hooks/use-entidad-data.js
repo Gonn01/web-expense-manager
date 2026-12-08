@@ -200,6 +200,7 @@ export function useEntidadData({ tab, filters, query, logRange }) {
             'compartido.rechazado': reloadSilently,
             'compartido.descartado': reloadSilently,
             'compartido.desvinculado': reloadSilently,
+            'compartido.retirado': reloadSilently,
             'entidad.eliminada': reloadSilently,
             'pago.pendiente': reloadSilently,
             'pago.confirmado': reloadSilently,

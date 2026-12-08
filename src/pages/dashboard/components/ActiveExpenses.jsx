@@ -1,4 +1,10 @@
 import Icon from '@/components/Icon';
+import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
+import { useSettlementStore } from '@/store/use-settlement-store';
+import { useSnackbarStore } from '@/store/use-snackbar-store';
+import { buildDashboardWhatsAppText } from '@/utils/build-whats-app-text';
+import { filteredCopyWarning, hiddenDashboardCount } from '../utils/copy-summary';
+import SplitButton from './SplitButton';
 import ExpenseFiltersButton from '@/components/ExpenseFiltersButton';
 import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentModal/ConfirmPaymentModal';
 import ActiveFinancialEntity from './ActiveFinancialEntity';
@@ -33,6 +39,24 @@ export default function ActiveExpenses({
     const visibleEntities = filteredGroups.length;
     const visibleExpenses = filteredGroups.reduce((sum, g) => sum + g.items.length, 0);
 
+    const settlementActive = useSettlementStore((s) => s.active);
+    const checkedExpenses = useSettlementStore((s) => s.checkedExpenses);
+    const isPaidInSession = (it) => settlementActive && Boolean(checkedExpenses[String(it.id)]);
+    const { copied, copy: copyDashboard } = useCopyToClipboard(
+        () =>
+            buildDashboardWhatsAppText(
+                filteredGroups,
+                currency,
+                preferredCurrency,
+                rates,
+                isPaidInSession,
+            ),
+        () => {
+            const warning = filteredCopyWarning(hiddenDashboardCount(groups, filteredGroups));
+            if (warning) useSnackbarStore.getState().show(warning, 'info', 'filter_alt');
+        },
+    );
+
     return (
         <div className="flex flex-col gap-4 rounded-xl border border-black/10 dark:border-white/10 p-3 sm:p-4 bg-white dark:bg-white/5 lg:min-h-0 flex-1">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
@@ -45,7 +69,7 @@ export default function ActiveExpenses({
                         {t('entity.activeExpenses', { count: visibleExpenses })}
                     </p>
                 </div>
-                <div className="flex items-center gap-2 w-full sm:max-w-md">
+                <div className="flex items-center gap-2 w-full sm:flex-1 sm:max-w-3xl sm:justify-end">
                     <div className="relative flex-1 min-w-0">
                         <Icon
                             name="search"
@@ -63,16 +87,26 @@ export default function ActiveExpenses({
                         activeCount={activeFiltersCount}
                         onClick={onOpenFilters}
                     />
-                    <button
-                        type="button"
-                        onClick={onOpenExport}
-                        aria-label={t('csv.exportTitle')}
-                        title={t('csv.exportTitle')}
-                        className="cursor-pointer shrink-0 flex items-center gap-2 h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 transition-colors hover:bg-slate-100 dark:hover:bg-white/5"
+                    <SplitButton
+                        size="md"
+                        onClick={copyDashboard}
+                        disabled={visibleExpenses === 0}
+                        title={t('dashboard.copyDashboard')}
+                        menuLabel={t('dashboard.moreSummaryActions')}
+                        items={[
+                            {
+                                key: 'excel',
+                                icon: 'download',
+                                label: t('export.exportAsExcel'),
+                                onClick: onOpenExport,
+                            },
+                        ]}
                     >
-                        <Icon name="download" />
-                        <span className="hidden sm:inline">{t('csv.exportCsv')}</span>
-                    </button>
+                        <Icon name={copied ? 'check' : 'content_copy'} className="text-xl" />
+                        <span className="hidden sm:inline">
+                            {copied ? t('common.copied') : t('common.copy')}
+                        </span>
+                    </SplitButton>
                 </div>
             </div>
 

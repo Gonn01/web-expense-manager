@@ -129,6 +129,7 @@ src/
 | [Firebase](https://firebase.google.com/docs/auth) | Inicio de sesión con Google |
 | [pusher-js](https://github.com/pusher/pusher-js) | Notificaciones en tiempo real |
 | [recharts](https://recharts.org) | Gráficos del dashboard |
+| [write-excel-file](https://www.npmjs.com/package/write-excel-file) | Exportar resúmenes a Excel (`.xlsx`) |
 | [i18next](https://www.i18next.com) + [react-i18next](https://react.i18next.com) | Traducciones (español e inglés) |
 | [Vitest](https://vitest.dev) + [Testing Library](https://testing-library.com) | Pruebas unitarias y de componentes |
 | [Playwright](https://playwright.dev) | Pruebas de flujos completos |

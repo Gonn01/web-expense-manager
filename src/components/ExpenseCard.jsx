@@ -121,7 +121,7 @@ export default function ExpenseCard({
                         />
                         {gasto.is_postponed && onTogglePostpone && (
                             <span
-                                className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 text-xs font-bold px-2 py-0.5"
+                                className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 text-xs font-semibold px-2 py-0.5"
                                 title={t('common.postponedItSNotPartOfThe')}
                             >
                                 <Icon name="schedule" className="text-xs" />
@@ -130,7 +130,7 @@ export default function ExpenseCard({
                         )}
                         {awaitingApproval && (
                             <span
-                                className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold px-2 py-0.5"
+                                className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-semibold px-2 py-0.5"
                                 title={t('expense.awaitingApprovalHint', { name: counterparty })}
                             >
                                 <Icon name="hourglass_empty" className="text-xs" />
@@ -139,7 +139,7 @@ export default function ExpenseCard({
                         )}
                         {pendingQuotas > 0 && (
                             <span
-                                className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold px-2 py-0.5"
+                                className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-semibold px-2 py-0.5"
                                 title={t('expense.pendingHint', {
                                     count: pendingQuotas,
                                     name: counterparty,
@@ -154,7 +154,7 @@ export default function ExpenseCard({
                         )}
                         {counterpartyPendingQuotas > 0 && (
                             <span
-                                className="inline-flex items-center gap-1 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-xs font-bold px-2 py-0.5"
+                                className="inline-flex items-center gap-1 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-xs font-semibold px-2 py-0.5"
                                 title={t('expense.counterpartyHint', {
                                     count: counterpartyPendingQuotas,
                                     name: counterpartyLabel,
@@ -315,10 +315,10 @@ export default function ExpenseCard({
                             <span className={loading ? 'invisible' : ''}>
                                 {gasto.type === ExpenseType.INGRESO
                                     ? settlementActive
-                                        ? t('common.markCollection')
+                                        ? t('common.mark')
                                         : t('common.recordCollection')
                                     : settlementActive
-                                      ? t('common.markPayment')
+                                      ? t('common.mark')
                                       : t('common.payInstallment')}
                             </span>
                             {loading && (

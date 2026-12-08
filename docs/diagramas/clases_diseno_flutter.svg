@@ -327,7 +327,7 @@
 <text x="1705" y="488" font-size="11" fill="#1E293B">- _notifyChange()</text>
 <text x="1705" y="503" font-size="11" fill="#1E293B">- _action()</text>
 <text x="1705" y="518" font-size="11" fill="#1E293B">- _withoutAction()</text>
-<rect x="1932" y="110" width="210" height="221" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
+<rect x="1932" y="110" width="210" height="236" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
 <text x="2037.0" y="124" font-size="10" text-anchor="middle" fill="#166534">«cubit»</text>
 <text x="2037.0" y="141" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">SettlementCubit</text>
 <line x1="1932" y1="150" x2="2142" y2="150" stroke="#166534"/>
@@ -342,7 +342,8 @@
 <text x="1939" y="278" font-size="11" fill="#1E293B">+ setExpensesChecked()</text>
 <text x="1939" y="293" font-size="11" fill="#1E293B">+ applyMarked(), applyUnmarked()</text>
 <text x="1939" y="308" font-size="11" fill="#1E293B">+ refreshAfterPayment()</text>
-<text x="1939" y="323" font-size="11" fill="#1E293B">- _fromData()</text>
+<text x="1939" y="323" font-size="11" fill="#1E293B">+ setPartial()</text>
+<text x="1939" y="338" font-size="11" fill="#1E293B">- _fromData()</text>
 <rect x="2166" y="110" width="210" height="221" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
 <text x="2271.0" y="124" font-size="10" text-anchor="middle" fill="#166534">«cubit»</text>
 <text x="2271.0" y="141" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">SettlementHistoryCubit</text>
@@ -508,7 +509,7 @@
 <text x="1237" y="1229" font-size="11" fill="#1E293B">+ aprobarEdicion()</text>
 <text x="1237" y="1244" font-size="11" fill="#1E293B">+ rechazarEdicion()</text>
 <text x="1237" y="1259" font-size="11" fill="#1E293B">+ cancelarEdicion()</text>
-<rect x="1464" y="971" width="210" height="206" fill="#FFFFFF" stroke="#92400E" stroke-width="1.5"/>
+<rect x="1464" y="971" width="210" height="221" fill="#FFFFFF" stroke="#92400E" stroke-width="1.5"/>
 <text x="1569.0" y="985" font-size="10" text-anchor="middle" fill="#92400E">«interface»</text>
 <text x="1569.0" y="1002" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">SettlementRepository</text>
 <line x1="1464" y1="1011" x2="1674" y2="1011" stroke="#92400E"/>
@@ -523,6 +524,7 @@
 <text x="1471" y="1139" font-size="11" fill="#1E293B">+ listSnapshots()</text>
 <text x="1471" y="1154" font-size="11" fill="#1E293B">+ getSnapshot()</text>
 <text x="1471" y="1169" font-size="11" fill="#1E293B">+ chartHistory()</text>
+<text x="1471" y="1184" font-size="11" fill="#1E293B">+ setPartial()</text>
 <rect x="1698" y="971" width="210" height="131" fill="#FFFFFF" stroke="#92400E" stroke-width="1.5"/>
 <text x="1803.0" y="985" font-size="10" text-anchor="middle" fill="#92400E">«interface»</text>
 <text x="1803.0" y="1002" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">NotificacionesRepository</text>
@@ -662,7 +664,7 @@
 <text x="1237" y="1823" font-size="11" fill="#1E293B">+ aprobarEdicion()</text>
 <text x="1237" y="1838" font-size="11" fill="#1E293B">+ rechazarEdicion()</text>
 <text x="1237" y="1853" font-size="11" fill="#1E293B">+ cancelarEdicion()</text>
-<rect x="1464" y="1565" width="210" height="206" fill="#FEF3C7" stroke="#92400E" stroke-width="1.5"/>
+<rect x="1464" y="1565" width="210" height="221" fill="#FEF3C7" stroke="#92400E" stroke-width="1.5"/>
 <text x="1569.0" y="1579" font-size="10" text-anchor="middle" fill="#92400E">«implementation»</text>
 <text x="1569.0" y="1596" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">SettlementRepositoryImpl</text>
 <line x1="1464" y1="1605" x2="1674" y2="1605" stroke="#92400E"/>
@@ -677,6 +679,7 @@
 <text x="1471" y="1733" font-size="11" fill="#1E293B">+ listSnapshots()</text>
 <text x="1471" y="1748" font-size="11" fill="#1E293B">+ getSnapshot()</text>
 <text x="1471" y="1763" font-size="11" fill="#1E293B">+ chartHistory()</text>
+<text x="1471" y="1778" font-size="11" fill="#1E293B">+ setPartial()</text>
 <rect x="1698" y="1565" width="210" height="131" fill="#FEF3C7" stroke="#92400E" stroke-width="1.5"/>
 <text x="1803.0" y="1579" font-size="10" text-anchor="middle" fill="#92400E">«implementation»</text>
 <text x="1803.0" y="1596" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">NotificacionesRepositoryImpl</text>
@@ -815,7 +818,7 @@
 <text x="1237" y="2432" font-size="11" fill="#1E293B">+ rechazarEdicion()</text>
 <text x="1237" y="2447" font-size="11" fill="#1E293B">+ cancelarEdicion()</text>
 <text x="1237" y="2462" font-size="11" fill="#1E293B">- _simplePost()</text>
-<rect x="1464" y="2159" width="210" height="191" fill="#FCE7F3" stroke="#9D174D" stroke-width="1.5"/>
+<rect x="1464" y="2159" width="210" height="206" fill="#FCE7F3" stroke="#9D174D" stroke-width="1.5"/>
 <text x="1569.0" y="2173" font-size="10" text-anchor="middle" fill="#9D174D">«provider»</text>
 <text x="1569.0" y="2190" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">SettlementHttpProvider</text>
 <line x1="1464" y1="2199" x2="1674" y2="2199" stroke="#9D174D"/>
@@ -829,6 +832,7 @@
 <text x="1471" y="2312" font-size="11" fill="#1E293B">+ listSnapshots()</text>
 <text x="1471" y="2327" font-size="11" fill="#1E293B">+ getSnapshot()</text>
 <text x="1471" y="2342" font-size="11" fill="#1E293B">+ chartHistory()</text>
+<text x="1471" y="2357" font-size="11" fill="#1E293B">+ setPartial()</text>
 <rect x="1698" y="2159" width="210" height="146" fill="#FCE7F3" stroke="#9D174D" stroke-width="1.5"/>
 <text x="1803.0" y="2173" font-size="10" text-anchor="middle" fill="#9D174D">«provider»</text>
 <text x="1803.0" y="2190" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">NotificacionesHttpProvider</text>

@@ -6,6 +6,7 @@ export const CompartidoAction = Object.freeze({
     RECHAZAR: 'rechazar',
     REINTENTAR: 'reintentar',
     DESCARTAR: 'descartar',
+    RETIRAR: 'retirar',
     CONFIRMAR_PAGO: 'confirmarPago',
     RECHAZAR_PAGO: 'rechazarPago',
     RETIRAR_PAGO: 'retirarPago',
@@ -58,6 +59,13 @@ export function applyCompartidoAction(state, kind, id) {
                 'compartidos',
                 'emitidos',
                 withoutId(compartidos.emitidos, id),
+            );
+        case CompartidoAction.RETIRAR:
+            return updateList(
+                updateList(state, 'compartidos', 'emitidos', withoutId(compartidos.emitidos, id)),
+                'pagos',
+                'esperando',
+                pagos.esperando.filter((pago) => String(pago.purchase_id) !== String(id)),
             );
         case CompartidoAction.CONFIRMAR_PAGO:
         case CompartidoAction.RECHAZAR_PAGO:

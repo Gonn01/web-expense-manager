@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filteredCopyWarning, hiddenSummaryCount } from './copy-summary';
+import { filteredCopyWarning, hiddenDashboardCount, hiddenSummaryCount } from './copy-summary';
 
 const full = {
     items: [{ id: 1 }, { id: 2 }, { id: 3, is_postponed: true }],
@@ -22,5 +22,17 @@ describe('filteredCopyWarning', () => {
 
     it('avisa cuántos gastos quedaron afuera', () => {
         expect(filteredCopyWarning(2)).toContain('2 gastos');
+    });
+});
+
+describe('hiddenDashboardCount', () => {
+    it('suma lo que el filtro dejó afuera, también de las entidades que no se ven', () => {
+        const groups = [
+            { id: 1, ...full },
+            { id: 2, items: [{ id: 4 }, { id: 5 }] },
+        ];
+        const visible = [{ id: 1, items: [{ id: 1 }] }];
+
+        expect(hiddenDashboardCount(groups, visible)).toBe(3);
     });
 });

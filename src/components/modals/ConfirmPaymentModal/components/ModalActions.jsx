@@ -1,5 +1,6 @@
 import Icon from '@/components/Icon';
 import { t } from '@/i18n';
+import BusyContent from '@/components/BusyContent';
 
 export default function ModalActions({ onCancel, onConfirm, loading = false, disabled = false }) {
     return (
@@ -17,14 +18,12 @@ export default function ModalActions({ onCancel, onConfirm, loading = false, dis
                 type="button"
                 onClick={onConfirm}
                 disabled={loading || disabled}
-                className="btn-save h-10 px-4 rounded-lg bg-primary text-background-dark text-sm font-bold hover:bg-primary/90 transition-colors flex items-center gap-2 cursor-pointer"
+                className="btn-save relative h-10 px-4 rounded-lg bg-primary text-background-dark text-sm font-bold hover:bg-primary/90 transition-colors flex items-center cursor-pointer"
             >
-                {loading ? (
-                    <span className="w-4 h-4 border-2 border-current/40 border-t-current rounded-full animate-spin" />
-                ) : (
+                <BusyContent busy={loading} className="flex items-center gap-2">
                     <Icon name="check_circle" className="text-lg" />
-                )}
-                {loading ? t('common.saving') : t('modals.confirmPayment')}
+                    {t('modals.confirmPayment')}
+                </BusyContent>
             </button>
         </div>
     );

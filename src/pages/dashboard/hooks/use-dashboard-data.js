@@ -347,6 +347,7 @@ export function useDashboardData() {
             'compartido.rechazado': onCompartidoRechazado,
             'compartido.descartado': reloadSilently,
             'compartido.desvinculado': reloadSilently,
+            'compartido.retirado': reloadSilently,
             'entidad.eliminada': reloadSilently,
             'pago.pendiente': onPagoPendiente,
             'pago.confirmado': reloadSilently,

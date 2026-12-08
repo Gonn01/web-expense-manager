@@ -4,6 +4,7 @@ import Icon from '@/components/Icon';
 import EntityLinkFailedNotice from '@/components/EntityLinkFailedNotice';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { t } from '@/i18n';
+import BusyContent from '@/components/BusyContent';
 
 export default function NewEntityModal({ open, onClose, onSave }) {
     const [name, setName] = useState('');
@@ -163,15 +164,12 @@ export default function NewEntityModal({ open, onClose, onSave }) {
                         <button
                             type="button"
                             disabled={!canSave || saving || Boolean(linkError)}
-                            className="btn-save flex w-full sm:w-auto min-w-[84px] cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-lg h-11 px-5 bg-primary text-[#111714] text-sm font-bold tracking-wide transition-opacity duration-200 hover:opacity-80"
+                            className="btn-save relative flex w-full sm:w-auto min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-5 bg-primary text-[#111714] text-sm font-bold tracking-wide transition-opacity duration-200 hover:opacity-80"
                             onClick={handleSave}
                         >
-                            {saving && (
-                                <span className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin shrink-0" />
-                            )}
-                            <span className="truncate">
-                                {saving ? t('common.saving') : t('modals.saveEntity')}
-                            </span>
+                            <BusyContent busy={saving} className="truncate">
+                                {t('modals.saveEntity')}
+                            </BusyContent>
                         </button>
                     </div>
                 </div>

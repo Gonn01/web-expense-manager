@@ -1,10 +1,10 @@
 import ChartsModal from '@/components/modals/LazyChartsModal';
 import { useMemo } from 'react';
 import Icon from '@/components/Icon';
-import StatCards from './components/StatCards';
+import BalancesPanel from './components/BalancesPanel';
 import ActiveExpenses from './components/ActiveExpenses';
 import ExpenseFiltersModal from '@/components/modals/ExpenseFiltersModal';
-import DashboardExportCsvModal from './components/DashboardExportCsvModal';
+import DashboardExportExcelModal from './components/DashboardExportExcelModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
 import { SettlementBar } from './components/SettlementBar';
 import SettlementToggle from './components/SettlementToggle';
@@ -91,7 +91,7 @@ export default function Dashboard() {
             <SettlementBar totalItems={allItems.length} postponedItems={postponedCount} />
 
             <div className="lg:hidden mb-4">
-                <StatCards
+                <BalancesPanel
                     summary={summary}
                     currency={ui.currency}
                     summaryByCurrency={summaryByCurrency}
@@ -111,7 +111,7 @@ export default function Dashboard() {
                         aria-label={t('dashboard.showBalances')}
                         title={t('dashboard.showBalances')}
                         tabIndex={balancesHidden ? 0 : -1}
-                        className={`cursor-pointer absolute inset-y-0 left-0 z-10 flex items-start justify-center pt-2 w-6 text-slate-400 hover:text-primary transition-opacity duration-200 motion-reduce:transition-none ${
+                        className={`cursor-pointer absolute inset-y-0 left-0 z-10 flex items-start justify-center pt-4 w-6 text-slate-400 hover:text-primary transition-opacity duration-200 motion-reduce:transition-none ${
                             balancesHidden
                                 ? 'opacity-100 delay-150'
                                 : 'opacity-0 pointer-events-none'
@@ -122,29 +122,26 @@ export default function Dashboard() {
                     <div
                         inert={balancesHidden}
                         aria-hidden={balancesHidden}
-                        className={`flex flex-col gap-4 w-max min-w-52 h-full overflow-y-auto transition-opacity duration-200 motion-reduce:transition-none ${
+                        className={`flex flex-col w-max min-w-60 h-full overflow-y-auto transition-opacity duration-200 motion-reduce:transition-none ${
                             balancesHidden ? 'opacity-0' : 'opacity-100 delay-100'
                         }`}
                     >
-                        <div className="flex items-center justify-between">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                {t('dashboard.balances')}
-                            </p>
-                            <button
-                                onClick={toggleBalances}
-                                aria-label={t('dashboard.hideBalances')}
-                                title={t('dashboard.hideBalances')}
-                                className="cursor-pointer text-slate-400 hover:text-primary transition-colors"
-                            >
-                                <Icon name="chevron_left" />
-                            </button>
-                        </div>
-                        <StatCards
+                        <BalancesPanel
                             summary={summary}
                             currency={ui.currency}
                             summaryByCurrency={summaryByCurrency}
                             preferredCurrency={ui.preferredCurrency}
                             rates={rates}
+                            headerAction={
+                                <button
+                                    onClick={toggleBalances}
+                                    aria-label={t('dashboard.hideBalances')}
+                                    title={t('dashboard.hideBalances')}
+                                    className="cursor-pointer flex text-slate-400 hover:text-primary transition-colors"
+                                >
+                                    <Icon name="chevron_left" />
+                                </button>
+                            }
                             vertical
                         />
                     </div>
@@ -159,7 +156,7 @@ export default function Dashboard() {
                         currency={ui.currency}
                         activeFiltersCount={ui.activeFiltersCount}
                         onOpenFilters={() => ui.setOpenFilters(true)}
-                        onOpenExport={() => ui.setShowExportCsv(true)}
+                        onOpenExport={() => ui.setShowExportExcel(true)}
                         preferredCurrency={ui.preferredCurrency}
                         rates={rates}
                         settleModal={ui.settleModal}
@@ -193,8 +190,11 @@ export default function Dashboard() {
                 />
             )}
 
-            {ui.showExportCsv && (
-                <DashboardExportCsvModal groups={ui.filteredGroups} onClose={ui.closeExportCsv} />
+            {ui.showExportExcel && (
+                <DashboardExportExcelModal
+                    groups={ui.filteredGroups}
+                    onClose={ui.closeExportExcel}
+                />
             )}
 
             {ui.showCharts && (

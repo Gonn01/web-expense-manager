@@ -1,3 +1,5 @@
+import { CATEGORY_BADGE_CLASS, categoryBadgeStyle } from '@/utils/category-badge';
+
 export default function CategoryBadges({ categories = [] }) {
     if (!categories.length) return null;
 
@@ -6,8 +8,8 @@ export default function CategoryBadges({ categories = [] }) {
             {categories.map((cat) => (
                 <span
                     key={cat.id}
-                    className="px-2 py-0.5 rounded-full text-xs font-medium text-black"
-                    style={{ backgroundColor: cat.color ?? '#52b788' }}
+                    className={CATEGORY_BADGE_CLASS}
+                    style={categoryBadgeStyle(cat.color)}
                 >
                     {cat.name}
                 </span>

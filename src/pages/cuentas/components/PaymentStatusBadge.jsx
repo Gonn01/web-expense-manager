@@ -47,7 +47,7 @@ export default function PaymentStatusBadge({ status }) {
     return (
         <span
             title={config.title}
-            className={`inline-flex items-center gap-1 rounded-full text-[11px] font-bold px-2 py-0.5 whitespace-nowrap ${config.className}`}
+            className={`inline-flex items-center gap-1 rounded-full text-xs font-semibold px-2 py-0.5 whitespace-nowrap ${config.className}`}
         >
             <Icon name={config.icon} className="text-xs" />
             {config.label}

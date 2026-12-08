@@ -29,6 +29,7 @@ import {
     installmentAmountFromTotal,
     totalFromInstallmentAmount,
 } from '@/utils/installment-amounts';
+import BusyContent from '@/components/BusyContent';
 
 export default function NewExpenseModal({
     onClose,
@@ -440,16 +441,9 @@ export default function NewExpenseModal({
                     <button
                         disabled={saving}
                         onClick={handleSubmit}
-                        className="btn-save h-11 px-4 text-sm font-bold flex items-center gap-2 rounded-lg bg-primary text-black cursor-pointer hover:bg-primary/80"
+                        className="btn-save relative h-11 px-4 text-sm font-bold flex items-center rounded-lg bg-primary text-black cursor-pointer hover:bg-primary/80"
                     >
-                        {saving ? (
-                            <>
-                                <Icon name="progress_activity" className="animate-spin" />
-                                {t('common.saving')}
-                            </>
-                        ) : (
-                            t('modals.saveExpense')
-                        )}
+                        <BusyContent busy={saving}>{t('modals.saveExpense')}</BusyContent>
                     </button>
                 </footer>
             </div>

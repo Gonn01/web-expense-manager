@@ -102,6 +102,7 @@ export default function Sidebar() {
             'compartido.rechazado': reloadPendingCount,
             'compartido.descartado': reloadPendingCount,
             'compartido.desvinculado': reloadPendingCount,
+            'compartido.retirado': reloadPendingCount,
             'pago.pendiente': increasePendingPayments,
             'pago.retirado': reloadPendingCount,
             'pago.reversion_solicitada': increasePendingPayments,

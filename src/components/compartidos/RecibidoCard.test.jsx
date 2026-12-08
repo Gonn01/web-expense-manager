@@ -37,7 +37,7 @@ describe('RecibidoCard', () => {
             />,
         );
 
-        expect(screen.getByText('EGRESO')).toBeInTheDocument();
+        expect(screen.getByText('Egreso')).toBeInTheDocument();
     });
 
     it('bloquea las acciones mientras una está en curso', () => {
