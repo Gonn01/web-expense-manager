@@ -15,6 +15,7 @@ export default function ActiveExpenses({
     activeFiltersCount,
     onOpenFilters,
     onOpenExport,
+    onCreateExpense,
     preferredCurrency,
     rates,
     settleModal,
@@ -29,6 +30,7 @@ export default function ActiveExpenses({
     onSharedResolved,
 }) {
     const navigate = useNavigate();
+    const hasActiveExpenses = groups.some((g) => g.items.length > 0);
 
     const visibleEntities = filteredGroups.length;
     const visibleExpenses = filteredGroups.reduce((sum, g) => sum + g.items.length, 0);
@@ -99,11 +101,33 @@ export default function ActiveExpenses({
                     />
                 ))}
 
-                {filteredGroups.length === 0 && (
-                    <div className="text-center text-sm text-slate-500 dark:text-slate-400 py-8">
-                        {t('dashboard.thereAreNoEntitiesWithActiveExpenses')}
-                    </div>
-                )}
+                {filteredGroups.length === 0 &&
+                    (hasActiveExpenses ? (
+                        <div className="text-center text-sm text-slate-500 dark:text-slate-400 py-8">
+                            {t('dashboard.thereAreNoEntitiesWithActiveExpenses')}
+                        </div>
+                    ) : (
+                        <div className="flex flex-col items-center gap-2 py-10 text-center">
+                            <Icon
+                                name="receipt_long"
+                                className="text-5xl text-slate-400 dark:text-slate-500"
+                            />
+                            <p className="font-semibold text-slate-700 dark:text-slate-200">
+                                {t('dashboard.noActiveExpensesYet')}
+                            </p>
+                            <p className="max-w-sm text-sm text-slate-500 dark:text-slate-400">
+                                {t('dashboard.createAnExpenseToStart')}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={onCreateExpense}
+                                className="cursor-pointer mt-2 flex items-center h-10 px-4 rounded-lg bg-primary text-background-dark font-bold"
+                            >
+                                <Icon name="add_circle" className="mr-2" />
+                                {t('common.createExpenseDebt')}
+                            </button>
+                        </div>
+                    ))}
             </div>
 
             <ConfirmInstallmentPaymentModal

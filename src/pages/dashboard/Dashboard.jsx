@@ -160,6 +160,7 @@ export default function Dashboard() {
                         activeFiltersCount={ui.activeFiltersCount}
                         onOpenFilters={() => ui.setOpenFilters(true)}
                         onOpenExport={() => ui.setShowExportCsv(true)}
+                        onCreateExpense={() => ui.setOpenNewExpense(true)}
                         preferredCurrency={ui.preferredCurrency}
                         rates={rates}
                         settleModal={ui.settleModal}
