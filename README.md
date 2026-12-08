@@ -137,6 +137,9 @@ src/
 
 ## Seguimiento
 
+- [docs/arquitectura.md](docs/arquitectura.md): diseño de arquitectura del sistema completo, con el [diagrama de componentes](docs/diagramas/componentes.svg).
+- [docs/casos-de-prueba.md](docs/casos-de-prueba.md): casos de prueba funcionales y no funcionales, con la prueba automatizada que cubre cada uno.
+- [docs/trazabilidad.md](docs/trazabilidad.md): matriz de trazabilidad de requerimientos, casos de uso, código y pruebas de los tres proyectos.
 - [docs/limitaciones-y-trabajo-futuro.md](docs/limitaciones-y-trabajo-futuro.md): limitaciones conocidas y funcionalidad planeada que todavía no existe.
 
 ## Autores

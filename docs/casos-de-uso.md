@@ -425,7 +425,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-13 — Marcar entidad como favorita
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-06
+- **Requerimientos**: RF-ENT-06, RF-DSH-10
 - **Flujo principal**
     1. El usuario toca la estrella de una entidad.
     2. El cliente envía el cambio al sistema y lo refleja cuando este responde.
@@ -455,7 +455,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-15 — Vincular / desvincular usuario
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-09, RF-ENT-10
+- **Requerimientos**: RF-ENT-09, RF-ENT-10, RF-ENT-03, RF-NOT-06
 - **Precondición**: la entidad pertenece al usuario.
 - **Flujo principal (vincular)**
     1. En el detalle de la entidad, el usuario elige "Vincular" e ingresa el email de la contraparte.
@@ -493,7 +493,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-17 — Crear gasto
 
 - **Actores**: Usuario; Contraparte (si la entidad está vinculada)
-- **Requerimientos**: RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01
+- **Requerimientos**: RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01, RF-DSH-10
 - **Flujo principal**
     1. El usuario elige "Crear gasto" (desde el dashboard o desde una entidad).
     2. Elige el tipo (egreso o ingreso), que no viene marcado de antemano, e indica el nombre, elige la modalidad (pago único, en cuotas o gasto fijo) antes de cargar el monto, y después indica monto, moneda (y, en cuotas, la cantidad de cuotas) y entidad.
@@ -593,7 +593,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-21 — Pagar o cobrar cuota
 
 - **Actores**: Usuario; Contraparte (si el gasto es compartido)
-- **Requerimientos**: RF-PAG-01 a RF-PAG-08, RF-PAG-11, RF-PAG-12, RF-PAG-13, RF-CMP-17
+- **Requerimientos**: RF-PAG-01 a RF-PAG-08, RF-PAG-11, RF-PAG-12, RF-PAG-13, RF-CMP-17, RF-CTA-13
 - **Precondición**: el gasto está activo y, si no es fijo, tiene cuotas sin pagar.
 - **Flujo principal (pago directo)**
     1. El usuario elige pagar (egreso) o registrar cobro (ingreso) desde el detalle de una entidad o desde el detalle de un gasto, haya o no una sesión de pago abierta.
@@ -622,7 +622,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-22 — Revertir un pago
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-PAG-09, RF-CTA-13
+- **Requerimientos**: RF-PAG-09, RF-CTA-13, RF-CMP-12, RF-CMP-13
 - **Precondición**: el gasto tiene al menos un pago.
 - **Flujo principal**
     1. En el historial del detalle del gasto, el usuario elige revertir uno de los pagos.
@@ -642,7 +642,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-23 — Postergar gasto
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-DSH-04, RF-GAS-06, RF-GAS-11, RF-PAG-06
+- **Requerimientos**: RF-DSH-04, RF-GAS-06, RF-GAS-11, RF-PAG-06, RF-DSH-10
 - **Precondición**: el gasto pertenece a una entidad del usuario y, si es en cuotas o de pago único, le queda al menos una cuota sin pagar.
 - **Flujo principal**
     1. El usuario activa "postergar" en un gasto.
@@ -657,7 +657,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-24 — Marcar gasto como favorito
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-GAS-12
+- **Requerimientos**: RF-GAS-12, RF-DSH-10
 - **Flujo principal**
     1. El usuario toca la estrella de un gasto.
     2. El cliente envía el cambio al sistema y lo refleja cuando este responde.
@@ -757,7 +757,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-30 — Consultar historial de sesiones
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-CTA-09, RF-CTA-12, RF-CTA-14
+- **Requerimientos**: RF-CTA-09, RF-CTA-12, RF-CTA-14, RF-CTA-06
 - **Flujo principal**
     1. El usuario abre "Historial de sesiones".
     2. El sistema lista la primera página de sesiones finalizadas, de la más reciente a la más antigua, con su mes, fecha y totales por moneda.
@@ -804,7 +804,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-33 — Aprobar gasto compartido
 
 - **Actores**: Contraparte (receptor); Usuario (emisor)
-- **Requerimientos**: RF-CMP-03, RF-CMP-04, RF-CMP-07, RF-CMP-20
+- **Requerimientos**: RF-CMP-03, RF-CMP-04, RF-CMP-07, RF-CMP-20, RF-DSH-08
 - **Precondición**: el gasto fue compartido con el actor y está pendiente de aprobación.
 - **Flujo principal**
     1. El receptor elige aprobar un gasto recibido, desde Compartidos, el dashboard (al desplegar la entidad vinculada al emisor), el detalle de la entidad vinculada o el detalle del gasto.
@@ -825,7 +825,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-34 — Rechazar gasto compartido
 
 - **Actores**: Contraparte (receptor); Usuario (emisor)
-- **Requerimientos**: RF-CMP-05, RF-CMP-07, RF-CMP-20
+- **Requerimientos**: RF-CMP-05, RF-CMP-07, RF-CMP-20, RF-DSH-08
 - **Precondición**: el gasto fue compartido con el actor y está pendiente de aprobación.
 - **Flujo principal**
     1. El receptor elige rechazar un gasto recibido, desde Compartidos, el dashboard (al desplegar la entidad vinculada al emisor), el detalle de la entidad vinculada o el detalle del gasto.
@@ -855,7 +855,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-36 — Confirmar pago compartido
 
 - **Actores**: Contraparte; Usuario (quien registró el pago)
-- **Requerimientos**: RF-CMP-08, RF-CMP-10, RF-CMP-20
+- **Requerimientos**: RF-CMP-08, RF-CMP-10, RF-CMP-20, RF-PAG-08
 - **Precondición**: existe un pago pendiente registrado por el otro usuario sobre un gasto compartido con el actor.
 - **Flujo principal**
     1. La contraparte elige confirmar un pago desde la lista "por confirmar" de Compartidos o desde el detalle del gasto.
@@ -939,7 +939,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-40 — Retirar pago compartido
 
 - **Actores**: Usuario (quien registró el pago); Contraparte
-- **Requerimientos**: RF-CMP-12
+- **Requerimientos**: RF-CMP-12, RF-PAG-09
 - **Precondición**: el usuario registró un pago de un gasto compartido que sigue pendiente de confirmación.
 - **Flujo principal**
     1. El usuario elige retirar el pago desde la lista "esperando" de Compartidos o desde el detalle del gasto (CU-22).

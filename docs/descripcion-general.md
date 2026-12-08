@@ -30,7 +30,7 @@ El sistema está formado por tres proyectos sobre un mismo modelo de datos:
 | Web | React (SPA) | Cliente para navegador. |
 | App móvil | Flutter | Cliente para Android e iOS. |
 
-Ambos clientes ofrecen la misma funcionalidad y solo difieren en lo visual (RNF-CON-01). Servicios externos: Firebase Authentication (contraseñas, verificación del email, recuperación de la contraseña e inicio con Google), Pusher Channels (tiempo real), Pusher Beams con Firebase Cloud Messaging (push en Android) y la API de Estadísticas Cambiarias del BCRA (cotizaciones); qué pasa si alguno falta está en [RNF — POR](requerimientos-no-funcionales.md#por--portabilidad-y-entorno).
+Ambos clientes ofrecen la misma funcionalidad y solo difieren en lo visual (RNF-CON-01). Cómo se conectan entre sí y con los servicios externos está en [arquitectura.md](arquitectura.md). Servicios externos: Firebase Authentication (contraseñas, verificación del email, recuperación de la contraseña e inicio con Google), Pusher Channels (tiempo real), Pusher Beams con Firebase Cloud Messaging (push en Android) y la API de Estadísticas Cambiarias del BCRA (cotizaciones); qué pasa si alguno falta está en [RNF — POR](requerimientos-no-funcionales.md#por--portabilidad-y-entorno).
 
 ### Usuarios
 

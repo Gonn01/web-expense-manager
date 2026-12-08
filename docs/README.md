@@ -14,12 +14,16 @@ Documentación funcional del sistema completo. Aunque vive en el repo de la web,
 | --- | --- |
 | [descripcion-general.md](descripcion-general.md) | Qué es el sistema, sus objetivos y su alcance. Empezar por acá |
 | [mision-vision-valores.md](mision-vision-valores.md) | Misión, visión y valores centrales de la organización, y cómo se reflejan en el sistema |
+| [arquitectura.md](arquitectura.md) | Diseño de arquitectura del sistema: componentes, interfaces entre ellos, despliegue, escenarios principales y cómo se resuelve cada atributo de calidad |
 | [requerimientos-funcionales.md](requerimientos-funcionales.md) | Qué hace el sistema, por módulo (`RF-<módulo>-NN`) |
 | [requerimientos-no-funcionales.md](requerimientos-no-funcionales.md) | Atributos de calidad y restricciones (`RNF-<categoría>-NN`) |
 | [casos-de-uso.md](casos-de-uso.md) | Actores, diagramas y especificación de los casos de uso `CU-01` a `CU-55` |
+| [casos-de-prueba.md](casos-de-prueba.md) | Casos de prueba funcionales (`CP-<CU>-NN`, uno o más por flujo de cada caso de uso) y no funcionales (`CP-RNF-NN`), con su resultado esperado y la prueba automatizada que los cubre, o si se ejecutan a mano |
+| [trazabilidad.md](trazabilidad.md) | Matriz de trazabilidad: cada `RF` con sus `CU`, cada `CU` con su implementación en la web, la app y la API y con sus pruebas, y cada `RNF` con dónde se cumple y cómo se verifica |
 | [limitaciones-y-trabajo-futuro.md](limitaciones-y-trabajo-futuro.md) | Limitaciones conocidas con su riesgo, su mitigación y cómo se resolverían, y la funcionalidad planeada que todavía no existe |
 | [evidencias/](evidencias/README.md) | Resultados medidos de carga, recuperación ante fallos y pruebas automatizadas |
 | [diagramas/](diagramas/) | Diagramas de casos de uso (`.svg` es la fuente, `.png` es la exportación) |
+| [diagramas/componentes.svg](diagramas/componentes.svg) | Diagrama de componentes: los tres proyectos, los servicios externos y las interfaces entre ellos, y los componentes internos de cada proyecto ([PNG](diagramas/componentes.png)) |
 | [diagramas/der.svg](diagramas/der.svg) | Diagrama entidad-relación de la base de datos: tablas, columnas, claves foráneas y relaciones lógicas sin FK ([PNG](diagramas/der.png)) |
 | [diagramas/clases_dominio.svg](diagramas/clases_dominio.svg) | Diagrama de clases de dominio: conceptos del negocio, atributos, multiplicidades y enumeraciones ([PNG](diagramas/clases_dominio.png)) |
 | [diagramas/clases_diseno_api.svg](diagramas/clases_diseno_api.svg) | Diagrama de clases de diseño de la API: controllers, services, repositories e infraestructura ([PNG](diagramas/clases_diseno_api.png)) |
@@ -62,6 +66,7 @@ Esta documentación tiene que reflejar el comportamiento **actual** del sistema.
 2. **Casos de uso**: actualizar la especificación del `CU` afectado (flujos, precondiciones, reglas). Un caso de uso nuevo toma el siguiente número libre (`CU-39`, …) y se agrega al catálogo.
 3. **Diagramas**: si se agrega, quita o renombra un caso de uso, un actor o una relación `«include»`/`«extend»`, editar el `.svg` correspondiente en [diagramas/](diagramas/) y el diagrama general `00_general.svg`. Regenerar el `.png` a partir del `.svg`; si no se puede regenerar, borrar el `.png` desactualizado antes que dejar uno que contradiga al `.svg`.
 4. **Requerimientos no funcionales**: actualizarlos cuando cambie una restricción técnica, de seguridad, de rendimiento o una limitación conocida.
-5. **Trazabilidad**: cada `RF` referencia sus `CU` y cada `CU` sus `RF`. Mantener las dos puntas.
+5. **Trazabilidad**: cada `RF` referencia sus `CU` y cada `CU` sus `RF`. Mantener las dos puntas, y actualizar [trazabilidad.md](trazabilidad.md) cuando cambie un `RF`, un `RNF`, un `CU`, la pantalla o el endpoint que lo realiza, o las pruebas que lo cubren.
+6. **Casos de prueba**: si cambia un flujo de un caso de uso, actualizar sus casos en [casos-de-prueba.md](casos-de-prueba.md); un flujo nuevo suma casos con el siguiente número libre de su `CU`.
 
 Los cambios puramente visuales (layout, espaciado, colores, componentes) no requieren tocar esta documentación.
