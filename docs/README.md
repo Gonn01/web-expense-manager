@@ -36,6 +36,7 @@ Las guías de arquitectura para desarrollar (cómo se construye una feature en c
 | **Gasto** | Deuda o crédito registrado en una entidad (`purchases` en la base). Puede ser en cuotas, de pago único o fijo. |
 | **Egreso / Ingreso** | Tipo del gasto. Egreso = lo que el usuario debe pagar; ingreso = lo que le deben cobrar. |
 | **Gasto fijo** | Gasto recurrente sin cantidad de cuotas (alquiler, suscripción). Nunca se finaliza. |
+| **Monto variable** | Gasto fijo cuyo monto cambia en cada período (luz, gas). Su monto es un estimado y cada pago registra el monto que se escribe al pagarlo o al marcarlo. |
 | **Cuota** | Cada pago de un gasto. `monto por cuota = monto / cantidad de cuotas`. |
 | **Gasto finalizado** | Gasto no fijo con todas sus cuotas pagas. Deja de aparecer en el dashboard. |
 | **Gasto pausado** | Gasto que no está finalizado ni eliminado, pero que funciona como uno eliminado: baja lógica (`purchases.is_paused` junto con `deleted`), fuera del dashboard, de los totales y de la sesión de pago. Se lista en la pestaña Pausados de su entidad y se reanuda en lugar de restaurarse. |
@@ -50,6 +51,7 @@ Las guías de arquitectura para desarrollar (cómo se construye una feature en c
 | **Sesión de pago** (*settlement*) | Sesión en la que el usuario marca qué gastos paga/cobra; los pagos se registran recién al finalizarla. |
 | **Snapshot** | Foto de una sesión de pago finalizada: totales por moneda y detalle por gasto. Sus datos no cambian; el estado de cada pago compartido se calcula al consultarlo. |
 | **Postergar** | Excluir un gasto de la sesión de pago actual; se libera al finalizar esa sesión. |
+| **Pago parcial** / **remanente** | En la sesión de pago, monto que el usuario dice haber pagado de los egresos marcados de una entidad, menor a su total. Al finalizar, las cuotas se pagan completas y la diferencia (el remanente) se crea como un gasto nuevo en la entidad, con referencia a la sesión (`purchases.remainder_of_session_id`). |
 
 ## Cómo se mantiene
 

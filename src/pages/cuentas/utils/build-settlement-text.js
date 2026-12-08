@@ -2,6 +2,7 @@ import { formatAmount } from '@/utils/format-money';
 import { getIntlLocale } from '@/i18n';
 import { t } from '@/i18n';
 import { ExpenseType } from '@/utils/enums';
+import { paidOutOf, partialsOfEntity, remainderOf, netOf } from './snapshot-totals';
 
 function shortDate(iso) {
     return new Date(iso).toLocaleDateString(getIntlLocale(), {
@@ -51,7 +52,16 @@ function sectionText(title, items, totalLabel, cur) {
     );
 }
 
-export function buildSettlementEntityText(entityName, items = []) {
+function partialText(p) {
+    return t('share.partialLine', {
+        paid: `${formatAmount(p.paid_amount)} ${p.currency}`,
+        total: `${formatAmount(p.total_amount)} ${p.currency}`,
+        remainder: `${formatAmount(p.remainder_amount)} ${p.currency}`,
+        name: p.remainder_name,
+    });
+}
+
+export function buildSettlementEntityText(entityName, items = [], partials = []) {
     const blocks = [`*${entityName}*`];
 
     for (const [cur, curItems] of groupByCurrency(items)) {
@@ -74,6 +84,7 @@ export function buildSettlementEntityText(entityName, items = []) {
             );
         }
     }
+    for (const p of partials) blocks.push(partialText(p));
 
     return blocks.join('\n\n');
 }
@@ -91,10 +102,12 @@ export function buildSettlementSnapshotText(snapshot, monthLabelText) {
     const groups = new Map();
     for (const it of items) {
         const key = it.entity_name ?? t('common.noEntity');
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(it);
+        if (!groups.has(key)) groups.set(key, { entityId: it.entity_id, items: [] });
+        groups.get(key).items.push(it);
     }
-    const entityTexts = [...groups].map(([name, its]) => buildSettlementEntityText(name, its));
+    const entityTexts = [...groups].map(([name, group]) =>
+        buildSettlementEntityText(name, group.items, partialsOfEntity(snapshot, group.entityId)),
+    );
     blocks.push(DIVIDER);
     blocks.push(entityTexts.join(`\n\n${DIVIDER}\n\n`));
     blocks.push(DIVIDER);
@@ -102,8 +115,10 @@ export function buildSettlementSnapshotText(snapshot, monthLabelText) {
     const byCurrency = totals.byCurrency ?? {};
     if (Object.keys(byCurrency).length) {
         const lines = Object.entries(byCurrency).map(([cur, b]) => {
-            const net = Number(b.ingreso ?? 0) - Number(b.egreso ?? 0);
-            return `• ${t('share.currencyLine', { currency: cur, paid: formatAmount(b.egreso), collected: formatAmount(b.ingreso), net: formatAmount(net) })}`;
+            const line = `• ${t('share.currencyLine', { currency: cur, paid: formatAmount(paidOutOf(b)), collected: formatAmount(b.ingreso), net: formatAmount(netOf(b)) })}`;
+            return remainderOf(b) > 0
+                ? `${line} · ${t('share.remainderTotal', { amount: formatAmount(remainderOf(b)) })}`
+                : line;
         });
         blocks.push([t('share.monthTotals'), ...lines].join('\n'));
     }

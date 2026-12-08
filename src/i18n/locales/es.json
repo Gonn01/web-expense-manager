@@ -181,6 +181,18 @@
             },
             "AUTH_EMAIL_NOT_CONFIGURED": {
                 "message": "La verificación de email y la recuperación de contraseña no están disponibles en este momento."
+            },
+            "VARIABLE_AMOUNT_REQUIRED": {
+                "message": "Es un gasto de monto variable: escribí cuánto pagaste."
+            },
+            "PARTIAL_PAYMENT_NOTHING_TO_PAY": {
+                "message": "Esa entidad no tiene gastos para pagar en esa moneda."
+            },
+            "PARTIAL_PAYMENT_NOT_LESS": {
+                "message": "Lo pagado tiene que ser menor que el total marcado: si pagaste todo, no es un pago parcial."
+            },
+            "PARTIAL_PAYMENT_SHARED": {
+                "message": "El pago parcial no está disponible en una entidad vinculada ni con gastos compartidos marcados."
             }
         },
         "status": {
@@ -236,7 +248,6 @@
         "eG15000": "Ej: 15.000",
         "categoriesOptional": "Categorías (opcional)",
         "confirmPayment": "Confirmar Pago",
-        "creating": "Creando...",
         "create": "Crear",
         "createNewEntity2": "Crear Nueva Entidad",
         "paidInstallments": "Cuotas pagadas",
@@ -311,7 +322,10 @@
         "transferExpense": "Transferir gasto",
         "linkToAUserOptional": "Vincular a un usuario (opcional)",
         "installmentsPaid": "cuotas pagadas",
-        "delete": "¿Eliminar?"
+        "delete": "¿Eliminar?",
+        "variableAmount": "Monto variable",
+        "variableAmountHint": "Para gastos como la luz o el gas: el monto cambia cada mes y lo escribís al pagar.",
+        "estimatedAmount": "Monto estimado"
     },
     "common": {
         "loadMore": "Cargar más",
@@ -373,7 +387,6 @@
         "fixedExpense": "Gasto fijo",
         "expenseMarkedItSRecordedWhenYou": "Gasto marcado. Se registra al terminar la sesión de pago.",
         "expenseRestored": "Gasto restaurado",
-        "saving": "Guardando...",
         "saveChanges": "Guardar cambios",
         "settle": "Iniciar sesión de pago",
         "to": "Hasta",
@@ -386,12 +399,10 @@
         "theOtherPerson": "La otra persona",
         "clear": "Limpiar",
         "theDataYouEnteredWillBeLost": "Los datos que cargaste se van a perder.",
-        "markCollection": "Marcar cobro",
         "markAsFavorite": "Marcar como favorita",
         "markAsFavorite2": "Marcar como favorito",
         "markEntityAsFavorite": "Marcar entidad como favorita",
         "markExpenseAsFavorite": "Marcar gasto como favorito",
-        "markPayment": "Marcar pago",
         "settleModeOn": "Sesión de pago iniciada.",
         "currency": "Moneda",
         "moreInformation": "Más información",
@@ -448,7 +459,11 @@
         "signOut2": "¿Cerrar sesión?",
         "discardChanges": "¿Descartar cambios?",
         "withdrawThePayment": "¿Retirar el pago?",
-        "lastPayment": "Último pago:"
+        "lastPayment": "Último pago:",
+        "variableAmount": "Monto variable",
+        "estimated": "estimado",
+        "moreActions": "Más acciones",
+        "mark": "Marcar"
     },
     "onboarding": {
         "logWhatYouBoughtInInstallmentsYour": "Anotá lo que compraste en cuotas, los gastos fijos y los de una sola vez. Nosotros te llevamos la cuenta.",
@@ -558,11 +573,15 @@
         "youAskedToEditThisExpense": "Pediste editar este gasto",
         "youAskedToPauseThisExpense": "Pediste pausar este gasto",
         "youAskedToResumeThisExpense": "Pediste reanudar este gasto",
-        "rejectedByYou": "Rechazados por vos",
         "reject": "Rechazar",
         "rejectExpense": "Rechazar gasto",
         "retry": "Reintentar",
         "withdrawPayment": "Retirar pago",
+        "withdrawExpense": "Retirar",
+        "withdrawExpenseTitle": "¿Retirar el gasto?",
+        "withdrawExpenseMessage": "Se elimina \"{{expense}}\" para vos y para {{name}}, que todavía no lo aceptó. Los pagos que le mandaste para confirmar se retiran. No se puede restaurar.",
+        "expenseWithdrawn": "Gasto retirado",
+        "editExpense": "Editar",
         "itSConfirmedWhenYouFinishThe": "Se confirma solo al terminar la sesión de pago.",
         "selectAnEntity": "Seleccioná una entidad",
         "editRequestCancelled": "Solicitud de edición cancelada",
@@ -642,7 +661,8 @@
         "requestTheReversal": "¿Pedir la reversión?",
         "revertPayment": "¿Revertir pago?",
         "paymentsRecorded_one": "Pago registrado en el historial del gasto.",
-        "paymentsRecorded_other": "{{count}} pagos registrados en el historial del gasto."
+        "paymentsRecorded_other": "{{count}} pagos registrados en el historial del gasto.",
+        "remainderOfSession": "Este gasto es lo que faltó pagar en el pago parcial de la sesión de pago del {{date}}. Ver la sesión"
     },
     "entidadesFinancieras": {
         "youDonTHaveAnyEntitiesYet": "Todavía no tenés entidades creadas",
@@ -674,9 +694,6 @@
         "frequency": "Frecuencia",
         "theOtherPersonHasnTAcceptedIt": "La otra persona todavía no lo aceptó. En esta entidad se suma a los balances cuando lo acepte.",
         "theOtherPersonHasnTAcceptedThem": "La otra persona todavía no los aceptó. En esta entidad se suman a los balances cuando los acepte.",
-        "markCollections": "Marcar cobros",
-        "markPayments": "Marcar pagos",
-        "markPaymentsCollections": "Marcar pagos / cobros",
         "markAtLeastOneExpenseToFinish": "Marcá al menos un gasto para terminar la sesión de pago, o descartala.",
         "settleMode": "Sesión de pago",
         "showBalances": "Mostrar balances",
@@ -741,9 +758,12 @@
         "periodExpenses": "Egresos del período ({{currency}})",
         "periodExpensesShort": "Egresos del período",
         "overallBalance": "Balance general ({{currency}})",
-        "overallBalanceShort": "Balance general",
+        "overallBalanceMissingRates": "Sin cotización para {{currencies}}: no se incluye en el balance.",
         "expensesLine": "Egresos",
-        "incomeLine": "Ingresos"
+        "incomeLine": "Ingresos",
+        "moreSummaryActions": "Más opciones del resumen",
+        "moreSettleActions": "Más acciones de pago",
+        "copyDashboard": "Copiar el resumen de todas las entidades visibles"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Cada vez que terminás una sesión de pago guardamos un resumen para comparar meses.",
@@ -766,7 +786,10 @@
         "noMovements": "Sin movimientos",
         "youHavenTClosedAnySettlementSession": "Todavía no cerraste ninguna sesión de pago.",
         "backToHistory": "Volver al historial",
-        "fixed": "· Fijo"
+        "fixed": "· Fijo",
+        "remainder": "Quedó como gasto nuevo",
+        "remainderShort": "{{amount}} pendiente",
+        "partialLine": "Pago parcial: {{paid}} de {{total}}. Los {{remainder}} que faltaron quedaron en «{{name}}»."
     },
     "auth": {
         "linkGoogleTitle": "Vincular Google",
@@ -912,6 +935,8 @@
         "expenseAccepted": "{{who}} ha aceptado tu gasto{{expense}}",
         "expenseRejected": "{{who}} rechazó tu gasto{{expense}}",
         "expenseDiscarded": "{{who}} descartó un gasto que habías rechazado",
+        "expenseWithdrawn": "{{who}} retiró {{expense}}, que tenías para aceptar",
+        "unacceptedExpenseEdited": "{{who}} modificó {{expense}}, que todavía no aceptaste",
         "expenseUnshared": "{{who}} eliminó {{expense}}: ya no es un gasto compartido.",
         "expenseUnsharedConfirmed": " Tus pagos pendientes quedaron confirmados.",
         "expenseDeletedOffer": "{{who}} eliminó el gasto compartido {{expense}}. ¿Querés eliminarlo vos también?",
@@ -993,7 +1018,9 @@
         "monthTotals": "*TOTALES DEL MES*",
         "currencyLine": "{{currency}}: pagado {{paid}} · cobrado {{collected}} · neto {{net}}",
         "itemsEntities": "{{items}} gastos · {{entities}} entidades",
-        "paidInSession": "*Ya pagado en esta sesión:*"
+        "paidInSession": "*Ya pagado en esta sesión:*",
+        "partialLine": "_Pago parcial: {{paid}} de {{total}}. Faltaron {{remainder}}, que quedaron en «{{name}}»._",
+        "remainderTotal": "pendiente {{amount}}"
     },
     "expense": {
         "awaitingApprovalHint": "Creaste este gasto en una entidad vinculada: {{name}} tiene que aprobarlo para que pase a activos",
@@ -1136,7 +1163,19 @@
         "quotasAvailable_one": "Queda {{count}} cuota sin pagar",
         "quotasAvailable_other": "Quedan {{count}} cuotas sin pagar",
         "fewerQuotas": "Pagar una cuota menos",
-        "moreQuotas": "Pagar una cuota más"
+        "moreQuotas": "Pagar una cuota más",
+        "paidAmountLabel": "Monto pagado ({{currency}})",
+        "paidAmountHint": "Monto estimado: {{amount}}. Escribí lo que pagaste este período.",
+        "paidAmountRequired": "Escribí un monto mayor a 0.",
+        "variableStepsTitle": "Montos pagados",
+        "variableStepsHint": "Escribí cuánto pagaste en cada gasto de monto variable.",
+        "variableStepsProgress": "Gasto {{current}} de {{total}}",
+        "variableStepsPrevious": "Gasto anterior",
+        "variableStepsNext": "Gasto siguiente",
+        "variableStepsGoTo": "Ir a {{name}}",
+        "variableStepsMissing_one": "Falta el monto de {{count}} gasto.",
+        "variableStepsMissing_other": "Faltan los montos de {{count}} gastos.",
+        "variableStepsDone": "Están todos los montos."
     },
     "shared": {
         "rejectConfirm": "¿Rechazar \"{{name}}\"? No lo vas a poder deshacer: solo {{sender}} puede volver a enviártelo.",
@@ -1160,6 +1199,7 @@
         "paymentEntityExpense": "egreso",
         "quotasBelowCommitted": "No puede ser menor que las cuotas ya pagadas o pendientes ({{count}}).",
         "sharedEditNotice": "Los cambios de nombre, monto, moneda, tipo, frecuencia o cuotas se aplican cuando {{name}} los apruebe.",
+        "unacceptedSharedEditNotice": "{{name}} todavía no aceptó este gasto: los cambios le llegan a su copia sin pedirle aprobación.",
         "selectedCount_one": "{{count}} seleccionada",
         "selectedCount_other": "{{count}} seleccionadas",
         "paidProgress": "{{paid}} de {{total}} cuotas pagadas",
@@ -1177,7 +1217,10 @@
         "resume": "Reanudar el gasto en los dos lados",
         "amount": "Monto",
         "currency": "Moneda",
-        "type": "Tipo"
+        "type": "Tipo",
+        "amountPerPayment": "Monto por pago",
+        "variableAmount": "Variable",
+        "fixedAmount": "Fijo"
     },
     "settings": {
         "salaryInfo": "Se usa en \"Ver gráficos\" (dashboard y detalle de cada entidad) para mostrar qué porcentaje de tu sueldo se lleva lo que pagás en el mes, en total y por categoría. No afecta ningún cálculo de pagos ni balances."
@@ -1421,28 +1464,21 @@
             }
         }
     },
-    "csv": {
+    "export": {
         "entity": "Entidad",
-        "exportCsv": "Exportar CSV",
-        "exportCsvTitle": "Descargar el resumen como CSV",
-        "exported": "CSV descargado",
-        "exportFailed": "No se pudo exportar el CSV",
+        "exportExcel": "Exportar a Excel",
+        "exportExcelTitle": "Descargar el resumen como archivo de Excel",
+        "exported": "Excel descargado",
+        "exportFailed": "No se pudo exportar el Excel",
         "name": "Nombre",
         "type": "Tipo",
         "currency": "Moneda",
         "amount": "Monto de la cuota",
         "quota": "Cuota",
-        "postponed": "Postergado",
-        "status": "Estado",
         "expense": "Egreso",
         "income": "Ingreso",
-        "yes": "Sí",
-        "no": "No",
-        "paid": "Pagado",
-        "marked": "Marcado",
-        "pending": "Pendiente",
         "total": "Total",
-        "exportTitle": "Exportar CSV",
+        "exportTitle": "Exportar a Excel",
         "selectAll": "Seleccionar todas ({{count}})",
         "entityExpenses_one": "{{count}} gasto",
         "entityExpenses_other": "{{count}} gastos",
@@ -1450,7 +1486,9 @@
         "filtersApplied": "Se exportan los gastos que ves con los filtros actuales.",
         "exportSelected_one": "Exportar {{count}} entidad",
         "exportSelected_other": "Exportar {{count}} entidades",
-        "noEntities": "No hay entidades con gastos para exportar."
+        "noEntities": "No hay entidades con gastos para exportar.",
+        "exportAsExcel": "Exportar a Excel",
+        "sheetName": "Resumen"
     },
     "sessionNotice": {
         "markedPaid": "Este gasto está marcado como pagado en la sesión de pago actual.",
@@ -1466,5 +1504,28 @@
         "markedRevert": "Revertir este pago no le quita la marca: al terminar la sesión de pago se registra igual el pago de otra cuota.",
         "markedShare": "Va a seguir marcado: al terminar la sesión de pago, el pago va a quedar pendiente hasta que {{name}} acepte el gasto y lo confirme.",
         "markedTransfer": "Va a seguir marcado, y al terminar la sesión de pago el pago se registra en la entidad nueva."
+    },
+    "partialPayment": {
+        "button": "Pago parcial",
+        "open": "Pagué menos que el total de esta entidad",
+        "title": "Pago parcial",
+        "description": "Escribí cuánto pagaste de {{entity}}. Al guardar se marcan todos sus gastos; al terminar la sesión quedan pagos y lo que faltó pasa a un gasto nuevo en esta entidad.",
+        "currency": "Moneda",
+        "markedTotal_one": "Total de la entidad ({{count}} gasto)",
+        "markedTotal_other": "Total de la entidad ({{count}} gastos)",
+        "paidLabel": "Cuánto pagaste ({{currency}})",
+        "nameLabel": "Nombre del gasto con lo que faltó",
+        "nameRequired": "Escribí el nombre del gasto que va a tener lo que faltó.",
+        "amountInvalid": "Escribí un monto mayor a 0.",
+        "amountNotLess": "Tiene que ser menor que el total de la entidad: si pagaste todo, no hace falta un pago parcial.",
+        "remainderPreview": "Al terminar la sesión se va a crear un gasto de {{amount}} con lo que faltó.",
+        "remove": "Quitar pago parcial",
+        "save": "Guardar",
+        "defaultName": "Remanente {{entity}} ({{month}})",
+        "cardSummary": "Pago parcial: {{paid}} de {{total}} · faltan {{remainder}}",
+        "covered": "Pago parcial de {{paid}}: ya cubre lo marcado, no se va a crear un gasto con lo que faltó",
+        "linkedUnavailable": "No disponible en entidades vinculadas.",
+        "needsSession": "Iniciá una sesión de pago para usarlo.",
+        "nothingToPay": "Esta entidad no tiene egresos para pagar."
     }
 }

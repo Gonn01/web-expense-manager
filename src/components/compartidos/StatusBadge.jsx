@@ -18,7 +18,9 @@ const CONFIG = {
 export default function StatusBadge({ status }) {
     const cfg = CONFIG[status] ?? { label: status, className: 'bg-zinc-100 text-zinc-600' };
     return (
-        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${cfg.className}`}>
+        <span
+            className={`shrink-0 whitespace-nowrap text-[11px] font-semibold px-2 py-0.5 rounded-full ${cfg.className}`}
+        >
             {cfg.label}
         </span>
     );

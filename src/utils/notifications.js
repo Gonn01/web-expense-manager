@@ -39,6 +39,14 @@ const BUILDERS = {
         }${confirmedPayments > 0 ? t('realtime.expenseUnsharedConfirmed') : ''}`,
         icon: offerDelete ? 'delete' : 'link_off',
     }),
+    'compartido.retirado': ({ who, gastoName }) => ({
+        message: t('realtime.expenseWithdrawn', { who, expense: quoted(gastoName) }),
+        icon: 'undo',
+    }),
+    'compartido.editado': ({ who, gastoName }) => ({
+        message: t('realtime.unacceptedExpenseEdited', { who, expense: quoted(gastoName) }),
+        icon: 'edit',
+    }),
     'pago.pendiente': ({ actorName, who }) => ({
         message: actorName
             ? t('realtime.paymentPending', { who })
@@ -170,6 +178,7 @@ export function takeAnnounceable(pendingIds, items) {
 
 const ACTION_EVENTS = new Set([
     'compartido.nuevo',
+    'compartido.editado',
     'compartido.rechazado',
     'pago.pendiente',
     'pago.reversion_solicitada',

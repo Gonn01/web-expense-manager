@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '@/i18n';
+import BusyContent from '@/components/BusyContent';
 
 export default function EliminarCuentaDialog({
     open,
@@ -89,16 +90,15 @@ export default function EliminarCuentaDialog({
                         type="submit"
                         disabled={loading || !canSubmit}
                         aria-busy={loading}
-                        className="cursor-pointer inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-bold bg-red-600 text-white hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="relative cursor-pointer inline-flex items-center h-10 px-4 rounded-lg text-sm font-bold bg-red-600 text-white hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                        {loading && (
-                            <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-current/30 border-t-current" />
-                        )}
-                        {t(
-                            needsGoogle
-                                ? 'configuracion.deleteAccountGoogleConfirm'
-                                : 'configuracion.deleteAccountConfirm',
-                        )}
+                        <BusyContent busy={loading}>
+                            {t(
+                                needsGoogle
+                                    ? 'configuracion.deleteAccountGoogleConfirm'
+                                    : 'configuracion.deleteAccountConfirm',
+                            )}
+                        </BusyContent>
                     </button>
                 </div>
             </form>

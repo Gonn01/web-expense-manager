@@ -1,6 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
 import Icon from '@/components/Icon';
 import { t } from '@/i18n';
+import {
+    CATEGORY_BADGE_CLASS,
+    DEFAULT_CATEGORY_COLOR,
+    categoryBadgeStyle,
+} from '@/utils/category-badge';
+import BusyContent from '@/components/BusyContent';
 
 export default function CategorySelector({ categories, selectedIds, onToggle, onCreate, loading }) {
     const [open, setOpen] = useState(false);
@@ -65,7 +71,8 @@ export default function CategorySelector({ categories, selectedIds, onToggle, on
                             selected.map((c) => (
                                 <span
                                     key={c.id}
-                                    className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary text-black"
+                                    className={`flex items-center gap-1 ${CATEGORY_BADGE_CLASS}`}
+                                    style={categoryBadgeStyle(c.color)}
                                 >
                                     {c.name}
                                     <span
@@ -116,7 +123,9 @@ export default function CategorySelector({ categories, selectedIds, onToggle, on
                                         </div>
                                         <div
                                             className="w-2.5 h-2.5 rounded-full shrink-0"
-                                            style={{ backgroundColor: c.color ?? '#52b788' }}
+                                            style={{
+                                                backgroundColor: c.color ?? DEFAULT_CATEGORY_COLOR,
+                                            }}
                                         />
                                         <span className="text-sm text-slate-900 dark:text-white">
                                             {c.name}
@@ -182,16 +191,9 @@ export default function CategorySelector({ categories, selectedIds, onToggle, on
                             type="button"
                             disabled={creating || !newName.trim()}
                             onClick={handleCreate}
-                            className="btn-save text-sm px-3 py-1.5 rounded-lg flex items-center gap-2 bg-primary text-black cursor-pointer"
+                            className="btn-save relative text-sm px-3 py-1.5 rounded-lg flex items-center bg-primary text-black cursor-pointer"
                         >
-                            {creating ? (
-                                <>
-                                    <Icon name="progress_activity" className="animate-spin" />
-                                    {t('modals.creating')}
-                                </>
-                            ) : (
-                                t('modals.create')
-                            )}
+                            <BusyContent busy={creating}>{t('modals.create')}</BusyContent>
                         </button>
                     </div>
                 </div>

@@ -5,6 +5,7 @@ import AmountInput from '@/components/AmountInput';
 import Select from '@/components/Select';
 import { t } from '@/i18n';
 import { applySalaryRaise } from '../utils/apply-salary-raise';
+import BusyContent from '@/components/BusyContent';
 
 export function SueldoCard({
     sueldo,
@@ -98,11 +99,11 @@ export function SueldoCard({
                 <div className="mt-2 flex flex-wrap gap-2">
                     <button
                         type="button"
-                        className="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-bold bg-primary text-background-dark hover:bg-primary/90 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="relative inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-bold bg-primary text-background-dark hover:bg-primary/90 transition disabled:opacity-60 disabled:cursor-not-allowed"
                         onClick={onSave}
                         disabled={loading}
                     >
-                        {loading ? t('common.saving') : t('configuracion.saveSalary')}
+                        <BusyContent busy={loading}>{t('configuracion.saveSalary')}</BusyContent>
                     </button>
                     <button
                         type="button"

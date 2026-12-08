@@ -1,6 +1,7 @@
 import { Currency, CURRENCY_LABELS } from '@/utils/enums';
 import Select from '@/components/Select';
 import { t } from '@/i18n';
+import BusyContent from '@/components/BusyContent';
 
 export function PreferenciasCard({ moneda, setMoneda, loading, onSave }) {
     return (
@@ -28,11 +29,11 @@ export function PreferenciasCard({ moneda, setMoneda, loading, onSave }) {
 
                 <button
                     type="button"
-                    className="mt-2 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-bold bg-primary text-background-dark hover:bg-primary/90 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="relative mt-2 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-bold bg-primary text-background-dark hover:bg-primary/90 transition disabled:opacity-60 disabled:cursor-not-allowed"
                     onClick={onSave}
                     disabled={loading}
                 >
-                    {loading ? t('common.saving') : t('common.saveChanges')}
+                    <BusyContent busy={loading}>{t('common.saveChanges')}</BusyContent>
                 </button>
             </form>
         </div>

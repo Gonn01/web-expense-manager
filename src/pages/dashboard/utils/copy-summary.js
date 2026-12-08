@@ -13,3 +13,11 @@ export function filteredCopyWarning(hidden) {
         ? t('dashboard.copiedWithActiveFilters1ExpenseWas')
         : t('dashboard.copiedFilteredMany', { count: hidden });
 }
+
+export function hiddenDashboardCount(groups = [], visibleGroups = []) {
+    const visibleById = new Map(visibleGroups.map((g) => [g.id, g]));
+    return groups.reduce(
+        (sum, g) => sum + hiddenSummaryCount(g, visibleById.get(g.id) ?? { items: [] }),
+        0,
+    );
+}

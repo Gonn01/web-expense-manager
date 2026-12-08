@@ -26,8 +26,8 @@ import Loader from '@/components/Loader';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { Currency } from '@/utils/enums';
 import { buildWhatsAppText } from '@/utils/build-whats-app-text';
-import { csvRowsFromActiveItems } from '@/utils/summary-csv';
-import { exportSummaryCsv } from '@/components/ExportCsvButton';
+import { summaryRowsFromActiveItems } from '@/utils/summary-xlsx';
+import { exportSummaryExcel } from '@/components/ExportExcelButton';
 import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import useAuth from '@/store/use-auth-store';
 import { t } from '@/i18n';
@@ -192,7 +192,7 @@ export default function EntidadDetalle() {
         }
     };
 
-    const exportCsv = async () => {
+    const exportExcel = async () => {
         let items;
         try {
             items = await loadActiveExpenses();
@@ -200,7 +200,7 @@ export default function EntidadDetalle() {
             console.error('Error cargando los gastos activos', err);
             return;
         }
-        exportSummaryCsv(entity.name, csvRowsFromActiveItems(items));
+        exportSummaryExcel(entity.name, summaryRowsFromActiveItems(items));
     };
 
     const mercadoPagoAlias = entity.mercado_pago_alias;
@@ -250,8 +250,8 @@ export default function EntidadDetalle() {
                             },
                             {
                                 icon: 'download',
-                                label: t('csv.exportCsv'),
-                                onClick: exportCsv,
+                                label: t('export.exportExcel'),
+                                onClick: exportExcel,
                             },
                             {
                                 icon: 'edit',

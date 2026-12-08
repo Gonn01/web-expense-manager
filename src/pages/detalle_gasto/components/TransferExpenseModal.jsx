@@ -3,9 +3,9 @@ import { createPortal } from 'react-dom';
 import Icon from '@/components/Icon.jsx';
 import Select from '@/components/Select.jsx';
 import { useEntitiesStore } from '@/store/use-entities-store.js';
-import { transferTargets } from '../utils/expense-transfer';
+import { transferTargets } from '@/utils/expense-transfer';
 import { t } from '@/i18n';
-import SessionNotice from './SessionNotice';
+import SessionNotice from '@/components/SessionNotice';
 
 export default function TransferExpenseModal({ gasto, onClose, onTransfer }) {
     const entities = useEntitiesStore((s) => s.entities);

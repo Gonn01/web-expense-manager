@@ -6,6 +6,7 @@ import Select from '@/components/Select';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { getIntlLocale } from '@/i18n';
 import { t } from '@/i18n';
+import BusyContent from '@/components/BusyContent';
 
 export default function AprobarModal({ open, gasto, onClose, onConfirm, loading }) {
     const { token } = useAuth();
@@ -148,14 +149,12 @@ export default function AprobarModal({ open, gasto, onClose, onConfirm, loading 
                     <button
                         disabled={!canConfirm}
                         onClick={handleConfirm}
-                        className="btn-save px-4 py-2 rounded-lg bg-green-500 hover:bg-green-600 text-white text-sm font-medium flex items-center gap-2"
+                        className="btn-save relative px-4 py-2 rounded-lg bg-green-500 hover:bg-green-600 text-white text-sm font-medium flex items-center"
                     >
-                        {loading ? (
-                            <Icon name="progress_activity" className="animate-spin text-sm" />
-                        ) : (
+                        <BusyContent busy={loading} className="flex items-center gap-2">
                             <Icon name="check" className="text-sm" />
-                        )}
-                        {t('compartidos.approve')}
+                            {t('compartidos.approve')}
+                        </BusyContent>
                     </button>
                 </div>
             </div>

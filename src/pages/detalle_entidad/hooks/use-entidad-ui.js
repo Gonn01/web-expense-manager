@@ -87,12 +87,12 @@ export function useEntidadUI() {
         setSettleModalOpen(true);
     }
 
-    async function onConfirmSettle(_items, { comment = null } = {}) {
+    async function onConfirmSettle(_items, { comment = null, amount = null } = {}) {
         if (!settleModalItem) return;
         setLoadingPayIds((prev) => new Set([...prev, settleModalItem.id]));
 
         try {
-            await settleQuota(settleModalItem, { comment });
+            await settleQuota(settleModalItem, { comment, amount });
         } finally {
             setLoadingPayIds((prev) => {
                 const next = new Set(prev);

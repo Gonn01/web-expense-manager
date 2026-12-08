@@ -91,6 +91,10 @@ export const ERROR_PRESENTATION = Object.freeze({
         titleKey: 'errors.codes.EXPENSE_FIELD_NOT_EDITABLE.title',
         tone: 'warning',
     },
+    [ErrorCode.VARIABLE_AMOUNT_REQUIRED]: {
+        messageKey: 'errors.codes.VARIABLE_AMOUNT_REQUIRED.message',
+        variant: 'snackbar',
+    },
 
     [ErrorCode.ENTITY_NOT_FOUND]: {
         messageKey: 'errors.codes.ENTITY_NOT_FOUND.message',
@@ -244,6 +248,18 @@ export const ERROR_PRESENTATION = Object.freeze({
     },
     [ErrorCode.SNAPSHOT_NOT_FOUND]: {
         messageKey: 'errors.codes.SNAPSHOT_NOT_FOUND.message',
+        variant: 'snackbar',
+    },
+    [ErrorCode.PARTIAL_PAYMENT_NOTHING_TO_PAY]: {
+        messageKey: 'errors.codes.PARTIAL_PAYMENT_NOTHING_TO_PAY.message',
+        variant: 'snackbar',
+    },
+    [ErrorCode.PARTIAL_PAYMENT_NOT_LESS]: {
+        messageKey: 'errors.codes.PARTIAL_PAYMENT_NOT_LESS.message',
+        variant: 'snackbar',
+    },
+    [ErrorCode.PARTIAL_PAYMENT_SHARED]: {
+        messageKey: 'errors.codes.PARTIAL_PAYMENT_SHARED.message',
         variant: 'snackbar',
     },
     [ErrorCode.NOTIFICATION_NOT_FOUND]: {

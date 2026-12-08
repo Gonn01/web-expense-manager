@@ -10,10 +10,11 @@ import ExpenseAmountSection from '@/components/modals/Expenses/components/Expens
 import ExpenseInstallmentsSection from '@/components/modals/Expenses/components/ExpenseInstallmentsSection.jsx';
 import CategorySelector from '@/components/modals/Expenses/components/CategorySelector.jsx';
 import ExpenseModeSelector from '@/components/modals/Expenses/components/ExpenseModeSelector.jsx';
-import LockedField from './LockedField';
+import VariableAmountToggle from '@/components/modals/Expenses/components/VariableAmountToggle.jsx';
+import LockedField from '@/components/modals/Expenses/components/LockedField.jsx';
 import LockReason from '@/components/modals/Expenses/components/LockReason.jsx';
 import { useCategoriesStore } from '@/store/use-categories-store.js';
-import { transferTargets } from '../utils/expense-transfer';
+import { transferTargets } from '@/utils/expense-transfer';
 import { useDiscardGuard } from '@/hooks/use-discard-guard.js';
 import ExpenseFormErrors from '@/components/modals/Expenses/components/ExpenseFormErrors.jsx';
 import {
@@ -22,11 +23,13 @@ import {
     exceedsMaxInstallments,
 } from '@/utils/validate-expense.js';
 import { t } from '@/i18n';
-import SessionNotice from './SessionNotice';
+import SessionNotice from '@/components/SessionNotice';
 import {
     installmentAmountFromTotal,
     totalFromInstallmentAmount,
 } from '@/utils/installment-amounts.js';
+import { isUnacceptedSharedOriginal } from '@/utils/unaccepted-shared';
+import BusyContent from '@/components/BusyContent';
 
 export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
     const { token } = useAuth();
@@ -53,6 +56,9 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
     const paidLock = locks.payed_quotas ?? t('modals.paymentsAreRecordedWithPayAndUndone');
 
     const [isFixed, setIsFixed] = useState(Boolean(gasto.fixed_expense));
+    const [isVariableAmount, setIsVariableAmount] = useState(
+        Boolean(gasto.fixed_expense && gasto.variable_amount),
+    );
     const [isInstallment, setIsInstallment] = useState(
         !gasto.fixed_expense && gasto.number_of_quotas > 1,
     );
@@ -166,6 +172,7 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
         Number(amount) !== Number(gasto.amount) ||
         currency !== gasto.currency_type ||
         isFixed !== Boolean(gasto.fixed_expense) ||
+        isVariableAmount !== Boolean(gasto.fixed_expense && gasto.variable_amount) ||
         isInstallment !== (!gasto.fixed_expense && gasto.number_of_quotas > 1) ||
         installments !== (gasto.number_of_quotas > 1 ? String(gasto.number_of_quotas) : '') ||
         newEntityName.trim() !== '' ||
@@ -218,6 +225,7 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
                   : 1,
             currency_type: currency,
             fixed_expense: isFixed,
+            variable_amount: isFixed && isVariableAmount,
             image_url: gasto.image_url ?? null,
             type,
             category_ids: selectedCategoryIds,
@@ -266,6 +274,14 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
                             })}
                         </p>
                     )}
+                    {isUnacceptedSharedOriginal(gasto) && gasto.shared_partner_name && (
+                        <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+                            <Icon name="group" className="text-base shrink-0 mt-px" />
+                            {t('form.unacceptedSharedEditNotice', {
+                                name: gasto.shared_partner_name,
+                            })}
+                        </p>
+                    )}
                     <SessionNotice gasto={gasto} action="edit" />
                     <LockedField reason={locks.type}>
                         <ExpenseTypeSelector type={type} setType={setType} />
@@ -290,6 +306,7 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
                             onChange={({ isInstallment: i, isFixed: f }) => {
                                 setIsInstallment(i);
                                 setIsFixed(f);
+                                if (!f) setIsVariableAmount(false);
                                 setInstallmentAmountDrivesTotal(false);
                                 setInstallmentAmount(
                                     i ? installmentAmountFromTotal(amount, installments) : '',
@@ -297,6 +314,14 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
                             }}
                         />
                     </LockedField>
+
+                    {isFixed && (
+                        <VariableAmountToggle
+                            checked={isVariableAmount}
+                            onChange={setIsVariableAmount}
+                            lock={locks.variable_amount}
+                        />
+                    )}
 
                     <ExpenseAmountSection
                         amount={amount}
@@ -307,6 +332,11 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
                         currencyLock={locks.currency_type}
                         amountNote={amountNote}
                         error={visibleErrors.amount}
+                        label={
+                            isFixed && isVariableAmount
+                                ? t('modals.estimatedAmount')
+                                : t('modals.totalAmount')
+                        }
                     />
 
                     {isInstallment && (
@@ -390,14 +420,12 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
                     <button
                         disabled={saving}
                         onClick={handleSubmit}
-                        className="btn-save h-11 px-4 text-sm font-bold flex items-center gap-2 rounded-lg bg-primary text-black cursor-pointer"
+                        className="btn-save relative h-11 px-4 text-sm font-bold flex items-center rounded-lg bg-primary text-black cursor-pointer"
                     >
-                        {saving ? (
-                            <span className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
-                        ) : (
+                        <BusyContent busy={saving} className="flex items-center gap-2">
                             <Icon name="save" />
-                        )}
-                        {saving ? t('common.saving') : t('common.saveChanges')}
+                            {t('common.saveChanges')}
+                        </BusyContent>
                     </button>
                 </footer>
             </div>

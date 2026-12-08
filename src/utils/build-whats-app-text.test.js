@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '@/i18n';
-import { buildWhatsAppText } from './build-whats-app-text';
+import {
+    DASHBOARD_SUMMARY_SEPARATOR,
+    buildDashboardWhatsAppText,
+    buildWhatsAppText,
+} from './build-whats-app-text';
 
 const gasto = (overrides) => ({
     name: 'Gasto',
@@ -131,5 +135,27 @@ describe('buildWhatsAppText con gastos pagados en la sesión', () => {
 
         expect(text).toContain(t('share.paidInSession'));
         expect(text).toContain(`${t('share.summaryIOweYou')} 100`);
+    });
+});
+
+describe('buildDashboardWhatsAppText', () => {
+    it('une el resumen de cada entidad con gastos, separados', () => {
+        const groups = [
+            { name: 'Juan', items: [gasto({ name: 'Luz' })] },
+            { name: 'Vacía', items: [] },
+            { name: 'Ana', items: [gasto({ name: 'Gas' })] },
+        ];
+
+        const text = buildDashboardWhatsAppText(groups, null, 'ARS', {});
+
+        const blocks = text.split(DASHBOARD_SUMMARY_SEPARATOR);
+        expect(blocks).toHaveLength(2);
+        expect(blocks[0]).toBe(buildWhatsAppText(groups[0], null, 'ARS', {}));
+        expect(blocks[1]).toContain('*Ana*');
+        expect(text).not.toContain('Vacía');
+    });
+
+    it('sin entidades con gastos devuelve un texto vacío', () => {
+        expect(buildDashboardWhatsAppText([{ name: 'Juan', items: [] }], null, 'ARS', {})).toBe('');
     });
 });

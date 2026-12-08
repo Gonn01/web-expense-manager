@@ -7,22 +7,29 @@ import { ensureSettlementActive } from '../utils/settlement-guard';
 
 export function useSettlements(token, onPaid) {
     const handleConfirm = useCallback(
-        async (items) => {
+        async (items, { amount = null, amounts = {} } = {}) => {
             try {
                 if (!items.length) return [];
                 if (!ensureSettlementActive()) return [];
 
                 let updatedItems;
                 if (items.length === 1) {
-                    updatedItems = [await settleQuota(items[0].id, token)];
+                    updatedItems = [await settleQuota(items[0].id, token, { amount })];
                 } else {
                     const ids = items.map((it) => it.id);
 
-                    const { updated } = await settleQuotasLote(ids, token);
+                    const { updated } = await settleQuotasLote(ids, token, { amounts });
                     updatedItems = updated;
                 }
 
-                useSettlementStore.getState().applyMarked(updatedItems.map((it) => it.id));
+                useSettlementStore.getState().applyMarked(
+                    updatedItems.map((it) => it.id),
+                    items.length === 1
+                        ? amount != null
+                            ? { [String(items[0].id)]: amount }
+                            : {}
+                        : amounts,
+                );
 
                 useSnackbarStore
                     .getState()

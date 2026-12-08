@@ -11,12 +11,11 @@ import {
     deleteGasto,
     pausarGasto,
     compartirGasto,
-    solicitarEdicionCompartida,
     cancelarEdicionCompartida,
 } from '@/services/api';
-import { sharedEditChanges } from '@/utils/shared-edit';
 import { pendingResponsesForGasto } from '@/utils/pending-responses';
 import { useCompartidos } from '@/hooks/use-compartidos';
+import { useExpenseEdit } from '@/hooks/use-expense-edit';
 import { usePusherChannel } from '@/hooks/use-pusher-channel';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { rangeToInstants } from '@/utils/date-range';
@@ -29,6 +28,7 @@ import { ErrorCode } from '@/utils/error-codes';
 export function useGastoData({ historyRange }) {
     const { id } = useParams();
     const { token, user } = useAuth();
+    const { saveEdit } = useExpenseEdit();
     const navigate = useNavigate();
     const [gasto, setGasto] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -145,21 +145,7 @@ export function useGastoData({ historyRange }) {
 
     async function actualizar(payload) {
         if (!gasto) return;
-        const vigente = await fetchGastoById(gasto.id, token);
-        const changes = vigente.shared_edit_locks ? sharedEditChanges(gasto, payload) : null;
-        if (!changes) {
-            const updated = await updateGasto(gasto.id, payload, token);
-            setGasto(updated);
-            return;
-        }
-        await solicitarEdicionCompartida(gasto.id, changes, token);
-        const { image_url, category_ids } = payload;
-        const updated = await updateGasto(gasto.id, { image_url, category_ids }, token);
-        setGasto(updated);
-        const otra = gasto.shared_counterparty?.name ?? t('people.otherPerson');
-        useSnackbarStore
-            .getState()
-            .show(t('detail.editRequestSent', { name: otra }), 'success', 'pending_actions');
+        setGasto(await saveEdit(gasto, payload));
     }
 
     async function cancelarEdicion() {
@@ -197,13 +183,14 @@ export function useGastoData({ historyRange }) {
         }
     }
 
-    async function settleQuota({ comment = null, quotas = 1 } = {}) {
+    async function settleQuota({ comment = null, quotas = 1, amount = null } = {}) {
         if (!gasto) return;
         try {
             const updated = await settleQuotaApi(gasto.id, token, {
                 direct: true,
                 comment,
                 quotas,
+                amount,
             });
             useSettlementStore.getState().applyUnmarked([gasto.id]);
             setGasto(updated);

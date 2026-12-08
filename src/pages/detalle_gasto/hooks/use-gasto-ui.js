@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGastoData } from './use-gasto-data';
 import { useEntitiesStore } from '@/store/use-entities-store';
-import { transferBlockReason } from '../utils/expense-transfer.js';
+import { transferBlockReason } from '@/utils/expense-transfer.js';
 
 const EMPTY_RANGE = { from: '', to: '' };
 

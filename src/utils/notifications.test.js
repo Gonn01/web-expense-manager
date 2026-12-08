@@ -15,6 +15,8 @@ const EVENTS = [
     'compartido.rechazado',
     'compartido.descartado',
     'compartido.desvinculado',
+    'compartido.retirado',
+    'compartido.editado',
     'pago.pendiente',
     'pago.confirmado',
     'pago.rechazado',
@@ -76,6 +78,7 @@ describe('notificationTarget', () => {
     it.each([
         'compartido.nuevo',
         'compartido.rechazado',
+        'compartido.editado',
         'pago.pendiente',
         'pago.reversion_solicitada',
         'edicion.solicitada',

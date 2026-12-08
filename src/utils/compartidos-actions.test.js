@@ -19,7 +19,7 @@ const estado = () => ({
     },
     pagos: {
         porConfirmar: [{ movement_id: 500 }, { movement_id: 501 }],
-        esperando: [{ movement_id: 600 }],
+        esperando: [{ movement_id: 600, purchase_id: 77 }],
     },
     reversiones: { porConfirmar: [{ movement_id: 700 }], esperando: [{ movement_id: 800 }] },
     ediciones: { porConfirmar: [{ id: 9 }], esperando: [{ id: 10 }] },
@@ -47,6 +47,17 @@ describe('applyCompartidoAction', () => {
 
         const descartado = applyCompartidoAction(estado(), CompartidoAction.DESCARTAR, 20);
         expect(descartado.compartidos.emitidos.map((e) => e.id)).toEqual([21]);
+    });
+
+    it('retirar un enviado pendiente lo quita junto con sus pagos esperando confirmación', () => {
+        const base = estado();
+        base.pagos.esperando.push({ movement_id: 601, purchase_id: 21 });
+
+        const retirado = applyCompartidoAction(base, CompartidoAction.RETIRAR, 21);
+
+        expect(retirado.compartidos.emitidos.map((e) => e.id)).toEqual([20]);
+        expect(retirado.pagos.esperando.map((p) => p.movement_id)).toEqual([600]);
+        expect(needsRevalidation(base, CompartidoAction.RETIRAR, 21)).toBe(false);
     });
 
     it('confirmar o rechazar un pago lo quita de por confirmar; retirar, de esperando', () => {

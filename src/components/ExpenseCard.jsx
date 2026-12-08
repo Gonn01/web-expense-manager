@@ -9,6 +9,7 @@ import { formatDateShort } from '@/utils/format-date';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { ExpenseStatus, ExpenseType } from '@/utils/enums';
 import { t } from '@/i18n';
+import { isVariableAmount } from '@/utils/paid-amount';
 
 export default function ExpenseCard({
     gasto,
@@ -28,6 +29,10 @@ export default function ExpenseCard({
     );
     const toggleSettlement = useSettlementStore((s) => s.toggleExpense);
     const settlementPending = useSettlementStore((s) => Boolean(s.pendingIds[String(gasto.id)]));
+    const markedAmount = useSettlementStore(
+        (s) => s.checkedExpenses[String(gasto.id)]?.amount ?? null,
+    );
+    const variableAmount = isVariableAmount(gasto);
     const settlementActive = settlementEnabled && sessionActive;
     const progress = gasto.fixed_expense
         ? 100
@@ -109,10 +114,14 @@ export default function ExpenseCard({
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
-                        <ChipTipoGasto tipo={gasto.type} fijo={gasto.fixed_expense} />
+                        <ChipTipoGasto
+                            tipo={gasto.type}
+                            fijo={gasto.fixed_expense}
+                            variable={gasto.variable_amount}
+                        />
                         {gasto.is_postponed && onTogglePostpone && (
                             <span
-                                className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 text-xs font-bold px-2 py-0.5"
+                                className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 text-xs font-semibold px-2 py-0.5"
                                 title={t('common.postponedItSNotPartOfThe')}
                             >
                                 <Icon name="schedule" className="text-xs" />
@@ -121,7 +130,7 @@ export default function ExpenseCard({
                         )}
                         {awaitingApproval && (
                             <span
-                                className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold px-2 py-0.5"
+                                className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-semibold px-2 py-0.5"
                                 title={t('expense.awaitingApprovalHint', { name: counterparty })}
                             >
                                 <Icon name="hourglass_empty" className="text-xs" />
@@ -130,7 +139,7 @@ export default function ExpenseCard({
                         )}
                         {pendingQuotas > 0 && (
                             <span
-                                className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold px-2 py-0.5"
+                                className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-semibold px-2 py-0.5"
                                 title={t('expense.pendingHint', {
                                     count: pendingQuotas,
                                     name: counterparty,
@@ -145,7 +154,7 @@ export default function ExpenseCard({
                         )}
                         {counterpartyPendingQuotas > 0 && (
                             <span
-                                className="inline-flex items-center gap-1 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-xs font-bold px-2 py-0.5"
+                                className="inline-flex items-center gap-1 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 text-xs font-semibold px-2 py-0.5"
                                 title={t('expense.counterpartyHint', {
                                     count: counterpartyPendingQuotas,
                                     name: counterpartyLabel,
@@ -175,9 +184,17 @@ export default function ExpenseCard({
 
                 <div className="flex flex-col items-end gap-0.5 text-right shrink-0 max-w-[55%]">
                     <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
-                        {formatMoney(gasto.amount_per_quota, cur)}
+                        {formatMoney(
+                            settlementActive && settlementChecked && markedAmount != null
+                                ? markedAmount
+                                : gasto.amount_per_quota,
+                            cur,
+                        )}
                         <span className="text-xs font-normal text-slate-500 dark:text-slate-400 ml-1">
-                            {t('common.installment')}
+                            {variableAmount &&
+                            !(settlementActive && settlementChecked && markedAmount != null)
+                                ? t('common.estimated')
+                                : t('common.installment')}
                         </span>
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
@@ -298,10 +315,10 @@ export default function ExpenseCard({
                             <span className={loading ? 'invisible' : ''}>
                                 {gasto.type === ExpenseType.INGRESO
                                     ? settlementActive
-                                        ? t('common.markCollection')
+                                        ? t('common.mark')
                                         : t('common.recordCollection')
                                     : settlementActive
-                                      ? t('common.markPayment')
+                                      ? t('common.mark')
                                       : t('common.payInstallment')}
                             </span>
                             {loading && (

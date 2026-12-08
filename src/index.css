@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block') layer(base);
 @import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -72,18 +73,8 @@ body {
 }
 
 .btn-save:disabled:not([aria-busy='true'], :has(.animate-spin)) {
-    background-color: transparent;
-    color: #94a3b8;
-    outline: 1px dashed #cbd5e1;
-    outline-offset: -1px;
-    box-shadow: none;
-    opacity: 1;
+    opacity: 0.5;
     cursor: not-allowed;
-}
-
-:root.dark .btn-save:disabled:not([aria-busy='true'], :has(.animate-spin)) {
-    color: #6b8576;
-    outline-color: #3d5245;
 }
 
 .btn-save:disabled:is([aria-busy='true'], :has(.animate-spin)) {
@@ -177,7 +168,24 @@ textarea:focus-visible {
     animation: onboarding-prev 0.25s var(--ease-snappy) both;
 }
 
+@keyframes split-action-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.animate-split-action-in {
+    transform-origin: top right;
+    animation: split-action-in 0.18s var(--ease-snappy) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .animate-split-action-in,
     .animate-onboarding-next,
     .animate-onboarding-prev {
         animation: none;

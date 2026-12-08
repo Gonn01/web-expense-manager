@@ -185,8 +185,8 @@ export function useDashboardData() {
     );
 
     const settleQuotas = useCallback(
-        async (items) => {
-            const updatedItems = await handleConfirm(items);
+        async (items, options) => {
+            const updatedItems = await handleConfirm(items, options);
             updateAfterPayment(updatedItems);
             return updatedItems;
         },
@@ -347,6 +347,7 @@ export function useDashboardData() {
             'compartido.rechazado': onCompartidoRechazado,
             'compartido.descartado': reloadSilently,
             'compartido.desvinculado': reloadSilently,
+            'compartido.retirado': reloadSilently,
             'entidad.eliminada': reloadSilently,
             'pago.pendiente': onPagoPendiente,
             'pago.confirmado': reloadSilently,

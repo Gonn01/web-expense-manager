@@ -14,8 +14,8 @@ import {
     revertDialog,
 } from '../utils/historial-eventos';
 import { t } from '@/i18n';
-import { currentSessionNoticeLines } from './SessionNotice.jsx';
-import SessionNoticeText from './SessionNoticeText.jsx';
+import { currentSessionNoticeLines } from '@/components/SessionNotice.jsx';
+import SessionNoticeText from '@/components/SessionNoticeText.jsx';
 import { MovementType } from '@/utils/enums';
 
 function revertLabel(movement, gasto) {
@@ -96,13 +96,13 @@ export default function HistorialEvento({
             <div className="flex flex-col gap-1 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                     <span
-                        className={`text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${tone.badge}`}
+                        className={`text-xs font-semibold px-2 py-0.5 rounded-full ${tone.badge}`}
                     >
                         {config.label}
                     </span>
                     {isFinalizationPayment(movement, gasto) && (
                         <span
-                            className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${TONES.success.badge}`}
+                            className={`text-xs font-semibold px-2 py-0.5 rounded-full ${TONES.success.badge}`}
                         >
                             {t('detalleGasto.finishedTheExpense')}
                         </span>

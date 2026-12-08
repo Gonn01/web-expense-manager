@@ -100,4 +100,33 @@ describe('buildSettlementSnapshotText', () => {
         expect(text).not.toContain('TOTALES DEL MES');
         expect(text.endsWith('_2 gastos · 2 entidades_')).toBe(true);
     });
+
+    it('con un pago parcial descuenta el remanente de lo pagado y lo explica en la entidad', () => {
+        const snapshot = {
+            items: [
+                item({ name: 'Cuota', amount_per_quota: 600, entity_id: 3 }),
+                item({ name: 'Seguro', amount_per_quota: 400, entity_id: 3 }),
+            ],
+            partials: [
+                {
+                    entity_id: 3,
+                    currency: 'ARS',
+                    total_amount: 1000,
+                    paid_amount: 700,
+                    remainder_amount: 300,
+                    remainder_name: 'Saldo Visa',
+                },
+            ],
+            totals: { byCurrency: { ARS: { egreso: 1000, ingreso: 0, remanente: 300 } } },
+        };
+
+        const text = buildSettlementSnapshotText(snapshot, 'diciembre de 2026');
+
+        expect(text).toContain(
+            '_Pago parcial: 700.00 ARS de 1000.00 ARS. Faltaron 300.00 ARS, que quedaron en «Saldo Visa»._',
+        );
+        expect(text).toContain(
+            '• ARS: pagado 700.00 · cobrado 0.00 · neto -700.00 · pendiente 300.00',
+        );
+    });
 });

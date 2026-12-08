@@ -1,7 +1,7 @@
 import { useShallow } from 'zustand/react/shallow';
 import Icon from '@/components/Icon.jsx';
 import { useSettlementStore } from '@/store/use-settlement-store.js';
-import { sessionMarkState, sessionNoticeLines } from '../utils/session-notice';
+import { sessionMarkState, sessionNoticeLines } from '@/utils/session-notice';
 
 export function currentSessionNoticeLines(gasto, action, options = {}) {
     if (!gasto) return [];

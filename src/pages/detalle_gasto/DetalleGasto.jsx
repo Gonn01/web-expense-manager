@@ -11,7 +11,7 @@ import { useGastoUI } from './hooks/use-gasto-ui';
 import Loader from '@/components/Loader';
 import { useEntitiesStore } from '@/store/use-entities-store';
 import { formatMoney } from '@/utils/format-money';
-import UpdateExpenseModal from './components/UpdateExpenseModal.jsx';
+import UpdateExpenseModal from '@/components/modals/Expenses/UpdateExpense/UpdateExpenseModal.jsx';
 import TransferExpenseModal from './components/TransferExpenseModal.jsx';
 import CategoryBadges from '@/components/CategoryBadges';
 import ConfirmInstallmentPaymentModal from '@/components/modals/ConfirmPaymentModal/ConfirmPaymentModal';
@@ -19,8 +19,9 @@ import { useDialogStore } from '@/store/use-dialog-store';
 import { revertDialog } from './utils/historial-eventos';
 import { deleteExpenseNotice } from './utils/delete-expense-notice';
 import { canPause, needsPauseConfirmation } from '@/utils/expense-pause';
-import { currentSessionNoticeLines, useSessionNoticeLines } from './components/SessionNotice.jsx';
-import SessionNoticeText from './components/SessionNoticeText.jsx';
+import { currentSessionNoticeLines, useSessionNoticeLines } from '@/components/SessionNotice.jsx';
+import SessionNoticeText from '@/components/SessionNoticeText.jsx';
+import RemainderBanner from './components/RemainderBanner.jsx';
 import { t } from '@/i18n';
 
 export default function DetalleGasto() {
@@ -157,6 +158,7 @@ export default function DetalleGasto() {
                     {pendingResponses.ediciones.length === 0 && (
                         <PendingEditBanner gasto={gasto} onCancel={cancelarEdicion} />
                     )}
+                    {!loading && <RemainderBanner gasto={gasto} />}
                     <div className="bg-white dark:bg-[#111714] rounded-xl p-4 sm:p-6 shadow-sm flex flex-col gap-6">
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-5 sm:gap-y-6">
                             <InfoItem
@@ -203,10 +205,10 @@ export default function DetalleGasto() {
             <ConfirmInstallmentPaymentModal
                 open={confirmOpen}
                 onCancel={() => setConfirmOpen(false)}
-                onConfirm={async (_items, { comment, quotas } = {}) => {
+                onConfirm={async (_items, { comment, quotas, amount } = {}) => {
                     setConfirmLoading(true);
                     try {
-                        await settleQuota({ comment, quotas });
+                        await settleQuota({ comment, quotas, amount });
                     } finally {
                         setConfirmLoading(false);
                         setConfirmOpen(false);

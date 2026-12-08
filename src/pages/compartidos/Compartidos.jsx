@@ -8,6 +8,7 @@ import EdicionCard from '@/components/compartidos/EdicionCard';
 import AprobarModal from '@/components/compartidos/AprobarModal';
 import DescartarModal from './components/DescartarModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
+import UpdateExpenseModal from '@/components/modals/Expenses/UpdateExpense/UpdateExpenseModal';
 import Loader from '@/components/Loader';
 import Icon from '@/components/Icon';
 import InfoTooltip from '@/components/InfoTooltip';
@@ -42,6 +43,7 @@ export default function Compartidos() {
         rechazar,
         reintentar,
         descartar,
+        retirar,
         confirmarPago,
         rechazarPago,
         retirarPago,
@@ -49,6 +51,7 @@ export default function Compartidos() {
         rechazarReversion,
         cancelarReversion,
         crearGasto,
+        recargar,
     } = useCompartidos();
     const {
         entityFilter,
@@ -63,17 +66,18 @@ export default function Compartidos() {
         handleAprobar,
         handleRechazar,
         handleDescartar,
+        handleRetirar,
         handleCreateExpense,
-    } = useCompartidosUI({ aprobar, rechazar, descartar, crearGasto });
+        editTarget,
+        setEditTarget,
+        handleSaveEdit,
+    } = useCompartidosUI({ aprobar, rechazar, descartar, retirar, crearGasto, recargar });
     const { user } = useAuth();
     const entities = useEntitiesStore((s) => s.entities);
     const actionFor = (key) => loadingActions.find((action) => action.id === key);
 
     const recibidosPendientes = compartidos.recibidos.filter(
         (r) => r.status === ExpenseStatus.PENDING_APPROVAL,
-    );
-    const recibidosRechazados = compartidos.recibidos.filter(
-        (r) => r.status === ExpenseStatus.REJECTED,
     );
     const emitidosPendientes = compartidos.emitidos.filter(
         (e) => e.copy_status === ExpenseStatus.PENDING_APPROVAL,
@@ -144,6 +148,7 @@ export default function Compartidos() {
                 <EmitidoCard
                     item={item}
                     loading={actionFor(`gasto-${item.id}`)}
+                    onEditar={setEditTarget}
                     onReintentar={(id) => reintentar(id)}
                     onDescartar={(g) => setDescartarTarget(g)}
                 />
@@ -159,8 +164,8 @@ export default function Compartidos() {
                 <EmitidoCard
                     item={item}
                     loading={actionFor(`gasto-${item.id}`)}
-                    onReintentar={(id) => reintentar(id)}
-                    onDescartar={(g) => setDescartarTarget(g)}
+                    onEditar={setEditTarget}
+                    onRetirar={handleRetirar}
                 />
             ),
         })),
@@ -203,29 +208,13 @@ export default function Compartidos() {
         })),
     ];
 
-    const allRejected = recibidosRechazados.map((item) => ({
-        key: `recibido-${item.id}`,
-        group: recibidoGroup(item, entities),
-        element: (
-            <RecibidoCard
-                item={item}
-                loading={actionFor(`gasto-${item.id}`)}
-                onAprobar={(g) => setAprobarTarget(g)}
-                onRechazar={() => handleRechazar(item)}
-            />
-        ),
-    }));
-
     const needsAction = onlyEntity(allNeedsAction, entityFilter);
     const waitingOther = onlyEntity(allWaitingOther, entityFilter);
-    const rejected = onlyEntity(allRejected, entityFilter);
     const filteredEntity = entityFilter
         ? entities.find((e) => String(e.id) === String(entityFilter))
         : null;
-    const isEmpty =
-        allNeedsAction.length === 0 && allWaitingOther.length === 0 && allRejected.length === 0;
-    const filterEmpty =
-        !isEmpty && needsAction.length === 0 && waitingOther.length === 0 && rejected.length === 0;
+    const isEmpty = allNeedsAction.length === 0 && allWaitingOther.length === 0;
+    const filterEmpty = !isEmpty && needsAction.length === 0 && waitingOther.length === 0;
 
     if (loading) return <Loader />;
 
@@ -294,14 +283,13 @@ export default function Compartidos() {
                 />
             )}
 
-            {rejected.length > 0 && (
-                <div className="mt-6">
-                    <SubSection
-                        title={t('compartidos.rejectedByYou')}
-                        icon="block"
-                        items={rejected}
-                    />
-                </div>
+            {editTarget && (
+                <UpdateExpenseModal
+                    key={editTarget.id}
+                    gasto={editTarget}
+                    onClose={() => setEditTarget(null)}
+                    onSave={handleSaveEdit}
+                />
             )}
 
             {aprobarTarget && (

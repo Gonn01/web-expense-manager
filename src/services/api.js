@@ -339,7 +339,7 @@ export const compartirGasto = async (gastoId, token) => {
 export const settleQuota = async (
     gastoId,
     token,
-    { direct = false, comment = null, quotas = 1 } = {},
+    { direct = false, comment = null, quotas = 1, amount = null } = {},
 ) => {
     const { data } = await api.post(
         `/gastos/${gastoId}/settle-quota`,
@@ -347,6 +347,7 @@ export const settleQuota = async (
             ...(direct && { direct: true }),
             ...(comment && { comment }),
             ...(quotas > 1 && { quotas }),
+            ...(amount != null && { amount }),
         },
         { headers: { Authorization: `Bearer ${token}` } },
     );
@@ -394,10 +395,10 @@ export const createCategory = async (payload, token) => {
     return data.data;
 };
 
-export const settleQuotasLote = async (ids, token) => {
+export const settleQuotasLote = async (ids, token, { amounts = {} } = {}) => {
     const { data } = await api.post(
         `/gastos/settle-lote`,
-        { purchase_ids: ids },
+        Object.keys(amounts).length ? { purchase_ids: ids, amounts } : { purchase_ids: ids },
         { headers: { Authorization: `Bearer ${token}` } },
     );
     return data.data;
@@ -424,6 +425,15 @@ export const setSettlementItem = async ({ purchase_id, purchase_ids, checked }, 
     const { data } = await api.put('/settlement/session/items', body, {
         headers: { Authorization: `Bearer ${token}` },
     });
+    return data.data;
+};
+
+export const setSettlementPartial = async ({ entityId, currency, amount, name }, token) => {
+    const { data } = await api.put(
+        '/settlement/session/partials',
+        { entity_id: entityId, currency, amount, name },
+        { headers: { Authorization: `Bearer ${token}` } },
+    );
     return data.data;
 };
 
@@ -536,6 +546,15 @@ export const reintentarCompartido = async (gastoId, token) => {
 export const descartarCompartido = async (gastoId, token) => {
     const { data } = await api.post(
         `/notificaciones/pendientes/${gastoId}/descartar`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } },
+    );
+    return data.data;
+};
+
+export const retirarCompartido = async (gastoId, token) => {
+    const { data } = await api.post(
+        `/notificaciones/pendientes/${gastoId}/retirar`,
         {},
         { headers: { Authorization: `Bearer ${token}` } },
     );

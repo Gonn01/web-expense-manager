@@ -1,19 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '@/components/Icon';
-import { exportSummaryCsv } from '@/components/ExportCsvButton';
-import { useSettlementStore } from '@/store/use-settlement-store';
-import { csvRowsFromGroups, groupsCsvFileLabel } from '@/utils/summary-csv';
+import { exportSummaryExcel } from '@/components/ExportExcelButton';
+import { summaryRowsFromGroups, groupsSummaryFileLabel } from '@/utils/summary-xlsx';
 import { t } from '@/i18n';
 
 const CHECKBOX_CLASS = 'size-4 accent-primary cursor-pointer';
 
-export default function DashboardExportCsvModal({ groups, onClose }) {
+export default function DashboardExportExcelModal({ groups, onClose }) {
     const exportable = useMemo(() => groups.filter((g) => g.items.length > 0), [groups]);
     const [selected, setSelected] = useState(() => new Set(exportable.map((g) => g.id)));
     const [includePostponed, setIncludePostponed] = useState(false);
-    const settlementActive = useSettlementStore((s) => s.active);
-    const checkedExpenses = useSettlementStore((s) => s.checkedExpenses);
 
     useEffect(() => {
         const previousOverflow = document.body.style.overflow;
@@ -42,10 +39,9 @@ export default function DashboardExportCsvModal({ groups, onClose }) {
         setSelected(allSelected ? new Set() : new Set(exportable.map((g) => g.id)));
 
     const handleExport = () => {
-        const isPaid = (it) => settlementActive && Boolean(checkedExpenses[String(it.id)]);
-        exportSummaryCsv(
-            groupsCsvFileLabel(chosen),
-            csvRowsFromGroups(chosen, { isPaid, includePostponed }),
+        exportSummaryExcel(
+            groupsSummaryFileLabel(chosen),
+            summaryRowsFromGroups(chosen, { includePostponed }),
         );
         onClose();
     };
@@ -58,15 +54,15 @@ export default function DashboardExportCsvModal({ groups, onClose }) {
             <div
                 role="dialog"
                 aria-modal="true"
-                aria-labelledby="dashboard-export-csv-title"
+                aria-labelledby="dashboard-export-excel-title"
                 className="flex flex-col w-full max-w-lg max-h-full overflow-hidden bg-white dark:bg-[#18211b] rounded-xl border border-slate-300 dark:border-[#3d5245] shadow-xl"
             >
                 <div className="flex items-center justify-between gap-3 p-4 sm:px-6 border-b border-slate-200 dark:border-[#3d5245]">
                     <h2
-                        id="dashboard-export-csv-title"
+                        id="dashboard-export-excel-title"
                         className="text-slate-900 dark:text-white text-xl font-bold tracking-tight"
                     >
-                        {t('csv.exportTitle')}
+                        {t('export.exportTitle')}
                     </h2>
                     <button
                         type="button"
@@ -80,7 +76,7 @@ export default function DashboardExportCsvModal({ groups, onClose }) {
 
                 {exportable.length === 0 ? (
                     <p className="p-6 text-sm text-slate-500 dark:text-slate-400">
-                        {t('csv.noEntities')}
+                        {t('export.noEntities')}
                     </p>
                 ) : (
                     <div className="flex flex-col min-h-0">
@@ -94,7 +90,7 @@ export default function DashboardExportCsvModal({ groups, onClose }) {
                                 }}
                                 onChange={toggleAll}
                             />
-                            {t('csv.selectAll', { count: exportable.length })}
+                            {t('export.selectAll', { count: exportable.length })}
                         </label>
                         <ul className="overflow-y-auto divide-y divide-slate-100 dark:divide-white/5">
                             {exportable.map((g) => {
@@ -114,7 +110,9 @@ export default function DashboardExportCsvModal({ groups, onClose }) {
                                                 {g.name}
                                             </span>
                                             <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">
-                                                {t('csv.entityExpenses', { count: g.items.length })}
+                                                {t('export.entityExpenses', {
+                                                    count: g.items.length,
+                                                })}
                                             </span>
                                             <span className="shrink-0 w-20 text-right text-xs font-semibold text-slate-500 dark:text-slate-400">
                                                 {currencies}
@@ -133,12 +131,12 @@ export default function DashboardExportCsvModal({ groups, onClose }) {
                                         checked={includePostponed}
                                         onChange={(e) => setIncludePostponed(e.target.checked)}
                                     />
-                                    {t('csv.includePostponed')}
+                                    {t('export.includePostponed')}
                                 </label>
                             )}
                             <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                                 <Icon name="filter_alt" className="text-sm" />
-                                {t('csv.filtersApplied')}
+                                {t('export.filtersApplied')}
                             </p>
                         </div>
                     </div>
@@ -159,7 +157,7 @@ export default function DashboardExportCsvModal({ groups, onClose }) {
                         className="cursor-pointer flex items-center justify-center gap-2 w-full sm:w-auto h-11 px-5 rounded-lg bg-primary text-[#111714] text-sm font-bold transition-opacity hover:opacity-80 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         <Icon name="download" />
-                        {t('csv.exportSelected', { count: chosen.length })}
+                        {t('export.exportSelected', { count: chosen.length })}
                     </button>
                 </div>
             </div>

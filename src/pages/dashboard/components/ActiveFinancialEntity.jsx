@@ -2,7 +2,9 @@ import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '@/components/Icon';
 import ExpenseCard from '@/components/ExpenseCard';
-import CopyButton from '@/components/CopyButton';
+import { exportSummaryExcel } from '@/components/ExportExcelButton';
+import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
+import { summaryRowsFromGroups } from '@/utils/summary-xlsx';
 import { buildWhatsAppText } from '@/utils/build-whats-app-text';
 import GroupBalance from './GroupBalance';
 import Collapse from '@/components/Collapse';
@@ -14,17 +16,19 @@ import { ENTITY_STARTS_COLLAPSED, allMarked, pendingCountOf } from '../utils/das
 import { pendingApprovalLabel } from '../utils/pending-approval-text';
 import { filteredCopyWarning, hiddenSummaryCount } from '../utils/copy-summary';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
-import { t } from '@/i18n';
+import { useEntitiesStore } from '@/store/use-entities-store';
+import { formatMoney } from '@/utils/format-money';
+import { getIntlLocale, t } from '@/i18n';
 import EntityAvatar from './EntityAvatar';
+import PartialPaymentModal from './PartialPaymentModal';
+import SplitButton from './SplitButton';
+import { partialPaymentSummary, partialPaymentTotals } from '../utils/partial-payment';
 
 function groupSettleLabel(items, settlementActive) {
     const hasEgreso = items.some((it) => it.type !== ExpenseType.INGRESO);
     const hasIngreso = items.some((it) => it.type === ExpenseType.INGRESO);
 
-    if (settlementActive) {
-        if (hasEgreso && hasIngreso) return t('dashboard.markPaymentsCollections');
-        return hasIngreso ? t('dashboard.markCollections') : t('dashboard.markPayments');
-    }
+    if (settlementActive) return t('common.mark');
     if (hasEgreso && hasIngreso) return t('dashboard.payCollect');
     return hasIngreso ? t('dashboard.collect') : t('dashboard.pay');
 }
@@ -52,12 +56,53 @@ export default function ActiveFinancialEntity({
 
     const settlementActive = useSettlementStore((s) => s.active);
     const checkedExpenses = useSettlementStore((s) => s.checkedExpenses);
-    const setExpensesChecked = useSettlementStore((s) => s.setExpensesChecked);
+    const revertEntity = useSettlementStore((s) => s.revertEntity);
 
     const isPaidInSession = (it) => settlementActive && Boolean(checkedExpenses[String(it.id)]);
     const fullGroup = groups?.find((g) => g.id === group.id) ?? group;
     const entityDone = settlementActive && allMarked(fullGroup.items, checkedExpenses);
     const visibleDone = settlementActive && allMarked(group.items, checkedExpenses);
+
+    const partials = useSettlementStore((s) => s.partials);
+    const setPartial = useSettlementStore((s) => s.setPartial);
+    const linked = useEntitiesStore((s) =>
+        s.entities.some((e) => String(e.id) === String(group.id) && e.linked_user_id != null),
+    );
+    const [partialOpen, setPartialOpen] = useState(false);
+    const partialTotals = settlementActive
+        ? partialPaymentTotals(fullGroup.items, checkedExpenses)
+        : [];
+    const partialOf = (currency) =>
+        partials.find((p) => p.entity_id === Number(group.id) && p.currency === currency) ?? null;
+    const partialLines = partialTotals
+        .map((it) => ({
+            currency: it.currency,
+            summary: partialPaymentSummary(it.total, partialOf(it.currency)),
+        }))
+        .filter((it) => it.summary);
+    const canPayPartially = settlementActive && partialTotals.length > 0 && !linked;
+    const partialHint = linked
+        ? t('partialPayment.linkedUnavailable')
+        : !settlementActive
+          ? t('partialPayment.needsSession')
+          : partialTotals.length === 0
+            ? t('partialPayment.nothingToPay')
+            : t('partialPayment.open');
+    const hasPartial = settlementActive && partials.some((p) => p.entity_id === Number(group.id));
+    const showRevert = entityDone || visibleDone || hasPartial;
+
+    const warnIfFiltered = () => {
+        const warning = filteredCopyWarning(hiddenSummaryCount(fullGroup, group));
+        if (warning) useSnackbarStore.getState().show(warning, 'info', 'filter_alt');
+    };
+    const { copied, copy: copySummary } = useCopyToClipboard(
+        () => buildWhatsAppText(group, currency, preferredCurrency, rates, isPaidInSession),
+        warnIfFiltered,
+    );
+    const exportExcel = () => {
+        exportSummaryExcel(group.name, summaryRowsFromGroups([group], { includePostponed: true }));
+        warnIfFiltered();
+    };
 
     const pendingIds = useSettlementStore((s) => s.pendingIds);
     const favoriteBusy = Boolean(busyKeys?.has(`favEntidad:${group.id}`));
@@ -191,70 +236,87 @@ export default function ActiveFinancialEntity({
                                 </>
                             )}
                         </div>
+                        {partialLines.map(({ currency: cur, summary }) => (
+                            <p
+                                key={cur}
+                                className={`flex items-center gap-1 text-xs font-semibold ${
+                                    summary.covered
+                                        ? 'text-amber-700 dark:text-amber-400'
+                                        : 'text-sky-700 dark:text-sky-400'
+                                }`}
+                            >
+                                <Icon name="price_change" className="text-sm" />
+                                {summary.covered
+                                    ? t('partialPayment.covered', {
+                                          paid: formatMoney(summary.paid, cur),
+                                      })
+                                    : t('partialPayment.cardSummary', {
+                                          paid: formatMoney(summary.paid, cur),
+                                          total: formatMoney(summary.total, cur),
+                                          remainder: formatMoney(summary.remainder, cur),
+                                      })}
+                            </p>
+                        ))}
                     </div>
                 </div>
 
                 {count > 0 && (
                     <div className="flex items-center gap-2 shrink-0 ml-auto">
-                        <CopyButton
-                            size="sm"
+                        <SplitButton
+                            onClick={copySummary}
                             title={t('dashboard.copyEntity', { name: group.name })}
-                            getText={() =>
-                                buildWhatsAppText(
-                                    group,
-                                    currency,
-                                    preferredCurrency,
-                                    rates,
-                                    isPaidInSession,
-                                )
+                            menuLabel={t('dashboard.moreSummaryActions')}
+                            items={[
+                                {
+                                    key: 'excel',
+                                    icon: 'download',
+                                    label: t('export.exportAsExcel'),
+                                    onClick: exportExcel,
+                                },
+                            ]}
+                        >
+                            <Icon name={copied ? 'check' : 'content_copy'} className="text-sm" />
+                            {copied ? t('common.copied') : t('common.copy')}
+                        </SplitButton>
+                        <SplitButton
+                            onClick={
+                                showRevert
+                                    ? () =>
+                                          revertEntity(
+                                              group.id,
+                                              hasPartial ? fullGroup.items : group.items,
+                                          )
+                                    : () => onOpenGroup?.(group)
                             }
-                            onCopied={() => {
-                                const warning = filteredCopyWarning(
-                                    hiddenSummaryCount(
-                                        groups.find((g) => g.id === group.id) ?? group,
-                                        group,
-                                    ),
-                                );
-                                if (warning) {
-                                    useSnackbarStore.getState().show(warning, 'info', 'filter_alt');
-                                }
-                            }}
-                        />
-                        {entityDone || visibleDone ? (
-                            <button
-                                className="relative text-xs cursor-pointer font-bold leading-normal tracking-wide bg-primary/20 text-primary px-2.5 py-1.5 rounded-lg hover:bg-primary/30 transition-colors flex items-center disabled:cursor-wait"
-                                disabled={groupBusy}
-                                onClick={() => setExpensesChecked(group.items, group.name, false)}
-                                type="button"
+                            disabled={groupBusy}
+                            dimmed={!showRevert && !settlementActive}
+                            title={
+                                showRevert || settlementActive
+                                    ? undefined
+                                    : t('common.turnOnSettleModeToRecordPayments')
+                            }
+                            menuLabel={t('dashboard.moreSettleActions')}
+                            items={[
+                                !showRevert && {
+                                    key: 'partial',
+                                    icon: 'price_change',
+                                    label: t('partialPayment.button'),
+                                    hint: partialHint,
+                                    disabled: !canPayPartially,
+                                    onClick: () => setPartialOpen(true),
+                                },
+                            ]}
+                        >
+                            <span
+                                className={`flex items-center gap-1.5 ${groupBusy ? 'invisible' : ''}`}
                             >
-                                <span
-                                    className={`flex items-center gap-1.5 ${groupBusy ? 'invisible' : ''}`}
-                                >
-                                    <Icon name="undo" className="text-sm" />
-                                    {t('common.revert')}
-                                </span>
-                                {groupBusy && <ButtonSpinner />}
-                            </button>
-                        ) : (
-                            <button
-                                className={`relative text-xs cursor-pointer font-bold leading-normal tracking-wide bg-primary/20 text-primary px-3 py-1.5 rounded-md hover:bg-primary/30 transition-colors flex items-center shrink-0 disabled:cursor-wait ${
-                                    settlementActive ? '' : 'opacity-50'
-                                }`}
-                                disabled={groupBusy}
-                                title={
-                                    settlementActive
-                                        ? undefined
-                                        : t('common.turnOnSettleModeToRecordPayments')
-                                }
-                                onClick={() => onOpenGroup?.(group)}
-                                type="button"
-                            >
-                                <span className={groupBusy ? 'invisible' : ''}>
-                                    {groupSettleLabel(group.items, settlementActive)}
-                                </span>
-                                {groupBusy && <ButtonSpinner />}
-                            </button>
-                        )}
+                                {showRevert && <Icon name="undo" className="text-sm" />}
+                                {showRevert
+                                    ? t('common.revert')
+                                    : groupSettleLabel(group.items, settlementActive)}
+                            </span>
+                            {groupBusy && <ButtonSpinner />}
+                        </SplitButton>
                     </div>
                 )}
             </div>
@@ -298,6 +360,28 @@ export default function ActiveFinancialEntity({
                     </ul>
                 )}
             </Collapse>
+
+            {partialOpen && canPayPartially && (
+                <PartialPaymentModal
+                    entityName={group.name}
+                    totals={partialTotals}
+                    partialOf={partialOf}
+                    defaultName={t('partialPayment.defaultName', {
+                        entity: group.name,
+                        month: new Date().toLocaleDateString(getIntlLocale(), {
+                            month: 'long',
+                            year: 'numeric',
+                        }),
+                    })}
+                    onSave={({ currency: cur, amount, name }) =>
+                        setPartial({ entityId: Number(group.id), currency: cur, amount, name })
+                    }
+                    onRemove={(cur) =>
+                        setPartial({ entityId: Number(group.id), currency: cur, amount: null })
+                    }
+                    onClose={() => setPartialOpen(false)}
+                />
+            )}
 
             {pendingModal && (
                 <EntityPendingModal

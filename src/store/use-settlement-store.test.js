@@ -60,6 +60,7 @@ beforeEach(() => {
         active: false,
         session: null,
         checkedExpenses: {},
+        partials: [],
         pendingIds: {},
         loading: false,
         loaded: false,
@@ -278,9 +279,17 @@ describe('applyMarked y applyUnmarked', () => {
         store().applyMarked([1, 2]);
 
         expect(store().checkedExpenses).toEqual({
-            1: { checked_at: 'ayer' },
-            2: { checked_at: null },
+            1: { checked_at: 'ayer', amount: null },
+            2: { checked_at: null, amount: null },
         });
+    });
+
+    it('guarda el monto escrito al marcar un gasto de monto variable', () => {
+        openSession({});
+
+        store().applyMarked([3], { 3: 4200 });
+
+        expect(store().checkedExpenses).toEqual({ 3: { checked_at: null, amount: 4200 } });
     });
 
     it('no agrega marcas sin sesión', () => {
@@ -295,5 +304,130 @@ describe('applyMarked y applyUnmarked', () => {
         store().applyUnmarked(['1']);
 
         expect(store().checkedExpenses).toEqual({ 2: {} });
+    });
+
+    it('vuelve a leer los pagos parciales si quitó una marca con alguno guardado', async () => {
+        openSession({ 1: {}, 2: {} });
+        useSettlementStore.setState({
+            partials: [
+                { entity_id: 5, currency: 'ARS', paid_amount: 100, remainder_name: 'Saldo' },
+            ],
+        });
+        respond('get', SESSION_URL, { session: { id: 1 }, items: [], partials: [] });
+
+        store().applyUnmarked(['1']);
+
+        await vi.waitFor(() => expect(store().partials).toEqual([]));
+        expect(callsTo('get', SESSION_URL)).toHaveLength(1);
+    });
+
+    it('no vuelve a leer los pagos parciales si el gasto no estaba marcado', () => {
+        openSession({ 2: {} });
+        useSettlementStore.setState({
+            partials: [
+                { entity_id: 5, currency: 'ARS', paid_amount: 100, remainder_name: 'Saldo' },
+            ],
+        });
+
+        store().applyUnmarked(['1']);
+
+        expect(callsTo('get', SESSION_URL)).toHaveLength(0);
+    });
+});
+
+describe('revertEntity', () => {
+    it('desmarca los gastos y quita el pago parcial que haya quedado de la entidad', async () => {
+        openSession({ 1: {}, 2: {} });
+        useSettlementStore.setState({
+            partials: [
+                { entity_id: 5, currency: 'ARS', paid_amount: 100, remainder_name: 'Saldo' },
+                { entity_id: 8, currency: 'ARS', paid_amount: 50, remainder_name: 'Otro' },
+            ],
+        });
+        const both = [
+            { entity_id: 5, currency: 'ARS', paid_amount: 100, remainder_name: 'Saldo' },
+            { entity_id: 8, currency: 'ARS', paid_amount: 50, remainder_name: 'Otro' },
+        ];
+        respond('put', ITEMS_URL, { items: [{ purchase_id: 2 }], partials: both });
+        respond('put', '/settlement/session/partials', {
+            items: [{ purchase_id: 2 }],
+            partials: [both[1]],
+        });
+
+        await store().revertEntity(5, [{ id: 1 }]);
+
+        expect(callsTo('put', ITEMS_URL)[0].body).toEqual({ purchase_ids: [1], checked: false });
+        expect(callsTo('put', '/settlement/session/partials')).toHaveLength(1);
+        expect(store().checkedExpenses).toEqual({ 2: { checked_at: undefined, amount: null } });
+        expect(store().partials.map((p) => p.entity_id)).toEqual([8]);
+    });
+
+    it('si la API ya quitó el pago parcial no lo vuelve a pedir', async () => {
+        openSession({ 1: {} });
+        useSettlementStore.setState({
+            partials: [
+                { entity_id: 5, currency: 'ARS', paid_amount: 100, remainder_name: 'Saldo' },
+            ],
+        });
+        respond('put', ITEMS_URL, { items: [], partials: [] });
+
+        await store().revertEntity(5, [{ id: 1 }]);
+
+        expect(callsTo('put', '/settlement/session/partials')).toHaveLength(0);
+        expect(store().partials).toEqual([]);
+    });
+});
+
+describe('setPartial', () => {
+    const PARTIALS_URL = '/settlement/session/partials';
+
+    it('guarda el pago parcial y toma los de la respuesta', async () => {
+        openSession({ 1: {} });
+        respond('put', PARTIALS_URL, {
+            session: { id: 1 },
+            items: [{ purchase_id: 1, checked_at: 'x', amount: null }],
+            partials: [
+                { entity_id: '3', currency: 'ARS', paid_amount: '700', remainder_name: 'Saldo' },
+            ],
+        });
+
+        const ok = await store().setPartial({
+            entityId: 3,
+            currency: 'ARS',
+            amount: 700,
+            name: 'Saldo',
+        });
+
+        expect(ok).toBe(true);
+        expect(callsTo('put', PARTIALS_URL)[0].body).toEqual({
+            entity_id: 3,
+            currency: 'ARS',
+            amount: 700,
+            name: 'Saldo',
+        });
+        expect(store().partials).toEqual([
+            { entity_id: 3, currency: 'ARS', paid_amount: 700, remainder_name: 'Saldo' },
+        ]);
+        expect(store().partialOf('3', 'ARS')).toEqual(store().partials[0]);
+    });
+
+    it('si la API lo rechaza no cambia nada', async () => {
+        openSession({ 1: {} });
+        respondError('put', PARTIALS_URL, 400, ErrorCode.PARTIAL_PAYMENT_NOT_LESS);
+
+        const ok = await store().setPartial({
+            entityId: 3,
+            currency: 'ARS',
+            amount: 5000,
+            name: 'x',
+        });
+
+        expect(ok).toBe(false);
+        expect(store().partials).toEqual([]);
+    });
+
+    it('sin sesión no llama a la API', async () => {
+        expect(await store().setPartial({ entityId: 3, currency: 'ARS', amount: 1 })).toBe(false);
+        expect(calls).toHaveLength(0);
     });
 });

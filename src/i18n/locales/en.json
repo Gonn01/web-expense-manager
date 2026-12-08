@@ -181,6 +181,18 @@
             },
             "AUTH_EMAIL_NOT_CONFIGURED": {
                 "message": "Email verification and password recovery aren't available right now."
+            },
+            "VARIABLE_AMOUNT_REQUIRED": {
+                "message": "This expense has a variable amount: enter how much you paid."
+            },
+            "PARTIAL_PAYMENT_NOTHING_TO_PAY": {
+                "message": "That account has no expenses to pay in that currency."
+            },
+            "PARTIAL_PAYMENT_NOT_LESS": {
+                "message": "The amount paid must be less than the marked total: if you paid everything, it is not a partial payment."
+            },
+            "PARTIAL_PAYMENT_SHARED": {
+                "message": "Partial payment is not available for a linked account or with marked shared expenses."
             }
         },
         "status": {
@@ -236,7 +248,6 @@
         "eG15000": "e.g. 15.000",
         "categoriesOptional": "Categories (optional)",
         "confirmPayment": "Confirm payment",
-        "creating": "Creating...",
         "create": "Create",
         "createNewEntity2": "Create new entity",
         "paidInstallments": "Paid installments",
@@ -311,7 +322,10 @@
         "transferExpense": "Transfer expense",
         "linkToAUserOptional": "Link to a user (optional)",
         "installmentsPaid": "installments paid",
-        "delete": "Delete?"
+        "delete": "Delete?",
+        "variableAmount": "Variable amount",
+        "variableAmountHint": "For bills like electricity or gas: the amount changes every month and you enter it when you pay.",
+        "estimatedAmount": "Estimated amount"
     },
     "common": {
         "loadMore": "Load more",
@@ -373,7 +387,6 @@
         "fixedExpense": "Fixed expense",
         "expenseMarkedItSRecordedWhenYou": "Expense marked. It's recorded when you finish the payment session.",
         "expenseRestored": "Expense restored",
-        "saving": "Saving...",
         "saveChanges": "Save changes",
         "settle": "Start payment session",
         "to": "To",
@@ -386,12 +399,10 @@
         "theOtherPerson": "The other person",
         "clear": "Clear",
         "theDataYouEnteredWillBeLost": "The data you entered will be lost.",
-        "markCollection": "Mark collection",
         "markAsFavorite": "Mark as favorite",
         "markAsFavorite2": "Mark as favorite",
         "markEntityAsFavorite": "Mark entity as favorite",
         "markExpenseAsFavorite": "Mark expense as favorite",
-        "markPayment": "Mark payment",
         "settleModeOn": "Payment session started.",
         "currency": "Currency",
         "moreInformation": "More information",
@@ -448,7 +459,11 @@
         "signOut2": "Sign out?",
         "discardChanges": "Discard changes?",
         "withdrawThePayment": "Withdraw the payment?",
-        "lastPayment": "Last payment:"
+        "lastPayment": "Last payment:",
+        "variableAmount": "Variable amount",
+        "estimated": "estimated",
+        "moreActions": "More actions",
+        "mark": "Mark"
     },
     "onboarding": {
         "logWhatYouBoughtInInstallmentsYour": "Log what you bought in installments, your fixed expenses and one-off ones. We keep track for you.",
@@ -558,11 +573,15 @@
         "youAskedToEditThisExpense": "You asked to edit this expense",
         "youAskedToPauseThisExpense": "You asked to pause this expense",
         "youAskedToResumeThisExpense": "You asked to resume this expense",
-        "rejectedByYou": "Rejected by you",
         "reject": "Reject",
         "rejectExpense": "Reject expense",
         "retry": "Retry",
         "withdrawPayment": "Withdraw payment",
+        "withdrawExpense": "Withdraw",
+        "withdrawExpenseTitle": "Withdraw the expense?",
+        "withdrawExpenseMessage": "\"{{expense}}\" is deleted for you and for {{name}}, who has not accepted it yet. The payments you sent for confirmation are withdrawn. It cannot be restored.",
+        "expenseWithdrawn": "Expense withdrawn",
+        "editExpense": "Edit",
         "itSConfirmedWhenYouFinishThe": "It's confirmed when you finish the payment session.",
         "selectAnEntity": "Select an entity",
         "editRequestCancelled": "Edit request cancelled",
@@ -642,7 +661,8 @@
         "requestTheReversal": "Request the reversal?",
         "revertPayment": "Revert payment?",
         "paymentsRecorded_one": "Payment recorded in the expense history.",
-        "paymentsRecorded_other": "{{count}} payments recorded in the expense history."
+        "paymentsRecorded_other": "{{count}} payments recorded in the expense history.",
+        "remainderOfSession": "This expense is what was left unpaid in the partial payment of the payment session of {{date}}. See the session"
     },
     "entidadesFinancieras": {
         "youDonTHaveAnyEntitiesYet": "You don't have any entities yet",
@@ -674,9 +694,6 @@
         "frequency": "Frequency",
         "theOtherPersonHasnTAcceptedIt": "The other person hasn't accepted it yet. In this entity, it counts toward balances once accepted.",
         "theOtherPersonHasnTAcceptedThem": "The other person hasn't accepted them yet. In this entity, they count toward balances once accepted.",
-        "markCollections": "Mark collections",
-        "markPayments": "Mark payments",
-        "markPaymentsCollections": "Mark payments / collections",
         "markAtLeastOneExpenseToFinish": "Mark at least one expense to finish the payment session, or discard the session.",
         "settleMode": "Payment session",
         "showBalances": "Show balances",
@@ -741,9 +758,12 @@
         "periodExpenses": "Period expenses ({{currency}})",
         "periodExpensesShort": "Period expenses",
         "overallBalance": "Overall balance ({{currency}})",
-        "overallBalanceShort": "Overall balance",
+        "overallBalanceMissingRates": "No exchange rate for {{currencies}}: not included in the balance.",
         "expensesLine": "Expenses",
-        "incomeLine": "Income"
+        "incomeLine": "Income",
+        "moreSummaryActions": "More summary options",
+        "moreSettleActions": "More payment actions",
+        "copyDashboard": "Copy the summary of every visible account"
     },
     "cuentas": {
         "eachTimeYouFinishASettlementWe": "Each time you finish a payment session we save a summary so you can compare months.",
@@ -766,7 +786,10 @@
         "noMovements": "No movements",
         "youHavenTClosedAnySettlementSession": "You haven't closed any payment session yet.",
         "backToHistory": "Back to history",
-        "fixed": "· Fixed"
+        "fixed": "· Fixed",
+        "remainder": "Left as a new expense",
+        "remainderShort": "{{amount}} pending",
+        "partialLine": "Partial payment: {{paid}} of {{total}}. The {{remainder}} left went to \"{{name}}\"."
     },
     "auth": {
         "linkGoogleTitle": "Link Google",
@@ -912,6 +935,8 @@
         "expenseAccepted": "{{who}} accepted your expense{{expense}}",
         "expenseRejected": "{{who}} rejected your expense{{expense}}",
         "expenseDiscarded": "{{who}} discarded an expense you had rejected",
+        "expenseWithdrawn": "{{who}} withdrew {{expense}}, which you had to accept",
+        "unacceptedExpenseEdited": "{{who}} changed {{expense}}, which you have not accepted yet",
         "expenseUnshared": "{{who}} deleted {{expense}}: it is no longer a shared expense.",
         "expenseUnsharedConfirmed": " Your pending payments were confirmed.",
         "expenseDeletedOffer": "{{who}} deleted the shared expense {{expense}}. Do you want to delete it too?",
@@ -993,7 +1018,9 @@
         "monthTotals": "*MONTH TOTALS*",
         "currencyLine": "{{currency}}: paid {{paid}} · collected {{collected}} · net {{net}}",
         "itemsEntities": "{{items}} expenses · {{entities}} entities",
-        "paidInSession": "*Already paid in this session:*"
+        "paidInSession": "*Already paid in this session:*",
+        "partialLine": "_Partial payment: {{paid}} of {{total}}. {{remainder}} was left, now in \"{{name}}\"._",
+        "remainderTotal": "pending {{amount}}"
     },
     "expense": {
         "awaitingApprovalHint": "You created this expense in a linked entity: {{name}} has to approve it before it becomes active",
@@ -1136,7 +1163,19 @@
         "quotasAvailable_one": "{{count}} installment left to pay",
         "quotasAvailable_other": "{{count}} installments left to pay",
         "fewerQuotas": "Pay one installment less",
-        "moreQuotas": "Pay one more installment"
+        "moreQuotas": "Pay one more installment",
+        "paidAmountLabel": "Amount paid ({{currency}})",
+        "paidAmountHint": "Estimated amount: {{amount}}. Enter what you paid this period.",
+        "paidAmountRequired": "Enter an amount greater than 0.",
+        "variableStepsTitle": "Amounts paid",
+        "variableStepsHint": "Enter how much you paid for each variable-amount expense.",
+        "variableStepsProgress": "Expense {{current}} of {{total}}",
+        "variableStepsPrevious": "Previous expense",
+        "variableStepsNext": "Next expense",
+        "variableStepsGoTo": "Go to {{name}}",
+        "variableStepsMissing_one": "{{count}} amount is missing.",
+        "variableStepsMissing_other": "{{count}} amounts are missing.",
+        "variableStepsDone": "All amounts are filled in."
     },
     "shared": {
         "rejectConfirm": "Reject \"{{name}}\"? This cannot be undone: only {{sender}} can send it to you again.",
@@ -1160,6 +1199,7 @@
         "paymentEntityExpense": "expense",
         "quotasBelowCommitted": "It can't be lower than the installments already paid or pending ({{count}}).",
         "sharedEditNotice": "Changes to name, amount, currency, type, frequency or installments apply once {{name}} approves them.",
+        "unacceptedSharedEditNotice": "{{name}} has not accepted this expense yet: the changes reach their copy without asking for approval.",
         "selectedCount_one": "{{count}} selected",
         "selectedCount_other": "{{count}} selected",
         "paidProgress": "{{paid}} of {{total}} installments paid",
@@ -1177,7 +1217,10 @@
         "resume": "Resume the expense on both sides",
         "amount": "Amount",
         "currency": "Currency",
-        "type": "Type"
+        "type": "Type",
+        "amountPerPayment": "Amount per payment",
+        "variableAmount": "Variable",
+        "fixedAmount": "Fixed"
     },
     "settings": {
         "salaryInfo": "Used in \"View charts\" (dashboard and each entity's detail) to show what percentage of your salary goes to what you pay each month, in total and by category. It doesn't affect any payment or balance calculation."
@@ -1421,28 +1464,21 @@
             }
         }
     },
-    "csv": {
+    "export": {
         "entity": "Entity",
-        "exportCsv": "Export CSV",
-        "exportCsvTitle": "Download the summary as CSV",
-        "exported": "CSV downloaded",
-        "exportFailed": "Couldn't export the CSV",
+        "exportExcel": "Export to Excel",
+        "exportExcelTitle": "Download the summary as an Excel file",
+        "exported": "Excel downloaded",
+        "exportFailed": "Couldn't export the Excel file",
         "name": "Name",
         "type": "Type",
         "currency": "Currency",
         "amount": "Installment amount",
         "quota": "Installment",
-        "postponed": "Postponed",
-        "status": "Status",
         "expense": "Expense",
         "income": "Income",
-        "yes": "Yes",
-        "no": "No",
-        "paid": "Paid",
-        "marked": "Marked",
-        "pending": "Pending",
         "total": "Total",
-        "exportTitle": "Export CSV",
+        "exportTitle": "Export to Excel",
         "selectAll": "Select all ({{count}})",
         "entityExpenses_one": "{{count}} expense",
         "entityExpenses_other": "{{count}} expenses",
@@ -1450,7 +1486,9 @@
         "filtersApplied": "Exports the expenses you see with the current filters.",
         "exportSelected_one": "Export {{count}} entity",
         "exportSelected_other": "Export {{count}} entities",
-        "noEntities": "There are no entities with expenses to export."
+        "noEntities": "There are no entities with expenses to export.",
+        "exportAsExcel": "Export to Excel",
+        "sheetName": "Summary"
     },
     "sessionNotice": {
         "markedPaid": "This expense is marked as paid in the current payment session.",
@@ -1466,5 +1504,28 @@
         "markedRevert": "Reverting this payment does not unmark it: when you finish the session, another installment is still paid.",
         "markedShare": "It stays marked: when you finish the session, the payment stays pending until {{name}} accepts the expense and confirms it.",
         "markedTransfer": "It stays marked, and when you finish the session the payment is recorded in the new entity."
+    },
+    "partialPayment": {
+        "button": "Partial payment",
+        "open": "I paid less than this account's total",
+        "title": "Partial payment",
+        "description": "Enter how much you paid of {{entity}}. Saving marks all its expenses; when the session ends they are paid and what was left goes to a new expense in this account.",
+        "currency": "Currency",
+        "markedTotal_one": "Account total ({{count}} expense)",
+        "markedTotal_other": "Account total ({{count}} expenses)",
+        "paidLabel": "How much you paid ({{currency}})",
+        "nameLabel": "Name of the expense for what was left",
+        "nameRequired": "Enter the name of the expense that will hold what was left.",
+        "amountInvalid": "Enter an amount greater than 0.",
+        "amountNotLess": "It must be less than the account total: if you paid everything, you don't need a partial payment.",
+        "remainderPreview": "When the session ends, a {{amount}} expense will be created with what was left.",
+        "remove": "Remove partial payment",
+        "save": "Save",
+        "defaultName": "Remainder {{entity}} ({{month}})",
+        "cardSummary": "Partial payment: {{paid}} of {{total}} · {{remainder}} left",
+        "covered": "Partial payment of {{paid}}: it already covers what is marked, no expense will be created for what was left",
+        "linkedUnavailable": "Not available for linked accounts.",
+        "needsSession": "Start a payment session to use it.",
+        "nothingToPay": "This account has no expenses to pay."
     }
 }

@@ -27,8 +27,8 @@ export function useDashboardUI(
     const [loadingCreatingExpense, setLoadingCreatingExpense] = useState(false);
     const [openFilters, setOpenFilters] = useState(false);
     const [showCharts, setShowCharts] = useState(false);
-    const [showExportCsv, setShowExportCsv] = useState(false);
-    const closeExportCsv = useCallback(() => setShowExportCsv(false), []);
+    const [showExportExcel, setShowExportExcel] = useState(false);
+    const closeExportExcel = useCallback(() => setShowExportExcel(false), []);
     const [loadingSettleIds, setLoadingPayIds] = useState(new Set());
 
     const settlementActive = useSettlementStore((s) => s.active);
@@ -86,7 +86,7 @@ export function useDashboardUI(
         openItem,
     };
 
-    async function onConfirmSettle(itemsOverride) {
+    async function onConfirmSettle(itemsOverride, { amount = null, amounts = {} } = {}) {
         const itemsToPay =
             Array.isArray(itemsOverride) && itemsOverride.length
                 ? itemsOverride
@@ -95,7 +95,7 @@ export function useDashboardUI(
         setLoadingPayIds((prev) => new Set([...prev, ...ids]));
 
         try {
-            await settleQuotas(itemsToPay);
+            await settleQuotas(itemsToPay, { amount, amounts });
         } finally {
             setLoadingPayIds(new Set());
             settleModal.setModalOpen(false);
@@ -127,9 +127,9 @@ export function useDashboardUI(
     return {
         showCharts,
         setShowCharts,
-        showExportCsv,
-        setShowExportCsv,
-        closeExportCsv,
+        showExportExcel,
+        setShowExportExcel,
+        closeExportExcel,
         requestTogglePostpone,
         currency: filters.currency,
         preferredCurrency,

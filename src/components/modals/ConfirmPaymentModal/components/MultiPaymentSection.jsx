@@ -11,6 +11,7 @@ export default function MultiPaymentSection({
     items,
     removedItems = [],
     postponedItems = [],
+    paidAmounts = {},
     onRemove,
     onRestore,
 }) {
@@ -33,6 +34,7 @@ export default function MultiPaymentSection({
                         title={t('modals.expensesToPay')}
                         tone="expense"
                         items={expenseItems}
+                        paidAmounts={paidAmounts}
                         totalLabel={t('modals.totalToPay')}
                         onRemove={onRemove}
                     />
@@ -40,6 +42,7 @@ export default function MultiPaymentSection({
                         title={t('modals.incomesToCollect')}
                         tone="income"
                         items={incomeItems}
+                        paidAmounts={paidAmounts}
                         totalLabel={t('modals.totalToCollect')}
                         onRemove={onRemove}
                     />

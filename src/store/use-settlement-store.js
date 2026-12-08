@@ -6,6 +6,7 @@ import {
     fetchSettlementSession,
     startSettlementSession,
     setSettlementItem,
+    setSettlementPartial,
     finishSettlementSession,
     discardSettlementSession,
 } from '@/services/api';
@@ -18,9 +19,21 @@ const toast = (msg, type = 'error') => useSnackbarStore.getState().show(msg, typ
 function itemsToMap(items = []) {
     const map = {};
     for (const it of items) {
-        map[String(it.purchase_id)] = { checked_at: it.checked_at };
+        map[String(it.purchase_id)] = {
+            checked_at: it.checked_at,
+            amount: it.amount != null ? Number(it.amount) : null,
+        };
     }
     return map;
+}
+
+function partialsOf(data) {
+    return (data?.partials ?? []).map((p) => ({
+        entity_id: Number(p.entity_id),
+        currency: p.currency,
+        paid_amount: Number(p.paid_amount),
+        remainder_name: p.remainder_name,
+    }));
 }
 
 async function withPending(set, ids, fn) {
@@ -45,6 +58,7 @@ export const useSettlementStore = create((set, get) => ({
     active: false,
     session: null,
     checkedExpenses: {},
+    partials: [],
     pendingIds: {},
     loading: false,
     loaded: false,
@@ -59,9 +73,10 @@ export const useSettlementStore = create((set, get) => ({
                     active: true,
                     session: data.session,
                     checkedExpenses: itemsToMap(data.items),
+                    partials: partialsOf(data),
                 });
             } else {
-                set({ active: false, session: null, checkedExpenses: {} });
+                set({ active: false, session: null, checkedExpenses: {}, partials: [] });
             }
         } catch (err) {
             console.error('Error cargando sesión de pago:', err);
@@ -74,7 +89,12 @@ export const useSettlementStore = create((set, get) => ({
         if (!token()) return;
         try {
             const data = await startSettlementSession(token());
-            set({ active: true, session: data.session, checkedExpenses: itemsToMap(data.items) });
+            set({
+                active: true,
+                session: data.session,
+                checkedExpenses: itemsToMap(data.items),
+                partials: partialsOf(data),
+            });
             toast(t('common.settleModeOn'), 'success');
         } catch (err) {
             console.error('Error iniciando sesión de pago:', err);
@@ -85,7 +105,7 @@ export const useSettlementStore = create((set, get) => ({
         if (!get().session) return null;
         try {
             const snapshot = await finishSettlementSession(token());
-            set({ active: false, session: null, checkedExpenses: {} });
+            set({ active: false, session: null, checkedExpenses: {}, partials: [] });
             const confirmados = (snapshot?.items ?? []).filter(
                 (it) => it.payment_role === 'confirmacion',
             ).length;
@@ -109,7 +129,32 @@ export const useSettlementStore = create((set, get) => ({
         } catch (err) {
             console.error('Error descartando sesión de pago:', err);
         } finally {
-            set({ active: false, session: null, checkedExpenses: {} });
+            set({ active: false, session: null, checkedExpenses: {}, partials: [] });
+        }
+    },
+
+    partialOf: (entityId, currency) =>
+        get().partials.find((p) => p.entity_id === Number(entityId) && p.currency === currency) ??
+        null,
+
+    setPartial: async ({ entityId, currency, amount, name }) => {
+        if (!get().session) return false;
+        try {
+            const data = await setSettlementPartial({ entityId, currency, amount, name }, token());
+            set({ checkedExpenses: itemsToMap(data.items), partials: partialsOf(data) });
+            return true;
+        } catch (err) {
+            console.error('Error guardando el pago parcial:', err);
+            return false;
+        }
+    },
+
+    revertEntity: async (entityId, expenses) => {
+        if (!get().session) return;
+        await get().setExpensesChecked(expenses, null, false);
+        const left = get().partials.filter((p) => p.entity_id === Number(entityId));
+        for (const partial of left) {
+            await get().setPartial({ entityId, currency: partial.currency, amount: null });
         }
     },
 
@@ -124,7 +169,7 @@ export const useSettlementStore = create((set, get) => ({
         await withPending(set, [expense.id], async () => {
             try {
                 const data = await setSettlementItem({ purchase_id: expense.id, checked }, token());
-                set({ checkedExpenses: itemsToMap(data.items) });
+                set({ checkedExpenses: itemsToMap(data.items), partials: partialsOf(data) });
             } catch (err) {
                 console.error('Error marcando gasto:', err);
             }
@@ -138,28 +183,46 @@ export const useSettlementStore = create((set, get) => ({
         await withPending(set, ids, async () => {
             try {
                 const data = await setSettlementItem({ purchase_ids: ids, checked }, token());
-                set({ checkedExpenses: itemsToMap(data.items) });
+                set({ checkedExpenses: itemsToMap(data.items), partials: partialsOf(data) });
             } catch (err) {
                 console.error('Error marcando entidad:', err);
             }
         });
     },
 
-    applyMarked: (ids) => {
+    applyMarked: (ids, amounts = {}) => {
         if (!get().session || !ids?.length) return;
         set((s) => {
             const next = { ...s.checkedExpenses };
-            for (const id of ids) next[String(id)] = next[String(id)] ?? { checked_at: null };
+            for (const id of ids) {
+                const previous = next[String(id)];
+                next[String(id)] = {
+                    checked_at: previous?.checked_at ?? null,
+                    amount: amounts[String(id)] ?? previous?.amount ?? null,
+                };
+            }
             return { checkedExpenses: next };
         });
     },
 
     applyUnmarked: (ids) => {
         if (!ids?.length) return;
+        const hadMark = ids.some((id) => get().checkedExpenses[String(id)]);
         set((s) => {
             const next = { ...s.checkedExpenses };
             for (const id of ids) delete next[String(id)];
             return { checkedExpenses: next };
         });
+        if (hadMark && get().partials.length > 0) get().refreshPartials();
+    },
+
+    refreshPartials: async () => {
+        if (!token()) return;
+        try {
+            const data = await fetchSettlementSession(token());
+            set({ partials: partialsOf(data) });
+        } catch (err) {
+            console.error('Error actualizando los pagos parciales:', err);
+        }
     },
 }));

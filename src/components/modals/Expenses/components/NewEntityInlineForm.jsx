@@ -1,7 +1,7 @@
 import { useRef } from 'react';
-import Icon from '@/components/Icon';
 import EntityLinkFailedNotice from '@/components/EntityLinkFailedNotice';
 import { t } from '@/i18n';
+import BusyContent from '@/components/BusyContent';
 
 const inputClass =
     'h-11 w-full rounded-lg bg-white dark:bg-[#111714] border border-slate-300 dark:border-[#3d5245] text-slate-900 dark:text-white px-3 disabled:opacity-60';
@@ -76,16 +76,9 @@ export default function NewEntityInlineForm({
                     type="button"
                     onClick={onCreate}
                     disabled={loading || !name.trim() || Boolean(linkError)}
-                    className="btn-save text-sm px-3 py-1.5 rounded-lg flex items-center gap-2 bg-primary text-black cursor-pointer"
+                    className="btn-save relative text-sm px-3 py-1.5 rounded-lg flex items-center bg-primary text-black cursor-pointer"
                 >
-                    {loading ? (
-                        <>
-                            <Icon name="progress_activity" className="animate-spin" />
-                            {t('modals.creating')}
-                        </>
-                    ) : (
-                        t('modals.create')
-                    )}
+                    <BusyContent busy={loading}>{t('modals.create')}</BusyContent>
                 </button>
             </div>
         </div>

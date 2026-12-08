@@ -1201,14 +1201,14 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"financial_entity_id\": {{entityId}},\n  \"name\": \"Heladera\",\n  \"amount\": 300000,\n  \"number_of_quotas\": 3,\n  \"currency_type\": \"ARS\",\n  \"fixed_expense\": false,\n  \"image_url\": null,\n  \"type\": \"EGRESO\",\n  \"payed_quotas\": 0,\n  \"category_ids\": [],\n  \"payment_entity_id\": null,\n  \"postponed\": false\n}",
+              "raw": "{\n  \"financial_entity_id\": {{entityId}},\n  \"name\": \"Heladera\",\n  \"amount\": 300000,\n  \"number_of_quotas\": 3,\n  \"currency_type\": \"ARS\",\n  \"fixed_expense\": false,\n  \"image_url\": null,\n  \"type\": \"EGRESO\",\n  \"payed_quotas\": 0,\n  \"category_ids\": [],\n  \"payment_entity_id\": null,\n  \"postponed\": false,\n  \"variable_amount\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "Obligatorios: financial_entity_id, name, amount, currency_type. type: EGRESO o INGRESO. Máximo 360 cuotas si no es fijo. payment_entity_id (opcional): crea además en esa entidad propia un gasto independiente del tipo opuesto, devuelto en payment_expense."
+            "description": "Obligatorios: financial_entity_id, name, amount, currency_type. type: EGRESO o INGRESO. Máximo 360 cuotas si no es fijo. payment_entity_id (opcional): crea además en esa entidad propia un gasto independiente del tipo opuesto, devuelto en payment_expense. variable_amount (opcional, por defecto false): solo con fixed_expense true; el monto pasa a ser el estimado y cada pago pide el monto pagado. Con fixed_expense false y variable_amount true responde 400 VALIDATION_ERROR con details.field = variable_amount; con variable_amount true, payed_quotas debe ser 0 (si no, details.field = payed_quotas)."
           },
           "response": []
         },
@@ -1318,7 +1318,7 @@
                 }
               }
             },
-            "description": "Los campos omitidos no cambian. Un campo bloqueado responde 409 EXPENSE_FIELD_NOT_EDITABLE."
+            "description": "Los campos omitidos no cambian. Un campo bloqueado responde 409 EXPENSE_FIELD_NOT_EDITABLE. variable_amount solo se acepta en un gasto fijo; si el gasto deja de ser fijo, deja de ser variable. En un gasto compartido se pide con una edición compartida (changes.variable_amount)."
           },
           "response": []
         },
@@ -1451,7 +1451,7 @@
                 }
               }
             },
-            "description": "direct: true registra el pago en el momento, haya o no una sesión de pago abierta; si el gasto estaba marcado en la sesión, lo quita de ella. Con {} y una sesión de pago abierta, solo marca el gasto. comment es opcional (hasta 200 caracteres) y solo se acepta en un pago directo: si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR. quotas es opcional (entero de 1 a 360, por defecto 1): en un pago directo registra un pago por cuota; si supera las cuotas libres de un gasto en cuotas (un gasto fijo no tiene ese límite) o si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR con details.field = quotas."
+            "description": "direct: true registra el pago en el momento, haya o no una sesión de pago abierta; si el gasto estaba marcado en la sesión, lo quita de ella. Con {} y una sesión de pago abierta, solo marca el gasto. comment es opcional (hasta 200 caracteres) y solo se acepta en un pago directo: si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR. quotas es opcional (entero de 1 a 360, por defecto 1): en un pago directo registra un pago por cuota; si supera las cuotas libres de un gasto en cuotas (un gasto fijo no tiene ese límite) o si el gasto se marca en la sesión, responde 400 VALIDATION_ERROR con details.field = quotas. amount (monto pagado, mayor a 0) es obligatorio en un gasto fijo de monto variable (sin él responde 400 VARIABLE_AMOUNT_REQUIRED), se registra como monto del pago o se guarda con la marca, y exige quotas = 1; en cualquier otro gasto responde 400 VALIDATION_ERROR con details.field = amount."
           },
           "response": []
         },
@@ -1484,7 +1484,7 @@
                 }
               }
             },
-            "description": "Requiere una sesión de pago abierta. Sin ella responde 409 SETTLEMENT_REQUIRED."
+            "description": "Requiere una sesión de pago abierta. Sin ella responde 409 SETTLEMENT_REQUIRED. amounts (opcional) lleva el monto pagado de cada gasto fijo de monto variable, como { \"<id del gasto>\": monto }: se guarda con la marca y se paga al finalizar la sesión. Un gasto variable sin monto vuelve en failed sin impedir el resto; un monto que no es un número mayor a 0, o de un gasto que no es variable, responde 400 VALIDATION_ERROR con details.field = amounts y no marca ninguno."
           },
           "response": []
         },
@@ -1704,7 +1704,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "amount (opcional, mayor a 0): el monto pagado de un gasto fijo de monto variable, que es obligatorio para marcarlo (sin él responde 400 VARIABLE_AMOUNT_REQUIRED). Se guarda con la marca y al finalizar la sesión se registra el pago por ese monto. En un gasto no variable responde 400 VALIDATION_ERROR."
           },
           "response": []
         },
@@ -1737,7 +1738,42 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Omite sin error los gastos que no se pueden marcar, incluidos los de monto variable, que se marcan de a uno con amount."
+          },
+          "response": []
+        },
+        {
+          "name": "Pago parcial de una entidad",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/settlement/session/partials",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "settlement",
+                "session",
+                "partials"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entity_id\": {{entityId}},\n  \"currency\": \"ARS\",\n  \"amount\": 700,\n  \"name\": \"Remanente\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Guarda en la sesión abierta cuánto se pagó de verdad de una entidad, en una moneda (RF-CTA-14), aunque no haya gastos marcados: marca los egresos de esa entidad y moneda que faltaban (los de monto variable, con su monto estimado). amount tiene que ser mayor a 0 y menor al total de la entidad; name es el nombre del gasto que se crea con lo que faltó. Sin amount, quita el pago parcial de esa entidad y moneda, sin desmarcar nada. Si después se desmarcan todos los egresos de la entidad en esa moneda (PUT /settlement/session/items, pago directo, pausa o eliminación), la API quita también el pago parcial. Responde el estado de la sesión (session, items, partials). Al finalizar la sesión, las cuotas se pagan completas y la diferencia se crea como un gasto nuevo en la entidad, con remainder_of_session_id. Errores (no marca nada): 404 ENTITY_NOT_FOUND (la entidad no es del usuario), 409 PARTIAL_PAYMENT_NOTHING_TO_PAY (la entidad no tiene egresos para pagar en esa moneda), 409 PARTIAL_PAYMENT_SHARED (entidad vinculada o gasto compartido), 400 PARTIAL_PAYMENT_NOT_LESS (el monto no es menor al total; details.total), 400 VALIDATION_ERROR (monto o nombre inválidos)."
           },
           "response": []
         },
@@ -1770,7 +1806,7 @@
                 "finish"
               ]
             },
-            "description": "Registra los pagos reales y genera un snapshot."
+            "description": "Registra los pagos reales y genera un snapshot. Por cada pago parcial de la sesión crea el gasto remanente en su entidad; el snapshot trae partials y el remanente en los totales de cada moneda."
           },
           "response": []
         },
@@ -2148,6 +2184,27 @@
                   ]
                 },
                 "description": "Sin body. Descarta solo el gasto rechazado; el gasto creado con payment_entity_id, si lo hay, sigue activo."
+              },
+              "response": []
+            },
+            {
+              "name": "Retirar gasto compartido pendiente",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/notificaciones/pendientes/{{sharedGastoId}}/retirar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notificaciones",
+                    "pendientes",
+                    "{{sharedGastoId}}",
+                    "retirar"
+                  ]
+                },
+                "description": "Sin body. Solo el emisor, con el id de su gasto, mientras la otra persona no lo aceptó (si no, EXPENSE_NOT_PENDING_APPROVAL). Da de baja el gasto y la copia, retira los pagos pendientes del emisor y avisa con compartido.retirado. Responde { id }."
               },
               "response": []
             }
