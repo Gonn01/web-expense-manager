@@ -61,7 +61,10 @@ export default function ActiveExpenses({
 
     return (
         <div className="flex flex-col gap-4 rounded-xl border border-black/10 dark:border-white/10 p-3 sm:p-4 bg-white dark:bg-white/5 lg:min-h-0 flex-1">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+            <div
+                data-tour="entities"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
+            >
                 <div className="shrink-0">
                     <h3 className="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">
                         {t('dashboard.entities')}

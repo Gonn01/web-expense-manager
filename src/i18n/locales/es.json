@@ -545,7 +545,8 @@
         "theme": "Tema",
         "tutorial": "Tutorial",
         "user": "Usuario",
-        "seeTheTutorialAgain": "Ver tutorial de nuevo"
+        "seeTheTutorialAgain": "Ver tutorial de nuevo",
+        "seeTheTourAgain": "Ver recorrido de nuevo"
     },
     "compartidos": {
         "approve": "Aprobar",
@@ -1059,7 +1060,7 @@
         "deletePausedExpenseMessage": "«{{name}}» pasa a Eliminados. Vas a poder restaurarlo desde ahí.",
         "unlinkConfirm": "¿Seguro que querés desvincular a <name>{{name}}</name>? Los nuevos gastos dejarán de compartirse automáticamente.",
         "emptyExplain": "Una <strong>entidad</strong> es cualquier tarjeta, cuenta bancaria, billetera virtual o persona con la que compartís gastos — por ejemplo <em>“Tarjeta Visa”</em>, <em>“Efectivo”</em> o <em>“Mamá”</em>.",
-        "headingInfo": "Una entidad es cualquier tarjeta, cuenta bancaria, billetera virtual o persona con la que compartís gastos. Creá una por cada lugar donde quieras registrar tus gastos y pagos.",
+        "whatIsAnEntity": "Una entidad es dónde o con quién tenés el gasto: un banco, una tarjeta, un comercio o una persona. Sirve para agrupar tus gastos y ver cuánto le debés o te deben a cada uno.",
         "notFoundQuery": "No se encontraron entidades para “{{query}}”.",
         "confirmDelete": "¿Seguro que querés eliminar \"{{name}}\"? También se eliminan todos sus gastos; si alguno es compartido, deja de estar vinculado con el de la otra persona. Si la entidad está vinculada, se desvincula. Podés restaurarla más tarde desde \"Ver eliminadas\" y vuelve con esos gastos, sin vínculo.",
         "confirmRestore": "¿Seguro que querés restaurar \"{{name}}\"?",
@@ -1527,5 +1528,33 @@
         "linkedUnavailable": "No disponible en entidades vinculadas.",
         "needsSession": "Iniciá una sesión de pago para usarlo.",
         "nothingToPay": "Esta entidad no tiene egresos para pagar."
+    },
+    "tour": {
+        "offerTitle": "¿Querés un recorrido rápido?",
+        "offerMessage": "Te mostramos en unos pasos dónde está cada cosa en el dashboard.",
+        "start": "Empezar",
+        "skip": "Saltar",
+        "next": "Siguiente",
+        "previous": "Anterior",
+        "done": "Listo",
+        "progress": "{{current}} de {{total}}",
+        "createTitle": "Crear gasto",
+        "createText": "Cargá un ingreso (lo que cobrás) o un egreso (lo que pagás), en cuotas o fijo.",
+        "entitiesTitle": "Tus entidades",
+        "entitiesText": "Tus gastos agrupados por banco, tarjeta, comercio o persona.",
+        "balancesTitle": "Balances",
+        "balancesText": "Ingresos, egresos y el balance general del período.",
+        "settlementTitle": "Sesión de pago",
+        "settlementText": "Marcá lo que vas pagando y registrá todo junto al terminar.",
+        "chartsTitle": "Gráficos y exportar",
+        "chartsText": "Mirá la evolución de tus gastos. Desde «Copiar» en la lista también exportás a Excel.",
+        "menuTitle": "Menú",
+        "menuText": "Abrí el menú para ir a Dashboard, Entidades Financieras, Historial de sesiones, Compartidos y Configuración.",
+        "navDashboardTitle": "Dashboard",
+        "navDashboardText": "Tu resumen: balances, entidades y gastos activos.",
+        "navEntitiesText": "Tus bancos, tarjetas, comercios o personas. Acá las creás y ves el detalle de cada una.",
+        "navHistoryText": "Las sesiones de pago que ya cerraste, con su resumen.",
+        "navSharedText": "Los gastos que compartiste o te compartieron, para aprobar, rechazar o pagar.",
+        "navSettingsText": "Moneda, tema, idioma, sueldo, y desde acá podés volver a ver este recorrido."
     }
 }

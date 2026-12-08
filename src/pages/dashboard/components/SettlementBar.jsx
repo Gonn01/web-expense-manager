@@ -59,7 +59,10 @@ export function SettlementBar({ totalItems = 0, postponedItems = 0 }) {
     };
 
     return (
-        <div className="mb-4 rounded-xl border border-primary/30 bg-primary/5 dark:bg-primary/10 px-4 py-3">
+        <div
+            data-tour="settlement"
+            className="mb-4 rounded-xl border border-primary/30 bg-primary/5 dark:bg-primary/10 px-4 py-3"
+        >
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                 <div className="flex flex-wrap items-center gap-2 text-primary font-bold">
                     <Icon name="playlist_add_check" />

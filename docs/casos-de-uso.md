@@ -83,6 +83,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 | CU-55 | Consultar términos y condiciones | Visitante, Usuario | 01 |
 | CU-56 | Pausar y reanudar gasto | Usuario, Contraparte | 03 |
 | CU-57 | Retirar gasto compartido pendiente | Usuario, Contraparte | 05 |
+| CU-58 | Ver recorrido guiado del dashboard | Usuario | 01 |
 
 **Precondición común**: salvo CU-01, CU-02, CU-03, CU-50, CU-51, CU-52, CU-54 y CU-55, todos los casos de uso requieren que el actor tenga una sesión iniciada. No se repite en cada especificación.
 
@@ -270,6 +271,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 3a. El usuario toca Saltar (o Escape en la web, o atrás en la app): el tutorial se cierra y se da por visto.
     - 3b. El usuario toca Atrás o un punto del indicador: el cliente muestra ese paso.
     - 1a. El usuario toca "Ver tutorial de nuevo" en Configuración: el cliente muestra el tutorial desde el primer paso, aunque ya lo haya visto.
+    - 4a. El usuario tocó Finalizar y todavía no vio el recorrido del dashboard en ese dispositivo: el cliente le pregunta si quiere un recorrido rápido; si toca Empezar, sigue en CU-58; si toca Saltar, lo da por visto.
 - **Postcondición**: el tutorial no vuelve a abrirse solo para ese usuario en ese dispositivo.
 
 ### CU-47 — Elegir idioma
@@ -1013,6 +1015,21 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 3a. El gasto ya no está rechazado: el sistema lo informa.
     - 3b. El gasto se creó con "pagar con otra entidad": se descarta solo este; el gasto de esa entidad sigue activo y, si hace falta, se elimina aparte (CU-20).
 - **Postcondición**: el gasto deja de aparecer para las dos partes, queda guardado y no se puede restaurar.
+
+### CU-58 — Ver recorrido guiado del dashboard
+
+- **Actor**: Usuario
+- **Requerimientos**: RF-CFG-12
+- **Flujo principal**
+    1. El usuario acepta el recorrido al terminar el tutorial de bienvenida (CU-44) o toca "Ver recorrido de nuevo" en Configuración.
+    2. El cliente abre el dashboard, oscurece la pantalla y resalta el primer elemento con su globito.
+    3. El usuario avanza con Siguiente por crear gasto, la lista de entidades, los balances, la sesión de pago, los gráficos y cada opción del menú (Dashboard, Entidades Financieras, Historial de sesiones, Compartidos y Configuración).
+    4. En el último paso toca Listo: el cliente cierra el recorrido y guarda en el dispositivo que ese usuario ya lo vio.
+- **Flujos alternativos**
+    - 2a. Un elemento no está en pantalla (por ejemplo, la columna de balances oculta): el cliente saltea ese paso. En la web en el celular, con el menú cerrado, resalta el botón del menú en un solo paso que nombra todas las opciones.
+    - 3a. El usuario toca Anterior: el cliente vuelve al paso anterior.
+    - 3b. El usuario toca Saltar (o Escape en la web): el recorrido se cierra y se da por visto.
+- **Postcondición**: el recorrido no se vuelve a ofrecer solo al terminar el tutorial; se puede ver de nuevo desde Configuración.
 
 ### CU-46 — Pedir y responder edición de un gasto compartido
 

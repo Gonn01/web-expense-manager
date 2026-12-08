@@ -16,6 +16,7 @@ export default function MobileTopBar() {
         <header className="lg:hidden sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-black/10 dark:border-white/10 bg-white/80 dark:bg-background-dark/90 backdrop-blur px-3">
             <button
                 type="button"
+                data-tour="menu"
                 onClick={() => setMobileOpen(true)}
                 aria-label={t('common.openMenu')}
                 title={t('common.openMenu')}
