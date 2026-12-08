@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Fundamentos: cliente-servidor, API REST y despliegue</title>
+<style>
+@page {
+  size: A4;
+  margin: 18mm 18mm 20mm 18mm;
+  @bottom-left { content: "Expense Manager — Fundamentos: cliente-servidor, API REST y despliegue"; font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+  @bottom-right { content: "Página " counter(page); font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+}
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.8pt; line-height: 1.45; color: #1e293b; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6px; color: #0f172a; }
+.subtitle { font-size: 12pt; color: #64748b; margin: 0 0 16px; }
+h2 { font-size: 17pt; color: #0f766e; margin: 22px 0 6px; break-after: avoid; }
+h2.page { break-before: page; margin-top: 0; }
+h3 { font-size: 12pt; color: #0f172a; margin: 14px 0 4px; break-after: avoid; }
+p { margin: 4px 0 8px; }
+ul, ol { margin: 0 0 8px; padding-left: 18px; }
+li { margin: 2px 0; }
+li::marker { color: #0f766e; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; color: #0f766e; }
+pre { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; font-size: 8.2pt; line-height: 1.35; white-space: pre-wrap; break-inside: avoid; margin: 6px 0 10px; }
+pre code { color: #0f172a; font-size: 8.2pt; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9pt; }
+tr { break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: #ccfbf1; }
+.toc { columns: 2; font-size: 9.6pt; margin: 6px 0 14px; }
+.toc div { margin: 1px 0; }
+.box { border-left: 4px solid #0f766e; background: #f0fdfa; padding: 8px 12px; margin: 8px 0 12px; border-radius: 0 6px 6px 0; break-inside: avoid; }
+.box.warn { border-color: #d97706; background: #fffbeb; }
+.box.say { border-color: #4f46e5; background: #eef2ff; }
+.box strong.label { display: block; margin-bottom: 2px; }
+.flow { counter-reset: step; list-style: none; padding-left: 0; }
+.flow li { counter-increment: step; position: relative; padding-left: 26px; margin: 4px 0; break-inside: avoid; }
+.flow li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: #0f766e; color: white; font-size: 8pt; text-align: center; line-height: 18px; font-weight: 600; }
+.qa { break-inside: avoid; margin: 0 0 10px; }
+.qa .q { font-weight: 600; color: #0f172a; margin: 0 0 2px; }
+.qa .a { margin: 0; padding-left: 12px; border-left: 2px solid #cbd5e1; }
+.note { color: #64748b; font-size: 9pt; }
+</style>
+</head>
+<body>
+<h1>Fundamentos: cliente-servidor, API REST y despliegue</h1>
+<p class="subtitle">Las ideas de base que sostienen todo el sistema, explicadas desde cero y aplicadas a Expense Manager.</p>
+
+<div class="box"><strong class="label">Cómo leer este documento</strong>
+Es la base de los demás materiales de estudio. Explica cómo se comunican las partes del sistema, qué es una API REST, cómo funciona Express, dónde corre cada pieza y por qué se eligió así. Si alguien del jurado pregunta "¿cómo funciona tu sistema?", la respuesta sale de las secciones 1 a 4.</div>
+
+<div class="toc">
+<div>1. El sistema en una frase</div>
+<div>2. Arquitectura cliente-servidor</div>
+<div>3. HTTP: cómo hablan cliente y servidor</div>
+<div>4. API REST y el contrato JSON</div>
+<div>5. Node.js y Express</div>
+<div>6. El recorrido de un pedido</div>
+<div>7. Despliegue: dónde corre cada parte</div>
+<div>8. Configuración y variables de entorno</div>
+<div>9. Servicios externos</div>
+<div>10. Glosario</div>
+</div>
+
+<h2>1. El sistema en una frase</h2>
+<p><strong>Expense Manager</strong> es un sistema para registrar y saldar deudas, créditos y gastos personales, organizados por persona o institución (las <em>entidades financieras</em>), y para compartirlos con otros usuarios, de modo que dos personas que se deben plata vean la misma versión de la deuda.</p>
+<p>Está formado por <strong>tres proyectos</strong>:</p>
+<table>
+<tr><th>Proyecto</th><th>Tecnología</th><th>Rol</th></tr>
+<tr><td>API (<code>api-plataformas-desarrollo</code>)</td><td>Node.js, Express 5, PostgreSQL</td><td>Backend único: guarda los datos y hace cumplir todas las reglas de negocio</td></tr>
+<tr><td>Web (<code>web-plataformas-de-desarrollo</code>)</td><td>React 19, Vite, Tailwind</td><td>Cliente para el navegador</td></tr>
+<tr><td>App móvil (<code>app_expense_manager</code>)</td><td>Flutter</td><td>Cliente para Android e iOS</td></tr>
+</table>
+<p>Los dos clientes ofrecen <strong>la misma funcionalidad</strong> (regla de paridad, RNF-CON-01) y solo cambian en lo visual.</p>
+
+<h2>2. Arquitectura cliente-servidor</h2>
+<p>En una arquitectura <strong>cliente-servidor</strong>, el <em>cliente</em> (la web o la app) es lo que usa la persona, y el <em>servidor</em> (la API) es un programa que corre en otra máquina, recibe pedidos, consulta la base de datos y responde. El cliente nunca toca la base: siempre pide a la API.</p>
+<pre><code>  Navegador (React) ─┐
+                     ├──  HTTPS + JSON  ──►  API (Node/Express)  ──►  PostgreSQL
+  Celular (Flutter) ─┘                            │
+                                                  └──►  Firebase, Pusher, Beams</code></pre>
+
+<h3>Las tres decisiones de fondo</h3>
+<ol>
+<li><strong>Las reglas viven solo en la API.</strong> Los clientes validan para ayudar al usuario (por ejemplo, avisar que falta el monto), pero quien decide es la API. Así los dos clientes se comportan igual y nadie puede saltearse una regla llamando a la API directamente.</li>
+<li><strong>El tiempo real es una señal, no un dato.</strong> Los avisos de Pusher llevan solo identificadores; el cliente vuelve a pedir los datos a la API, que es la única que comprueba permisos.</li>
+<li><strong>Los efectos externos salen después de guardar.</strong> Las notificaciones y los push se envían recién cuando la operación quedó confirmada en la base, y si fallan no la deshacen.</li>
+</ol>
+
+<div class="box say"><strong class="label">Para decirlo en la defensa</strong>
+"Elegí un backend único con dos clientes porque así la lógica de negocio existe en un solo lugar. Si las reglas estuvieran en los clientes, tendría que programarlas dos veces, en JavaScript y en Dart, y podrían divergir. Además, un cliente no es confiable: cualquiera puede mandar pedidos a mano, así que la validación real tiene que estar en el servidor."</div>
+
+<h2>3. HTTP: cómo hablan cliente y servidor</h2>
+<p><strong>HTTP</strong> es el protocolo de pedido y respuesta de la web. El cliente manda un <em>request</em> y el servidor devuelve un <em>response</em>. Siempre habla primero el cliente; el servidor solo responde (por eso, para avisos instantáneos, se usa WebSocket a través de Pusher: ver el material de notificaciones). En producción se usa <strong>HTTPS</strong>, que es HTTP cifrado con TLS.</p>
+
+<h3>Partes de un request</h3>
+<table>
+<tr><th>Parte</th><th>Ejemplo en el proyecto</th></tr>
+<tr><td>Método (verbo)</td><td><code>POST</code></td></tr>
+<tr><td>Ruta</td><td><code>/api/gastos/15/settle-quota</code></td></tr>
+<tr><td>Headers</td><td><code>Authorization: Bearer eyJhbGciOi...</code>, <code>Content-Type: application/json</code></td></tr>
+<tr><td>Query params</td><td><code>/api/settlement/snapshots?limit=10&amp;before=42</code></td></tr>
+<tr><td>Body (JSON)</td><td><code>{ "direct": true, "comment": "transferencia" }</code></td></tr>
+</table>
+
+<h3>Métodos HTTP</h3>
+<table>
+<tr><th>Método</th><th>Significado</th><th>Ejemplo</th></tr>
+<tr><td><code>GET</code></td><td>Leer, sin cambiar nada</td><td><code>GET /dashboard</code>, <code>GET /gastos/:id</code></td></tr>
+<tr><td><code>POST</code></td><td>Crear algo o ejecutar una acción</td><td><code>POST /gastos</code>, <code>POST /settlement/session/finish</code></td></tr>
+<tr><td><code>PUT</code></td><td>Reemplazar o actualizar</td><td><code>PUT /gastos/:id</code>, <code>PUT /gastos/:id/favorito</code></td></tr>
+<tr><td><code>DELETE</code></td><td>Eliminar</td><td><code>DELETE /gastos/:id</code> (baja lógica), <code>DELETE /user</code></td></tr>
+</table>
+
+<h3>Códigos de estado que usa la API</h3>
+<table>
+<tr><th>Código</th><th>Significado</th><th>Cuándo aparece</th></tr>
+<tr><td>200</td><td>OK</td><td>La operación salió bien</td></tr>
+<tr><td>400</td><td>Bad Request</td><td>El pedido está mal formado: <code>VALIDATION_ERROR</code> (monto negativo, moneda inexistente)</td></tr>
+<tr><td>401</td><td>Unauthorized</td><td>Falta el token, es inválido o venció. Los clientes cierran la sesión</td></tr>
+<tr><td>403</td><td>Forbidden</td><td>El usuario está identificado pero no tiene permiso sobre ese recurso (<code>NOT_AUTHORIZED</code>, <code>EMAIL_NOT_VERIFIED</code>)</td></tr>
+<tr><td>404</td><td>Not Found</td><td>El recurso no existe (<code>EXPENSE_NOT_FOUND</code>)</td></tr>
+<tr><td>409</td><td>Conflict</td><td>Choca con una regla de negocio: <code>SETTLEMENT_REQUIRED</code>, <code>EXPENSE_FIELD_NOT_EDITABLE</code>, <code>SETTLEMENT_EMPTY</code></td></tr>
+<tr><td>429</td><td>Too Many Requests</td><td>Demasiados intentos de inicio de sesión (<code>TOO_MANY_ATTEMPTS</code>)</td></tr>
+<tr><td>500</td><td>Internal Server Error</td><td>Un error no previsto (un bug). Se responde un mensaje genérico, sin detalles internos</td></tr>
+<tr><td>503</td><td>Service Unavailable</td><td><code>/health</code> con la base caída, o un servicio externo sin configurar</td></tr>
+</table>
+<div class="box warn"><strong class="label">Detalle importante: 401 vs 403</strong>
+Los clientes, al recibir un 401, cierran la sesión. Por eso la API devuelve 401 <em>solo</em> cuando el token no sirve. Si el usuario está bien identificado pero quiere tocar un gasto ajeno, recibe 403: devolver 401 ahí lo deslogearía sin motivo.</div>
+
+<h2 class="page">4. API REST y el contrato JSON</h2>
+<p><strong>REST</strong> es un estilo para diseñar APIs sobre HTTP: el sistema se modela como <em>recursos</em> (gastos, entidades, categorías) identificados por rutas, y se opera sobre ellos con los métodos HTTP. Es <em>sin estado</em> (stateless): cada pedido trae todo lo necesario, incluido el token, y el servidor no recuerda nada entre pedidos. Eso es lo que permite correr la API como funciones serverless.</p>
+
+<h3>Los grupos de rutas</h3>
+<p>Todo se monta bajo <code>/api</code>. Son públicos solo <code>/auth/*</code> y <code>/health</code>; el resto exige token.</p>
+<table>
+<tr><th>Grupo</th><th>Para qué</th></tr>
+<tr><td><code>/health</code></td><td>Comprobar que la API y la base responden</td></tr>
+<tr><td><code>/auth</code></td><td>Registro, inicio de sesión, Google, verificación y recuperación</td></tr>
+<tr><td><code>/user</code></td><td>Perfil, contraseña, preferencias, cierre de sesiones, eliminación de la cuenta, firma del canal de tiempo real</td></tr>
+<tr><td><code>/entidades-financieras</code></td><td>Entidades, su detalle, sus gastos paginados, vínculo con otro usuario</td></tr>
+<tr><td><code>/dashboard</code></td><td>Todo lo que muestra la pantalla principal en una sola consulta</td></tr>
+<tr><td><code>/gastos</code></td><td>Gastos: alta, edición, pagos, reversión, postergar, pausar, compartir</td></tr>
+<tr><td><code>/categorias</code></td><td>Categorías propias</td></tr>
+<tr><td><code>/notificaciones</code></td><td>Campana de notificaciones y acciones de gastos compartidos</td></tr>
+<tr><td><code>/settlement</code></td><td>Sesión de pago y su historial</td></tr>
+</table>
+<p>El detalle de los 76 endpoints está en <code>docs/estudio/endpoints-de-la-api.pdf</code>.</p>
+
+<h3>Formato de las respuestas</h3>
+<p>Todas las respuestas siguen un mismo contrato, así los dos clientes las procesan igual:</p>
+<pre><code>Éxito:     { "data": { ... }, "message": "opcional" }
+Error:     { "error": "El gasto no existe", "code": "EXPENSE_NOT_FOUND", "details": { ... } }
+Paginada:  { "data": { "items": [ ... ], "next_after": 120 } }</code></pre>
+<p>Los clientes deciden qué hacer mirando el <strong><code>code</code></strong>, nunca el texto del mensaje. El texto puede cambiar o traducirse; el código es estable. Cada cliente tiene un catálogo espejo de los códigos de la API (<code>error-codes.js</code> y <code>error-catalog.js</code> en la web, <code>error_codes.dart</code> y <code>error_catalog.dart</code> en Flutter) con el texto en español y en inglés.</p>
+
+<h2>5. Node.js y Express</h2>
+<h3>Node.js</h3>
+<p><strong>Node.js</strong> ejecuta JavaScript fuera del navegador. Usa un solo hilo con un <strong>event loop</strong>: cuando una operación espera algo lento (una consulta a la base, un pedido a Firebase), Node no se queda bloqueado, sino que atiende otros pedidos y retoma cuando llega la respuesta. Por eso es muy eficiente para una API, que pasa casi todo su tiempo esperando entrada y salida, y no haciendo cálculos.</p>
+<p>En el código eso se escribe con <strong>promesas</strong> y <strong><code>async</code>/<code>await</code></strong>. Cuando dos consultas no dependen una de otra, se lanzan juntas con <code>Promise.all</code>, que ahorra tiempo: cada consulta a Supabase es un viaje de red de unos 200 ms.</p>
+<p>La API usa <strong>módulos ES</strong> (<code>import</code>/<code>export</code>, <code>"type": "module"</code> en <code>package.json</code>).</p>
+
+<h3>Express y los middleware</h3>
+<p><strong>Express</strong> es el framework que recibe los pedidos HTTP y los dirige al código correcto. Su idea central es la cadena de <strong>middleware</strong>: funciones que se ejecutan en orden, y cada una puede responder o pasarle el pedido a la siguiente con <code>next()</code>. Es el patrón <em>Chain of Responsibility</em>.</p>
+<p>La cadena de la API, en <code>index.js</code>:</p>
+<ol class="flow">
+<li><code>cors(...)</code>: solo acepta pedidos de navegador desde los orígenes conocidos.</li>
+<li><code>express.json()</code>: convierte el body JSON en un objeto (<code>req.body</code>).</li>
+<li>Un logger que escribe el método y la ruta de cada pedido.</li>
+<li>Las rutas bajo <code>/api</code>; las protegidas pasan antes por <code>verifyToken</code>, que valida el JWT y deja el usuario en <code>req.session</code>.</li>
+<li><code>errorMiddleware</code>: red de seguridad final; cualquier error no atrapado sale como un 500 genérico.</li>
+</ol>
+
+<h3>Las capas de la API</h3>
+<p>Cada recurso tiene la misma estructura de cinco archivos:</p>
+<pre><code>routes/gastos.routes.js            verbo + ruta  →  método del controller
+factories/gastos.factory.js        arma el grafo:  repository → service → controller
+controller/gastos.controller.js    lee req, valida la forma, responde (HTTP)
+services/gastos.service.js         reglas de negocio (no conoce req ni res)
+repositories/gastos.repository.js  SQL, con parámetros $1, $2...</code></pre>
+<p>Cada capa tiene una sola responsabilidad (principio de <strong>responsabilidad única</strong>) y solo conoce a la de abajo. Si mañana se cambia la base de datos, solo cambian los repositories; si se cambia Express por otro framework, solo cambian routes y controllers. Las <strong>factories</strong> hacen la <strong>inyección de dependencias</strong> a mano: el service recibe el repository por constructor, y por eso en los tests se le puede pasar un repository falso.</p>
+
+<h2 class="page">6. El recorrido de un pedido, de punta a punta</h2>
+<p>Ejemplo: el usuario paga una cuota desde el detalle de un gasto en la web.</p>
+<ol class="flow">
+<li><strong>Componente React</strong>: el usuario toca «Pagar» y confirma en el modal.</li>
+<li><strong>Hook de la pantalla</strong> (<code>use-...-data.js</code>): llama a la función de <code>services/api.js</code> pasándole el token.</li>
+<li><strong>axios</strong> manda <code>POST /api/gastos/15/settle-quota</code> con <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+<li><strong>Express</strong>: CORS, parseo del JSON, y la ruta pasa por <code>verifyToken</code>: firma, vencimiento y versión de sesión. Deja <code>req.session.userId</code>.</li>
+<li><strong>Controller</strong>: toma el <code>userId</code> del token (nunca del body), valida la forma del input y llama al service.</li>
+<li><strong>Service</strong>: abre una transacción, bloquea el gasto (<code>FOR UPDATE</code>), verifica que sea del usuario, que le queden cuotas, y registra el pago. Si el gasto es compartido, el pago queda pendiente de confirmación.</li>
+<li><strong>Repository</strong>: ejecuta el SQL parametrizado contra PostgreSQL.</li>
+<li><strong>COMMIT</strong>. Después, si corresponde, sale la notificación por Pusher a la otra persona.</li>
+<li>La API responde <code>{ data: &lt;detalle del gasto actualizado&gt; }</code>.</li>
+<li>El hook aplica esa respuesta al estado de la pantalla, sin recargar todo. Si hubo error, el <strong>interceptor de axios</strong> lo traduce y lo muestra.</li>
+</ol>
+<div class="box say"><strong class="label">Para decirlo en la defensa</strong>
+Si te piden "explicá cómo funciona el sistema", contá este recorrido con un caso concreto. Muestra que entendés todas las capas: interfaz, estado, HTTP, autenticación, reglas, transacciones, base de datos y tiempo real.</div>
+
+<h2>7. Despliegue: dónde corre cada parte</h2>
+<table>
+<tr><th>Parte</th><th>Dónde</th><th>Cómo</th></tr>
+<tr><td>Web</td><td>Vercel</td><td>Archivos estáticos generados por <code>npm run build</code>. <code>vercel.json</code> reescribe todas las rutas a <code>index.html</code>, porque en una SPA las rutas las resuelve React, no el servidor</td></tr>
+<tr><td>API</td><td>Vercel</td><td>Como <strong>funciones serverless</strong></td></tr>
+<tr><td>Base de datos</td><td>Supabase (PostgreSQL)</td><td>Por el <strong>pooler en modo transacción</strong> (puerto 6543)</td></tr>
+<tr><td>App</td><td>Dispositivo del usuario</td><td>Android (Google Play) e iOS</td></tr>
+<tr><td>Servicios externos</td><td>Nube de cada proveedor</td><td>Firebase, Pusher Channels, Pusher Beams + FCM, BCRA</td></tr>
+</table>
+
+<h3>Serverless</h3>
+<p>En un hosting <strong>serverless</strong> no hay un servidor encendido todo el tiempo: la plataforma levanta una instancia de la función cuando llega un pedido y puede congelarla apenas responde. Ventajas: no hay que administrar servidores, escala solo y se paga por uso. Consecuencias que tuvo el diseño:</p>
+<ul>
+<li><strong>No se pueden mantener conexiones abiertas</strong> con los clientes. Por eso el tiempo real se delega en Pusher.</li>
+<li><strong>Lo que quede pendiente después de responder puede no ejecutarse.</strong> Por eso la API espera a enviar sus notificaciones antes de responder, con un límite de 5 segundos (<code>EFFECTS_TIMEOUT_MS</code> en <code>db.js</code>).</li>
+<li>La API tiene que ser <strong>stateless</strong>: nada se guarda en memoria entre pedidos. La sesión va en el JWT y los datos, en la base.</li>
+</ul>
+
+<h3>El pooler de conexiones</h3>
+<p>Abrir una conexión a PostgreSQL es caro, y muchas funciones serverless abriendo conexiones a la vez agotarían la base. El <strong>pooler</strong> de Supabase reparte un grupo chico de conexiones reales entre muchos clientes. En <em>modo transacción</em> la conexión se presta solo durante una transacción, por eso <code>db.js</code> desactiva los prepared statements (<code>prepare: false</code>) y configura <code>idle_timeout</code> y <code>max_lifetime</code>: el pooler corta las conexiones inactivas y, sin esas opciones, la primera consulta después de un rato sin uso fallaba.</p>
+
+<h3>Integración continua (CI)</h3>
+<p>Cada repo tiene un pipeline de GitHub Actions que corre en cada push y pull request: lint, pruebas y build en la web (más un job de pruebas e2e con una API y un PostgreSQL temporales), lint con pruebas unitarias y de integración en la API, y análisis con pruebas en Flutter. Ver el material de testing.</p>
+
+<h2 class="page">8. Configuración y variables de entorno</h2>
+<p>Lo que cambia entre entornos (URL de la API, credenciales de Firebase y Pusher, conexión a la base, secreto del JWT) no está en el código: se lee de <strong>variables de entorno</strong>. Así el mismo código corre en local, en CI y en producción, y los secretos no quedan en el repositorio (<code>.env</code> está en <code>.gitignore</code>).</p>
+<table>
+<tr><th>Proyecto</th><th>Dónde se leen</th><th>Ejemplos</th></tr>
+<tr><td>API</td><td>Solo en <code>config/env.js</code>; ningún otro módulo lee <code>process.env</code></td><td><code>DATABASE_URL</code>, <code>JWT_SECRET</code>, credenciales de Firebase, Pusher y Beams</td></tr>
+<tr><td>Web</td><td><code>.env</code> con prefijo <code>VITE_</code> (Vite las incrusta en el build)</td><td><code>VITE_API_BASE_URL</code>, <code>VITE_FIREBASE_*</code>, <code>VITE_PUSHER_KEY</code></td></tr>
+<tr><td>App</td><td><code>EnvConfig</code>, desde <code>--dart-define</code> o <code>.env</code></td><td>URL de la API, claves de Pusher</td></tr>
+</table>
+<div class="box"><strong class="label">Degradación elegante</strong>
+Si falta la configuración de Firebase o Pusher, el sistema no se rompe: la web deshabilita el botón de Google (<code>auth</code> vale <code>null</code>) o funciona sin tiempo real (<code>pusherClient</code> vale <code>null</code>), y la API usa bcrypt en lugar de Firebase para las contraseñas. Así corren el entorno local y las pruebas, sin depender de servicios reales. Es el patrón <em>Null Object</em>.</div>
+<div class="box warn"><strong class="label">Ojo con las variables <code>VITE_</code></strong>
+Todo lo que empieza con <code>VITE_</code> termina dentro del JavaScript que descarga el navegador: es público. Por eso la web solo lleva claves públicas (la clave web de Firebase y la clave pública de Pusher). Los secretos (<code>JWT_SECRET</code>, la cuenta de servicio de Firebase, el secreto de Pusher) solo existen en la API.</div>
+
+<h2>9. Servicios externos</h2>
+<table>
+<tr><th>Servicio</th><th>Para qué</th><th>Quién lo usa</th></tr>
+<tr><td>Firebase Authentication</td><td>Contraseñas, verificación del email, recuperación de la contraseña e inicio con Google</td><td>Los clientes (popup de Google) y la API (verifica tokens con <code>firebase-admin</code>)</td></tr>
+<tr><td>Pusher Channels</td><td>Avisos en tiempo real por WebSocket</td><td>La API publica; la web y la app se suscriben</td></tr>
+<tr><td>Pusher Beams + FCM</td><td>Notificaciones push en Android con la app cerrada</td><td>La API envía; la app recibe</td></tr>
+<tr><td>API del BCRA</td><td>Cotizaciones de 35 monedas extranjeras en pesos</td><td>Los clientes directamente, con caché de 5 minutos</td></tr>
+<tr><td>Mercado Pago</td><td>Solo un enlace: copiar el alias y abrir la app</td><td>Los clientes. No hay integración de pagos</td></tr>
+</table>
+<p><strong>¿Por qué usar servicios en lugar de construirlo?</strong> Identidad y tiempo real son problemas difíciles y sensibles (seguridad de contraseñas, mantener miles de conexiones abiertas). Delegarlos reduce el riesgo y permite enfocarse en el problema propio del sistema. El costo es la dependencia de terceros, que se mitiga haciendo que cada uno sea opcional.</p>
+
+<h2>10. Glosario</h2>
+<table>
+<tr><th>Término</th><th>Significado</th></tr>
+<tr><td>API</td><td>Interfaz que un programa ofrece a otros. Acá, el backend que recibe pedidos HTTP</td></tr>
+<tr><td>Endpoint</td><td>Una combinación de método y ruta, por ejemplo <code>POST /gastos</code></td></tr>
+<tr><td>JSON</td><td>Formato de texto para intercambiar datos: objetos <code>{}</code>, listas <code>[]</code>, textos, números</td></tr>
+<tr><td>Stateless</td><td>El servidor no recuerda nada entre pedidos; cada pedido trae lo que necesita</td></tr>
+<tr><td>Middleware</td><td>Función que procesa el pedido antes de llegar a su ruta (o el error después)</td></tr>
+<tr><td>Serverless</td><td>Código que corre como funciones que la plataforma levanta y apaga a demanda</td></tr>
+<tr><td>Pooler</td><td>Intermediario que reparte pocas conexiones reales a la base entre muchos clientes</td></tr>
+<tr><td>CORS</td><td>Regla del navegador que impide que una página llame a una API de otro dominio, salvo que la API lo permita</td></tr>
+<tr><td>CI</td><td>Integración continua: correr automáticamente lint, pruebas y build en cada cambio</td></tr>
+<tr><td>SPA</td><td>Single Page Application: una sola página HTML cuyo contenido cambia con JavaScript</td></tr>
+</table>
+
+</body>
+</html>

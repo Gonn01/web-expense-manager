@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La app web en React</title>
+<style>
+@page {
+  size: A4;
+  margin: 18mm 18mm 20mm 18mm;
+  @bottom-left { content: "Expense Manager — La app web en React"; font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+  @bottom-right { content: "Página " counter(page); font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+}
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.8pt; line-height: 1.45; color: #1e293b; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6px; color: #0f172a; }
+.subtitle { font-size: 12pt; color: #64748b; margin: 0 0 16px; }
+h2 { font-size: 17pt; color: #0f766e; margin: 22px 0 6px; break-after: avoid; }
+h2.page { break-before: page; margin-top: 0; }
+h3 { font-size: 12pt; color: #0f172a; margin: 14px 0 4px; break-after: avoid; }
+p { margin: 4px 0 8px; }
+ul, ol { margin: 0 0 8px; padding-left: 18px; }
+li { margin: 2px 0; }
+li::marker { color: #0f766e; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; color: #0f766e; }
+pre { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; font-size: 8.2pt; line-height: 1.35; white-space: pre-wrap; break-inside: avoid; margin: 6px 0 10px; }
+pre code { color: #0f172a; font-size: 8.2pt; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9pt; }
+tr { break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: #ccfbf1; }
+.toc { columns: 2; font-size: 9.6pt; margin: 6px 0 14px; }
+.toc div { margin: 1px 0; }
+.box { border-left: 4px solid #0f766e; background: #f0fdfa; padding: 8px 12px; margin: 8px 0 12px; border-radius: 0 6px 6px 0; break-inside: avoid; }
+.box.warn { border-color: #d97706; background: #fffbeb; }
+.box.say { border-color: #4f46e5; background: #eef2ff; }
+.box strong.label { display: block; margin-bottom: 2px; }
+.flow { counter-reset: step; list-style: none; padding-left: 0; }
+.flow li { counter-increment: step; position: relative; padding-left: 26px; margin: 4px 0; break-inside: avoid; }
+.flow li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: #0f766e; color: white; font-size: 8pt; text-align: center; line-height: 18px; font-weight: 600; }
+.qa { break-inside: avoid; margin: 0 0 10px; }
+.qa .q { font-weight: 600; color: #0f172a; margin: 0 0 2px; }
+.qa .a { margin: 0; padding-left: 12px; border-left: 2px solid #cbd5e1; }
+.note { color: #64748b; font-size: 9pt; }
+</style>
+</head>
+<body>
+<h1>La app web en React</h1>
+<p class="subtitle">Los conceptos de React y del frontend que usa la web, y cómo están aplicados en el proyecto.</p>
+
+<div class="box"><strong class="label">Cómo leer este documento</strong>
+Las secciones 1 y 2 explican React desde cero. Las demás muestran las decisiones propias de la web: cómo se organiza, cómo maneja el estado, los errores, el caché y el tiempo real. Los patrones de diseño están resumidos también en <code>buenas-practicas-y-patrones.pdf</code>; acá se explican con más detalle.</div>
+
+<div class="toc">
+<div>1. SPA, Vite y el build</div>
+<div>2. React desde cero</div>
+<div>3. Estructura y capas</div>
+<div>4. Ruteo y carga diferida</div>
+<div>5. Estado global con zustand</div>
+<div>6. La capa de API y el interceptor</div>
+<div>7. Sin actualizaciones optimistas</div>
+<div>8. Caché de pantallas</div>
+<div>9. Listas paginadas</div>
+<div>10. Tiempo real</div>
+<div>11. Estilos, responsive y tema</div>
+<div>12. Internacionalización</div>
+<div>13. Feedback global</div>
+</div>
+
+<h2>1. SPA, Vite y el build</h2>
+<p>Una <strong>SPA</strong> (<em>Single Page Application</em>) carga una sola página HTML y después cambia el contenido con JavaScript, sin recargar. Ir de "Dashboard" a "Entidades" no pide otra página al servidor: React cambia lo que se ve y solo se piden datos a la API. Resultado: navegación instantánea, como una app.</p>
+<p><strong>Vite</strong> es la herramienta de desarrollo y build:</p>
+<ul>
+<li><code>npm run dev</code>: servidor de desarrollo que sirve los módulos tal cual y recarga al instante lo que se edita (HMR).</li>
+<li><code>npm run build</code>: genera los archivos de producción: un <strong>bundler</strong> junta los cientos de módulos en pocos archivos, los minifica y los parte en <em>chunks</em> (uno por pantalla). El proyecto usa <code>rolldown-vite</code>, una variante de Vite con un bundler escrito en Rust, más rápido.</li>
+</ul>
+<p>El código es JavaScript con <strong>JSX</strong> (sin TypeScript), con un alias <code>@/</code> que apunta a <code>src/</code>.</p>
+
+<h2>2. React desde cero</h2>
+<h3>Componentes y JSX</h3>
+<p>En React la interfaz se arma con <strong>componentes</strong>: funciones que reciben datos y devuelven lo que se debe mostrar, escrito en <strong>JSX</strong> (HTML dentro de JavaScript).</p>
+<pre><code>function ExpenseCard({ name, amount }) {        // props: datos que vienen del padre
+  return &lt;div&gt;{name}: {formatMoney(amount)}&lt;/div&gt;;
+}</code></pre>
+<h3>Props y estado</h3>
+<ul>
+<li><strong>Props</strong>: datos que un componente recibe de su padre. Son de solo lectura.</li>
+<li><strong>Estado</strong>: datos que el componente (o un hook) guarda y que pueden cambiar. Cuando cambia, React vuelve a ejecutar el componente (<strong>re-render</strong>) y actualiza solo lo que cambió en la pantalla (<em>reconciliación</em> sobre el DOM virtual).</li>
+</ul>
+<p>La idea central: <strong>la interfaz es una función del estado</strong>. No se modifica la pantalla a mano; se cambia el estado y React la redibuja.</p>
+<h3>Hooks</h3>
+<table>
+<tr><th>Hook</th><th>Para qué</th></tr>
+<tr><td><code>useState</code></td><td>Guardar un valor que, al cambiar, redibuja el componente</td></tr>
+<tr><td><code>useEffect</code></td><td>Ejecutar algo después de dibujar: pedir datos, suscribirse a un canal; con una función de limpieza al desmontar</td></tr>
+<tr><td><code>useMemo</code> / <code>useCallback</code></td><td>Recordar un valor o una función entre renders, para no recalcular ni recrear handlers</td></tr>
+<tr><td><code>useRef</code></td><td>Guardar un valor que no provoca re-render</td></tr>
+<tr><td>Hooks propios</td><td>Funciones <code>use…</code> que combinan los anteriores para reutilizar lógica: <code>usePagedList</code>, <code>usePusherChannel</code>, <code>useDiscardGuard</code></td></tr>
+</table>
+<div class="box warn"><strong class="label">Reglas de los hooks</strong>
+Se llaman siempre en el mismo orden, en el nivel superior del componente o de otro hook (nunca dentro de un <code>if</code> o un bucle), porque React los identifica por su posición.</div>
+
+<h2 class="page">3. Estructura y capas</h2>
+<pre><code>src/
+  App.jsx          tabla de rutas
+  guards/          ProtectedRoute
+  layouts/         AppLayout: barra lateral + barra superior + Outlet
+  pages/&lt;feature&gt;/ una carpeta por pantalla: &lt;Feature&gt;.jsx + components/ + hooks/ + utils/
+  components/      componentes que usan dos o más pantallas
+  hooks/           hooks compartidos
+  services/        api.js (axios) y api-bcra.js
+  store/           stores de zustand, uno por dominio
+  lib/             clientes de terceros: pusher.js, firebase.js
+  i18n/            traducciones es/en
+  utils/           funciones puras: formateo, enums, catálogo de errores</code></pre>
+<p>La organización es <strong>por feature</strong> (por pantalla) y no por tipo de archivo: todo lo de una pantalla está junto. Algo pasa a <code>src/components</code> o <code>src/utils</code> recién cuando lo usa una segunda pantalla.</p>
+<h3>Las capas</h3>
+<pre><code>Página (&lt;Feature&gt;.jsx)        compone; no pide datos ni guarda estado
+  ↓
+use-&lt;feature&gt;-data.js         datos: llamadas a la API, stores, Pusher
+use-&lt;feature&gt;-ui.js           interfaz: modales abiertos, filtros, pestañas
+  ↓
+store/ (zustand)              estado compartido entre pantallas
+  ↓
+services/                     única puerta a HTTP</code></pre>
+<p>La separación <strong>data / ui</strong> es una versión moderna del patrón <em>Container/Presentational</em>: la página solo compone, y la lógica vive en hooks que se pueden probar y leer por separado. Los componentes nunca llaman a la API directamente.</p>
+
+<h2>4. Ruteo y carga diferida</h2>
+<p><strong>react-router</strong> asocia URL con componentes en el navegador. <code>App.jsx</code> tiene la tabla de rutas: las públicas (login, registro, términos, privacidad) y las de <code>/app/*</code>, envueltas en <code>ProtectedRoute</code> y <code>AppLayout</code>.</p>
+<pre><code>const Dashboard = lazy(() =&gt; import('./pages/dashboard/Dashboard'));
+
+// ProtectedRoute
+if (!user) return &lt;Navigate to="/login" replace /&gt;;
+return children ?? &lt;Outlet /&gt;;</code></pre>
+<ul>
+<li><strong><code>lazy</code> + <code>Suspense</code></strong> (<em>code splitting</em>): cada pantalla está en su propio archivo JavaScript y se descarga recién al visitarla. La primera carga es más liviana. Los gráficos (recharts) se cargan recién al abrir el modal de gráficos.</li>
+<li><strong><code>Outlet</code></strong>: el lugar del layout donde se dibuja la pantalla hija. La barra lateral se dibuja una vez y solo cambia el contenido.</li>
+</ul>
+
+<h2>5. Estado global con zustand</h2>
+<p>Cuando varias pantallas necesitan el mismo dato (el usuario, las entidades, la sesión de pago), pasarlo por props de componente en componente (<em>prop drilling</em>) se vuelve inmanejable. <strong>zustand</strong> es una librería chica de estado global: un <em>store</em> es un objeto con estado y acciones, y cualquier componente se suscribe solo a la parte que usa.</p>
+<pre><code>const entities = useEntitiesStore((s) =&gt; s.entities);          // en un componente
+useSnackbarStore.getState().show(mensaje, 'error');            // fuera de React</code></pre>
+<ul>
+<li>Un store por dominio: auth, entidades, categorías, sesión de pago, compartidos, notificaciones, snackbar, diálogo, preferencias de UI.</li>
+<li>Solo va a un store lo que comparten varias pantallas; el resto vive en el hook de la pantalla.</li>
+<li><strong>¿Por qué zustand y no Redux o Context?</strong> Redux pide mucho código repetitivo; Context redibuja a todos los consumidores cuando cambia cualquier valor. zustand es mínimo, no necesita un Provider y se puede usar fuera de React (por ejemplo, desde el interceptor de axios).</li>
+<li>La sesión (<code>user</code>, <code>token</code>) se persiste en <code>localStorage</code> a mano, dentro de las acciones de <code>use-auth-store.js</code>.</li>
+</ul>
+
+<h2 class="page">6. La capa de API y el interceptor</h2>
+<p>Todas las llamadas HTTP pasan por <code>services/api.js</code>, una única instancia de <strong>axios</strong>. Cada función recibe el token y devuelve el contenido ya desenvuelto (<code>data.data</code>).</p>
+<p>Un <strong>interceptor</strong> es una función que axios ejecuta en cada respuesta antes de devolverla. El de respuesta, ante cualquier error:</p>
+<ol class="flow">
+<li><strong>Normaliza</strong> el error con <code>error-handler.js</code> y el catálogo <code>utils/error-catalog.js</code>: <code>{ code, status, message, tone… }</code> en el idioma del usuario.</li>
+<li><strong>Lo muestra</strong> como snackbar o diálogo, según el catálogo.</li>
+<li>Ante un <strong>401</strong>: cierra la sesión una sola vez (flag <code>sessionExpiredHandled</code>, porque varios pedidos pueden fallar juntos) y lleva a <code>/login</code>, que muestra «Tu sesión venció».</li>
+<li>Vuelve a lanzar el error normalizado, para que el código que llamó corte su flujo.</li>
+</ol>
+<p>Excepciones: los formularios de login, registro y recuperación (<code>SILENT_PATHS</code>) muestran el error en el propio formulario. Una llamada puede silenciar solo algunos códigos con <code>meta: { silentCodes: [...] }</code>.</p>
+<div class="box say"><strong class="label">Por qué centralizar</strong>
+"Ningún componente maneja errores por su cuenta. Así cada error se muestra una sola vez, con el mismo estilo y traducido, y el cierre de sesión por token vencido está en un solo lugar. Los errores se identifican por <code>code</code> contra constantes de <code>ErrorCode</code>, nunca por texto."</div>
+
+<h2>7. Sin actualizaciones optimistas</h2>
+<p>Una <strong>actualización optimista</strong> cambia la pantalla antes de que el servidor responda y la revierte si falla. La web no la usa, a propósito: en una app de dinero, mostrar un pago que después falla confunde. En cambio:</p>
+<ul>
+<li>El botón muestra un spinner sin cambiar de tamaño (<code>BusyContent</code>), y hay estado de carga por elemento (<code>busyKeys</code>, <code>pendingIds</code>), así el resto de la pantalla sigue usable.</li>
+<li>La pantalla se actualiza con la <strong>respuesta</strong> del servidor, sin recargar todo: la API devuelve el recurso completo después de editar o pagar.</li>
+<li>Si falla, no hay nada que revertir.</li>
+</ul>
+
+<h2>8. Caché de pantallas (stale-while-revalidate)</h2>
+<p>Dashboard, entidades, compartidos e historial de sesiones guardan sus datos en <code>useCachedState</code> (<code>store/use-screen-cache-store.js</code>). La estrategia es <strong>stale-while-revalidate</strong>: al volver a una pantalla se muestra al instante lo que había (aunque pueda estar algo viejo) y se pide lo nuevo en segundo plano, sin el loader de pantalla completa.</p>
+<ul>
+<li><strong>Condición de carrera</strong>: si se piden datos dos veces y la respuesta vieja llega después que la nueva, pisaría los datos frescos. Cada carga llama a <code>beginScreenRequest(clave)</code> y descarta su respuesta si ya no es la última.</li>
+<li><strong>Privacidad</strong>: el caché vive solo en memoria, se vacía al cambiar el token y rechaza escrituras de un token anterior. Una cuenta nunca ve datos de otra.</li>
+</ul>
+
+<h2>9. Listas paginadas</h2>
+<p><code>usePagedList(fetchPage, { enabled, cacheKey })</code> (<code>hooks/use-paged-list.js</code>) maneja la paginación por cursor de la API con un botón «Cargar más» (<code>LoadMoreButton</code>):</p>
+<ul>
+<li>Pide la primera página, guarda el cursor y agrega la siguiente sin repetir ids.</li>
+<li>Al cambiar filtros o pestaña vuelve a la primera página; un contador de generación descarta respuestas de una búsqueda anterior.</li>
+<li>Los filtros y la búsqueda se mandan al servidor; nunca se filtra en el cliente una lista paginada.</li>
+</ul>
+
+<h2 class="page">10. Tiempo real</h2>
+<p>La web se suscribe al canal privado del usuario en Pusher. El detalle está en <code>notificaciones-y-tiempo-real.pdf</code>; lo propio de la web:</p>
+<ul>
+<li><code>lib/pusher.js</code> crea el cliente, que vale <code>null</code> sin configuración: la web funciona sin tiempo real.</li>
+<li><code>hooks/use-pusher-channel.js</code> lleva un <strong>conteo de referencias</strong> de las suscripciones en un <code>Map</code> del módulo. Varias pantallas escuchan el mismo canal; si una se desmonta y desuscribe el canal, las demás dejarían de recibir eventos. Con el conteo, el canal se cierra recién cuando lo suelta el último.</li>
+<li>Los eventos solo traen identificadores: la pantalla vuelve a pedir lo que cambió. La barra lateral escucha <code>notificacion.nueva</code> y actualiza la campana.</li>
+</ul>
+
+<h2>11. Estilos, responsive y tema</h2>
+<h3>Tailwind CSS</h3>
+<p>Tailwind es CSS de <strong>clases utilitarias</strong>: en lugar de escribir hojas de estilo, cada elemento lleva clases pequeñas (<code>p-4 rounded-lg bg-white dark:bg-slate-900</code>). Ventajas: el estilo está junto al componente, no hay nombres de clases que inventar y el CSS final incluye solo las clases usadas.</p>
+<h3>Responsive mobile-first</h3>
+<p>La web funciona desde 360 px de ancho. <strong>Mobile-first</strong> significa que las clases sin prefijo son para celular y los prefijos (<code>md:</code>, <code>lg:</code>) agregan cambios para pantallas más grandes. El corte principal es <code>lg</code> (1024 px): desde ahí la barra lateral queda fija; por debajo se abre como menú superpuesto desde <code>MobileTopBar</code>.</p>
+<h3>Tema claro y oscuro</h3>
+<p><code>themeMode</code> (<code>system</code>, <code>light</code>, <code>dark</code>) pone o saca la clase <code>dark</code> en <code>&lt;html&gt;</code>, y cada color tiene su par <code>dark:</code>. En modo <code>system</code> se escucha la preferencia del sistema operativo (<code>prefers-color-scheme</code>). El tema se aplica antes del primer render para que no parpadee.</p>
+
+<h2>12. Internacionalización (i18n)</h2>
+<ul>
+<li>Todo texto visible está en <code>i18n/locales/es.json</code> y <code>en.json</code>, con las mismas claves (lo verifica un test).</li>
+<li>Se usa <code>t('clave', { variables })</code>, <code>&lt;Trans&gt;</code> para texto con enlaces o negritas, y claves <code>_one</code>/<code>_other</code> para plurales. Nunca se arman frases concatenando pedazos, porque el orden de las palabras cambia entre idiomas.</li>
+<li>Fechas y montos con <code>Intl</code> y el locale activo (<code>getIntlLocale()</code>).</li>
+<li>El idioma es <code>system</code>, <code>es</code> o <code>en</code>; <code>system</code> sigue al navegador.</li>
+</ul>
+
+<h2>13. Feedback global</h2>
+<p><code>GlobalFeedback.jsx</code> monta una sola vez el snackbar y el diálogo, y se disparan desde cualquier lado con los stores (patrón <em>Singleton</em>). Para pedir confirmación hay un <strong>diálogo basado en promesas</strong>:</p>
+<pre><code>const ok = await useDialogStore.getState().confirm({ title, message, tone: 'danger' });
+if (!ok) return;</code></pre>
+<p>Se lee como código secuencial, igual que el <code>window.confirm</code> nativo, pero con el estilo de la app. Con <code>onConfirm: async () =&gt; …</code> el diálogo queda abierto con un spinner hasta que la acción termina. Además, los formularios usan <code>useDiscardGuard</code>: si hay cambios sin guardar y se intenta cerrar, piden confirmación.</p>
+
+</body>
+</html>

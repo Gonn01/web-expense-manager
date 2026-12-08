@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reglas de negocio: gastos, pagos, sesión de pago y compartidos</title>
+<style>
+@page {
+  size: A4;
+  margin: 18mm 18mm 20mm 18mm;
+  @bottom-left { content: "Expense Manager — Reglas de negocio: gastos, pagos, sesión de pago y compartidos"; font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+  @bottom-right { content: "Página " counter(page); font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+}
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.8pt; line-height: 1.45; color: #1e293b; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6px; color: #0f172a; }
+.subtitle { font-size: 12pt; color: #64748b; margin: 0 0 16px; }
+h2 { font-size: 17pt; color: #0f766e; margin: 22px 0 6px; break-after: avoid; }
+h2.page { break-before: page; margin-top: 0; }
+h3 { font-size: 12pt; color: #0f172a; margin: 14px 0 4px; break-after: avoid; }
+p { margin: 4px 0 8px; }
+ul, ol { margin: 0 0 8px; padding-left: 18px; }
+li { margin: 2px 0; }
+li::marker { color: #0f766e; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; color: #0f766e; }
+pre { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; font-size: 8.2pt; line-height: 1.35; white-space: pre-wrap; break-inside: avoid; margin: 6px 0 10px; }
+pre code { color: #0f172a; font-size: 8.2pt; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9pt; }
+tr { break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: #ccfbf1; }
+.toc { columns: 2; font-size: 9.6pt; margin: 6px 0 14px; }
+.toc div { margin: 1px 0; }
+.box { border-left: 4px solid #0f766e; background: #f0fdfa; padding: 8px 12px; margin: 8px 0 12px; border-radius: 0 6px 6px 0; break-inside: avoid; }
+.box.warn { border-color: #d97706; background: #fffbeb; }
+.box.say { border-color: #4f46e5; background: #eef2ff; }
+.box strong.label { display: block; margin-bottom: 2px; }
+.flow { counter-reset: step; list-style: none; padding-left: 0; }
+.flow li { counter-increment: step; position: relative; padding-left: 26px; margin: 4px 0; break-inside: avoid; }
+.flow li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: #0f766e; color: white; font-size: 8pt; text-align: center; line-height: 18px; font-weight: 600; }
+.qa { break-inside: avoid; margin: 0 0 10px; }
+.qa .q { font-weight: 600; color: #0f172a; margin: 0 0 2px; }
+.qa .a { margin: 0; padding-left: 12px; border-left: 2px solid #cbd5e1; }
+.note { color: #64748b; font-size: 9pt; }
+</style>
+</head>
+<body>
+<h1>Reglas de negocio</h1>
+<p class="subtitle">Gastos, cuotas, pagos, la sesión de pago y los gastos compartidos: qué hace el sistema y por qué.</p>
+
+<div class="box"><strong class="label">Cómo leer este documento</strong>
+Este es el corazón funcional del proyecto: lo que lo distingue de cualquier otra app de gastos. Explica el dominio con ejemplos. El detalle exacto de cada regla está en <code>docs/requerimientos-funcionales.md</code>, citado como <code>RF-…</code>, y los flujos en <code>docs/casos-de-uso.md</code>.</div>
+
+<div class="toc">
+<div>1. Los conceptos del dominio</div>
+<div>2. Tipos de gasto</div>
+<div>3. Estados de un gasto</div>
+<div>4. Pagos: directo y diferido</div>
+<div>5. La sesión de pago</div>
+<div>6. Pago parcial y remanente</div>
+<div>7. Gastos compartidos</div>
+<div>8. Pagos compartidos</div>
+<div>9. Ediciones y pausas compartidas</div>
+<div>10. Quién decide qué se puede editar</div>
+<div>11. Monedas y cotizaciones</div>
+<div>12. Un ejemplo completo</div>
+</div>
+
+<h2>1. Los conceptos del dominio</h2>
+<table>
+<tr><th>Concepto</th><th>Qué es</th><th>Ejemplo</th></tr>
+<tr><td><strong>Entidad financiera</strong></td><td>Agrupador de gastos: una persona, una tarjeta, un banco, un comercio</td><td>"Visa", "Papá", "Inmobiliaria"</td></tr>
+<tr><td><strong>Gasto</strong></td><td>Una deuda o un crédito dentro de una entidad</td><td>"Heladera en 12 cuotas"</td></tr>
+<tr><td><strong>Egreso / Ingreso</strong></td><td>Egreso: lo que el usuario debe pagar. Ingreso: lo que le deben cobrar</td><td>Le presté plata a Juan → ingreso</td></tr>
+<tr><td><strong>Cuota</strong></td><td>Cada pago de un gasto: monto ÷ cantidad de cuotas</td><td>$120.000 en 12 cuotas → $10.000</td></tr>
+<tr><td><strong>Movimiento</strong></td><td>Una línea del historial de un gasto o una entidad</td><td>Creación, pago, reembolso, edición</td></tr>
+<tr><td><strong>Entidad vinculada</strong></td><td>Entidad asociada a otro usuario de la plataforma por su email</td><td>Mi entidad "Ana" vinculada a la cuenta de Ana</td></tr>
+<tr><td><strong>Contraparte</strong></td><td>El otro usuario de un gasto compartido</td><td>Ana es mi contraparte</td></tr>
+<tr><td><strong>Sesión de pago</strong></td><td>El cierre periódico: marcar qué se paga y registrarlo todo junto</td><td>"El cierre de diciembre"</td></tr>
+<tr><td><strong>Snapshot</strong></td><td>La foto inmutable de una sesión terminada</td><td>Lo que pagué en noviembre</td></tr>
+</table>
+
+<h2>2. Tipos de gasto</h2>
+<table>
+<tr><th>Modalidad</th><th>Cómo funciona</th><th>¿Se finaliza?</th></tr>
+<tr><td>Pago único</td><td>Una sola cuota</td><td>Sí, al pagarla</td></tr>
+<tr><td>En cuotas</td><td>De 1 a 360 cuotas; el formulario calcula el monto total desde el de la cuota o al revés (RF-GAS-18)</td><td>Sí, con todas las cuotas pagas</td></tr>
+<tr><td>Fijo</td><td>Recurrente, sin cantidad de cuotas (alquiler, suscripción)</td><td>Nunca</td></tr>
+<tr><td>Fijo de monto variable</td><td>Recurrente con un monto que cambia cada período (luz, gas). El monto guardado es un estimado; en cada pago se escribe el monto real (RF-GAS-20)</td><td>Nunca</td></tr>
+</table>
+<p>Al crear un gasto también se puede: indicar cuántas cuotas ya están pagas (se registra un pago por cada una), crear la entidad en el mismo paso, marcarlo como postergado, y usar <strong>"pagar con otra entidad"</strong>: crea además, en otra entidad propia, un gasto con los mismos datos y el tipo opuesto, como atajo para cargar de una vez dos gastos relacionados. Desde ese momento son <strong>dos gastos independientes</strong>, sin enlace (RF-GAS-04).</p>
+
+<h2>3. Estados de un gasto</h2>
+<table>
+<tr><th>Estado</th><th>Significado</th></tr>
+<tr><td>Activo</td><td>Aparece en el dashboard y se puede pagar</td></tr>
+<tr><td>Finalizado</td><td>No fijo, con todas las cuotas pagas. Sale del dashboard; deja de ser favorito</td></tr>
+<tr><td>Postergado</td><td>Sigue activo, pero queda fuera de la sesión de pago actual. Se libera solo al terminar la sesión (RF-GAS-11)</td></tr>
+<tr><td>Pausado</td><td>Funciona como eliminado (sale del dashboard, los totales y la sesión) pero se reanuda en lugar de restaurarse. Se lista en la pestaña Pausados (RF-GAS-19)</td></tr>
+<tr><td>Eliminado</td><td>Baja lógica. Se puede restaurar, salvo que sea o haya sido compartido</td></tr>
+<tr><td>Pendiente de aprobación / Rechazado</td><td>Solo para gastos compartidos (sección 7)</td></tr>
+</table>
+<div class="box"><strong class="label">Postergar vs pausar</strong>
+Postergar es "este mes no lo pago": el gasto sigue activo y vuelve solo en la próxima sesión. Pausar es "por ahora este gasto no corre" (por ejemplo, una suscripción suspendida): sale de todo hasta que el usuario lo reanude.</div>
+
+<h2 class="page">4. Pagos: directo y diferido</h2>
+<p>Hay dos formas de pagar una cuota (RF-PAG-01):</p>
+<table>
+<tr><th></th><th>Directo</th><th>Diferido (marcar)</th></tr>
+<tr><td>Qué hace</td><td>Registra el pago en el momento</td><td>Solo marca el gasto en la sesión de pago abierta; el pago se registra al terminarla</td></tr>
+<tr><td>Desde dónde</td><td>Detalle del gasto y detalle de la entidad, siempre, haya o no sesión abierta</td><td>El dashboard, y solo con sesión abierta. Sin sesión: <code>SETTLEMENT_REQUIRED</code> (RF-PAG-02)</td></tr>
+<tr><td>Snapshot</td><td>No forma parte de ningún snapshot (RF-PAG-05)</td><td>Queda en el snapshot de la sesión</td></tr>
+</table>
+<p><strong>¿Por qué el dashboard exige sesión?</strong> El dashboard es la herramienta del cierre mensual: el usuario repasa todo lo que debe y decide qué paga. Obligar a la sesión hace que todos los pagos del cierre queden juntos en un snapshot. Los detalles, en cambio, son para operaciones puntuales ("le pagué a Juan hoy").</p>
+
+<h3>Reglas de los pagos</h3>
+<ul>
+<li>Un gasto no fijo no admite más pagos que cuotas (<code>EXPENSE_ALREADY_PAID</code>), contando también los pendientes de confirmación (<code>EXPENSE_QUOTAS_COVERED</code>) (RF-PAG-07).</li>
+<li>Si un gasto marcado se paga directo, la API lo quita de la sesión, así terminarla no lo paga otra vez (RF-PAG-03).</li>
+<li>Desde el detalle se pueden pagar varias cuotas en una confirmación (RF-PAG-12) y escribir un comentario de hasta 200 caracteres (RF-PAG-11).</li>
+<li>En un gasto variable hay que escribir el monto pagado (<code>VARIABLE_AMOUNT_REQUIRED</code>) (RF-PAG-13).</li>
+<li>Pago en lote: todos los gastos de una entidad; los que no se pueden pagar se informan sin impedir el resto (RF-PAG-10).</li>
+<li><strong>Revertir</strong>: cualquier pago se puede revertir desde el detalle. Nada se borra: el pago pasa a revertido y se registra un reembolso. En un gasto compartido, un pago confirmado se revierte con una solicitud que la otra parte acepta (RF-PAG-09).</li>
+</ul>
+
+<h2>5. La sesión de pago</h2>
+<p>Es la funcionalidad más original del sistema. Resuelve el problema del cierre mensual: sentarse con todas las deudas, decidir qué se paga y dejar registro de ese cierre.</p>
+<ol class="flow">
+<li><strong>Iniciar</strong>: solo una abierta por usuario (índice único en la base). Se guarda en el servidor, sin límite de tiempo: se puede retomar más tarde o desde otro dispositivo (RF-CTA-01, 02).</li>
+<li><strong>Marcar</strong>: en el dashboard, de a uno o todos los de una entidad. Marcar <strong>no</strong> registra el pago (RF-CTA-03). Los gastos variables piden el monto al marcarlos.</li>
+<li><strong>Postergar</strong> lo que este mes no se paga. La barra de progreso cuenta marcados y postergados como "decididos" (RF-CTA-04).</li>
+<li><strong>Pago parcial</strong> opcional de una entidad (sección 6).</li>
+<li><strong>Terminar</strong> (sección siguiente) o <strong>descartar</strong>: descartar pierde las marcas y no registra nada (RF-CTA-08).</li>
+</ol>
+
+<h3>Qué pasa al terminar, en una sola transacción</h3>
+<ol class="flow">
+<li>Bloquea la sesión abierta (<code>FOR UPDATE</code>).</li>
+<li>Descarta los marcados que ya no se pueden pagar (eliminados, rechazados…). Si no queda ninguno: 409 <code>SETTLEMENT_EMPTY</code>, sin snapshot vacío (RF-CTA-11).</li>
+<li>Registra un pago por cada gasto marcado, todos con la misma fecha. En un compartido, confirma el pendiente de la otra persona si lo hay, o queda pendiente de confirmación (RF-CTA-05).</li>
+<li>Crea los remanentes de los pagos parciales.</li>
+<li>Guarda el snapshot: mes, inicio y fin, totales por moneda, detalle por gasto (RF-CTA-06).</li>
+<li>Cierra la sesión y libera todos los postergados (RF-CTA-07).</li>
+</ol>
+<p>Si algo falla, no queda nada a medias y la sesión sigue abierta. Si se toca «Terminar» dos veces, el segundo pedido espera al primero y ya no encuentra la sesión abierta: los pagos se registran una sola vez. Si se termina y se descarta a la vez, se aplica solo una de las dos.</p>
+
+<h3>El historial de sesiones</h3>
+<p>Cada snapshot se puede consultar después, agrupado por entidad, y copiar como resumen para WhatsApp (RF-CTA-10). Los datos del snapshot no cambian, salvo el <strong>estado actual de cada pago compartido</strong> (pendiente, aprobado, rechazado, revertido…), que se calcula al consultarlo, junto con el neto confirmado por moneda (RF-CTA-12). La sesión es personal: refleja lo que el usuario dice que pagó.</p>
+
+<h3>La sesión solo condiciona el dashboard</h3>
+<p>En el detalle de un gasto o de una entidad nada depende de la sesión. Si una acción toca un gasto marcado o postergado (editarlo, transferirlo, revertir un pago), los clientes muestran un aviso pero no la bloquean, y la acción no cambia la marca. Pagar directo, pausar y eliminar sí quitan la marca, porque si no, terminar la sesión pagaría algo ya pagado o inexistente (RF-CTA-13).</p>
+
+<h2 class="page">6. Pago parcial y remanente</h2>
+<p>Caso real: la tarjeta tiene $100.000 en cuotas este mes, pero el usuario solo pudo pagar $70.000. Con la sesión abierta registra un <strong>pago parcial de la entidad</strong>, con un monto por moneda (RF-CTA-14):</p>
+<ol class="flow">
+<li>La API marca los egresos de esa entidad y moneda que faltaban marcar.</li>
+<li>Exige que el monto sea menor al total marcado (<code>PARTIAL_PAYMENT_NOT_LESS</code>) y que la entidad no esté vinculada ni tenga compartidos (<code>PARTIAL_PAYMENT_SHARED</code>).</li>
+<li>Al terminar la sesión, cada cuota se paga completa y la diferencia (<strong>$30.000, el remanente</strong>) se crea como un gasto nuevo de 1 cuota en esa entidad, llamado por defecto "Remanente &lt;entidad&gt; (&lt;mes&gt;)", con referencia a la sesión que lo generó.</li>
+<li>El snapshot muestra lo pagado neto del remanente.</li>
+</ol>
+<p><strong>¿Por qué así y no pagando cada cuota en parte?</strong> Las cuotas son unidades: una cuota "a medias" complicaría el conteo, los estados y los compartidos. Pagar las cuotas completas y crear la deuda que quedó refleja cómo funciona en la vida real (el resto pasa al mes siguiente). La limitación es que el historial de cada gasto muestra pagado el total; solo el snapshot descuenta el remanente (documentado).</p>
+
+<h2>7. Gastos compartidos</h2>
+<p>El problema: Ana le presta $50.000 a Bruno. Ana lo anota en su app, Bruno en la suya, y con el tiempo las dos versiones divergen. La solución: <strong>una sola deuda, vista por los dos</strong>.</p>
+<h3>Vincular</h3>
+<p>Ana tiene una entidad "Bruno" y la vincula con el email de la cuenta de Bruno. Cada usuario puede tener solo una entidad vinculada a cada otra persona.</p>
+<h3>El ciclo de un gasto compartido</h3>
+<ol class="flow">
+<li>Ana crea un gasto en la entidad vinculada (o comparte uno existente). Su gasto queda <code>PENDING_APPROVAL</code> y se crea una <strong>copia</strong> para Bruno con el <strong>tipo opuesto</strong>: el ingreso de Ana ("me debe") es un egreso para Bruno ("le debo") (RF-CMP-01).</li>
+<li>Bruno lo recibe en Compartidos y lo <strong>aprueba</strong> eligiendo en qué entidad suya va (o creando una, que queda vinculada a Ana automáticamente). Los dos pasan a <code>ACTIVE</code> (RF-CMP-03, 04).</li>
+<li>O lo <strong>rechaza</strong>: los dos quedan <code>REJECTED</code>. Ana puede <strong>reintentar</strong> o <strong>descartar</strong> (RF-CMP-05, 06, 16).</li>
+<li>Mientras Bruno no responde, Ana puede <strong>editarlo</strong> directamente o <strong>retirarlo</strong> (RF-CMP-21, 22).</li>
+</ol>
+<p>Cada uno tiene su propia fila, en su propia entidad, con su historial. La copia apunta al original con <code>shared_from_id</code>.</p>
+<p><strong>Eliminar</strong> un gasto compartido activo lo desvincula: se confirman los pagos pendientes de la otra persona, se retiran los propios, y la otra persona recibe un aviso que le pregunta si quiere eliminar el suyo también. Un gasto que fue compartido no se puede restaurar.</p>
+
+<h2>8. Pagos compartidos</h2>
+<p>Si cualquiera de los dos pudiera registrar un pago sin que el otro se entere, las versiones volverían a divergir. Por eso:</p>
+<ol class="flow">
+<li>Bruno paga una cuota: en su gasto queda como <strong>pago pendiente de confirmación</strong> (<code>PENDING_PAYMENT</code>), y Ana recibe un aviso (RF-PAG-08).</li>
+<li>Ana lo <strong>confirma</strong>: pasa a pago efectivo y, en la misma transacción, se registra un pago en el gasto de Ana; los dos pagos quedan vinculados por <code>paired_movement_id</code>. Ahora los dos ven la misma cuota paga (RF-CMP-08).</li>
+<li>O lo <strong>rechaza</strong>: queda como rechazado (no se borra) y la cuota vuelve a quedar sin pagar (RF-CMP-09).</li>
+<li>Bruno puede <strong>retirarlo</strong> mientras siga pendiente (RF-CMP-12).</li>
+</ol>
+<p>Quien registró un pago no puede confirmarlo él mismo (<code>NOT_AUTHORIZED</code>).</p>
+<h3>Reversión de un pago confirmado</h3>
+<p>Un pago ya confirmado por los dos no se puede deshacer unilateralmente. Cualquiera pide la <strong>reversión</strong>; la otra parte la acepta (los dos pagos vinculados pasan a revertidos y se registra un reembolso en cada gasto) o la rechaza. Quien la pidió puede cancelarla mientras esté pendiente (RF-CMP-13 a 15).</p>
+
+<h2 class="page">9. Ediciones y pausas compartidas</h2>
+<p>En un gasto compartido activo, ninguno puede cambiar los datos que afectan a la deuda por su cuenta. Cualquiera de los dos <strong>pide</strong> cambiar nombre, monto, moneda, tipo, frecuencia o cuotas; el cambio se aplica a los dos gastos recién cuando la otra parte lo aprueba (RF-CMP-18). Hay una sola solicitud pendiente por par, garantizado por un índice único. Pausar y reanudar un gasto compartido también son solicitudes de edición que la otra persona aprueba.</p>
+
+<h2>10. Quién decide qué se puede editar</h2>
+<p>Las reglas de qué campos se pueden editar dependen del estado del gasto (RF-GAS-15): las cuotas pagas nunca (se pagan y se revierten); un gasto finalizado solo admite nombre y categorías; un compartido no admite cambios en los campos de la deuda. La API calcula los bloqueos (<code>computeEditLocks</code>) y los manda en el detalle del gasto como <code>edit_locks</code>; los clientes solo los leen para deshabilitar los campos y mostrar el motivo. Si igual llega un cambio en un campo bloqueado, la API responde 409 <code>EXPENSE_FIELD_NOT_EDITABLE</code>.</p>
+<div class="box say"><strong class="label">Por qué importa</strong>
+Es el mejor ejemplo de "las reglas viven solo en la API": si cada cliente calculara los bloqueos, una regla nueva habría que programarla tres veces y podrían no coincidir. Así se cambia en un lugar y los dos clientes se adaptan solos.</div>
+
+<h2>11. Monedas y cotizaciones</h2>
+<ul>
+<li>36 monedas: ARS y las 35 extranjeras con cotización en pesos del BCRA.</li>
+<li>Los totales se calculan <strong>por moneda</strong>: nunca se suman pesos con dólares.</li>
+<li>Las <strong>equivalencias</strong> en la moneda preferida usan las cotizaciones de la API del BCRA, que piden los clientes directamente, con caché de 5 minutos. Son informativas: no cambian los datos.</li>
+<li>El dashboard muestra qué proporción del sueldo representan los gastos.</li>
+</ul>
+
+<h2>12. Un ejemplo completo</h2>
+<ol class="flow">
+<li>Ana crea la entidad "Bruno" y la vincula con el email de Bruno.</li>
+<li>Crea un ingreso compartido: "Préstamo", $60.000 en 3 cuotas. Bruno recibe un aviso en tiempo real.</li>
+<li>Bruno lo aprueba y lo asigna a una entidad nueva "Ana". Bruno ve un egreso de 3 cuotas de $20.000.</li>
+<li>Bruno inicia su sesión de pago de diciembre, marca la cuota y termina la sesión. Su pago queda pendiente; el snapshot de Bruno lo muestra como pendiente.</li>
+<li>Ana recibe el aviso "Bruno registró un pago" y lo confirma. Los dos ven 1 de 3 cuotas pagas, y el snapshot de Bruno ahora muestra el pago como aprobado.</li>
+<li>Después Bruno se da cuenta de que se equivocó de monto y pide la reversión. Ana la acepta: los dos pagos quedan revertidos, con un reembolso en el historial de cada uno.</li>
+</ol>
+
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Buenas prácticas, arquitectura y patrones de diseño</title>
+<style>
+@page {
+  size: A4;
+  margin: 18mm 18mm 20mm 18mm;
+  @bottom-left { content: "Plataforma de Gestión de Deudas — Buenas prácticas, arquitectura y patrones"; font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+  @bottom-right { content: "Página " counter(page); font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+}
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.6pt; line-height: 1.42; color: #1e293b; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6px; color: #0f172a; }
+.subtitle { font-size: 12pt; color: #64748b; margin: 0 0 18px; }
+h2 { font-size: 19pt; color: #0f766e; margin: 0 0 2px; break-after: avoid; }
+.section { break-before: page; }
+.stack { color: #64748b; margin: 0 0 10px; }
+h3 { font-size: 12.5pt; color: #0f172a; margin: 14px 0 4px; break-after: avoid; }
+ul { margin: 0; padding-left: 16px; }
+li { margin: 2px 0; break-inside: avoid; }
+li::marker { color: #0f766e; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.4pt; color: #0f766e; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9.4pt; }
+th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: #ccfbf1; }
+.note { color: #64748b; font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<h1>Buenas prácticas, arquitectura y patrones de diseño</h1>
+<p class="subtitle">Plataforma de Gestión de Deudas — API Node, web React y app Flutter</p>
+
+<table>
+<tr><th>Proyecto</th><th>Stack</th><th>Arquitectura</th></tr>
+<tr><td>API</td><td>Node.js (ESM), Express 5, PostgreSQL (postgres.js, SQL crudo), JWT, Firebase Admin / Identity Toolkit, Pusher Channels y Beams, vitest</td><td>Capas: routes → controller → service → repository</td></tr>
+<tr><td>Web</td><td>React 19, Vite (rolldown), Tailwind 4, react-router 7, zustand, axios, i18next, recharts, Firebase, Pusher, Vitest, Testing Library, Playwright</td><td>SPA por features: página → hooks → store → services</td></tr>
+<tr><td>App móvil</td><td>Flutter, Cubit, flutter_modular, go_router, Dio, Melos, gen-l10n, notificaciones locales y push (Pusher Beams nativo)</td><td>Clean Architecture en monorepo de paquetes</td></tr>
+</table>
+
+<p class="note">Relevamiento hecho a partir de las guías de arquitectura y de convenciones de cada repositorio (<code>.claude/guides/arquitectura-*.md</code>, <code>convenciones*.md</code>), de su configuración (package.json, ESLint, Melos, analysis_options, pipelines de CI) y de la documentación funcional (<code>docs/</code>, incluidas las evidencias de calidad).</p>
+
+
+<!-- ============================ API ============================ -->
+<div class="section">
+<h2>1. API — Node/Express</h2>
+<p class="stack">api-plataformas-desarrollo · Node.js ESM, Express 5, PostgreSQL con SQL crudo, JWT, Firebase Admin, Pusher Channels y Beams, vitest</p>
+
+<h3>Arquitectura</h3>
+<ul>
+<li><strong>Arquitectura en capas (N-tier)</strong>: <code>routes → controller → service → repository</code>. Cada capa tiene una sola tarea: el controller se ocupa de HTTP, el service de las reglas de negocio y el repository del SQL.</li>
+<li><strong>API REST con contrato uniforme</strong>: <code>{ data, message? }</code> cuando sale bien y <code>{ error, code, details? }</code> cuando falla. Las listas paginadas responden <code>{ items, next_before | next_after }</code>.</li>
+<li><strong>Backend compartido por dos clientes</strong> (web y Flutter), con un contrato estable; las reglas (bloqueos de edición, pertenencia, estados) se deciden en el servidor.</li>
+<li><strong>Arquitectura dirigida por eventos</strong>: Pusher en un canal privado por usuario (<code>private-notificaciones-&lt;userId&gt;</code>), eventos con nombre (<code>PusherEvent</code>), notificaciones persistidas en la base y push en Android con Pusher Beams.</li>
+<li><strong>Despliegue serverless</strong> en Vercel, con PostgreSQL en Supabase a través de su pooler en modo transacción.</li>
+</ul>
+
+<h3>Patrones de diseño</h3>
+<ul>
+<li><strong>Repository</strong>: aísla el acceso a datos.</li>
+<li><strong>Service Layer</strong>: la lógica de negocio está centralizada y no conoce <code>req</code> ni <code>res</code>.</li>
+<li><strong>Factory / Composition Root</strong>: <code>factories/*.factory.js</code> arman a mano el grafo <code>repository → service → controller</code>.</li>
+<li><strong>Inyección de dependencias por constructor</strong>, sin contenedor (por ejemplo, <code>runInTransaction</code> se inyecta y en los tests se reemplaza por <code>(fn) =&gt; fn()</code>). Los módulos de <code>utils/</code> que necesitan datos reciben el repository por parámetro (<code>createVerifyToken</code>, <code>createNotificationRecorder</code>, <code>createPushSender</code>).</li>
+<li><strong>Middleware / Chain of Responsibility</strong>: CORS, logger de requests, <code>verifyToken</code> y <code>errorMiddleware</code> como red de seguridad.</li>
+<li><strong>Factory de errores</strong>: <code>customError(code, overrides)</code>.</li>
+<li><strong>Singleton</strong>: un solo cliente de postgres.js en <code>db.js</code> y una sola instancia de <code>FirebaseIdentity</code>.</li>
+<li><strong>Adapter</strong>: <code>FirebaseIdentity</code> encapsula la API REST de Identity Toolkit y Firebase Admin, y traduce sus errores a los códigos propios.</li>
+<li><strong>Unit of Work</strong>: <code>withTransaction</code>.</li>
+<li><strong>Contexto implícito con AsyncLocalStorage</strong>: la transacción viaja sola, sin pasarla por parámetro.</li>
+<li><strong>Efectos diferidos (similar a Outbox)</strong>: <code>afterCommit</code> publica en Pusher, guarda la notificación y envía el push solo si la transacción se guardó, con un límite de 5 s para que un efecto colgado no retenga la respuesta en Vercel.</li>
+<li><strong>Savepoints</strong> con <code>bestEffort</code>, para escrituras secundarias que pueden fallar sin arrastrar a la operación.</li>
+<li><strong>Servicios compartidos</strong>: <code>PagosCompartidosService</code> (lo usan tres services) y <code>PausaGastosService</code>, para que cada regla exista una sola vez.</li>
+<li><strong>Paginación por cursor (keyset)</strong>: el repository pide <code>limit + 1</code> filas y la extra solo indica que hay otra página; orden estable que desempata por <code>id</code>.</li>
+</ul>
+
+<h3>Buenas prácticas — errores y contrato</h3>
+<ul>
+<li><strong>Fuente de verdad única para errores</strong>: <code>CATALOG</code> (código → status + mensaje) y la constante <code>ErrorCode</code>, sin strings sueltos.</li>
+<li><strong>Los clientes deciden por <code>code</code></strong>, nunca por el texto del mensaje; los códigos van en inglés y en mayúsculas.</li>
+<li><strong>Semántica HTTP correcta</strong>: 401 para sesión inválida, 403 para falta de permiso (para no desloguear por error), 409 para conflictos de negocio, 429 para demasiados intentos y 503 en el health check o con un servicio externo sin configurar.</li>
+<li><strong>Reglas de edición en el servidor</strong>: el detalle del gasto devuelve <code>edit_locks</code> y los clientes solo los leen.</li>
+<li><strong>Colección de Postman</strong> que cubre todas las rutas de la API, actualizada con cada cambio de endpoint.</li>
+</ul>
+
+<h3>Buenas prácticas — seguridad</h3>
+<ul>
+<li>Autenticación con <strong>JWT</strong> y <strong>versión de token</strong> (<code>token_version</code>): cambiar la contraseña o «cerrar todas las sesiones» invalida los tokens emitidos.</li>
+<li><strong>Contraseñas en Firebase Authentication</strong>, con verificación de email obligatoria y migración transparente de los hashes bcrypt anteriores; sin Firebase configurado (local y tests) se usa bcrypt.</li>
+<li><strong>Limitación de intentos</strong> de login, reenvío de verificación y recuperación con contadores atómicos en la base (429 <code>TOO_MANY_ATTEMPTS</code>).</li>
+<li>La recuperación de contraseña responde siempre lo mismo, sin revelar si la cuenta existe.</li>
+<li><strong>Una cuenta por email normalizado</strong> (índice único sobre <code>lower(email)</code>); vincular Google a una cuenta con contraseña exige la contraseña.</li>
+<li><strong>Reautenticación reciente</strong> (5 minutos) para eliminar la cuenta; la baja borra todos los datos del usuario, su cuenta de Firebase y su registro en Beams.</li>
+<li>El <code>userId</code> sale siempre del token, nunca del body.</li>
+<li><strong>Verificación de pertenencia</strong> en cada operación (<code>#getOwned</code>, <code>assertOwnedAll</code>), para evitar IDOR.</li>
+<li><strong>SQL parametrizado</strong> (<code>$1, $2…</code>), sin concatenar valores, y comodines de <code>LIKE</code> escapados: previene inyección SQL.</li>
+<li>Lista blanca de columnas (<code>USER_PUBLIC_COLUMNS</code>, nunca <code>SELECT *</code>); el hash de la contraseña nunca sale de la API.</li>
+<li><strong>Canal de tiempo real privado</strong>: la API firma solo el canal del propio usuario y los eventos llevan solo identificadores; los push no incluyen montos ni nombres de gastos.</li>
+<li><strong>CORS</strong> restringido a orígenes conocidos.</li>
+</ul>
+
+<h3>Buenas prácticas — concurrencia y rendimiento</h3>
+<ul>
+<li><strong>Transacciones ACID</strong> en toda operación con más de una escritura.</li>
+<li><strong>Bloqueo pesimista</strong> con <code>SELECT … FOR UPDATE</code> (y <code>FOR SHARE</code> / <code>FOR NO KEY UPDATE</code> donde alcanza con menos).</li>
+<li><strong>Prevención de deadlocks</strong>: orden de bloqueo fijo (primero la sesión de pago, después los gastos) e ids ordenados antes de bloquear (<code>lockPurchases</code>).</li>
+<li><strong>Transiciones de estado condicionadas</strong>: se validan después del bloqueo y se escriben con el estado esperado en el <code>WHERE</code>; índices únicos evitan duplicados (una sola sesión abierta, una sola solicitud de edición pendiente).</li>
+<li><strong>Operaciones en lote</strong>: nada se consulta gasto por gasto (<code>eliminarVarias</code>, <code>cerrarCompartidos</code>, <code>createGastoLogs</code>); sin consultas N+1.</li>
+<li>Menos viajes a la base: consultas combinadas y <code>Promise.all</code> para lecturas y escrituras independientes.</li>
+<li><strong>Paginación por cursor</strong> en las listas que crecen sin límite (10 por defecto, 100 como máximo), con filtros y rangos de fecha resueltos en el servidor.</li>
+<li>Las respuestas devuelven el recurso completo, así el cliente no vuelve a pedirlo.</li>
+<li>Ajuste del pool de conexiones para el pooler de Supabase (<code>idle_timeout</code>, <code>max_lifetime</code>, <code>prepare: false</code>).</li>
+</ul>
+
+<h3>Buenas prácticas — datos y operación</h3>
+<ul>
+<li><strong>Baja lógica</strong> (<code>deleted</code>) en lugar de borrar filas; un gasto pausado también es una baja lógica, así ninguna consulta cambia.</li>
+<li><strong>Datos derivados en vez de guardados</strong>: las cuotas pagas se cuentan a partir de los movimientos.</li>
+<li><strong>Historial de auditoría inmutable</strong>: cada operación relevante registra un movimiento y ninguno se borra (un pago revertido cambia de tipo y conserva su <code>id</code>).</li>
+<li><strong>Snapshots</strong> de cada sesión de pago terminada.</li>
+<li><strong>Tolerancia a fallos</strong>: si Pusher, Beams o el registro de notificaciones fallan, la operación de negocio no se rompe.</li>
+<li><strong>Configuración centralizada</strong> en <code>config/env.js</code>; ningún otro módulo lee <code>process.env</code>. Logs por un único módulo (<code>logs-custom.js</code>).</li>
+<li><strong>Health check</strong> (<code>GET /api/health</code>).</li>
+<li><strong>Migraciones manuales versionadas</strong> en <code>migrations/manual/&lt;fecha&gt;_&lt;motivo&gt;.sql</code>, con <code>schema.sql</code> regenerado con <code>pg_dump</code> tras aplicarlas.</li>
+</ul>
+
+<h3>Calidad y testing</h3>
+<ul>
+<li><strong>Tests unitarios con vitest</strong> y mocks por capa, sin base de datos: los de controller simulan el service y los de service simulan el repository. Reporte de cobertura (<code>test:coverage</code>).</li>
+<li><strong>Test de autorización de rutas</strong>: levanta las rutas reales y verifica que cada ruta protegida responda 401 sin token válido y que el usuario salga del token.</li>
+<li><strong>Tests de integración</strong> por HTTP contra un PostgreSQL 17 temporal real, con Pusher reemplazado por un doble y protección para no tocar nunca servicios reales; incluyen <strong>pruebas de concurrencia</strong> que lanzan pedidos simultáneos en varias rondas.</li>
+<li><strong>Bugs conocidos documentados como tests</strong> (<code>it.fails</code> con nombre «BUG CONOCIDO»).</li>
+<li><strong>Evidencias medidas</strong>: prueba de carga con autocannon (p97,5 muy por debajo de 500 ms con 25 conexiones, sin errores) y de recuperación (caída de la base, vuelta sin reiniciar la API, ningún pago perdido ni duplicado, backup y restauración).</li>
+<li><strong>Stack local</strong> (<code>npm run start:local</code>) con base temporal, que usan las pruebas e2e de los dos clientes.</li>
+<li><strong>CI</strong> en GitHub Actions: ESLint, tests unitarios y de integración.</li>
+<li>ESLint, módulos ES (<code>"type": "module"</code>) y enums de dominio (<code>MovementType</code>, <code>PusherEvent</code>…).</li>
+</ul>
+
+<h3>Conceptos de programación</h3>
+<ul>
+<li>async/await y promesas en paralelo, clases con campos privados (<code>#getOwned</code>), closures, módulos ES, excepciones tipadas (<code>CustomError</code>), AsyncLocalStorage, paginación keyset, principio de responsabilidad única (SRP) e inversión de dependencias.</li>
+</ul>
+
+<h3>Pendiente</h3>
+<ul>
+<li>Los services de categorías y dashboard no tienen tests unitarios (sí los cubren las pruebas de integración).</li>
+<li>No hay registro estructurado (niveles, persistencia, búsqueda): se escribe en la consola.</li>
+</ul>
+</div>
+
+<!-- ============================ WEB ============================ -->
+<div class="section">
+<h2>2. Web — React</h2>
+<p class="stack">web-plataformas-de-desarrollo · React 19, Vite (rolldown), Tailwind CSS 4, react-router 7, zustand, axios, i18next, recharts, Firebase, Pusher</p>
+
+<h3>Arquitectura</h3>
+<ul>
+<li><strong>SPA</strong> (Single Page Application) con enrutamiento del lado del cliente; en Vercel, un rewrite manda todas las rutas a <code>index.html</code>.</li>
+<li><strong>Arquitectura por features</strong>: <code>pages/&lt;feature&gt;/</code> con su <code>components/</code>, <code>hooks/</code> y <code>utils/</code>. Lo que usa una sola carpeta vive en ella y pasa a <code>src/</code> recién cuando lo usa una segunda.</li>
+<li><strong>Capas en el frontend</strong>: Página → hooks de datos/UI → store → <code>services/</code> (<code>api.js</code> para la API propia, <code>api-bcra.js</code> para las cotizaciones del BCRA).</li>
+<li><strong>Separación de responsabilidades</strong>: <code>use-&lt;feature&gt;-data.js</code> (datos) y <code>use-&lt;feature&gt;-ui.js</code> (estado de interfaz); las páginas no tienen <code>useState</code> propio.</li>
+<li><strong>Code splitting</strong>: cada pantalla se carga con <code>React.lazy</code> + <code>Suspense</code> (un chunk por pantalla), y los gráficos cargan recharts recién al abrirse.</li>
+</ul>
+
+<h3>Patrones de diseño</h3>
+<ul>
+<li><strong>Custom Hooks</strong>: la lógica reutilizable se extrae del componente.</li>
+<li><strong>Container/Presentational</strong> en su versión moderna: la página compone y los hooks se encargan de los datos.</li>
+<li><strong>Store global por dominio</strong> con zustand (estilo Flux), solo para estado que comparten varias pantallas.</li>
+<li><strong>Singleton</strong>: una instancia de axios, un cliente de Pusher, y snackbar y diálogo globales montados una vez.</li>
+<li><strong>Factory testeable + Null Object</strong>: <code>createPusherClient</code> y <code>createFirebaseAuth</code> devuelven <code>null</code> sin sus variables de entorno, y la app degrada sin tiempo real o sin Google.</li>
+<li><strong>Interceptor</strong>: normaliza errores, los muestra y maneja el 401 de forma centralizada; una llamada puede silenciar solo ciertos códigos (<code>meta.silentCodes</code>).</li>
+<li><strong>Observer / Pub-Sub</strong>: suscripción a Pusher con <strong>conteo de referencias</strong> de los canales.</li>
+<li><strong>Stale-while-revalidate</strong>: cache de pantallas en memoria (<code>useCachedState</code>) que pinta al instante y revalida en segundo plano, descartando respuestas superadas (<code>beginScreenRequest</code>).</li>
+<li><strong>Paginación por cursor</strong> reutilizable (<code>usePagedList</code> + «Cargar más»), con contador de generación para descartar respuestas viejas.</li>
+<li><strong>Guard / Protected Route</strong>: <code>ProtectedRoute</code>.</li>
+<li><strong>Layout con Outlet</strong> (Composite): <code>AppLayout</code>.</li>
+<li><strong>Portal</strong>: <code>Select</code>, menús y la campana de notificaciones se dibujan fuera del contenedor que los recortaría.</li>
+<li><strong>Diálogo basado en promesas</strong>: <code>await confirm(...)</code> resuelve <code>true</code>/<code>false</code>; con <code>onConfirm</code> asíncrono queda abierto y bloqueado hasta terminar.</li>
+<li><strong>Catálogo / tabla de lookup</strong> de errores: <code>ERROR_PRESENTATION</code>, espejo del catálogo de la API.</li>
+<li><strong>Componentes controlados</strong>: <code>AmountInput</code> guarda el valor crudo y solo muestra el formato.</li>
+</ul>
+
+<h3>Buenas prácticas — estado y errores</h3>
+<ul>
+<li><strong>Manejo de errores centralizado</strong>: nunca se muestra el error dos veces; no hay manejo ad hoc fuera de <code>SILENT_PATHS</code>.</li>
+<li><strong>Sin actualizaciones optimistas</strong>, a propósito: el spinner mantiene el tamaño del botón (<code>BusyContent</code>) y la pantalla se actualiza con la respuesta del servidor.</li>
+<li><strong>Actualización puntual del estado</strong> en lugar de recargar la pantalla; se revalida solo cuando la acción cambió algo que el cliente no puede calcular (<code>needsRevalidation</code>), y en silencio (<code>{ silent: true }</code>).</li>
+<li><strong>Estado de carga por elemento</strong> (<code>busyKeys</code>, <code>pendingIds</code>, <code>loadingActions</code>).</li>
+<li><strong>Protección contra perder cambios</strong> (<code>useDiscardGuard</code>).</li>
+<li><strong>Validación de formularios</strong> centralizada (<code>validate-expense.js</code>), con scroll al primer campo con error y resumen de errores.</li>
+<li><strong>Listas paginadas filtradas en el servidor</strong>: nunca se filtra en el cliente una lista paginada.</li>
+<li><strong>Privacidad entre cuentas</strong>: el cache de pantallas se vacía al cambiar el token y rechaza escrituras de un token anterior.</li>
+<li><strong>Tiempo real</strong>: los eventos solo traen identificadores; la pantalla se refresca ante acciones de otro usuario y los handlers van memoizados (<code>useMemo</code>/<code>useCallback</code>).</li>
+</ul>
+
+<h3>Buenas prácticas — UI, accesibilidad e idioma</h3>
+<ul>
+<li><strong>Diseño responsive mobile-first</strong> desde 360px, con breakpoint principal en <code>lg</code> (1024px) y menú lateral superpuesto en pantallas chicas.</li>
+<li><strong>Tema claro/oscuro</strong> con tokens: cada color tiene su par <code>dark:</code>, el modo <code>system</code> sigue al sistema operativo y el tema se aplica antes del primer render para que no parpadee.</li>
+<li><strong>Internacionalización</strong> (español e inglés) con i18next: ningún texto visible en el código, plurales y <code>&lt;Trans&gt;</code> en lugar de concatenar fragmentos, formatos con el locale activo; un test verifica que los dos catálogos tengan las mismas claves.</li>
+<li><strong>Accesibilidad</strong>: <code>eslint-plugin-jsx-a11y</code>, nada que dependa solo de hover, foco atrapado y teclado en el tutorial, y animaciones desactivadas con <code>prefers-reduced-motion</code>.</li>
+<li><strong>Exportación a Excel real</strong> (<code>.xlsx</code>), no CSV, para evitar problemas de separadores según la configuración regional.</li>
+</ul>
+
+<h3>Calidad de código y testing</h3>
+<ul>
+<li>ESLint (react, hooks, import, unicorn, a11y) + Prettier.</li>
+<li>Alias <code>@/</code> sincronizado en Vite, jsconfig y ESLint.</li>
+<li>Convenciones de nombres: componentes en <code>PascalCase.jsx</code>, el resto en <code>kebab-case.js</code>; enums en lugar de strings sueltos; un componente por archivo.</li>
+<li>Configuración por variables de entorno (<code>VITE_*</code>), con <code>.env</code> fuera del repositorio.</li>
+<li><strong>Código autoexplicativo</strong>: regla de no usar comentarios; el porqué va en <code>docs/</code>.</li>
+<li><strong>Tests unitarios con Vitest</strong> junto al código, sobre funciones puras de <code>utils/</code>, clientes de terceros, el manejador de errores y los stores principales; la lógica de las pantallas se extrae a funciones para poder probarla.</li>
+<li><strong>Tests de componentes</strong> con Testing Library y jsdom.</li>
+<li><strong>Tests end-to-end con Playwright</strong> (autenticación, compartidos, sesión de pago y desbordes a 360px) contra la API y un PostgreSQL temporales.</li>
+<li><strong>CI</strong> en GitHub Actions: lint, tests y build, y un job e2e que descarga la API y la levanta con PostgreSQL 17.</li>
+</ul>
+
+<h3>Conceptos de programación</h3>
+<ul>
+<li>Componentes funcionales, hooks (<code>useEffect</code>, <code>useMemo</code>…), estado local frente a global, inmutabilidad, programación asíncrona, ciclo de vida de componentes (suscribir/desuscribir), code splitting, OAuth con Google (Firebase), token Bearer, persistencia en <code>localStorage</code>/<code>sessionStorage</code>, internacionalización.</li>
+</ul>
+
+<h3>Pendiente</h3>
+<ul>
+<li>Las pruebas de componentes cubren autenticación, compartidos y sesión de pago, no todas las pantallas; los hooks no tienen pruebas directas.</li>
+</ul>
+</div>
+
+<!-- ============================ FLUTTER ============================ -->
+<div class="section">
+<h2>3. App móvil — Flutter</h2>
+<p class="stack">app_expense_manager · flutter_bloc (Cubit), flutter_modular, go_router, Dio, flutter_secure_storage, Firebase, Pusher, notificaciones locales, Pusher Beams, Melos</p>
+
+<h3>Arquitectura</h3>
+<ul>
+<li><strong>Clean Architecture en capas</strong>: UI → Services (Cubit) → Repositories → Providers → Core, con <strong>regla de dependencias</strong> unidireccional: cada capa solo conoce a la de abajo.</li>
+<li><strong>Monorepo modular con Melos</strong>: paquetes <code>em_*</code> por responsabilidad (<code>em_models</code>, <code>em_core</code>, <code>em_design</code>, <code>em_services</code>, <code>em_repositories</code>, <code>em_http_providers</code>, <code>em_firebase_providers</code>).</li>
+<li><strong>Design system propio</strong> (<code>em_design</code>), separado de la lógica y sin conocer la l10n.</li>
+<li><strong>BLoC/Cubit</strong> como gestión de estado: flujo de datos unidireccional y estado inmutable.</li>
+<li><strong>Integración nativa</strong>: push con el SDK de Pusher Beams en Android a través de un <code>MethodChannel</code>.</li>
+</ul>
+
+<h3>Patrones de diseño</h3>
+<ul>
+<li><strong>Repository</strong> con interfaz + implementación en archivos separados (inversión de dependencias: el Cubit depende de la abstracción).</li>
+<li><strong>Provider / Data Source</strong>: una clase por dominio de la API.</li>
+<li><strong>Inyección de dependencias / Service Locator</strong> con <code>flutter_modular</code>, mediante extensiones <code>inject*</code> encadenadas por paquete.</li>
+<li><strong>Singleton</strong> para Cubits de larga vida e <strong>instancia por página</strong> para los demás.</li>
+<li><strong>Factory</strong>: <code>DioFactory</code>, <code>AppException.generic</code>.</li>
+<li><strong>Interceptor / Chain of Responsibility</strong>: <code>AuthInterceptor</code> (también cierra la sesión vencida), <code>ApiErrorInterceptor</code>, <code>RetryInterceptor</code>.</li>
+<li><strong>Retry</strong>: <code>RetryInterceptor</code> ante cortes de conexión, y <code>_lastFailedAction</code> + <code>retry()</code> en las pantallas con «Reintentar».</li>
+<li><strong>Mixin</strong>: <code>AnalyticsErrorLoggerMixin</code>.</li>
+<li><strong>Page/View</strong>: la Page inyecta el Cubit y la View renderiza.</li>
+<li><strong>Observer</strong>: <code>BlocBuilder</code>/<code>BlocConsumer</code>, <code>refreshListenable</code> del router y stream de eventos de Pusher.</li>
+<li><strong>Debounce</strong>: varios eventos de tiempo real seguidos se agrupan en una sola recarga silenciosa (400 ms).</li>
+<li><strong>Máquina de estados</strong>: enum <code>&lt;Feature&gt;Status</code> (<code>initial</code>, <code>loading</code>, <code>success</code>, <code>failure</code>).</li>
+<li><strong>Value Objects / Equatable</strong> y <code>copyWith</code> para la inmutabilidad.</li>
+<li><strong>Paginación por cursor</strong>: <code>CursorPage&lt;T&gt;</code> y <code>PagedList&lt;T&gt;</code>, con contadores de pedido para descartar respuestas viejas.</li>
+<li><strong>Barrel files</strong>: cada paquete expone sus exports en un solo archivo.</li>
+<li><strong>Navigation guard</strong>: <code>redirect:</code> según <code>AuthenticationState</code>.</li>
+<li><strong>Stacks persistentes por pestaña</strong>: <code>StatefulShellRoute.indexedStack</code>.</li>
+</ul>
+
+<h3>Buenas prácticas — errores y datos</h3>
+<ul>
+<li><strong>Un solo tipo de error</strong> (<code>AppException</code>) normalizado en cada capa; nunca se escapa un <code>DioException</code> o <code>TypeError</code> crudo.</li>
+<li><strong>Deserialización defensiva</strong>: <code>fromJson</code> nunca falla por un campo faltante; una moneda desconocida queda como <code>unknown</code> y no suma en los totales.</li>
+<li>Mapeo snake_case ↔ camelCase en los modelos.</li>
+<li><strong>Modelos puros</strong>, sin lógica ni dependencias externas.</li>
+<li><strong>Error de un solo uso</strong> en el State (se limpia en el siguiente <code>emit</code>) y flags <code>reset&lt;X&gt;</code> en <code>copyWith</code>.</li>
+<li><strong>Errores de validación como códigos</strong> (<code>AuthFormError</code>, <code>ExpenseFormError</code>), traducidos en la UI.</li>
+<li><strong>El Cubit no conoce <code>BuildContext</code></strong>: no navega ni muestra diálogos, lo que lo hace testeable y desacoplado.</li>
+<li>Los parámetros primitivos solo llegan al provider; la traducción del dominio la hace el repository.</li>
+</ul>
+
+<h3>Buenas prácticas — app y UI</h3>
+<ul>
+<li><strong>L10n obligatorio</strong> (es/en, <code>.arb</code> + <code>gen-l10n</code>): ningún texto visible escrito en el código; fechas y montos con el locale elegido.</li>
+<li><strong>Tema claro/oscuro</strong> con paleta semántica (<code>context.palette</code>) y preferencia cargada antes de <code>runApp</code> para que no parpadee.</li>
+<li><strong>Almacenamiento seguro</strong> del token (<code>flutter_secure_storage</code>).</li>
+<li><strong>Un tipo por archivo</strong> (clases, enums, typedefs y también los fakes de los tests), con <code>part</code>/<code>part of</code> para los widgets privados de una feature.</li>
+<li><strong>Degradación elegante</strong>: sin Pusher se usa pull-to-refresh; sin Firebase la app arranca igual.</li>
+<li><strong>Notificaciones</strong>: locales con la app abierta y push en segundo plano, sin duplicar el aviso.</li>
+<li><strong>Privacidad</strong>: se quitan del manifest los permisos de ID de publicidad que agrega Firebase Analytics.</li>
+<li><strong>Accesibilidad</strong>: animaciones propias desactivadas si el sistema pide reducir el movimiento; botón de Google según sus pautas de marca.</li>
+<li>Configuración por <code>--dart-define</code>.</li>
+<li><strong>Analytics de errores</strong> (Firebase Analytics).</li>
+<li>Mismas reglas que la web: sin actualizaciones optimistas, protección de cambios con <code>DiscardChangesScope</code> y paridad funcional.</li>
+</ul>
+
+<h3>Calidad y testing</h3>
+<ul>
+<li><strong>Linter</strong> (<code>flutter_lints</code>) en todos los paquetes con <code>melos run analyze</code>.</li>
+<li><strong>Tests de lógica</strong> de negocio en <code>em_services</code> y <code>em_core</code>, y de las funciones puras de la app con los textos reales (<code>melos run test</code>).</li>
+<li><strong>Tests de widgets</strong> puntuales (tarjeta de gasto, respuestas pendientes, entre otros).</li>
+<li><strong>Test de integración</strong> de un flujo completo de compartidos en emulador Android, contra el stack local de la API.</li>
+<li><strong>CI</strong> en GitHub Actions: análisis estático y tests.</li>
+</ul>
+
+<h3>Conceptos de programación</h3>
+<ul>
+<li>Programación reactiva (streams), inmutabilidad, async/await y <code>Future</code>, mixins, extensiones de Dart, null safety, modularización por paquetes, platform channels, ciclo de vida de los widgets (<code>dispose</code> para cancelar suscripciones).</li>
+</ul>
+
+<h3>Pendiente</h3>
+<ul>
+<li>El flujo completo en Android se ejecuta a mano, porque requiere un emulador (no corre en el pipeline).</li>
+<li>Los tests de widgets cubren algunas pantallas, no todas.</li>
+</ul>
+</div>
+
+<!-- ============================ TRANSVERSAL ============================ -->
+<div class="section">
+<h2>4. Prácticas transversales</h2>
+<p class="stack">Comunes a los tres proyectos</p>
+<ul>
+<li><strong>Contrato compartido y valores espejados</strong>: catálogos de error, monedas, tipos de movimiento, eventos de tiempo real y límites (máximo de cuotas, cuotas por pago, largo del comentario) coinciden en API, web y Flutter, y cambian juntos.</li>
+<li><strong>Paridad funcional</strong> entre los dos clientes; solo la UI puede diferir. Las reglas compartidas (filtros, visibilidad del dashboard, gráficos, avisos de la sesión de pago, formato de montos) se implementan igual en los dos.</li>
+<li><strong>Las reglas de negocio viven en el servidor</strong>: los clientes solo leen <code>edit_locks</code> y no deciden qué campo se bloquea.</li>
+<li><strong>Sin actualizaciones optimistas</strong> en los clientes: la pantalla cambia con la respuesta del servidor.</li>
+<li><strong>Documentación viva</strong>: <code>docs/</code> (descripción general, arquitectura, misión y valores, requerimientos funcionales y no funcionales, casos de uso, casos de prueba, matriz de trazabilidad, limitaciones y trabajo futuro, diagramas y evidencias medidas) y una guía de arquitectura y de convenciones por repo, actualizadas en el mismo cambio que el código.</li>
+<li><strong>Trazabilidad</strong>: cada requerimiento lleva a sus casos de uso, su implementación en los tres proyectos y la prueba que lo verifica.</li>
+<li><strong>Limitaciones documentadas con honestidad</strong>: lo que el sistema no cumple se registra como limitación conocida, con su riesgo y mitigación, no como cumplido.</li>
+<li><strong>Convenciones con criterio explícito</strong>: qué cuenta como inconsistencia, qué como optimización y un registro de decisiones del equipo.</li>
+<li><strong>Integración continua</strong> en los tres repositorios, con pruebas end-to-end que cruzan la web y la API.</li>
+<li><strong>Lenguaje del dominio</strong> en español en los tres proyectos (gastos, entidades, compartidos, sesión de pago); códigos de error en inglés.</li>
+<li><strong>Sin comentarios en el código</strong>: los nombres y la estructura lo explican.</li>
+<li><strong>Git de solo lectura para los asistentes de IA</strong>: los cambios quedan en el working tree y el commit y el push los hace una persona.</li>
+</ul>
+</div>
+
+</body>
+</html>

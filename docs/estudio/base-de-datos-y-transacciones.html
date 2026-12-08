@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Base de datos, transacciones y concurrencia</title>
+<style>
+@page {
+  size: A4;
+  margin: 18mm 18mm 20mm 18mm;
+  @bottom-left { content: "Expense Manager — Base de datos, transacciones y concurrencia"; font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+  @bottom-right { content: "Página " counter(page); font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+}
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.8pt; line-height: 1.45; color: #1e293b; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6px; color: #0f172a; }
+.subtitle { font-size: 12pt; color: #64748b; margin: 0 0 16px; }
+h2 { font-size: 17pt; color: #0f766e; margin: 22px 0 6px; break-after: avoid; }
+h2.page { break-before: page; margin-top: 0; }
+h3 { font-size: 12pt; color: #0f172a; margin: 14px 0 4px; break-after: avoid; }
+p { margin: 4px 0 8px; }
+ul, ol { margin: 0 0 8px; padding-left: 18px; }
+li { margin: 2px 0; }
+li::marker { color: #0f766e; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; color: #0f766e; }
+pre { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; font-size: 8.2pt; line-height: 1.35; white-space: pre-wrap; break-inside: avoid; margin: 6px 0 10px; }
+pre code { color: #0f172a; font-size: 8.2pt; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9pt; }
+tr { break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: #ccfbf1; }
+.toc { columns: 2; font-size: 9.6pt; margin: 6px 0 14px; }
+.toc div { margin: 1px 0; }
+.box { border-left: 4px solid #0f766e; background: #f0fdfa; padding: 8px 12px; margin: 8px 0 12px; border-radius: 0 6px 6px 0; break-inside: avoid; }
+.box.warn { border-color: #d97706; background: #fffbeb; }
+.box.say { border-color: #4f46e5; background: #eef2ff; }
+.box strong.label { display: block; margin-bottom: 2px; }
+.flow { counter-reset: step; list-style: none; padding-left: 0; }
+.flow li { counter-increment: step; position: relative; padding-left: 26px; margin: 4px 0; break-inside: avoid; }
+.flow li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: #0f766e; color: white; font-size: 8pt; text-align: center; line-height: 18px; font-weight: 600; }
+.qa { break-inside: avoid; margin: 0 0 10px; }
+.qa .q { font-weight: 600; color: #0f172a; margin: 0 0 2px; }
+.qa .a { margin: 0; padding-left: 12px; border-left: 2px solid #cbd5e1; }
+.note { color: #64748b; font-size: 9pt; }
+</style>
+</head>
+<body>
+<h1>Base de datos, transacciones y concurrencia</h1>
+<p class="subtitle">Cómo se guardan los datos, por qué nunca quedan a medias y qué pasa cuando dos pedidos llegan al mismo tiempo.</p>
+
+<div class="box"><strong class="label">Cómo leer este documento</strong>
+Este es probablemente el tema técnico más profundo del proyecto. Las secciones 1 a 4 explican el modelo de datos; las 5 a 8, las transacciones y la concurrencia, que es donde un jurado suele profundizar ("¿qué pasa si pagan dos veces a la vez?"). El diagrama entidad-relación completo está en <code>docs/diagramas/der.svg</code>.</div>
+
+<div class="toc">
+<div>1. PostgreSQL y el modelo relacional</div>
+<div>2. Las tablas del sistema</div>
+<div>3. SQL sin ORM</div>
+<div>4. Decisiones de modelado</div>
+<div>5. Transacciones y ACID</div>
+<div>6. Cómo están hechas: <code>withTransaction</code></div>
+<div>7. Efectos después del COMMIT y savepoints</div>
+<div>8. Concurrencia y bloqueos</div>
+<div>9. Índices</div>
+<div>10. Paginación por cursor</div>
+<div>11. Rendimiento: viajes a la base</div>
+<div>12. Migraciones</div>
+<div>13. Respaldo y recuperación</div>
+</div>
+
+<h2>1. PostgreSQL y el modelo relacional</h2>
+<p>Una base <strong>relacional</strong> guarda los datos en <strong>tablas</strong> (filas y columnas) y los relaciona mediante claves:</p>
+<ul>
+<li><strong>Clave primaria (PK)</strong>: identifica cada fila (<code>id</code>, generado por la base).</li>
+<li><strong>Clave foránea (FK)</strong>: una columna que apunta a la PK de otra tabla. <code>purchases.financial_entity_id</code> apunta a <code>financial_entities.id</code>. La base impide apuntar a algo que no existe (<em>integridad referencial</em>).</li>
+<li><strong>Restricciones</strong>: <code>NOT NULL</code>, <code>CHECK</code> (por ejemplo, <code>variable_amount</code> solo en gastos fijos), índices únicos.</li>
+<li><strong>Enums</strong>: tipos con valores fijos: <code>currency</code> (36 monedas), <code>expense_type</code> (<code>EGRESO</code>, <code>INGRESO</code>), <code>movement_type</code> (los tipos de movimiento del historial).</li>
+</ul>
+<p><strong>¿Por qué relacional y no NoSQL?</strong> Los datos son muy relacionados (usuario → entidades → gastos → movimientos; gasto ↔ copia compartida) y el dinero exige consistencia: transacciones, claves foráneas y bloqueos son justo lo que ofrece una base relacional. PostgreSQL además tiene <code>jsonb</code>, que se usa donde conviene un documento (los snapshots).</p>
+
+<h2>2. Las tablas del sistema</h2>
+<table>
+<tr><th>Tabla</th><th>Qué guarda</th></tr>
+<tr><td><code>users</code></td><td>Cuentas: email, nombre, <code>firebase_user_id</code>, moneda preferida, sueldo, idioma de las push, <code>token_version</code></td></tr>
+<tr><td><code>financial_entities</code></td><td>Entidades de cada usuario; <code>linked_user_id</code> si está vinculada a otro usuario; favorita; alias de Mercado Pago; <code>deleted</code></td></tr>
+<tr><td><code>purchases</code></td><td>Gastos: monto, cuotas, moneda, tipo, fijo, variable, estado (<code>ACTIVE</code>, <code>PENDING_APPROVAL</code>, <code>REJECTED</code>), <code>shared_from_id</code> (la copia apunta a su original), postergado, pausado, <code>deleted</code></td></tr>
+<tr><td><code>purchases_movements</code></td><td>Historial de cada gasto: pagos, pendientes, reversiones, ediciones… con <code>paired_movement_id</code> para unir el pago de una parte con el de la otra</td></tr>
+<tr><td><code>financial_entities_movements</code></td><td>Historial de cada entidad: creación, vínculo, gastos creados, baja, restauración</td></tr>
+<tr><td><code>user_categories</code> y <code>purchases_categories</code></td><td>Categorías propias y la relación muchos a muchos con los gastos</td></tr>
+<tr><td><code>purchase_edit_requests</code></td><td>Pedidos de edición de un gasto compartido, con los cambios en <code>jsonb</code> y su estado</td></tr>
+<tr><td><code>settlement_sessions</code></td><td>Sesiones de pago (<code>OPEN</code> o cerradas)</td></tr>
+<tr><td><code>settlement_session_items</code></td><td>Gastos marcados en una sesión, con el monto si es variable</td></tr>
+<tr><td><code>settlement_session_partials</code></td><td>Pagos parciales por entidad y moneda</td></tr>
+<tr><td><code>settlement_snapshots</code></td><td>Foto inmutable de cada sesión terminada: totales e ítems en <code>jsonb</code></td></tr>
+<tr><td><code>notifications</code></td><td>Notificaciones guardadas para la campana</td></tr>
+<tr><td><code>auth_rate_limits</code></td><td>Contadores de intentos de autenticación</td></tr>
+</table>
+<p><strong>Relación muchos a muchos</strong>: un gasto tiene varias categorías y una categoría tiene varios gastos. Se resuelve con una tabla intermedia, <code>purchases_categories</code>, con una fila por cada par.</p>
+
+<h2>3. SQL sin ORM</h2>
+<p>Un <strong>ORM</strong> (Sequelize, Prisma) traduce objetos a SQL automáticamente. La API no usa ORM: escribe SQL a mano con la librería <code>postgres</code> (postgres.js), siempre en los repositories y siempre parametrizado.</p>
+<table>
+<tr><th>A favor</th><th>En contra</th></tr>
+<tr><td>Control total de cada consulta: <code>FOR UPDATE</code>, <code>ON CONFLICT</code>, CTE, agregados del dashboard en una sola consulta</td><td>Más código a mano</td></tr>
+<tr><td>Se ve exactamente qué se ejecuta y cuántas consultas hay</td><td>Sin migraciones automáticas</td></tr>
+<tr><td>Sin "magia" que genere consultas N+1 sin darse cuenta</td><td>Los cambios de esquema hay que reflejarlos a mano en el código</td></tr>
+</table>
+
+<h2 class="page">4. Decisiones de modelado</h2>
+<h3>Baja lógica</h3>
+<p>Eliminar no borra la fila: pone <code>deleted = true</code>, y toda consulta filtra <code>deleted = false</code>. Así se puede restaurar, el historial no pierde referencias y los snapshots viejos siguen apuntando a gastos existentes. Un gasto <strong>pausado</strong> es también una baja lógica (<code>deleted = true</code> con <code>is_paused = true</code>): así ninguna consulta existente tuvo que cambiar para excluirlo.</p>
+
+<h3>Datos derivados en vez de guardados</h3>
+<p>Las cuotas pagas de un gasto <strong>no se guardan</strong> en una columna: se cuentan los movimientos <code>PAYMENT</code> de <code>purchases_movements</code>. Si se guardara un contador, podría desincronizarse del historial (un pago registrado sin incrementar el contador). Con un solo origen de verdad, eso no puede pasar.</p>
+
+<h3>Historial inmutable (auditoría)</h3>
+<p>Ningún movimiento se borra. Revertir un pago no lo elimina: cambia su tipo a <code>PAYMENT_REVERTED</code> (conservando el mismo <code>id</code>, al que apuntan los snapshots) y agrega un <code>REFUND</code>. Un pago compartido rechazado pasa a <code>PAYMENT_REJECTED</code>. Así siempre se puede reconstruir qué pasó, quién lo hizo y cuándo.</p>
+
+<h3>Snapshots en <code>jsonb</code></h3>
+<p>Al terminar una sesión de pago se guarda una "foto" con los totales y el detalle de cada gasto tal como estaba en ese momento. Si después se edita el nombre o el monto de un gasto, el snapshot no cambia. Se guarda como documento <code>jsonb</code> porque es un registro histórico que se lee entero y no se consulta por partes. Lo único que se calcula al consultarlo es el estado actual de cada pago compartido.</p>
+
+<h3>Gasto compartido = dos filas</h3>
+<p>Cuando un gasto se comparte, la otra persona recibe una <strong>copia</strong> en su propia cuenta, con el tipo opuesto (mi egreso es su ingreso), que apunta al original con <code>shared_from_id</code>. Cada uno tiene su gasto en su entidad, con su historial; los pagos confirmados se registran en las dos filas y se unen con <code>paired_movement_id</code>.</p>
+
+<h2>5. Transacciones y ACID</h2>
+<p>Una <strong>transacción</strong> agrupa varias operaciones para que se ejecuten <em>todas o ninguna</em>. Ejemplo: al terminar una sesión de pago se registra un pago por cada gasto marcado, se crea el snapshot, se cierra la sesión y se liberan los postergados. Si se corta a la mitad sin transacción, quedarían pagos registrados con la sesión todavía abierta, y al terminarla otra vez se pagaría dos veces.</p>
+<table>
+<tr><th>Propiedad</th><th>Significado</th><th>En el proyecto</th></tr>
+<tr><td><strong>A</strong>tomicidad</td><td>Todo o nada</td><td>Si algo falla, ROLLBACK: la sesión sigue abierta y no hay pagos</td></tr>
+<tr><td><strong>C</strong>onsistencia</td><td>La base pasa de un estado válido a otro válido</td><td>Claves foráneas, CHECK, índices únicos</td></tr>
+<tr><td><strong>I</strong>solamiento</td><td>Las transacciones simultáneas no se ven a medias</td><td>Además se bloquean filas para operaciones que leen y después escriben (sección 8)</td></tr>
+<tr><td><strong>D</strong>urabilidad</td><td>Lo confirmado sobrevive a una caída</td><td>Probado: se tiró la base durante 150 pagos simultáneos y ningún pago confirmado se perdió</td></tr>
+</table>
+<p>Regla de la API: <strong>toda operación con más de una escritura va en una transacción</strong>.</p>
+
+<h2 class="page">6. Cómo están hechas: <code>withTransaction</code></h2>
+<pre><code>// db.js (resumido)
+const txStorage = new AsyncLocalStorage();
+const currentSql = () =&gt; txStorage.getStore()?.sql ?? connection;
+
+export async function executeQuery(query, values = []) {
+    return currentSql().unsafe(query, values);     // usa la transacción en curso, si hay
+}
+
+export async function withTransaction(fn) {
+    if (txStorage.getStore()) return fn();           // anidada: se suma a la de afuera
+    const pending = [];
+    const result = await connection.begin((sql) =&gt;  // BEGIN ... COMMIT / ROLLBACK
+        txStorage.run({ sql, afterCommit: pending }, fn),
+    );
+    await settleEffects(pending);                    // efectos externos, después del COMMIT
+    return result;
+}</code></pre>
+<h3>AsyncLocalStorage: la transacción "viaja sola"</h3>
+<p>Dentro de una transacción todas las consultas tienen que ir por la misma conexión. La forma obvia sería pasar la transacción como parámetro a cada método del repository, pero ensucia todas las firmas. <strong><code>AsyncLocalStorage</code></strong> (de Node) guarda un valor que acompaña a toda la cadena de llamadas asíncronas que sale de un punto, como una variable "de contexto". <code>executeQuery</code> mira si hay una transacción en el contexto y la usa; los repositories no saben nada.</p>
+<h3>Inyección para testear</h3>
+<p>Los services reciben <code>runInTransaction</code> por constructor (por defecto <code>withTransaction</code>). En los tests unitarios se les pasa <code>(fn) =&gt; fn()</code>, así se prueba la lógica sin base de datos.</p>
+
+<h2>7. Efectos después del COMMIT y savepoints</h2>
+<h3><code>afterCommit</code></h3>
+<p>Si la API avisara por Pusher "te confirmaron el pago" <em>dentro</em> de la transacción y después hubiera ROLLBACK, la otra persona recibiría un aviso de algo que nunca pasó. Por eso los efectos externos (Pusher, guardar la notificación, push) se registran con <code>afterCommit(fn)</code>: quedan en una lista y se ejecutan solo después del COMMIT; si hay ROLLBACK, se descartan. Es una idea parecida al patrón <em>Outbox</em>.</p>
+<ul>
+<li>Corren en paralelo y sus errores se registran pero <strong>no se propagan</strong>: si Pusher se cae, el pago igual queda guardado.</li>
+<li>La API los espera antes de responder, con un límite de 5 segundos, porque Vercel puede congelar la función apenas responde.</li>
+</ul>
+<h3>Savepoints y <code>bestEffort</code></h3>
+<p>En PostgreSQL, si una consulta falla dentro de una transacción, <strong>toda la transacción queda abortada</strong>, aunque el error se atrape en JavaScript: cualquier consulta siguiente falla. Para escrituras secundarias que pueden fallar sin arrastrar a la operación (como el historial de entidades), <code>bestEffort(fn)</code> las corre en un <strong>SAVEPOINT</strong>: un punto intermedio al que se puede volver sin deshacer todo.</p>
+
+<h2 class="page">8. Concurrencia y bloqueos</h2>
+<h3>El problema: condición de carrera</h3>
+<p>A un gasto de 3 cuotas le queda 1. El usuario toca «Pagar» dos veces muy rápido (o paga desde la web y el celular a la vez). Sin protección:</p>
+<table>
+<tr><th>Tiempo</th><th>Pedido A</th><th>Pedido B</th></tr>
+<tr><td>1</td><td>Lee: 2 pagas de 3 → puede pagar</td><td></td></tr>
+<tr><td>2</td><td></td><td>Lee: 2 pagas de 3 → puede pagar</td></tr>
+<tr><td>3</td><td>Registra el pago</td><td></td></tr>
+<tr><td>4</td><td></td><td>Registra el pago → <strong>4 de 3</strong></td></tr>
+</table>
+<p>Es una <strong>condición de carrera</strong> (<em>race condition</em>): el resultado depende del orden en que se intercalan los pedidos.</p>
+
+<h3>La solución: bloqueo pesimista</h3>
+<p><code>SELECT … FOR UPDATE</code> bloquea las filas leídas hasta que termina la transacción. El pedido B se queda esperando en la lectura hasta que A hace COMMIT, y entonces lee "3 de 3" y responde <code>EXPENSE_ALREADY_PAID</code>.</p>
+<table>
+<tr><th>Bloqueo</th><th>Uso en el proyecto</th></tr>
+<tr><td><code>FOR UPDATE</code></td><td>Pagar, editar o postergar un gasto; la sesión de pago abierta en toda operación que la modifica; eliminar una entidad</td></tr>
+<tr><td><code>FOR SHARE</code></td><td>Crear un gasto bloquea su entidad en modo compartido, así nadie la elimina en el medio, pero otros pueden crear gastos a la vez</td></tr>
+<tr><td><code>FOR NO KEY UPDATE</code></td><td>Vincular una entidad bloquea la fila del usuario sin frenar las claves foráneas que apuntan a ella</td></tr>
+</table>
+
+<h3>Deadlocks y el orden de bloqueo</h3>
+<p>Un <strong>deadlock</strong> pasa cuando A bloqueó X y espera Y, mientras B bloqueó Y y espera X: ninguno avanza (PostgreSQL lo detecta y cancela uno). Se evita bloqueando siempre en el mismo orden:</p>
+<ul>
+<li><strong>Primero la sesión de pago, después los gastos</strong>, en todas las operaciones.</li>
+<li>Al bloquear un gasto y su copia compartida, los ids se ordenan antes (<code>lockPurchases</code>), así dos transacciones los toman en el mismo orden.</li>
+</ul>
+
+<h3>Escrituras condicionadas</h3>
+<p>Para las transiciones de estado se valida después del bloqueo y además se escribe con el estado esperado en el <code>WHERE</code>: <code>UPDATE … SET status = 'ACTIVE' WHERE id = $1 AND status = 'PENDING_APPROVAL'</code>. Si no se actualizó ninguna fila, otro pedido ganó y la operación falla antes de escribir historial o avisar. Revertir un pago funciona así sin bloqueo: solo cambia filas que siguen en <code>PAYMENT</code>, y un segundo pedido recibe <code>PAYMENT_NOT_FOUND</code> sin duplicar el reembolso.</p>
+
+<h3>Índices únicos parciales</h3>
+<p>Algunas reglas las garantiza directamente la base, aunque lleguen dos pedidos a la vez:</p>
+<ul>
+<li><code>settlement_sessions_one_open</code>: único sobre <code>user_id</code> <code>WHERE status = 'OPEN'</code> → una sola sesión abierta por usuario. Iniciar dos veces a la vez choca con el índice y se devuelve la existente.</li>
+<li><code>purchase_edit_requests_one_pending</code>: una sola solicitud de edición pendiente por par de gastos.</li>
+<li>Índice único sobre <code>lower(email)</code> → una cuenta por email.</li>
+</ul>
+<p>Todo esto está probado en <code>tests/integration/concurrency.test.js</code> y <code>settlement.test.js</code>, que lanzan pedidos simultáneos en varias rondas contra un PostgreSQL real.</p>
+
+<div class="box say"><strong class="label">Para decirlo en la defensa</strong>
+"Si se toca Pagar dos veces a la vez, la segunda transacción espera en el <code>SELECT … FOR UPDATE</code> a que termine la primera, y cuando lee ya ve la cuota pagada. Para evitar deadlocks, todas las operaciones bloquean en el mismo orden: primero la sesión, después los gastos, con los ids ordenados. Y lo verifiqué con pruebas de integración que mandan pedidos simultáneos."</div>
+
+<h2 class="page">9. Índices</h2>
+<p>Un <strong>índice</strong> es una estructura (un árbol B) que permite encontrar filas sin recorrer toda la tabla, como el índice de un libro. Cuesta espacio y hace un poco más lentas las escrituras, así que se crean para las consultas frecuentes. Ejemplos:</p>
+<ul>
+<li><code>purchases (financial_entity_id, status) WHERE deleted = false</code>: los gastos activos de una entidad (dashboard, detalle).</li>
+<li><code>purchases_movements (purchase_id, movement_type)</code>: contar los pagos de un gasto.</li>
+<li><code>purchases (shared_from_id)</code>: encontrar la copia de un gasto compartido.</li>
+<li><code>settlement_snapshots (user_id, month)</code>: el historial de sesiones.</li>
+</ul>
+<p>Varios son <strong>parciales</strong> (con <code>WHERE</code>): solo indexan las filas que importan, por ejemplo solo los gastos no eliminados.</p>
+
+<h2>10. Paginación por cursor</h2>
+<p>Las listas que crecen sin límite (gastos de una entidad, historiales, sesiones) se traen por páginas de 10 (máximo 100).</p>
+<table>
+<tr><th></th><th>Offset (<code>LIMIT 10 OFFSET 20</code>)</th><th>Cursor (<code>WHERE (created_at, id) &lt; (…) LIMIT 10</code>)</th></tr>
+<tr><td>Rendimiento</td><td>La base recorre y descarta las primeras 20 filas; empeora con cada página</td><td>Salta directo con el índice; igual de rápido en cualquier página</td></tr>
+<tr><td>Datos que cambian</td><td>Si se agrega una fila arriba, la página siguiente repite un elemento; si se borra, se saltea uno</td><td>Sigue desde el último visto: ni repite ni saltea</td></tr>
+</table>
+<p>Detalles de la implementación (<code>utils/pagination.js</code>):</p>
+<ul>
+<li><strong>Orden estable</strong>: se ordena por fecha y se desempata por <code>id</code>, porque varias filas pueden tener la misma fecha (todas las de una transacción comparten <code>NOW()</code>).</li>
+<li><strong><code>limit + 1</code></strong>: se piden 11 filas para devolver 10; si vino la 11ª, hay otra página y su cursor va en <code>next_after</code> o <code>next_before</code> (<code>null</code> en la última). Así no hace falta un <code>COUNT</code> aparte.</li>
+<li>Los filtros, la búsqueda y los rangos de fecha se resuelven en el servidor. Filtrar en el cliente una lista paginada estaría mal: solo filtraría lo ya descargado.</li>
+</ul>
+<p>El dashboard no se pagina a propósito: sus totales, gráficos y la sesión de pago necesitan todos los gastos activos, que son una cantidad acotada.</p>
+
+<h2>11. Rendimiento: viajes a la base</h2>
+<p>Desde una máquina local, cada consulta a Supabase tarda unos 200 ms de ida y vuelta, así que la cantidad de consultas importa más que su complejidad.</p>
+<ul>
+<li><strong>Problema N+1</strong>: traer 50 gastos con una consulta y después hacer una consulta por gasto para sus categorías = 51 consultas. Se evita trayendo todo en una consulta con <code>JOIN</code> o con <code>WHERE id = ANY($1)</code>. En la API, ninguna operación sobre varios gastos consulta gasto por gasto.</li>
+<li><strong>Consultas en paralelo</strong>: las lecturas independientes se lanzan juntas con <code>Promise.all</code>.</li>
+<li><strong>Inserciones en lote</strong>: <code>createGastoLogs</code> inserta varios movimientos en una sola sentencia.</li>
+<li><strong>Respuestas completas</strong>: editar o pagar devuelve el gasto actualizado, así el cliente no hace otro pedido.</li>
+<li><strong>Dashboard en una consulta agregada</strong>.</li>
+</ul>
+
+<h2>12. Migraciones</h2>
+<p>No hay herramienta de migraciones. Cada cambio de esquema se escribe como un archivo SQL en <code>migrations/manual/&lt;fecha&gt;_&lt;motivo&gt;.sql</code> y se ejecuta a mano contra la base <strong>antes</strong> de desplegar el código que lo usa. Después se regenera <code>migrations/schema.sql</code> con <code>pg_dump</code>. Es una limitación reconocida: una herramienta de migraciones llevaría registro de cuáles se aplicaron en cada base.</p>
+
+<h2>13. Respaldo y recuperación</h2>
+<p>Medido en <code>docs/evidencias/</code>:</p>
+<ul>
+<li>Con la base caída, <code>/health</code> responde 503 y las rutas de negocio un 500 genérico, sin detalles internos.</li>
+<li>Al volver la base, la API responde de nuevo en unos 50 ms <strong>sin reiniciarse</strong>.</li>
+<li>Al tirar la base durante 150 pagos simultáneos, ningún pago confirmado se perdió y ninguno se duplicó (durabilidad y atomicidad).</li>
+<li><code>pg_dump</code> y <code>pg_restore</code> dejaron las tablas principales idénticas (misma cantidad de filas y mismo hash).</li>
+</ul>
+
+</body>
+</html>

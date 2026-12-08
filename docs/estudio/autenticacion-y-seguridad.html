@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Autenticación y seguridad</title>
+<style>
+@page {
+  size: A4;
+  margin: 18mm 18mm 20mm 18mm;
+  @bottom-left { content: "Expense Manager — Autenticación y seguridad"; font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+  @bottom-right { content: "Página " counter(page); font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+}
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.8pt; line-height: 1.45; color: #1e293b; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6px; color: #0f172a; }
+.subtitle { font-size: 12pt; color: #64748b; margin: 0 0 16px; }
+h2 { font-size: 17pt; color: #0f766e; margin: 22px 0 6px; break-after: avoid; }
+h2.page { break-before: page; margin-top: 0; }
+h3 { font-size: 12pt; color: #0f172a; margin: 14px 0 4px; break-after: avoid; }
+p { margin: 4px 0 8px; }
+ul, ol { margin: 0 0 8px; padding-left: 18px; }
+li { margin: 2px 0; }
+li::marker { color: #0f766e; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; color: #0f766e; }
+pre { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; font-size: 8.2pt; line-height: 1.35; white-space: pre-wrap; break-inside: avoid; margin: 6px 0 10px; }
+pre code { color: #0f172a; font-size: 8.2pt; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9pt; }
+tr { break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: #ccfbf1; }
+.toc { columns: 2; font-size: 9.6pt; margin: 6px 0 14px; }
+.toc div { margin: 1px 0; }
+.box { border-left: 4px solid #0f766e; background: #f0fdfa; padding: 8px 12px; margin: 8px 0 12px; border-radius: 0 6px 6px 0; break-inside: avoid; }
+.box.warn { border-color: #d97706; background: #fffbeb; }
+.box.say { border-color: #4f46e5; background: #eef2ff; }
+.box strong.label { display: block; margin-bottom: 2px; }
+.flow { counter-reset: step; list-style: none; padding-left: 0; }
+.flow li { counter-increment: step; position: relative; padding-left: 26px; margin: 4px 0; break-inside: avoid; }
+.flow li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: #0f766e; color: white; font-size: 8pt; text-align: center; line-height: 18px; font-weight: 600; }
+.qa { break-inside: avoid; margin: 0 0 10px; }
+.qa .q { font-weight: 600; color: #0f172a; margin: 0 0 2px; }
+.qa .a { margin: 0; padding-left: 12px; border-left: 2px solid #cbd5e1; }
+.note { color: #64748b; font-size: 9pt; }
+</style>
+</head>
+<body>
+<h1>Autenticación y seguridad</h1>
+<p class="subtitle">Cómo sabe el sistema quién sos, qué podés tocar y cómo se defiende de los ataques más comunes.</p>
+
+<div class="box"><strong class="label">Cómo leer este documento</strong>
+La seguridad es uno de los temas que más se preguntan en una defensa. Cada sección explica primero el concepto general y después cómo está hecho en el proyecto, con el archivo donde mirarlo. Al final hay una tabla de ataques y defensas para repasar rápido.</div>
+
+<div class="toc">
+<div>1. Autenticación vs autorización</div>
+<div>2. Contraseñas: hash, bcrypt y Firebase</div>
+<div>3. Registro, verificación y recuperación</div>
+<div>4. JWT: el token de sesión</div>
+<div>5. Revocar sesiones: <code>token_version</code></div>
+<div>6. Inicio de sesión con Google</div>
+<div>7. El token en los clientes</div>
+<div>8. Autorización: cada uno ve lo suyo</div>
+<div>9. Inyección SQL</div>
+<div>10. Límite de intentos</div>
+<div>11. CORS</div>
+<div>12. Tiempo real y push</div>
+<div>13. Eliminar la cuenta</div>
+<div>14. Tabla de ataques y defensas</div>
+<div>15. Limitaciones conocidas</div>
+</div>
+
+<h2>1. Autenticación vs autorización</h2>
+<table>
+<tr><th></th><th>Autenticación</th><th>Autorización</th></tr>
+<tr><td>Pregunta</td><td>¿Quién sos?</td><td>¿Podés hacer esto?</td></tr>
+<tr><td>En el proyecto</td><td>Email y contraseña o Google → JWT, validado en cada pedido por <code>verifyToken</code></td><td>Cada service comprueba que el recurso sea del usuario del token</td></tr>
+<tr><td>Si falla</td><td>401 → el cliente cierra la sesión</td><td>403 <code>NOT_AUTHORIZED</code> → el cliente muestra el error, la sesión sigue</td></tr>
+</table>
+<p>No hay roles: todos los usuarios tienen las mismas capacidades y solo acceden a sus propios datos. Frente a un gasto compartido, un usuario actúa como <em>contraparte</em> del otro, con permisos acotados a ese gasto (por ejemplo, confirmar un pago que registró la otra persona).</p>
+
+<h2>2. Contraseñas: hash, bcrypt y Firebase</h2>
+<h3>Por qué no se guarda la contraseña</h3>
+<p>Si la base se filtrara y tuviera las contraseñas, el atacante podría entrar a esta cuenta y, como la gente repite contraseñas, a otras. Por eso se guarda un <strong>hash</strong>: una función de un solo sentido. Al iniciar sesión se calcula el hash de lo que escribió la persona y se compara con el guardado; nunca se puede "desencriptar".</p>
+<h3>bcrypt: sal y costo</h3>
+<ul>
+<li><strong>Sal (salt)</strong>: un valor aleatorio distinto por usuario que se mezcla con la contraseña. Dos personas con la misma contraseña tienen hashes distintos, y las tablas precalculadas (<em>rainbow tables</em>) no sirven.</li>
+<li><strong>Factor de costo</strong>: bcrypt es lento a propósito. La API usa costo 12 (<code>bcrypt.hash(password, 12)</code>), es decir 2<sup>12</sup> rondas. Para un usuario son milisegundos; para alguien probando millones de contraseñas, es inviable.</li>
+</ul>
+<h3>Hoy las contraseñas viven en Firebase</h3>
+<p>Con Firebase configurado (producción), las contraseñas se guardan en <strong>Firebase Authentication</strong>, no en la tabla <code>users</code>. La API habla con Firebase a través de la clase <code>FirebaseIdentity</code> (<code>utils/firebase-identity.js</code>), que es un <em>Adapter</em>: encapsula la API REST de Identity Toolkit y Firebase Admin y traduce sus errores a los códigos propios (<code>INVALID_CREDENTIALS</code>, <code>EMAIL_ALREADY_REGISTERED</code>…).</p>
+<p><strong>Migración transparente</strong>: las cuentas viejas tenían su hash bcrypt en <code>users.password</code>. Cuando una de ellas inicia sesión y Firebase rechaza la contraseña, la API la compara contra el hash viejo; si coincide, la guarda en Firebase y borra el hash (<code>#migrateLegacyPassword</code>). El usuario no nota nada.</p>
+<p>Sin Firebase configurado (local, pruebas de integración, e2e) todo funciona con bcrypt y sin verificación del email.</p>
+<div class="box say"><strong class="label">Para decirlo en la defensa</strong>
+"Las contraseñas nunca se guardan en texto plano. Hoy las administra Firebase Authentication, que además resuelve la verificación del email y la recuperación. En local se usa bcrypt con costo 12. Y el hash nunca sale de la API: las consultas de usuarios usan una lista blanca de columnas, <code>USER_PUBLIC_COLUMNS</code>, nunca <code>SELECT *</code>."</div>
+
+<h2>3. Registro, verificación y recuperación</h2>
+<ul>
+<li><strong>Registro</strong> (<code>POST /auth/register</code>): crea la cuenta en Firebase, pide el mail de verificación en el idioma del usuario y guarda en <code>users</code> solo el <code>firebase_user_id</code>. El email se normaliza y hay un índice único sobre <code>lower(email)</code>: una sola cuenta por email.</li>
+<li><strong>Verificación</strong>: hasta verificar el email, el login responde 403 <code>EMAIL_NOT_VERIFIED</code> y el cliente ofrece reenviar el mail. Así nadie crea una cuenta con un email ajeno.</li>
+<li><strong>Recuperación</strong> (<code>POST /auth/forgot-password</code>): responde <strong>siempre</strong> <code>{ sent: true }</code>, exista o no la cuenta. Si respondiera distinto, un atacante podría averiguar qué emails están registrados (<em>enumeración de cuentas</em>).</li>
+</ul>
+
+<h2 class="page">4. JWT: el token de sesión</h2>
+<p>HTTP no tiene memoria: cada pedido llega sin saber quién lo manda. Después de iniciar sesión, la API entrega un <strong>token</strong> que el cliente adjunta en cada pedido siguiente, como una pulsera de un evento.</p>
+<h3>Qué es un JWT</h3>
+<p>Un <strong>JSON Web Token</strong> tiene tres partes en Base64, separadas por puntos: <code>header.payload.firma</code>.</p>
+<table>
+<tr><th>Parte</th><th>Contenido en el proyecto</th></tr>
+<tr><td>Header</td><td>Algoritmo: <code>HS256</code> (HMAC con SHA-256)</td></tr>
+<tr><td>Payload</td><td><code>{ userId, tokenVersion, iat, exp }</code>: quién es, la versión de sesión, cuándo se emitió y cuándo vence</td></tr>
+<tr><td>Firma</td><td>HMAC del header y el payload con <code>JWT_SECRET</code>, que solo conoce la API</td></tr>
+</table>
+<div class="box warn"><strong class="label">Error típico: "el JWT está encriptado"</strong>
+No lo está. El payload se puede leer decodificando Base64. Lo que lo hace seguro es la <strong>firma</strong>: si alguien cambia <code>userId</code> de 7 a 8, la firma deja de coincidir y la API lo rechaza. Por eso el token no lleva datos sensibles, solo identificadores.</div>
+
+<h3>Emisión</h3>
+<pre><code>// utils/session-token.js
+const SESSION_DURATION = "7d";
+
+export const signSessionToken = (user) =&gt;
+    jwt.sign({ userId: user.id, tokenVersion: user.token_version ?? 0 }, JWT_SECRET, {
+        expiresIn: SESSION_DURATION,
+    });</code></pre>
+
+<h3>Validación en cada pedido</h3>
+<pre><code>// middleware/verify-token.js (resumido)
+const token = req.headers.authorization?.split(" ")[1];
+if (!token) return rejectToken(res, "Token no proporcionado");          // 401
+
+decoded = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] });     // firma y vencimiento
+
+const [user] = await userRepository.getTokenVersion(decoded.userId);
+if (!user || user.token_version !== decoded.tokenVersion)
+    return rejectToken(res, "Token inválido o vencido");               // revocado o cuenta borrada
+
+req.session = decoded;   // el controller toma de acá el userId
+return next();</code></pre>
+<p>Fijar <code>algorithms: ["HS256"]</code> evita un ataque clásico: mandar un token con <code>"alg": "none"</code> o con otro algoritmo para que se acepte sin una firma válida.</p>
+
+<h3>¿Por qué JWT y no sesiones en el servidor?</h3>
+<p>Con sesiones clásicas el servidor guarda en memoria o en una tabla quién está logueado. Con JWT la información viaja en el token y el servidor solo verifica la firma: es <strong>stateless</strong>, algo necesario en funciones serverless que no guardan nada entre pedidos. La desventaja clásica del JWT es que no se puede "anular" antes de que venza; el proyecto la resuelve con la versión de token.</p>
+
+<h2>5. Revocar sesiones: <code>token_version</code></h2>
+<p>Cada usuario tiene un número <code>users.token_version</code>, y cada token lleva el número que tenía el usuario al emitirse. <code>verifyToken</code> los compara en cada pedido. Cambiar la contraseña o tocar «Cerrar todas las sesiones» (<code>POST /user/sessions/revoke</code>) incrementa ese número, y todos los tokens anteriores dejan de servir al instante en todos los dispositivos. El cambio de contraseña devuelve un token nuevo para que la sesión actual siga (en la web, <code>replaceToken</code>).</p>
+<p>Si la cuenta se elimina, la fila desaparece y todos sus tokens responden 401.</p>
+
+<h2>6. Inicio de sesión con Google</h2>
+<ol class="flow">
+<li>El cliente abre el popup de Google con el SDK de Firebase (<code>signInWithPopup</code> en la web) y obtiene un <strong>ID token</strong> de Firebase.</li>
+<li>Lo manda a <code>POST /auth/firebase-login</code>.</li>
+<li>La API lo verifica con <code>firebase-admin</code> contra el proyecto de Firebase: firma de Google, vencimiento y audiencia. De ahí salen uid, email, nombre y foto.</li>
+<li>Busca la cuenta por uid, después por email; si no existe, la crea.</li>
+<li>Si el email ya tenía una cuenta con contraseña, exige esa contraseña (o descartarla explícitamente) antes de vincular Google (<code>LINK_REQUIRES_PASSWORD</code>). Si no, alguien que controle una cuenta de Google con ese email se apropiaría de la cuenta.</li>
+<li>Responde con un JWT propio de la API. Desde ahí, el resto es igual que con contraseña.</li>
+</ol>
+<p>El cliente nunca le dice a la API "soy tal usuario": le entrega una prueba firmada por Google que la API verifica por su cuenta.</p>
+
+<h2 class="page">7. El token en los clientes</h2>
+<table>
+<tr><th></th><th>Web</th><th>App</th></tr>
+<tr><td>Dónde se guarda</td><td><code>localStorage</code>, escrito a mano por <code>use-auth-store.js</code></td><td>Almacenamiento seguro del sistema (<code>flutter_secure_storage</code>: Keystore en Android, Keychain en iOS)</td></tr>
+<tr><td>Cómo se envía</td><td>Cada función de <code>services/api.js</code> recibe el token y arma <code>Authorization: Bearer &lt;token&gt;</code></td><td><code>AuthInterceptor</code> de Dio lo agrega</td></tr>
+<tr><td>Ante un 401</td><td>El interceptor de axios cierra la sesión una sola vez (flag <code>sessionExpiredHandled</code>) y lleva a <code>/login</code> con el cartel «Tu sesión venció»</td><td><code>AuthenticationState.expireSession()</code>; el router redirige al login</td></tr>
+<tr><td>Rutas protegidas</td><td><code>ProtectedRoute</code> redirige a <code>/login</code> sin usuario</td><td><code>redirect</code> de go_router según <code>AuthenticationState</code></td></tr>
+</table>
+<div class="box warn"><strong class="label">Si te preguntan por localStorage</strong>
+<code>localStorage</code> es accesible desde JavaScript, así que un ataque XSS (inyectar código en la página) podría leer el token. La alternativa es una cookie <code>HttpOnly</code>, que JavaScript no puede leer, pero obliga a manejar CSRF y complica usar la misma API desde la app. Mitigaciones actuales: React escapa todo el texto que muestra por defecto (no se usa HTML sin escapar), el token vence a los 7 días y se puede revocar con <code>token_version</code>. Reconocerlo como un compromiso consciente suma más que negarlo.</div>
+<div class="box"><strong class="label">Las rutas protegidas del cliente no son seguridad</strong>
+<code>ProtectedRoute</code> solo evita mostrar pantallas sin sesión: es experiencia de usuario. La seguridad real está en la API, que valida el token en cada pedido.</div>
+
+<h2>8. Autorización: cada uno ve lo suyo</h2>
+<h3>El usuario sale del token, nunca del body</h3>
+<p>El controller toma <code>req.session.userId</code>. Si tomara el usuario de un campo del body, cualquiera podría mandar <code>"userId": 8</code> y actuar como otra persona.</p>
+<h3>IDOR y la verificación de pertenencia</h3>
+<p><strong>IDOR</strong> (<em>Insecure Direct Object Reference</em>) es cuando cambiar un id en la URL da acceso a datos ajenos: <code>GET /gastos/15</code> → <code>GET /gastos/16</code>. Estar autenticado no alcanza; hay que comprobar que el gasto 16 sea del usuario. En la API:</p>
+<ul>
+<li><code>GastosService.#getOwned(id, userId)</code>: trae el gasto y verifica que su entidad sea del usuario (<code>EXPENSE_NOT_FOUND</code> / <code>NOT_AUTHORIZED</code>). Toda operación sobre un gasto empieza por ahí.</li>
+<li><code>assertOwnedAll(ids, userId)</code>: lo mismo para varios ids en una consulta (por ejemplo, al marcar un lote en la sesión de pago; si uno es ajeno, no se marca ninguno).</li>
+<li>Las reglas de quién puede hacer qué en un compartido: solo el receptor aprueba, solo la contraparte confirma un pago, quien pidió una reversión no puede responderla.</li>
+</ul>
+<p>Esto está cubierto por un test que levanta todas las rutas reales y verifica que cada ruta protegida responda 401 sin un token válido (<code>tests/routes.authorization.test.js</code>).</p>
+
+<h2>9. Inyección SQL</h2>
+<p>Si el SQL se armara concatenando texto del usuario, alguien podría escribir <code>' OR 1=1 --</code> y cambiar el sentido de la consulta. La API nunca concatena valores: usa <strong>consultas parametrizadas</strong>, donde el SQL y los valores viajan por separado y la base nunca interpreta un valor como código.</p>
+<pre><code>executeQuery(
+  "SELECT ... FROM purchases WHERE id = $1 AND deleted = false",
+  [gastoId]
+);</code></pre>
+<p>En las búsquedas con <code>LIKE</code>, además, se escapan los comodines <code>%</code>, <code>_</code> y <code>\</code> (<code>escapeLike</code>), para que buscar "100%" no traiga todo.</p>
+
+<h2 class="page">10. Límite de intentos (rate limiting)</h2>
+<p>Para frenar a quien prueba contraseñas a gran escala (<em>fuerza bruta</em>), la API limita los intentos con contadores guardados en PostgreSQL, en la tabla <code>auth_rate_limits</code> (<code>utils/auth-rate-limits.js</code>):</p>
+<table>
+<tr><th>Acción</th><th>Límite</th></tr>
+<tr><td>Inicio de sesión</td><td>5 por email e IP, y 30 por IP, cada 15 minutos</td></tr>
+<tr><td>Registro</td><td>10 por IP por hora</td></tr>
+<tr><td>Inicio con Google</td><td>30 por IP cada 15 minutos</td></tr>
+<tr><td>Cambio de contraseña</td><td>5 por usuario cada 15 minutos</td></tr>
+<tr><td>Reenvío de verificación y recuperación</td><td>3 por email cada 15 minutos y 20 por IP por hora</td></tr>
+</table>
+<p>Al superarlo, 429 <code>TOO_MANY_ATTEMPTS</code> con <code>retry_after_seconds</code>.</p>
+<h3>¿Por qué en la base y no en memoria?</h3>
+<p>En serverless cada pedido puede caer en una instancia distinta, así que un contador en memoria no serviría. El contador se incrementa con <strong>una sola sentencia atómica</strong>:</p>
+<pre><code>INSERT INTO auth_rate_limits (key, attempts, window_started_at) VALUES ($1, 1, NOW())
+ON CONFLICT (key) DO UPDATE SET
+  attempts = CASE WHEN ventana vencida THEN 1 ELSE attempts + 1 END, ...
+RETURNING attempts, retry_after_seconds</code></pre>
+<p>Atómica significa que dos intentos simultáneos no pueden leer el mismo valor y escribir los dos "4": la base los serializa. La clave se guarda hasheada con SHA-256, así la tabla no expone emails ni IP.</p>
+
+<h2>11. CORS</h2>
+<p>Por defecto, un navegador no deja que una página de un dominio llame a una API de otro. <strong>CORS</strong> es el mecanismo por el que la API declara qué orígenes acepta. La API configura <code>cors({ origin: [...] })</code> con la lista de orígenes conocidos (el de la web en producción y los de desarrollo). Esto protege a los usuarios del navegador; no reemplaza la autenticación, porque CORS no aplica a pedidos hechos fuera de un navegador.</p>
+
+<h2>12. Tiempo real y push</h2>
+<ul>
+<li><strong>Canal privado</strong>: cada usuario escucha <code>private-notificaciones-&lt;userId&gt;</code>. Para suscribirse, Pusher exige una firma que da la API en <code>POST /user/realtime-auth</code>, y la API solo firma el canal del propio usuario. Nadie puede escuchar el canal de otro.</li>
+<li><strong>Eventos con solo identificadores</strong>: el evento dice "cambió el gasto 15"; el cliente pide los datos a la API con su token. Pusher nunca ve montos ni nombres de gastos.</li>
+<li><strong>Push</strong> (Beams): los textos no incluyen montos ni nombres de gastos. <code>GET /user/push-token</code> rechaza un <code>user_id</code> distinto del de la sesión.</li>
+</ul>
+
+<h2>13. Eliminar la cuenta</h2>
+<ul>
+<li><strong>Reautenticación reciente</strong>: hay que volver a escribir la contraseña o, si la cuenta es solo de Google, volver a iniciar sesión con Google; la API exige que ese inicio tenga como mucho 5 minutos (<code>REAUTHENTICATION_REQUIRED</code>). Así, alguien que encuentra una sesión abierta no puede borrar la cuenta.</li>
+<li>Todo corre en <strong>una transacción</strong>: se eliminan las entidades, se desvinculan los compartidos, se borran los datos en orden de claves foráneas y se borra la cuenta de Firebase. Si Firebase falla, no se borra nada.</li>
+<li>Hay una página pública (<code>/eliminar-cuenta</code>) que explica qué se borra y qué se conserva; es la que exige Google Play.</li>
+</ul>
+
+<h2 class="page">14. Tabla de ataques y defensas</h2>
+<table>
+<tr><th>Ataque</th><th>Qué intenta</th><th>Defensa en el proyecto</th></tr>
+<tr><td>Robo de la base</td><td>Leer contraseñas</td><td>Contraseñas en Firebase o con bcrypt (sal + costo 12); hash nunca expuesto</td></tr>
+<tr><td>Fuerza bruta</td><td>Adivinar una contraseña</td><td>Límite de intentos atómico en PostgreSQL + bloqueo propio de Firebase</td></tr>
+<tr><td>Enumeración de cuentas</td><td>Saber qué emails están registrados</td><td>La recuperación responde siempre lo mismo</td></tr>
+<tr><td>Token falsificado</td><td>Hacerse pasar por otro</td><td>Firma HS256 con secreto solo en la API; algoritmo fijado</td></tr>
+<tr><td>Token robado</td><td>Usar la sesión de otro</td><td>Vence a los 7 días; «Cerrar todas las sesiones» y el cambio de contraseña la invalidan</td></tr>
+<tr><td>IDOR</td><td>Cambiar un id para ver datos ajenos</td><td><code>#getOwned</code>, <code>assertOwnedAll</code>; usuario tomado del token</td></tr>
+<tr><td>Inyección SQL</td><td>Ejecutar SQL propio</td><td>Consultas parametrizadas; <code>escapeLike</code></td></tr>
+<tr><td>XSS</td><td>Ejecutar JavaScript en la página</td><td>React escapa el texto por defecto</td></tr>
+<tr><td>Escuchar avisos ajenos</td><td>Suscribirse al canal de otro</td><td>Canal privado firmado por la API solo para el propio usuario</td></tr>
+<tr><td>Apropiación con Google</td><td>Entrar a una cuenta con contraseña usando Google</td><td>Vincular exige la contraseña</td></tr>
+<tr><td>Cuenta con email ajeno</td><td>Registrarse con el email de otro</td><td>Verificación del email obligatoria</td></tr>
+<tr><td>Filtrar detalles internos</td><td>Ver stack traces</td><td>Errores no previstos salen como 500 genérico</td></tr>
+</table>
+
+<h2>15. Limitaciones conocidas</h2>
+<p>Están documentadas en <code>docs/limitaciones-y-trabajo-futuro.md</code>. Las de seguridad:</p>
+<ul>
+<li>Cambiar la contraseña desde el mail de recuperación de Firebase no invalida los JWT ya emitidos (mitigación: vencen a los 7 días y se pueden revocar).</li>
+<li>El canal de Pusher se autoriza al suscribirse: una conexión ya suscrita sigue recibiendo avisos aunque se revoque el token (solo llevan identificadores).</li>
+<li>El límite de login es por email e IP: un ataque distribuido entre muchas IP contra una cuenta no queda limitado por la API (sí por Firebase).</li>
+<li>La aceptación de los términos solo la controlan los clientes; la API no la guarda.</li>
+<li>Las push nombran a quien actuó, así que ese nombre pasa por Pusher y FCM.</li>
+</ul>
+<div class="box say"><strong class="label">Para decirlo en la defensa</strong>
+"Ningún sistema es perfectamente seguro. Lo que hice fue cubrir los ataques más comunes y documentar los límites que conozco, con su riesgo, cómo se mitigan hoy y cómo se resolverían."</div>
+
+</body>
+</html>

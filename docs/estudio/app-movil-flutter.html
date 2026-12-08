@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La app móvil en Flutter</title>
+<style>
+@page {
+  size: A4;
+  margin: 18mm 18mm 20mm 18mm;
+  @bottom-left { content: "Expense Manager — La app móvil en Flutter"; font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+  @bottom-right { content: "Página " counter(page); font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+}
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.8pt; line-height: 1.45; color: #1e293b; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6px; color: #0f172a; }
+.subtitle { font-size: 12pt; color: #64748b; margin: 0 0 16px; }
+h2 { font-size: 17pt; color: #0f766e; margin: 22px 0 6px; break-after: avoid; }
+h2.page { break-before: page; margin-top: 0; }
+h3 { font-size: 12pt; color: #0f172a; margin: 14px 0 4px; break-after: avoid; }
+p { margin: 4px 0 8px; }
+ul, ol { margin: 0 0 8px; padding-left: 18px; }
+li { margin: 2px 0; }
+li::marker { color: #0f766e; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; color: #0f766e; }
+pre { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; font-size: 8.2pt; line-height: 1.35; white-space: pre-wrap; break-inside: avoid; margin: 6px 0 10px; }
+pre code { color: #0f172a; font-size: 8.2pt; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9pt; }
+tr { break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: #ccfbf1; }
+.toc { columns: 2; font-size: 9.6pt; margin: 6px 0 14px; }
+.toc div { margin: 1px 0; }
+.box { border-left: 4px solid #0f766e; background: #f0fdfa; padding: 8px 12px; margin: 8px 0 12px; border-radius: 0 6px 6px 0; break-inside: avoid; }
+.box.warn { border-color: #d97706; background: #fffbeb; }
+.box.say { border-color: #4f46e5; background: #eef2ff; }
+.box strong.label { display: block; margin-bottom: 2px; }
+.flow { counter-reset: step; list-style: none; padding-left: 0; }
+.flow li { counter-increment: step; position: relative; padding-left: 26px; margin: 4px 0; break-inside: avoid; }
+.flow li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: #0f766e; color: white; font-size: 8pt; text-align: center; line-height: 18px; font-weight: 600; }
+.qa { break-inside: avoid; margin: 0 0 10px; }
+.qa .q { font-weight: 600; color: #0f172a; margin: 0 0 2px; }
+.qa .a { margin: 0; padding-left: 12px; border-left: 2px solid #cbd5e1; }
+.note { color: #64748b; font-size: 9pt; }
+</style>
+</head>
+<body>
+<h1>La app móvil en Flutter</h1>
+<p class="subtitle">Los conceptos de Flutter y de Clean Architecture que usa la app, y su equivalencia con la web.</p>
+
+<div class="box"><strong class="label">Cómo leer este documento</strong>
+Las secciones 1 y 2 explican Flutter y Dart desde cero. Las 3 a 9, cómo está organizada la app. La sección 10 compara cada pieza con su equivalente en la web: sirve para mostrar que los dos clientes resuelven lo mismo con herramientas distintas.</div>
+
+<div class="toc">
+<div>1. Flutter y Dart</div>
+<div>2. Widgets</div>
+<div>3. Monorepo de paquetes</div>
+<div>4. Clean Architecture y sus capas</div>
+<div>5. Estado con Cubit</div>
+<div>6. Inyección de dependencias</div>
+<div>7. Navegación con go_router</div>
+<div>8. HTTP con Dio y manejo de errores</div>
+<div>9. Almacenamiento, tiempo real y push</div>
+<div>10. Equivalencias con la web</div>
+</div>
+
+<h2>1. Flutter y Dart</h2>
+<p><strong>Flutter</strong> es el framework de Google para hacer apps para Android e iOS (y otras plataformas) con <strong>un solo código</strong>. Se programa en <strong>Dart</strong>, un lenguaje orientado a objetos, con tipos estáticos y <em>null safety</em> (el compilador impide usar un valor que puede ser nulo sin comprobarlo).</p>
+<ul>
+<li>En producción, el código se compila a <strong>código nativo</strong> de la máquina (AOT), por eso es rápido.</li>
+<li>En desarrollo usa <strong>hot reload</strong>: los cambios se ven en segundos sin perder el estado de la pantalla.</li>
+<li>Flutter <strong>dibuja</strong> toda la interfaz con su propio motor, en lugar de usar los componentes nativos del sistema. Así se ve igual en Android e iOS.</li>
+<li>La asincronía se escribe con <code>Future</code> y <code>async</code>/<code>await</code> (como las promesas de JavaScript) y los flujos de eventos con <code>Stream</code>.</li>
+</ul>
+<p><strong>¿Por qué Flutter y no apps nativas?</strong> Una sola base de código para Android e iOS, en lugar de dos (Kotlin y Swift). Para un equipo chico es la diferencia entre mantener dos clientes o tres.</p>
+
+<h2>2. Widgets</h2>
+<p>En Flutter <strong>todo es un widget</strong>: un botón, un texto, un margen, una pantalla entera. La interfaz es un <strong>árbol de widgets</strong>, y cada widget tiene un método <code>build</code> que describe cómo se ve a partir de sus datos (la misma idea que React: la interfaz es una función del estado).</p>
+<table>
+<tr><th></th><th><code>StatelessWidget</code></th><th><code>StatefulWidget</code></th></tr>
+<tr><td>Estado propio</td><td>No; depende solo de lo que recibe</td><td>Sí; con <code>setState</code> se redibuja</td></tr>
+<tr><td>Uso en la app</td><td>La mayoría: las pantallas leen su estado del Cubit</td><td>Solo para estado local de interfaz (un campo de texto, una animación)</td></tr>
+</table>
+<p>El <strong><code>BuildContext</code></strong> es la posición de un widget en el árbol; sirve para encontrar cosas que proveen los widgets de arriba (el tema, el Cubit, la navegación).</p>
+
+<h2 class="page">3. Monorepo de paquetes</h2>
+<p>La app es un <strong>monorepo</strong> administrado con <strong>Melos</strong>: la app ejecutable vive en la raíz (<code>lib/</code>) y la lógica está repartida en paquetes locales bajo <code>packages/</code>.</p>
+<table>
+<tr><th>Paquete</th><th>Rol</th></tr>
+<tr><td><code>lib/</code> (raíz)</td><td>Presentación: pantallas, navegación, widgets, traducciones</td></tr>
+<tr><td><code>em_services</code></td><td>Estado y lógica de presentación: Cubits y sus States</td></tr>
+<tr><td><code>em_repositories</code></td><td>Acceso a datos: una interfaz y su implementación por dominio</td></tr>
+<tr><td><code>em_http_providers</code></td><td>Llamadas HTTP con Dio, una clase por grupo de la API; devuelven modelos ya parseados</td></tr>
+<tr><td><code>em_firebase_providers</code></td><td>Firebase Analytics y Google Sign-In</td></tr>
+<tr><td><code>em_models</code></td><td>Modelos de datos puros (<code>fromJson</code>, <code>toJson</code>, <code>copyWith</code>)</td></tr>
+<tr><td><code>em_core</code></td><td>Transversal: configuración, Dio e interceptores, <code>AppException</code>, almacenamiento seguro, Pusher, notificaciones</td></tr>
+<tr><td><code>em_design</code></td><td>Design system: componentes <code>Em*</code>, colores, tamaños, temas claro y oscuro</td></tr>
+</table>
+<p><strong>¿Por qué paquetes separados?</strong> Cada paquete declara de quién depende, así el compilador impide que una capa use a otra que no debe (por ejemplo, que un Cubit importe Dio). Las reglas de arquitectura dejan de depender de la disciplina y pasan a estar garantizadas.</p>
+
+<h2>4. Clean Architecture y sus capas</h2>
+<pre><code>UI            (lib/)                renderiza, provee el Cubit, escucha estados
+  ↓
+Services      (em_services)         Cubit + State: estado, validaciones, reintento
+  ↓
+Repositories  (em_repositories)     interfaz + implementación
+  ↓
+Providers     (em_http_providers)   ejecuta la llamada, parsea, normaliza errores
+  ↓
+Core          (em_core)             configuración, Dio, interceptores, excepciones
+
+em_models lo usan todas las capas.</code></pre>
+<p><strong>Clean Architecture</strong> organiza el código en capas concéntricas donde las dependencias apuntan en un solo sentido (<em>regla de dependencias</em>). Cada capa conoce solo a la de abajo; nunca al revés ni salteando capas.</p>
+<ul>
+<li>La UI no conoce Dio ni los providers.</li>
+<li>Los Cubits no conocen Dio, Firebase ni el <code>BuildContext</code>: no navegan ni muestran diálogos. Todo entra por constructor y sale por el State.</li>
+<li>Los repositories se definen como <strong>interfaz + implementación</strong>: el Cubit depende de la interfaz (<em>inversión de dependencias</em>, la "D" de SOLID), así en los tests se le pasa una implementación falsa.</li>
+</ul>
+
+<h2 class="page">5. Estado con Cubit</h2>
+<p><strong>BLoC</strong> (<em>Business Logic Component</em>) es un patrón de Flutter para separar la lógica de la interfaz. La librería <code>flutter_bloc</code> ofrece dos variantes:</p>
+<table>
+<tr><th></th><th>Bloc</th><th>Cubit</th></tr>
+<tr><td>Cómo se dispara</td><td>La UI manda <em>eventos</em> que el Bloc transforma en estados</td><td>La UI llama a <em>métodos</em> que emiten estados</td></tr>
+<tr><td>Código</td><td>Más ceremonia (clases de eventos)</td><td>Más simple</td></tr>
+</table>
+<p>La app usa <strong>solo Cubit</strong>: alcanza para todos los casos y es más legible.</p>
+<h3>El flujo</h3>
+<pre><code>Future&lt;void&gt; fetch(int id) async {
+  emit(state.copyWith(status: GastoStatus.loading));
+  try {
+    final gasto = await _repository.getGasto(id);
+    emit(state.copyWith(status: GastoStatus.success, gasto: gasto));
+  } on AppException catch (e) {
+    logError(e);
+    emit(state.copyWith(status: GastoStatus.failure, error: e));
+  }
+}</code></pre>
+<ul>
+<li>El <strong>State es inmutable</strong>: no se modifica, se crea uno nuevo con <code>copyWith</code>. Así es fácil saber cuándo cambió y no hay cambios escondidos.</li>
+<li>Tiene un enum de estado (<code>initial</code>, <code>loading</code>, <code>success</code>, <code>failure</code>) y getters derivados, para no meter lógica en la UI.</li>
+<li>Flujo <strong>unidireccional</strong>: la UI llama a un método → el Cubit emite un estado → la UI se redibuja.</li>
+</ul>
+<h3>En la interfaz</h3>
+<ul>
+<li><code>BlocProvider</code> crea el Cubit y lo pone disponible para el árbol de abajo. Una <strong>Page</strong> crea el Cubit y una <strong>View</strong> dibuja.</li>
+<li><code>BlocBuilder</code> redibuja según el estado; <code>BlocListener</code> reacciona una vez (mostrar un diálogo de error); <code>BlocConsumer</code> combina los dos. <code>buildWhen</code>/<code>listenWhen</code> filtran cuándo reaccionar.</li>
+<li>Como en la web, <strong>no hay actualizaciones optimistas</strong>: se emite el cambio cuando responde el servidor.</li>
+</ul>
+
+<h2>6. Inyección de dependencias</h2>
+<p>Con <strong>flutter_modular</strong> se registran las dependencias en un único <code>AppModule</code>. Cada paquete expone su propia función de registro y cada una encadena a la de abajo:</p>
+<pre><code>injectServices() → injectRepositories() → injectFirebaseProviders() + injectHttpProviders()</code></pre>
+<ul>
+<li>Providers y repositories son <strong>singletons</strong> (una instancia para toda la app).</li>
+<li>Los Cubits <strong>de pantalla</strong> (detalles, dashboard) los crea la Page y mueren con ella.</li>
+<li>Los Cubits <strong>de larga vida</strong> (entidades, categorías, compartidos, notificaciones, sesión de pago, tema, idioma) son singletons que provee el <code>AppShell</code>, porque varias pantallas los comparten. Equivalen a los stores de zustand de la web.</li>
+</ul>
+
+<h2>7. Navegación con go_router</h2>
+<ul>
+<li>Un único <code>GoRouter</code> con rutas declarativas por URL, como react-router.</li>
+<li>Las cinco pestañas (dashboard, entidades, compartidos, sesiones, configuración) viven en un <code>StatefulShellRoute.indexedStack</code>, que mantiene viva la pantalla de cada pestaña al cambiar de una a otra.</li>
+<li>El acceso se controla con un <code>redirect</code> que mira <code>AuthenticationState</code>, que además es el <code>refreshListenable</code>: cuando la sesión cambia (login, logout, token vencido), el router reevalúa las rutas solo. Es el equivalente a <code>ProtectedRoute</code>.</li>
+</ul>
+
+<h2 class="page">8. HTTP con Dio y manejo de errores</h2>
+<p><strong>Dio</strong> es el cliente HTTP (el equivalente de axios). Hay dos instancias: una para la API propia y otra para el BCRA, sin autenticación. La de la API tiene tres interceptores:</p>
+<table>
+<tr><th>Interceptor</th><th>Qué hace</th></tr>
+<tr><td><code>AuthInterceptor</code></td><td>Agrega el token; ante un 401 llama a <code>expireSession()</code>, que cierra la sesión y el router lleva al login</td></tr>
+<tr><td><code>ApiErrorInterceptor</code></td><td>Convierte el error de la API (<code>{ error, code, details }</code>) en <code>AppException</code></td></tr>
+<tr><td><code>RetryInterceptor</code></td><td>Reintenta ante cortes de conexión (los celulares pierden señal)</td></tr>
+</table>
+<p>Hay un único tipo de error en toda la app, <code>AppException</code>, y una cadena clara: el provider normaliza todo a <code>AppException</code>, el repository lo deja pasar, el Cubit lo emite como <code>failure</code> y la UI muestra el diálogo (salvo errores marcados como silenciosos). Los códigos se comparan contra las constantes de <code>ErrorCodes</code>, espejo del catálogo de la API, igual que en la web. Las pantallas cuya carga falla muestran «Reintentar», que llama a <code>retry()</code> y repite la última acción.</p>
+
+<h2>9. Almacenamiento, tiempo real y push</h2>
+<ul>
+<li><strong>Token</strong>: en <code>flutter_secure_storage</code>, que usa el almacenamiento cifrado del sistema (Keystore en Android, Keychain en iOS). Más seguro que el <code>localStorage</code> de un navegador.</li>
+<li><strong>Preferencias</strong> (tema, idioma): <code>shared_preferences</code>, leídas antes de arrancar para que la app abra con el tema correcto sin parpadeo.</li>
+<li><strong>Tiempo real</strong>: <code>PusherService</code> se suscribe al canal privado del usuario; con la app abierta, cada evento muestra una notificación local y actualiza las pantallas.</li>
+<li><strong>Push</strong>: con la app cerrada, en Android llegan por Pusher Beams sobre Firebase Cloud Messaging. iOS no recibe push (limitación conocida: requiere configurar APNs).</li>
+<li><strong>Traducciones</strong>: <code>flutter gen-l10n</code> genera código Dart a partir de archivos <code>.arb</code>, así una clave que falta es un error de compilación.</li>
+</ul>
+<p>El detalle de notificaciones está en <code>notificaciones-y-tiempo-real.pdf</code>.</p>
+
+<h2 class="page">10. Equivalencias con la web</h2>
+<p>La regla de paridad dice que los dos clientes hacen lo mismo; esta tabla muestra cómo cada uno lo resuelve con sus herramientas.</p>
+<table>
+<tr><th>Necesidad</th><th>Web (React)</th><th>App (Flutter)</th></tr>
+<tr><td>Lenguaje</td><td>JavaScript + JSX</td><td>Dart</td></tr>
+<tr><td>Unidad de interfaz</td><td>Componente</td><td>Widget</td></tr>
+<tr><td>Estado de una pantalla</td><td>Hooks <code>use-…-data</code> / <code>use-…-ui</code></td><td>Cubit de página</td></tr>
+<tr><td>Estado compartido</td><td>Stores de zustand</td><td>Cubits singleton de larga vida</td></tr>
+<tr><td>Redibujar al cambiar el estado</td><td>Re-render de React</td><td><code>BlocBuilder</code></td></tr>
+<tr><td>Inyección de dependencias</td><td>Módulos de JavaScript (imports)</td><td>flutter_modular</td></tr>
+<tr><td>Ruteo</td><td>react-router</td><td>go_router</td></tr>
+<tr><td>Rutas protegidas</td><td><code>ProtectedRoute</code></td><td><code>redirect</code> + <code>AuthenticationState</code></td></tr>
+<tr><td>Cliente HTTP</td><td>axios</td><td>Dio</td></tr>
+<tr><td>Manejo central de errores</td><td>Interceptor de axios + <code>error-catalog.js</code></td><td>Interceptores de Dio + <code>AppException</code> + <code>ErrorCatalog</code></td></tr>
+<tr><td>401</td><td>Logout y <code>/login</code></td><td><code>expireSession()</code></td></tr>
+<tr><td>Token</td><td><code>localStorage</code></td><td>Almacenamiento seguro</td></tr>
+<tr><td>Traducciones</td><td>i18next (<code>es.json</code>, <code>en.json</code>)</td><td>gen-l10n (<code>.arb</code>)</td></tr>
+<tr><td>Diseño</td><td>Tailwind</td><td>Design system <code>em_design</code></td></tr>
+<tr><td>Tiempo real</td><td>pusher-js con conteo de referencias</td><td><code>PusherService</code> + notificaciones locales</td></tr>
+<tr><td>Push con la app cerrada</td><td>No aplica</td><td>Pusher Beams + FCM (Android)</td></tr>
+<tr><td>Pruebas</td><td>Vitest, Testing Library, Playwright</td><td><code>flutter_test</code>, widget tests, <code>integration_test</code></td></tr>
+</table>
+<div class="box say"><strong class="label">Para decirlo en la defensa</strong>
+"Los dos clientes siguen la misma arquitectura en capas: la interfaz no habla con HTTP, hay un punto central para los errores, el estado compartido está separado del de cada pantalla y las reglas las decide la API. Cambian las herramientas, no las ideas. La paridad aplica a lo que la app hace, no a cómo se ve: el diseño se adapta a cada plataforma."</div>
+
+</body>
+</html>

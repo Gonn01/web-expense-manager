@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Base de datos</title>
+<style>
+@page {
+  size: A4;
+  margin: 16mm 16mm 18mm 16mm;
+  @bottom-left { content: "Plataforma de Gestión de Deudas — Base de datos"; font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+  @bottom-right { content: "Página " counter(page); font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+}
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.3pt; line-height: 1.4; color: #1e293b; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6px; color: #0f172a; }
+.subtitle { font-size: 12pt; color: #64748b; margin: 0 0 16px; }
+h2 { font-size: 18pt; color: #0f766e; margin: 0 0 2px; break-after: avoid; }
+.section { break-before: page; }
+.lead { color: #475569; margin: 0 0 10px; }
+h3 { font-size: 12pt; color: #0f172a; margin: 14px 0 4px; break-after: avoid; }
+p { margin: 4px 0 8px; }
+ul { margin: 0 0 8px; padding-left: 16px; }
+li { margin: 2px 0; }
+li::marker { color: #0f766e; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.3pt; color: #0f766e; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 8.8pt; }
+th, td { border: 1px solid #cbd5e1; padding: 4px 7px; text-align: left; vertical-align: top; }
+th { background: #ccfbf1; }
+tr { break-inside: avoid; }
+.note { color: #64748b; font-size: 8.8pt; }
+.box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 4px; padding: 8px 12px; margin: 10px 0; }
+.box h3 { margin-top: 0; }
+.warn { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 4px; padding: 8px 12px; margin: 10px 0; }
+.tbl { border: 1px solid #cbd5e1; border-radius: 5px; margin: 12px 0 16px; padding: 0 0 4px; }
+.tbl-head { background: #f1f5f9; border-bottom: 1px solid #cbd5e1; padding: 5px 9px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 10.5pt; font-weight: 600; color: #0f172a; border-radius: 5px 5px 0 0; break-after: avoid; }
+.tbl-head .tag { float: right; font-family: "Segoe UI", sans-serif; font-weight: 400; font-size: 8pt; color: #64748b; }
+.tbl > p, .tbl > ul, .tbl > h4 { margin-left: 9px; margin-right: 9px; }
+.tbl > table { width: calc(100% - 18px); margin: 6px 9px 8px; }
+.tbl h4 { font-size: 9.5pt; color: #0f766e; margin-top: 8px; margin-bottom: 2px; break-after: avoid; }
+td.f { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.4pt; white-space: nowrap; color: #0f172a; }
+td.t { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8pt; white-space: nowrap; color: #475569; }
+td.n { font-size: 8pt; color: #475569; white-space: nowrap; }
+.pk { color: #b45309; font-weight: 700; font-size: 7.5pt; }
+.fk { color: #0369a1; font-weight: 700; font-size: 7.5pt; }
+img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<h1>Base de datos</h1>
+<p class="subtitle">Plataforma de Gestión de Deudas — para qué sirve cada tabla y cada campo de la base PostgreSQL de la API · Diciembre 2026</p>
+
+<p class="note">Relevado del esquema de la API (<code>api-plataformas-desarrollo</code>: <code>migrations/schema.sql</code> más todas las migraciones de <code>migrations/manual/</code>) y del código que lee y escribe cada columna (<code>repositories/</code>, <code>services/</code> y <code>utils/</code>). Describe lo que el código hace hoy. El diagrama entidad-relación de la misma base está en <code>docs/diagramas/der.svg</code> del repo de la web.</p>
+
+<div class="box">
+<h3>Cómo leer cada ficha</h3>
+<ul>
+<li>Cada tabla tiene un párrafo con <strong>para qué existe</strong> y una fila por campo: <strong>Campo</strong>, <strong>Tipo</strong> en PostgreSQL, <strong>Nulo / defecto</strong> y <strong>Para qué sirve</strong>.</li>
+<li><span class="pk">PK</span> marca la clave primaria y <span class="fk">FK →</span> una clave foránea, con la tabla a la que apunta.</li>
+<li>«No nulo» significa que la columna tiene <code>NOT NULL</code>; «nulo» que puede quedar vacía. Si tiene valor por defecto, se indica después.</li>
+<li>Debajo de los campos van las <strong>restricciones e índices</strong> y las <strong>reglas</strong> que no están en la base pero que la API aplica sobre esa tabla.</li>
+<li><code>timestamptz</code> es <code>timestamp with time zone</code>: se guarda en UTC y cada cliente lo muestra en su zona horaria.</li>
+</ul>
+</div>
+
+<h3>Dónde vive el esquema</h3>
+<ul>
+<li>La base es <strong>PostgreSQL alojada en Supabase</strong>. La API se conecta por el pooler en modo transacción y usa SQL escrito a mano (librería <code>postgres</code>), sin ORM.</li>
+<li><code>migrations/schema.sql</code> es un volcado (<code>pg_dump</code>) de una versión anterior del esquema. Las migraciones de <code>migrations/manual/</code>, con fecha en el nombre, completan el esquema actual: agregan columnas, tablas, valores de enum e índices. Este documento describe el resultado de aplicar el volcado y todas las migraciones.</li>
+<li>Las migraciones se ejecutan <strong>a mano</strong> contra la base real antes de desplegar la API. No hay una herramienta que registre cuáles ya corrieron, por eso casi todas usan <code>IF NOT EXISTS</code> y se pueden repetir.</li>
+</ul>
+
+<h3>Índice</h3>
+<table>
+<tr><th>Sección</th><th>Tablas</th><th>Módulo</th></tr>
+<tr><td>1. Mapa general y tipos enumerados</td><td>—</td><td>—</td></tr>
+<tr><td>2. Usuarios y seguridad</td><td><code>users</code>, <code>auth_rate_limits</code></td><td>Autenticación y cuenta</td></tr>
+<tr><td>3. Entidades financieras</td><td><code>financial_entities</code>, <code>financial_entities_movements</code></td><td>Entidades</td></tr>
+<tr><td>4. Gastos</td><td><code>purchases</code>, <code>purchases_movements</code></td><td>Gastos y pagos</td></tr>
+<tr><td>5. Categorías</td><td><code>user_categories</code>, <code>purchases_categories</code></td><td>Categorías</td></tr>
+<tr><td>6. Gastos compartidos</td><td><code>purchase_edit_requests</code></td><td>Compartidos</td></tr>
+<tr><td>7. Sesión de pago</td><td><code>settlement_sessions</code>, <code>settlement_session_items</code>, <code>settlement_session_partials</code>, <code>settlement_snapshots</code></td><td>Sesión de pago</td></tr>
+<tr><td>8. Notificaciones</td><td><code>notifications</code></td><td>Notificaciones</td></tr>
+<tr><td>9. Conceptos que cruzan varias tablas</td><td>—</td><td>—</td></tr>
+<tr><td colspan="2"><strong>Total</strong></td><td><strong>14 tablas, 3 tipos enumerados</strong></td></tr>
+</table>
+
+<!-- ============================ MAPA ============================ -->
+<div class="section">
+<h2>1. Mapa general y tipos enumerados</h2>
+<p class="lead">Cómo se relacionan las tablas y qué valores admiten las columnas de tipo enumerado.</p>
+
+<img class="der" src="../diagramas/der.png" alt="Diagrama entidad-relación de la base de datos">
+
+<h3>Cómo se relacionan</h3>
+<ul>
+<li>Todo cuelga de <code>users</code>. Un usuario tiene <strong>entidades financieras</strong> (<code>financial_entities</code>): las personas, bancos o comercios con los que tiene deudas o cobros.</li>
+<li>Cada entidad tiene <strong>gastos</strong> (<code>purchases</code>). Un gasto no apunta directamente al usuario: su dueño es el dueño de la entidad.</li>
+<li>Cada gasto tiene un <strong>historial de movimientos</strong> (<code>purchases_movements</code>): su creación, cada pago, cada edición, etc. Los pagos de un gasto no se guardan en el gasto: se cuentan en esa tabla. Las entidades tienen su propio historial (<code>financial_entities_movements</code>).</li>
+<li>Los gastos se clasifican con <strong>categorías</strong> propias de cada usuario (<code>user_categories</code>) mediante la tabla intermedia <code>purchases_categories</code> (relación muchos a muchos).</li>
+<li>Un <strong>gasto compartido</strong> son dos filas de <code>purchases</code>: el original, en una entidad del emisor, y una copia para el receptor, unida al original por <code>shared_from_id</code>. Los cambios importantes a un gasto compartido se piden en <code>purchase_edit_requests</code>.</li>
+<li>La <strong>sesión de pago</strong> usa cuatro tablas: la sesión (<code>settlement_sessions</code>), los gastos marcados (<code>settlement_session_items</code>), los pagos parciales por entidad (<code>settlement_session_partials</code>) y la foto final que queda en el historial (<code>settlement_snapshots</code>).</li>
+<li><code>notifications</code> guarda los avisos de cada usuario y <code>auth_rate_limits</code> cuenta intentos de autenticación; esta última no se relaciona con ninguna otra tabla.</li>
+</ul>
+
+<h3>Tipo <code>currency</code> (moneda)</h3>
+<p>Enumerado con los códigos ISO 4217 de las 36 monedas que admite el sistema. Lo usan <code>purchases.currency_type</code>, <code>users.preferred_currency</code>, <code>users.sueldo_currency</code> y <code>settlement_session_partials.currency</code>.</p>
+<table>
+<tr><th>Valores</th><th>Notas</th></tr>
+<tr><td><code>ARS</code>, <code>USD</code>, <code>EUR</code>, <code>BRL</code>, <code>CLP</code>, <code>UYU</code></td><td>Las monedas originales del sistema más las tres de la región.</td></tr>
+<tr><td><code>AUD</code>, <code>AWG</code>, <code>BOB</code>, <code>CAD</code>, <code>CHF</code>, <code>CNH</code>, <code>CNY</code>, <code>COP</code>, <code>CZK</code>, <code>DKK</code>, <code>GBP</code>, <code>HKD</code>, <code>ILS</code>, <code>INR</code>, <code>JPY</code>, <code>MXN</code>, <code>NIO</code>, <code>NOK</code>, <code>NZD</code>, <code>PEN</code>, <code>PYG</code>, <code>RSD</code>, <code>RUB</code>, <code>SEK</code>, <code>SGD</code>, <code>TRY</code>, <code>VES</code>, <code>VND</code>, <code>XDR</code>, <code>ZAR</code></td><td>Las demás monedas que publica el BCRA, de donde los clientes toman las cotizaciones para convertir montos. La lista está espejada en <code>utils/enums.js</code> de la API y en los dos clientes.</td></tr>
+</table>
+
+<h3>Tipo <code>expense_type</code> (tipo de gasto)</h3>
+<table>
+<tr><th>Valor</th><th>Significado</th></tr>
+<tr><td><code>EGRESO</code></td><td>Dinero que el usuario paga o debe (una cuota de una tarjeta, un préstamo que devuelve, un servicio).</td></tr>
+<tr><td><code>INGRESO</code></td><td>Dinero que el usuario cobra o le deben. Al compartir un gasto, la copia del receptor lleva el tipo opuesto: lo que para uno es egreso, para el otro es ingreso.</td></tr>
+</table>
+
+<h3>Tipo <code>movement_type</code> (tipo de movimiento)</h3>
+<p>Lo usan los dos historiales: <code>purchases_movements</code> (de un gasto) y <code>financial_entities_movements</code> (de una entidad). Solo <code>PAYMENT</code> cuenta como cuota pagada y solo <code>PENDING_PAYMENT</code> como cuota pendiente de confirmar; todos los demás son líneas del historial que no cambian lo pagado.</p>
+<table>
+<tr><th>Valor</th><th>Dónde</th><th>Qué registra</th></tr>
+<tr><td><code>CREATION</code></td><td>gasto, entidad</td><td>Se creó el gasto o la entidad.</td></tr>
+<tr><td><code>PAYMENT</code></td><td>gasto</td><td>Una cuota pagada (o un período pagado, si el gasto es fijo). <strong>Es lo que se cuenta para saber cuántas cuotas lleva pagas.</strong></td></tr>
+<tr><td><code>PENDING_PAYMENT</code></td><td>gasto</td><td>Pago de un gasto compartido registrado por una parte y que la otra todavía no confirmó. Al confirmarse pasa a <code>PAYMENT</code>; al rechazarse, a <code>PAYMENT_REJECTED</code>; si quien lo registró lo retira, a <code>PAYMENT_WITHDRAWN</code>.</td></tr>
+<tr><td><code>PAYMENT_REJECTED</code></td><td>gasto</td><td>Pago pendiente que la contraparte rechazó. Se conserva para el historial y el resumen de la sesión de pago.</td></tr>
+<tr><td><code>PAYMENT_WITHDRAWN</code></td><td>gasto</td><td>Pago pendiente que retiró quien lo había registrado.</td></tr>
+<tr><td><code>PAYMENT_REQUESTED</code></td><td>gasto</td><td>Línea «pago enviado» del lado de quien registró un pago compartido; apunta al pago resuelto con <code>paired_movement_id</code>.</td></tr>
+<tr><td><code>PAYMENT_REVERTED</code></td><td>gasto</td><td>Pago que se revirtió. La fila <code>PAYMENT</code> cambia a este tipo, así deja de contar como cuota paga sin perderse del historial.</td></tr>
+<tr><td><code>REFUND</code></td><td>gasto</td><td>Línea agregada al revertir un pago, con el monto devuelto.</td></tr>
+<tr><td><code>REVERSAL_REQUESTED</code>, <code>REVERSAL_CANCELLED</code>, <code>REVERSAL_REJECTED</code></td><td>gasto</td><td>Pasos de una solicitud de reversión de un pago compartido ya confirmado: se pidió, quien la pidió la canceló, o la otra parte la rechazó.</td></tr>
+<tr><td><code>EDITED</code></td><td>gasto, entidad</td><td>Se editó; <code>detail</code> describe qué cambió (por ejemplo <code>Nombre: "Netflix" → "Netflix Premium"</code>).</td></tr>
+<tr><td><code>DELETE</code>, <code>RESTORE</code></td><td>gasto</td><td>Se eliminó o se restauró el gasto.</td></tr>
+<tr><td><code>PAUSED</code>, <code>RESUMED</code></td><td>gasto</td><td>Se pausó o se reanudó el gasto.</td></tr>
+<tr><td><code>POSTPONED</code>, <code>UNPOSTPONED</code></td><td>gasto, entidad</td><td>Se postergó el gasto (no se paga este mes) o se quitó la postergación, a mano o al terminar la sesión de pago.</td></tr>
+<tr><td><code>LINK</code>, <code>UNLINK</code></td><td>entidad</td><td>La entidad se vinculó a otro usuario o se desvinculó de él.</td></tr>
+<tr><td><code>ENTITY_DELETED</code>, <code>ENTITY_RESTORED</code></td><td>entidad</td><td>Se eliminó o se restauró la entidad.</td></tr>
+<tr><td><code>PURCHASE_CREATED</code></td><td>entidad</td><td>Se creó un gasto en la entidad (incluido aceptar un gasto compartido en ella).</td></tr>
+<tr><td><code>SHARED_APPROVED</code>, <code>SHARED_REJECTED</code>, <code>SHARED_RETRIED</code></td><td>gasto</td><td>El receptor aceptó o rechazó el gasto compartido, o el emisor lo volvió a enviar después de un rechazo.</td></tr>
+<tr><td><code>UNSHARED</code></td><td>gasto</td><td>El gasto dejó de ser compartido (por ejemplo, al restaurar su entidad eliminada).</td></tr>
+<tr><td><code>EDIT_REQUESTED</code>, <code>EDIT_APPROVED</code>, <code>EDIT_REJECTED</code>, <code>EDIT_CANCELLED</code></td><td>gasto</td><td>Pasos de una solicitud de edición de un gasto compartido (ver <code>purchase_edit_requests</code>).</td></tr>
+</table>
+</div>
+
+<!-- ============================ USUARIOS ============================ -->
+<div class="section">
+<h2>2. Usuarios y seguridad</h2>
+<p class="lead">La cuenta de cada persona y el control de intentos de inicio de sesión.</p>
+
+<div class="tbl">
+<div class="tbl-head">users <span class="tag">una fila por cuenta</span></div>
+<p>Cada persona que usa el sistema. Hay una sola cuenta por email: el email se guarda en minúsculas y tiene un índice único. La cuenta puede tener contraseña, ingreso con Google o las dos cosas.</p>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
+<tr><td class="f">id <span class="pk">PK</span></td><td class="t">bigint</td><td class="n">identidad</td><td>Identificador del usuario. Va dentro del JWT y es la clave de todas sus filas en las demás tablas.</td></tr>
+<tr><td class="f">created_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Fecha de alta de la cuenta.</td></tr>
+<tr><td class="f">name</td><td class="t">text</td><td class="n">nulo</td><td>Nombre que se muestra a la propia persona y a sus contrapartes en gastos compartidos y notificaciones.</td></tr>
+<tr><td class="f">email</td><td class="t">text</td><td class="n">no nulo</td><td>Email con el que inicia sesión, normalizado a minúsculas y sin espacios. Es único (índice <code>users_email_lower_key</code> sobre <code>lower(email)</code>). También sirve para vincular una entidad a otro usuario.</td></tr>
+<tr><td class="f">firebase_user_id</td><td class="t">text</td><td class="n">nulo</td><td>UID de la cuenta en Firebase Authentication. Une la cuenta con el ingreso con Google y con la contraseña guardada en Firebase. Único cuando no es nulo (<code>users_firebase_user_id_key</code>).</td></tr>
+<tr><td class="f">password</td><td class="t">text</td><td class="n">nulo</td><td>Hash bcrypt de la contraseña. Con Firebase configurado es un dato heredado: al primer inicio de sesión correcto la contraseña pasa a Firebase y este campo queda en <code>NULL</code>. Sin Firebase (entorno local, tests) la contraseña vive acá. También es nulo en las cuentas creadas solo con Google.</td></tr>
+<tr><td class="f">avatar</td><td class="t">text</td><td class="n">nulo</td><td>URL de la foto de perfil, tomada de la cuenta de Google.</td></tr>
+<tr><td class="f">preferred_currency</td><td class="t">currency</td><td class="n">nulo</td><td>Moneda en la que el usuario quiere ver los totales y gráficos; los clientes convierten los montos a esta moneda con las cotizaciones del BCRA.</td></tr>
+<tr><td class="f">sueldo</td><td class="t">numeric</td><td class="n">nulo</td><td>Sueldo mensual declarado en Configuración. Los gráficos del dashboard lo usan para mostrar qué parte del sueldo se lleva cada categoría o mes.</td></tr>
+<tr><td class="f">sueldo_currency</td><td class="t">currency</td><td class="n">nulo</td><td>Moneda del sueldo, para poder convertirlo a la moneda preferida.</td></tr>
+<tr><td class="f">push_language</td><td class="t">varchar(2)</td><td class="n">no nulo, 'es'</td><td>Idioma de las notificaciones push que manda la API (<code>es</code> o <code>en</code>, controlado por un <code>CHECK</code>). Los clientes lo actualizan con el idioma de la app.</td></tr>
+<tr><td class="f">token_version</td><td class="t">integer</td><td class="n">no nulo, 0</td><td>Versión de los tokens de sesión. Va dentro de cada JWT y el middleware la compara con este valor: cambiar la contraseña o cerrar todas las sesiones la incrementa y todos los tokens anteriores dejan de valer.</td></tr>
+</table>
+<h4>Reglas</h4>
+<ul>
+<li>Eliminar la cuenta (<code>DELETE /user</code>) borra, en orden, todas las filas del usuario en las demás tablas (<code>UserRepository.deleteAccountData</code>) y después la fila de <code>users</code>. En los gastos compartidos de otras personas solo se quita la referencia (<code>receiver_user_id</code>, <code>paired_movement_id</code>), sin borrar sus datos.</li>
+<li><code>token_version</code> nunca se envía a los clientes: la API la quita antes de responder.</li>
+</ul>
+</div>
+
+<div class="tbl">
+<div class="tbl-head">auth_rate_limits <span class="tag">una fila por contador</span></div>
+<p>Contadores de intentos para frenar ataques de fuerza bruta sobre inicio de sesión, registro, cambio de contraseña y envío de emails. Se guarda en la base (y no en memoria) para que el límite valga aunque la API corra en varias instancias.</p>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
+<tr><td class="f">key <span class="pk">PK</span></td><td class="t">text</td><td class="n">no nulo</td><td>Qué se está contando: la acción más el email, la IP o el usuario. Por ejemplo <code>login:ana@mail.com:203.0.113.5</code>, <code>login-ip:203.0.113.5</code>, <code>register-ip:…</code>, <code>password:42</code>, <code>reset:ana@mail.com</code>.</td></tr>
+<tr><td class="f">attempts</td><td class="t">integer</td><td class="n">no nulo</td><td>Intentos hechos dentro de la ventana actual. Al superar el límite de esa clave la API responde 429.</td></tr>
+<tr><td class="f">window_started_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Cuándo empezó la ventana. Pasado su tiempo (15 minutos o 1 hora según la acción) el contador vuelve a empezar.</td></tr>
+</table>
+<h4>Límites (en <code>utils/auth-rate-limits.js</code>)</h4>
+<ul>
+<li>Inicio de sesión: 5 intentos por email e IP y 30 por IP cada 15 minutos. Google: 30 por IP cada 15 minutos.</li>
+<li>Registro: 10 por IP por hora. Contraseña: 5 por usuario cada 15 minutos.</li>
+<li>Reenvío de verificación y recuperación de contraseña: 3 por email cada 15 minutos y 20 por IP por hora.</li>
+<li>Índice <code>auth_rate_limits_window_idx</code> sobre <code>window_started_at</code>, para limpiar las ventanas vencidas.</li>
+</ul>
+</div>
+</div>
+
+<!-- ============================ ENTIDADES ============================ -->
+<div class="section">
+<h2>3. Entidades financieras</h2>
+<p class="lead">Con quién tiene deudas o cobros el usuario, y el historial de cada una.</p>
+
+<div class="tbl">
+<div class="tbl-head">financial_entities <span class="tag">una fila por entidad</span></div>
+<p>Una entidad agrupa gastos de una misma contraparte: un banco, una tarjeta, un comercio o una persona. Si la contraparte es otro usuario del sistema, la entidad se puede <strong>vincular</strong> a él para compartir gastos.</p>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
+<tr><td class="f">id <span class="pk">PK</span></td><td class="t">bigint</td><td class="n">identidad</td><td>Identificador de la entidad.</td></tr>
+<tr><td class="f">created_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Fecha de creación. Ordena las listas (las más nuevas primero, después de las favoritas).</td></tr>
+<tr><td class="f">name</td><td class="t">text</td><td class="n">no nulo</td><td>Nombre visible de la entidad.</td></tr>
+<tr><td class="f">user_id <span class="fk">FK → users</span></td><td class="t">bigint</td><td class="n">no nulo</td><td>Dueño de la entidad. Toda consulta de entidades filtra por este campo, y también define el dueño de los gastos de la entidad.</td></tr>
+<tr><td class="f">deleted</td><td class="t">boolean</td><td class="n">no nulo, false</td><td>Borrado lógico. Una entidad eliminada no aparece en el dashboard y se puede restaurar. Eliminarla da de baja sus gastos y la desvincula.</td></tr>
+<tr><td class="f">linked_user_id <span class="fk">FK → users</span></td><td class="t">bigint</td><td class="n">nulo</td><td>Otro usuario del sistema al que está vinculada la entidad. Solo los gastos de una entidad vinculada se pueden compartir, y se comparten con este usuario. Se vincula al crearla o editarla con el email del otro usuario, o al aceptar un gasto compartido en una entidad nueva.</td></tr>
+<tr><td class="f">is_favorite</td><td class="t">boolean</td><td class="n">no nulo, false</td><td>Entidad marcada como favorita: aparece primero en el dashboard y en la lista de entidades.</td></tr>
+<tr><td class="f">mercado_pago_alias</td><td class="t">text</td><td class="n">nulo</td><td>Alias de Mercado Pago de la contraparte, para copiarlo al momento de transferir. La API valida 6 a 20 caracteres entre letras, números, punto y guion (<code>utils/mercado-pago-alias.js</code>).</td></tr>
+</table>
+<h4>Índices</h4>
+<ul>
+<li><code>financial_entities_user_idx</code> sobre <code>user_id</code> y <code>financial_entities_linked_user_idx</code> sobre <code>linked_user_id</code> (solo las vinculadas): aceleran listar las entidades de un usuario y encontrar las vinculadas a él.</li>
+</ul>
+</div>
+
+<div class="tbl">
+<div class="tbl-head">financial_entities_movements <span class="tag">historial de la entidad</span></div>
+<p>Línea de tiempo de una entidad: qué le pasó y cuándo. Es solo un registro; ningún cálculo depende de ella. Se pagina por cursor en el detalle de la entidad.</p>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
+<tr><td class="f">id <span class="pk">PK</span></td><td class="t">bigint</td><td class="n">identidad</td><td>Identificador del evento. Junto con <code>created_at</code> forma el cursor de paginación.</td></tr>
+<tr><td class="f">created_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Cuándo ocurrió el evento. Permite filtrar el historial por rango de fechas.</td></tr>
+<tr><td class="f">financial_entity_id <span class="fk">FK → financial_entities</span></td><td class="t">bigint</td><td class="n">no nulo</td><td>Entidad a la que pertenece el evento.</td></tr>
+<tr><td class="f">movement_type</td><td class="t">movement_type</td><td class="n">nulo</td><td>Qué pasó: <code>CREATION</code>, <code>EDITED</code>, <code>LINK</code>, <code>UNLINK</code>, <code>ENTITY_DELETED</code>, <code>ENTITY_RESTORED</code>, <code>PURCHASE_CREATED</code>, <code>UNPOSTPONED</code>, etc.</td></tr>
+<tr><td class="f">detail</td><td class="t">text</td><td class="n">nulo</td><td>Texto armado por la API que los clientes muestran tal cual, por ejemplo <code>Nombre: "Visa" → "Visa Galicia"</code> o <code>Vinculada a Ana (ana@mail.com)</code>.</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ============================ GASTOS ============================ -->
+<div class="section">
+<h2>4. Gastos</h2>
+<p class="lead">El corazón del sistema: cada deuda o cobro, y todo lo que le pasó.</p>
+
+<div class="tbl">
+<div class="tbl-head">purchases <span class="tag">una fila por gasto</span></div>
+<p>Un gasto es algo que se paga o se cobra, en cuotas o todos los meses. En el código se lo llama <em>gasto</em> o <em>purchase</em>. La tabla <strong>no guarda cuántas cuotas están pagas</strong>: eso se calcula contando los movimientos <code>PAYMENT</code> en <code>purchases_movements</code>.</p>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
+<tr><td class="f">id <span class="pk">PK</span></td><td class="t">bigint</td><td class="n">identidad</td><td>Identificador del gasto.</td></tr>
+<tr><td class="f">created_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Fecha de creación. Ordena las listas y sirve de cursor de paginación.</td></tr>
+<tr><td class="f">name</td><td class="t">text</td><td class="n">no nulo</td><td>Nombre del gasto (por ejemplo «Heladera 12 cuotas» o «Luz»).</td></tr>
+<tr><td class="f">amount</td><td class="t">numeric</td><td class="n">no nulo</td><td><strong>Monto total</strong> de un gasto en cuotas; el monto de cada cuota es <code>amount / number_of_quotas</code>. En un gasto fijo es el monto de cada período (y si es de monto variable, el monto estimado).</td></tr>
+<tr><td class="f">number_of_quotas</td><td class="t">bigint</td><td class="n">no nulo</td><td>Cantidad de cuotas, de 1 a 360. En un gasto fijo puede ser 0, que significa «sin fin»: se paga todos los meses sin terminar nunca. Un gasto no fijo queda <em>finalizado</em> cuando las cuotas pagas llegan a este número.</td></tr>
+<tr><td class="f">currency_type</td><td class="t">currency</td><td class="n">no nulo</td><td>Moneda del gasto. Los totales se agrupan por moneda.</td></tr>
+<tr><td class="f">type</td><td class="t">expense_type</td><td class="n">nulo</td><td><code>EGRESO</code> (el usuario paga) o <code>INGRESO</code> (el usuario cobra). Define si suma a lo que debe o a lo que le deben.</td></tr>
+<tr><td class="f">financial_entity_id <span class="fk">FK → financial_entities</span></td><td class="t">bigint</td><td class="n">nulo</td><td>Entidad a la que pertenece el gasto, y por ella, su dueño. Es nulo solo en la copia de un gasto compartido que el receptor todavía no aceptó; al aceptarla elige (o crea) la entidad donde queda.</td></tr>
+<tr><td class="f">fixed_expense</td><td class="t">boolean</td><td class="n">no nulo, false</td><td>Gasto fijo: se repite cada período (alquiler, servicios) en lugar de tener un número cerrado de cuotas.</td></tr>
+<tr><td class="f">variable_amount</td><td class="t">boolean</td><td class="n">no nulo, false</td><td>Gasto fijo de <strong>monto variable</strong> (luz, gas): cada pago pide el monto real, que se guarda en el movimiento. Un <code>CHECK</code> (<code>purchases_variable_amount_fixed</code>) impide que sea true en un gasto que no es fijo.</td></tr>
+<tr><td class="f">status</td><td class="t">text</td><td class="n">no nulo, 'ACTIVE'</td><td>Estado respecto de un gasto compartido: <code>ACTIVE</code> (normal o compartido aceptado), <code>PENDING_APPROVAL</code> (compartido esperando que el receptor lo acepte) o <code>REJECTED</code> (el receptor lo rechazó). No tiene <code>CHECK</code>: los valores los controla la API.</td></tr>
+<tr><td class="f">deleted</td><td class="t">boolean</td><td class="n">no nulo, false</td><td>Borrado lógico. Un gasto eliminado no cuenta en el dashboard ni en los totales y se puede restaurar. También es true en un gasto pausado (ver <code>is_paused</code>).</td></tr>
+<tr><td class="f">deleted_with_entity</td><td class="t">boolean</td><td class="n">no nulo, false</td><td>Marca los gastos dados de baja porque se eliminó su entidad. Al restaurar la entidad vuelven solo estos, y no los que el usuario había eliminado antes uno por uno.</td></tr>
+<tr><td class="f">is_paused</td><td class="t">boolean</td><td class="n">no nulo, false</td><td>Gasto <strong>pausado</strong>: funciona como eliminado (<code>deleted = true</code>, fuera del dashboard, los totales y la sesión de pago) pero se lista aparte y se <em>reanuda</em> en lugar de restaurarse. Reanudarlo o eliminarlo lo deja en false.</td></tr>
+<tr><td class="f">is_postponed</td><td class="t">boolean</td><td class="n">no nulo, false</td><td>Gasto <strong>postergado</strong>: el usuario decidió no pagarlo en la sesión de pago de este mes. Terminar la sesión de pago, pausar el gasto o restaurarlo quitan la postergación.</td></tr>
+<tr><td class="f">is_favorite</td><td class="t">boolean</td><td class="n">no nulo, false</td><td>Gasto favorito: aparece primero dentro de su entidad en el dashboard.</td></tr>
+<tr><td class="f">shared_from_id <span class="fk">FK → purchases</span></td><td class="t">bigint</td><td class="n">nulo</td><td>Solo en la <strong>copia</strong> de un gasto compartido: el id del gasto original. Las dos filas forman el par compartido; desde el original se encuentra la copia buscando quién lo tiene en <code>shared_from_id</code>.</td></tr>
+<tr><td class="f">receiver_user_id <span class="fk">FK → users</span></td><td class="t">bigint</td><td class="n">nulo</td><td>Solo en la copia: el usuario que recibe el gasto compartido. Hace falta porque, mientras la copia no se acepta, no tiene entidad de la cual sacar el dueño.</td></tr>
+<tr><td class="f">remainder_of_session_id <span class="fk">FK → settlement_sessions</span></td><td class="t">integer</td><td class="n">nulo</td><td>Si el gasto es el <strong>remanente</strong> de un pago parcial, la sesión de pago que lo creó. Un remanente es la diferencia que quedó sin pagar cuando se pagó menos que el total de una entidad.</td></tr>
+<tr><td class="f">image_url</td><td class="t">text</td><td class="n">nulo</td><td>URL de una imagen del gasto. La API la guarda, la devuelve y la copia al compartir, pero hoy ningún cliente permite cargarla: los clientes solo la reenvían tal como llegó al editar.</td></tr>
+</table>
+<h4>Restricciones e índices</h4>
+<ul>
+<li><code>purchases_variable_amount_fixed</code>: <code>CHECK (NOT variable_amount OR fixed_expense)</code>.</li>
+<li><code>purchases_entity_status_idx</code> sobre <code>(financial_entity_id, status)</code> de los gastos no eliminados: es la consulta del dashboard y del detalle de entidad.</li>
+<li><code>purchases_shared_from_idx</code> sobre <code>shared_from_id</code> (solo los no nulos): encuentra rápido la copia de un original.</li>
+</ul>
+<h4>Estados de un gasto (calculados, no guardados)</h4>
+<table>
+<tr><th>Estado en las pantallas</th><th>Cómo se reconoce en la base</th></tr>
+<tr><td>Activo</td><td><code>deleted = false</code> y, si no es fijo, cuotas pagas &lt; <code>number_of_quotas</code>.</td></tr>
+<tr><td>Finalizado</td><td><code>deleted = false</code>, no es fijo y cuotas pagas ≥ <code>number_of_quotas</code>.</td></tr>
+<tr><td>Eliminado</td><td><code>deleted = true</code> y <code>is_paused = false</code>.</td></tr>
+<tr><td>Pausado</td><td><code>deleted = true</code> y <code>is_paused = true</code>.</td></tr>
+</table>
+</div>
+
+<div class="tbl">
+<div class="tbl-head">purchases_movements <span class="tag">historial y pagos del gasto</span></div>
+<p>Cada cosa que le pasa a un gasto queda como una fila: su creación, cada pago, las ediciones, las bajas, los pasos de un gasto compartido. Cumple dos funciones: es el <strong>historial</strong> que ven los usuarios y es el <strong>registro de pagos</strong> del que salen las cuotas pagas, el último pago y los montos pagados.</p>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
+<tr><td class="f">id <span class="pk">PK</span></td><td class="t">bigint</td><td class="n">identidad</td><td>Identificador del movimiento. El de un pago es el que se usa para revertirlo, confirmarlo o rechazarlo.</td></tr>
+<tr><td class="f">created_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Cuándo se registró la fila. Ordena el historial.</td></tr>
+<tr><td class="f">purchase_id <span class="fk">FK → purchases</span></td><td class="t">bigint</td><td class="n">no nulo</td><td>Gasto al que pertenece.</td></tr>
+<tr><td class="f">movement_type</td><td class="t">movement_type</td><td class="n">nulo</td><td>Qué pasó (ver la tabla del tipo en la sección 1). <code>PAYMENT</code> cuenta como cuota paga y <code>PENDING_PAYMENT</code> como cuota pendiente de confirmar.</td></tr>
+<tr><td class="f">amount</td><td class="t">numeric</td><td class="n">nulo</td><td>Monto del pago: el de una cuota (<code>amount / number_of_quotas</code> del gasto), o el monto que escribió quien pagó si el gasto es de monto variable. Nulo en los movimientos que no son de dinero (creación, edición, etc.).</td></tr>
+<tr><td class="f">payment_date</td><td class="t">timestamptz</td><td class="n">nulo, now()</td><td>Fecha del pago. Sirve para saber cuál fue el último pago (el que se puede revertir) y para ordenar los pagos. Si se pagan varias cuotas juntas, cada una lleva una fecha distinta por milisegundos para que el orden sea estable.</td></tr>
+<tr><td class="f">created_by_user_id</td><td class="t">integer</td><td class="n">nulo</td><td>Quién registró el movimiento. Importa en los gastos compartidos: solo quien registró un pago pendiente puede retirarlo, y la contraparte es quien lo confirma o rechaza. Nulo en los movimientos del sistema.</td></tr>
+<tr><td class="f">detail</td><td class="t">text</td><td class="n">nulo</td><td>Texto armado por la API que explica el movimiento (qué campos cambiaron en una edición, con quién se compartió, etc.). Los clientes lo muestran tal cual.</td></tr>
+<tr><td class="f">comment</td><td class="t">text</td><td class="n">nulo</td><td>Comentario opcional que escribe quien paga fuera de una sesión de pago (por ejemplo «transferencia del 5/12»). Máximo 200 caracteres (<code>CHECK purchases_movements_comment_length</code>). Se guarda aparte de <code>detail</code> porque este es del usuario y aquel del sistema.</td></tr>
+<tr><td class="f">paired_movement_id</td><td class="t">integer</td><td class="n">nulo</td><td>Une un pago con su par en la otra copia de un gasto compartido, para revertir los dos juntos. En una línea <code>PAYMENT_REQUESTED</code> apunta al pago en que terminó (confirmado o revertido). No tiene FK declarada.</td></tr>
+<tr><td class="f">reversal_requested_by_user_id</td><td class="t">integer</td><td class="n">nulo</td><td>En un pago compartido ya confirmado: quién pidió revertirlo. Mientras no es nulo, la reversión espera la respuesta de la otra parte.</td></tr>
+<tr><td class="f">reversal_requested_at</td><td class="t">timestamptz</td><td class="n">nulo</td><td>Cuándo se pidió esa reversión. Los dos campos vuelven a nulo cuando la solicitud se acepta, se rechaza o se cancela.</td></tr>
+</table>
+<h4>Índices y reglas</h4>
+<ul>
+<li><code>purchases_movements_purchase_type_idx</code> sobre <code>(purchase_id, movement_type)</code>: es la consulta que cuenta cuotas pagas y pendientes de cada gasto, que se hace muchas veces por pantalla.</li>
+<li>Revertir un pago <strong>no borra la fila</strong>: cambia su tipo de <code>PAYMENT</code> a <code>PAYMENT_REVERTED</code> y agrega una línea <code>REFUND</code>.</li>
+<li>Las filas no se borran nunca, salvo al eliminar la cuenta del dueño del gasto.</li>
+</ul>
+</div>
+</div>
+
+<!-- ============================ CATEGORIAS ============================ -->
+<div class="section">
+<h2>5. Categorías</h2>
+<p class="lead">Etiquetas propias de cada usuario para clasificar sus gastos y armar los gráficos.</p>
+
+<div class="tbl">
+<div class="tbl-head">user_categories <span class="tag">una fila por categoría</span></div>
+<p>Las categorías que crea cada usuario (por ejemplo «Servicios», «Supermercado»). No hay categorías globales: cada usuario tiene las suyas.</p>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
+<tr><td class="f">id <span class="pk">PK</span></td><td class="t">bigint</td><td class="n">secuencia</td><td>Identificador de la categoría.</td></tr>
+<tr><td class="f">created_at</td><td class="t">timestamptz</td><td class="n">nulo, now()</td><td>Fecha de creación.</td></tr>
+<tr><td class="f">user_id <span class="fk">FK → users</span></td><td class="t">bigint</td><td class="n">no nulo</td><td>Dueño de la categoría.</td></tr>
+<tr><td class="f">name</td><td class="t">text</td><td class="n">no nulo</td><td>Nombre visible. Único por usuario (<code>categories_user_id_name_key</code> sobre <code>(user_id, name)</code>).</td></tr>
+<tr><td class="f">color</td><td class="t">text</td><td class="n">nulo</td><td>Color hexadecimal con que se dibuja la categoría en chips y gráficos. Si no se envía, la API usa <code>#52b788</code>.</td></tr>
+<tr><td class="f">deleted</td><td class="t">boolean</td><td class="n">nulo, false</td><td>Borrado lógico: las consultas solo traen las categorías con <code>deleted = false</code>. Hoy la API no expone ningún endpoint que la elimine.</td></tr>
+</table>
+</div>
+
+<div class="tbl">
+<div class="tbl-head">purchases_categories <span class="tag">tabla intermedia</span></div>
+<p>Relación muchos a muchos entre gastos y categorías: un gasto puede tener varias categorías y una categoría, muchos gastos.</p>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
+<tr><td class="f">purchase_id <span class="pk">PK</span> <span class="fk">FK → purchases</span></td><td class="t">bigint</td><td class="n">no nulo</td><td>El gasto.</td></tr>
+<tr><td class="f">category_id <span class="pk">PK</span> <span class="fk">FK → user_categories</span></td><td class="t">bigint</td><td class="n">no nulo</td><td>La categoría asignada.</td></tr>
+<tr><td class="f">created_at</td><td class="t">timestamptz</td><td class="n">nulo, now()</td><td>Cuándo se asignó.</td></tr>
+</table>
+<p class="note">La clave primaria compuesta <code>(purchase_id, category_id)</code> impide asignar dos veces la misma categoría al mismo gasto. Las categorías son del usuario, no del gasto compartido: cada parte categoriza su propia copia.</p>
+</div>
+</div>
+
+<!-- ============================ COMPARTIDOS ============================ -->
+<div class="section">
+<h2>6. Gastos compartidos</h2>
+<p class="lead">Las solicitudes de cambio sobre un gasto que comparten dos usuarios.</p>
+
+<div class="box">
+<h3>Cómo se guarda un gasto compartido</h3>
+<ul>
+<li>No tiene tabla propia: son <strong>dos filas de <code>purchases</code></strong>. El original está en una entidad del emisor, vinculada al receptor. La copia tiene <code>shared_from_id</code> = id del original, <code>receiver_user_id</code> = receptor y el <code>type</code> opuesto.</li>
+<li>Al compartir, la copia nace sin entidad y las dos filas quedan en <code>status = 'PENDING_APPROVAL'</code>. Si el receptor la acepta, la copia pasa a una entidad suya y las dos quedan <code>ACTIVE</code>; si la rechaza, quedan <code>REJECTED</code>.</li>
+<li>Cada parte registra pagos en su propia copia. El pago queda <code>PENDING_PAYMENT</code> hasta que la otra parte lo confirma, y los dos movimientos quedan unidos por <code>paired_movement_id</code>.</li>
+</ul>
+</div>
+
+<div class="tbl">
+<div class="tbl-head">purchase_edit_requests <span class="tag">una fila por solicitud</span></div>
+<p>Cambiar el monto, la moneda, el tipo, la frecuencia o las cuotas de un gasto compartido, o pausarlo y reanudarlo, requiere que la otra persona lo apruebe. Cada pedido queda guardado aquí con su resultado.</p>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
+<tr><td class="f">id <span class="pk">PK</span></td><td class="t">integer</td><td class="n">secuencia</td><td>Identificador de la solicitud.</td></tr>
+<tr><td class="f">purchase_id <span class="fk">FK → purchases</span></td><td class="t">integer</td><td class="n">no nulo</td><td>La copia del gasto desde la que se pidió el cambio (la de quien lo pide).</td></tr>
+<tr><td class="f">sibling_purchase_id <span class="fk">FK → purchases</span></td><td class="t">integer</td><td class="n">no nulo</td><td>La otra fila del par compartido (la de la contraparte). Al aprobar, el cambio se aplica a las dos.</td></tr>
+<tr><td class="f">requested_by_user_id <span class="fk">FK → users</span></td><td class="t">integer</td><td class="n">no nulo</td><td>Quién pidió el cambio. Es el único que puede cancelarlo.</td></tr>
+<tr><td class="f">counterparty_user_id <span class="fk">FK → users</span></td><td class="t">integer</td><td class="n">no nulo</td><td>Quién tiene que responder. Es el único que puede aprobarlo o rechazarlo.</td></tr>
+<tr><td class="f">changes</td><td class="t">jsonb</td><td class="n">no nulo</td><td>Los campos que cambian, con su valor nuevo, vistos desde quien pide: <code>name</code>, <code>amount</code>, <code>currency_type</code>, <code>type</code>, <code>fixed_expense</code>, <code>variable_amount</code>, <code>number_of_quotas</code>. Para una pausa lleva solo <code>{ "paused": true }</code> o <code>{ "paused": false }</code>. Al aplicarlo a la copia de la contraparte, <code>type</code> se invierte.</td></tr>
+<tr><td class="f">status</td><td class="t">text</td><td class="n">no nulo, 'PENDING'</td><td><code>PENDING</code>, <code>APPROVED</code>, <code>REJECTED</code> o <code>CANCELLED</code> (controlado por un <code>CHECK</code>).</td></tr>
+<tr><td class="f">created_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Cuándo se pidió.</td></tr>
+<tr><td class="f">resolved_at</td><td class="t">timestamptz</td><td class="n">nulo</td><td>Cuándo se aprobó, rechazó o canceló. Nulo mientras está pendiente.</td></tr>
+<tr><td class="f">resolved_by_user_id <span class="fk">FK → users</span></td><td class="t">integer</td><td class="n">nulo</td><td>Quién la resolvió.</td></tr>
+</table>
+<h4>Índices</h4>
+<ul>
+<li><code>purchase_edit_requests_one_pending</code>: índice <strong>único</strong> sobre el par <code>(LEAST(purchase_id, sibling_purchase_id), GREATEST(…))</code> de las pendientes. Garantiza que haya <strong>una sola solicitud pendiente por gasto compartido</strong>, la haya pedido cualquiera de las dos partes.</li>
+<li><code>purchase_edit_requests_requested_by</code> y <code>purchase_edit_requests_counterparty</code>: índices parciales de las pendientes, para listar lo que el usuario pidió y lo que tiene que responder.</li>
+</ul>
+</div>
+</div>
+
+<!-- ============================ SESION DE PAGO ============================ -->
+<div class="section">
+<h2>7. Sesión de pago</h2>
+<p class="lead">El flujo para pagar el mes: se abre una sesión, se marcan los gastos, y al terminarla se registran los pagos y queda una foto en el historial.</p>
+
+<div class="tbl">
+<div class="tbl-head">settlement_sessions <span class="tag">una fila por sesión</span></div>
+<p>Una sesión de pago de un usuario. Mientras está abierta, pagar desde el dashboard solo <em>marca</em> el gasto; los pagos reales se registran al terminarla.</p>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
+<tr><td class="f">id <span class="pk">PK</span></td><td class="t">integer</td><td class="n">secuencia</td><td>Identificador de la sesión.</td></tr>
+<tr><td class="f">user_id</td><td class="t">integer</td><td class="n">no nulo</td><td>Dueño de la sesión (sin FK declarada).</td></tr>
+<tr><td class="f">status</td><td class="t">text</td><td class="n">no nulo, 'OPEN'</td><td><code>OPEN</code> mientras se marcan gastos y <code>FINISHED</code> después de terminarla. Descartar una sesión abierta borra la fila en lugar de cambiarle el estado.</td></tr>
+<tr><td class="f">started_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Cuándo se abrió.</td></tr>
+<tr><td class="f">finished_at</td><td class="t">timestamptz</td><td class="n">nulo</td><td>Cuándo se terminó. Nulo mientras está abierta.</td></tr>
+</table>
+<p class="note">Índice único parcial <code>settlement_sessions_one_open</code> sobre <code>user_id</code> de las abiertas: <strong>un usuario no puede tener dos sesiones abiertas</strong>. Si dos pedidos intentan abrir una a la vez, el segundo choca con el índice y la API devuelve la que ya existe.</p>
+</div>
+
+<div class="tbl">
+<div class="tbl-head">settlement_session_items <span class="tag">gastos marcados</span></div>
+<p>Los gastos marcados como pagados dentro de una sesión abierta. Al terminar la sesión, cada fila se convierte en un pago real (<code>PAYMENT</code> en <code>purchases_movements</code>).</p>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
+<tr><td class="f">id <span class="pk">PK</span></td><td class="t">integer</td><td class="n">secuencia</td><td>Identificador de la marca.</td></tr>
+<tr><td class="f">session_id <span class="fk">FK → settlement_sessions</span></td><td class="t">integer</td><td class="n">no nulo</td><td>Sesión a la que pertenece. Con <code>ON DELETE CASCADE</code>: descartar la sesión borra sus marcas.</td></tr>
+<tr><td class="f">purchase_id</td><td class="t">integer</td><td class="n">no nulo</td><td>Gasto marcado (sin FK declarada). Un gasto se marca una sola vez por sesión (<code>UNIQUE (session_id, purchase_id)</code>).</td></tr>
+<tr><td class="f">quota_number</td><td class="t">integer</td><td class="n">nulo</td><td>Cuántas cuotas tenía pagas o pendientes el gasto al marcarlo. Indica qué número de cuota se está pagando y se copia a la foto final.</td></tr>
+<tr><td class="f">amount</td><td class="t">numeric</td><td class="n">nulo</td><td>Solo en gastos de monto variable: el monto que escribió el usuario al marcarlo, que es el que se paga al terminar. Debe ser mayor a 0 (<code>CHECK</code>). Nulo en los demás gastos, que pagan su cuota.</td></tr>
+<tr><td class="f">checked_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Cuándo se marcó.</td></tr>
+<tr><td class="f">auto</td><td class="t">boolean</td><td class="n">no nulo, false</td><td>Pensado para distinguir las marcas automáticas de las manuales. Hoy la API no lo lee ni lo escribe: siempre queda en false.</td></tr>
+</table>
+<p class="note">Pagar un gasto directamente desde su detalle, pausarlo o eliminarlo borra su marca, para que terminar la sesión no lo pague otra vez.</p>
+</div>
+
+<div class="tbl">
+<div class="tbl-head">settlement_session_partials <span class="tag">pagos parciales por entidad</span></div>
+<p>Cuando el usuario paga a una entidad menos que el total marcado, escribe cuánto pagó en cada moneda. Al terminar la sesión las cuotas se pagan completas y la diferencia queda como un gasto nuevo, el <strong>remanente</strong>, en la misma entidad.</p>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
+<tr><td class="f">session_id <span class="pk">PK</span> <span class="fk">FK → settlement_sessions</span></td><td class="t">integer</td><td class="n">no nulo</td><td>Sesión abierta a la que pertenece. Con <code>ON DELETE CASCADE</code>.</td></tr>
+<tr><td class="f">entity_id <span class="pk">PK</span> <span class="fk">FK → financial_entities</span></td><td class="t">bigint</td><td class="n">no nulo</td><td>Entidad a la que se le paga menos. No puede estar vinculada a otro usuario ni tener gastos compartidos.</td></tr>
+<tr><td class="f">currency <span class="pk">PK</span></td><td class="t">currency</td><td class="n">no nulo</td><td>Moneda del pago parcial: una entidad con gastos en dos monedas puede tener un pago parcial por cada una.</td></tr>
+<tr><td class="f">paid_amount</td><td class="t">numeric</td><td class="n">no nulo</td><td>Lo que el usuario pagó realmente. Mayor a 0 (<code>CHECK</code>) y, según la API, menor que el total marcado de esa entidad y moneda.</td></tr>
+<tr><td class="f">remainder_name</td><td class="t">text</td><td class="n">no nulo</td><td>Nombre que tendrá el gasto remanente.</td></tr>
+<tr><td class="f">created_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Cuándo se cargó.</td></tr>
+</table>
+<p class="note">La clave primaria <code>(session_id, entity_id, currency)</code> permite un solo pago parcial por entidad y moneda en cada sesión. Estas filas solo existen mientras la sesión está abierta: lo aplicado queda en <code>settlement_snapshots.partials</code>.</p>
+</div>
+
+<div class="tbl">
+<div class="tbl-head">settlement_snapshots <span class="tag">historial de sesiones</span></div>
+<p>La foto de una sesión terminada: qué se pagó, cuánto y en qué moneda. Es lo que se muestra en el historial de sesiones y en los gráficos por mes. Guarda los datos copiados (nombre del gasto, entidad, monto) para que el historial no cambie si después se edita o se elimina el gasto.</p>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
+<tr><td class="f">id <span class="pk">PK</span></td><td class="t">integer</td><td class="n">secuencia</td><td>Identificador de la foto. Cursor de paginación del historial.</td></tr>
+<tr><td class="f">user_id</td><td class="t">integer</td><td class="n">no nulo</td><td>Dueño (sin FK declarada).</td></tr>
+<tr><td class="f">session_id</td><td class="t">integer</td><td class="n">nulo</td><td>Sesión de la que salió (sin FK declarada).</td></tr>
+<tr><td class="f">month</td><td class="t">text</td><td class="n">no nulo</td><td>Mes en que se terminó, en formato <code>AAAA-MM</code> (UTC). Agrupa las sesiones por mes en los gráficos.</td></tr>
+<tr><td class="f">started_at</td><td class="t">timestamptz</td><td class="n">no nulo</td><td>Cuándo se abrió la sesión.</td></tr>
+<tr><td class="f">finished_at</td><td class="t">timestamptz</td><td class="n">no nulo</td><td>Cuándo se terminó. Se usa para filtrar el historial por rango de fechas.</td></tr>
+<tr><td class="f">totals</td><td class="t">jsonb</td><td class="n">no nulo</td><td>Resumen: <code>{ byCurrency: { ARS: { egreso, ingreso, remanente, count }, … }, entities, items }</code>. Por moneda, lo pagado, lo cobrado, lo que quedó como remanente y cuántos gastos; además, cuántas entidades y cuántos gastos en total.</td></tr>
+<tr><td class="f">items</td><td class="t">jsonb</td><td class="n">no nulo</td><td>Un objeto por gasto pagado: <code>purchase_id</code>, <code>name</code>, <code>entity_id</code>, <code>entity_name</code>, <code>amount_per_quota</code>, <code>currency</code>, <code>type</code>, <code>fixed_expense</code>, <code>variable_amount</code>, <code>number_of_quotas</code>, <code>quota_number</code>, <code>checked_at</code>, <code>movement_id</code> (el pago creado), <code>shared</code>, <code>payment_role</code>, <code>counterparty_name</code> y <code>categories</code>. Con <code>movement_id</code> la API averigua si un pago compartido ya fue confirmado o rechazado.</td></tr>
+<tr><td class="f">partials</td><td class="t">jsonb</td><td class="n">no nulo, '[]'</td><td>Los pagos parciales aplicados: <code>entity_id</code>, <code>entity_name</code>, <code>currency</code>, <code>total_amount</code>, <code>paid_amount</code>, <code>remainder_amount</code>, <code>remainder_purchase_id</code> y <code>remainder_name</code>. El historial muestra lo pagado neto del remanente.</td></tr>
+<tr><td class="f">created_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Cuándo se guardó la foto.</td></tr>
+</table>
+<p class="note">Índice <code>settlement_snapshots_user_month</code> sobre <code>(user_id, month)</code>, para los gráficos por mes.</p>
+</div>
+</div>
+
+<!-- ============================ NOTIFICACIONES ============================ -->
+<div class="section">
+<h2>8. Notificaciones</h2>
+<p class="lead">Los avisos que recibe cada usuario sobre gastos compartidos, pagos y solicitudes de edición.</p>
+
+<div class="tbl">
+<div class="tbl-head">notifications <span class="tag">una fila por aviso</span></div>
+<p>Cada aviso queda guardado para que el usuario lo vea en la bandeja aunque no estuviera conectado cuando ocurrió. En tiempo real, Pusher solo manda el id del aviso y el cliente lo pide a la API.</p>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
+<tr><td class="f">id <span class="pk">PK</span></td><td class="t">bigint</td><td class="n">identidad</td><td>Identificador del aviso. Ordena la bandeja (más nuevos primero) y sirve de cursor de paginación.</td></tr>
+<tr><td class="f">user_id <span class="fk">FK → users</span></td><td class="t">bigint</td><td class="n">no nulo</td><td>Destinatario. Con <code>ON DELETE CASCADE</code>.</td></tr>
+<tr><td class="f">event</td><td class="t">text</td><td class="n">no nulo</td><td>Qué pasó, con el mismo nombre que el evento de Pusher: <code>compartido.nuevo</code>, <code>compartido.aprobado</code>, <code>pago.pendiente</code>, <code>pago.confirmado</code>, <code>pago.reversion_solicitada</code>, <code>edicion.solicitada</code>, etc. Los clientes eligen el texto del aviso según este valor.</td></tr>
+<tr><td class="f">data</td><td class="t">jsonb</td><td class="n">no nulo, '{}'</td><td>Los datos para armar el texto y para navegar al tocar el aviso. Solo guarda estos campos: <code>actorId</code>, <code>actorName</code>, <code>receiverName</code>, <code>gastoName</code>, <code>confirmedPayments</code>, <code>entityId</code>, <code>ownGastoId</code>, <code>offerDelete</code>, <code>entityName</code>, y <code>deleteAnswer</code> cuando el usuario responde si borra su copia de un gasto que dejó de ser compartido.</td></tr>
+<tr><td class="f">read_at</td><td class="t">timestamptz</td><td class="n">nulo</td><td>Cuándo se leyó. Nulo = no leído; de ahí sale el contador de no leídas.</td></tr>
+<tr><td class="f">created_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Cuándo se generó.</td></tr>
+</table>
+<p class="note">Índices <code>notifications_user_id_idx</code> sobre <code>(user_id, id DESC)</code> para la bandeja y <code>notifications_user_unread_idx</code> sobre <code>user_id</code> de las no leídas para el contador. No se generan avisos de las acciones del propio usuario.</p>
+</div>
+</div>
+
+<!-- ============================ TRANSVERSALES ============================ -->
+<div class="section">
+<h2>9. Conceptos que cruzan varias tablas</h2>
+<p class="lead">Decisiones de diseño que conviene tener claras para leer cualquier consulta de la API.</p>
+
+<h3>Borrado lógico</h3>
+<p>Casi nada se borra de verdad: entidades, gastos y categorías tienen una columna <code>deleted</code>. Así se pueden restaurar y el historial sigue completo. Tres banderas de <code>purchases</code> explican <em>por qué</em> un gasto está dado de baja:</p>
+<table>
+<tr><th>Situación</th><th><code>deleted</code></th><th><code>is_paused</code></th><th><code>deleted_with_entity</code></th><th>Cómo vuelve</th></tr>
+<tr><td>Eliminado por el usuario</td><td>true</td><td>false</td><td>false</td><td>Restaurar el gasto</td></tr>
+<tr><td>Eliminado con su entidad</td><td>true</td><td>false</td><td>true</td><td>Restaurar la entidad</td></tr>
+<tr><td>Pausado</td><td>true</td><td>true</td><td>false</td><td>Reanudar el gasto</td></tr>
+</table>
+<p>Lo único que borra filas de verdad es descartar una sesión de pago abierta, terminar una sesión (borra sus pagos parciales) y eliminar la cuenta.</p>
+
+<h3>Lo pagado se calcula, no se guarda</h3>
+<p><code>purchases</code> no tiene columna de cuotas pagas, saldo ni último pago. La API los calcula en cada consulta desde <code>purchases_movements</code>: cuotas pagas = cantidad de <code>PAYMENT</code>, pendientes = cantidad de <code>PENDING_PAYMENT</code>, último pago = el <code>PAYMENT</code> con <code>payment_date</code> más reciente. Así no hay un contador que pueda quedar desincronizado con el historial; el índice <code>(purchase_id, movement_type)</code> mantiene rápidas esas cuentas.</p>
+
+<h3>Dueño de cada fila</h3>
+<ul>
+<li>Las entidades, categorías, sesiones, fotos y notificaciones tienen <code>user_id</code>.</li>
+<li>Un gasto no lo tiene: su dueño es el <code>user_id</code> de su entidad. La copia pendiente de un gasto compartido, que todavía no tiene entidad, pertenece a <code>receiver_user_id</code>.</li>
+<li>Los movimientos pertenecen al dueño de su gasto o de su entidad.</li>
+<li>La API comprueba el dueño en cada consulta (<code>WHERE … user_id = $1</code>); la base no lo impone.</li>
+</ul>
+
+<h3>Seguridad a nivel de fila (RLS)</h3>
+<p>Todas las tablas del volcado tienen <code>ROW LEVEL SECURITY</code> activado y ninguna política. En Supabase esto bloquea el acceso a esas tablas desde su API pública con las claves anónimas. La API de Node se conecta con un rol dueño de las tablas, al que RLS no se aplica, y hace sus propios controles de dueño.</p>
+
+<h3>Claves foráneas que faltan</h3>
+<p>Algunas columnas que apuntan a otra tabla no tienen FK declarada: <code>settlement_sessions.user_id</code>, <code>settlement_session_items.purchase_id</code>, <code>settlement_snapshots.user_id</code> y <code>session_id</code>, <code>purchases_movements.created_by_user_id</code>, <code>paired_movement_id</code> y <code>reversal_requested_by_user_id</code>. La integridad de esas relaciones la mantiene la API (por ejemplo, <code>deleteAccountData</code> las limpia a mano). En el diagrama entidad-relación figuran como relaciones lógicas sin FK.</p>
+
+<h3>Tipos de id mezclados</h3>
+<p>Las tablas originales usan <code>bigint</code> con identidad (<code>GENERATED ALWAYS AS IDENTITY</code>); las que se agregaron después con <code>SERIAL</code> usan <code>integer</code> (sesiones de pago, solicitudes de edición). Por eso, por ejemplo, <code>purchase_edit_requests.purchase_id</code> es <code>integer</code> aunque <code>purchases.id</code> sea <code>bigint</code>. No causa problemas mientras los ids no superen los 2.147 millones.</p>
+
+<h3>Campos sin uso</h3>
+<ul>
+<li><code>settlement_session_items.auto</code>: siempre false; ningún código lo lee ni lo escribe.</li>
+<li><code>purchases.image_url</code>: la API lo guarda y lo copia, pero ningún cliente permite cargar una imagen.</li>
+<li><code>user_categories.deleted</code>: se respeta al leer, pero no hay endpoint que elimine una categoría.</li>
+</ul>
+</div>
+
+</body>
+</html>

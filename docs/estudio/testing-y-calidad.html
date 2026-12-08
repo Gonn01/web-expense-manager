@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Testing, calidad y evidencias</title>
+<style>
+@page {
+  size: A4;
+  margin: 18mm 18mm 20mm 18mm;
+  @bottom-left { content: "Expense Manager — Testing, calidad y evidencias"; font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+  @bottom-right { content: "Página " counter(page); font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+}
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.8pt; line-height: 1.45; color: #1e293b; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6px; color: #0f172a; }
+.subtitle { font-size: 12pt; color: #64748b; margin: 0 0 16px; }
+h2 { font-size: 17pt; color: #0f766e; margin: 22px 0 6px; break-after: avoid; }
+h2.page { break-before: page; margin-top: 0; }
+h3 { font-size: 12pt; color: #0f172a; margin: 14px 0 4px; break-after: avoid; }
+p { margin: 4px 0 8px; }
+ul, ol { margin: 0 0 8px; padding-left: 18px; }
+li { margin: 2px 0; }
+li::marker { color: #0f766e; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; color: #0f766e; }
+pre { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; font-size: 8.2pt; line-height: 1.35; white-space: pre-wrap; break-inside: avoid; margin: 6px 0 10px; }
+pre code { color: #0f172a; font-size: 8.2pt; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9pt; }
+tr { break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: #ccfbf1; }
+.toc { columns: 2; font-size: 9.6pt; margin: 6px 0 14px; }
+.toc div { margin: 1px 0; }
+.box { border-left: 4px solid #0f766e; background: #f0fdfa; padding: 8px 12px; margin: 8px 0 12px; border-radius: 0 6px 6px 0; break-inside: avoid; }
+.box.warn { border-color: #d97706; background: #fffbeb; }
+.box.say { border-color: #4f46e5; background: #eef2ff; }
+.box strong.label { display: block; margin-bottom: 2px; }
+.flow { counter-reset: step; list-style: none; padding-left: 0; }
+.flow li { counter-increment: step; position: relative; padding-left: 26px; margin: 4px 0; break-inside: avoid; }
+.flow li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: #0f766e; color: white; font-size: 8pt; text-align: center; line-height: 18px; font-weight: 600; }
+.qa { break-inside: avoid; margin: 0 0 10px; }
+.qa .q { font-weight: 600; color: #0f172a; margin: 0 0 2px; }
+.qa .a { margin: 0; padding-left: 12px; border-left: 2px solid #cbd5e1; }
+.note { color: #64748b; font-size: 9pt; }
+</style>
+</head>
+<body>
+<h1>Testing, calidad y evidencias</h1>
+<p class="subtitle">Cómo se verifica que el sistema funciona, qué se midió y cómo se relacionan los requerimientos con las pruebas.</p>
+
+<div class="box"><strong class="label">Cómo leer este documento</strong>
+Explica los tipos de prueba, cómo están hechas en los tres proyectos, qué se midió en rendimiento y recuperación, y cómo se conecta todo con los requerimientos. Los números salen de <code>docs/evidencias/README.md</code> (ejecución del 23/11/2026).</div>
+
+<div class="toc">
+<div>1. Por qué probar y la pirámide de testing</div>
+<div>2. Las pruebas en números</div>
+<div>3. API: pruebas unitarias</div>
+<div>4. API: pruebas de integración y concurrencia</div>
+<div>5. Web: unitarias y de componentes</div>
+<div>6. Web: pruebas end-to-end con Playwright</div>
+<div>7. App: pruebas de lógica, widgets e integración</div>
+<div>8. Calidad estática e integración continua</div>
+<div>9. Prueba de carga</div>
+<div>10. Prueba de recuperación</div>
+<div>11. Trazabilidad y casos de prueba</div>
+<div>12. Lo que no está probado</div>
+</div>
+
+<h2>1. Por qué probar y la pirámide de testing</h2>
+<p>Una prueba automatizada es código que ejecuta el sistema y comprueba que el resultado sea el esperado. Sirven para detectar errores antes de que lleguen al usuario y, sobre todo, para poder <strong>cambiar el código sin miedo</strong>: si un cambio rompe algo que funcionaba (una <em>regresión</em>), una prueba falla.</p>
+<pre><code>                 ▲  pocas, lentas, prueban todo junto
+        E2E      │  navegador real + API + base
+    Integración  │  API real + PostgreSQL real
+Unitarias / comp.│  una función, un service o un componente, aislados
+                 ▼  muchas, rápidas, precisas</code></pre>
+<p>La <strong>pirámide de testing</strong> dice que conviene tener muchas pruebas unitarias (rápidas, y cuando fallan señalan el lugar exacto), menos de integración y pocas end-to-end (más lentas y frágiles, pero las únicas que prueban el sistema como lo usa una persona). El proyecto la respeta.</p>
+<h3>Anatomía de una prueba: Arrange, Act, Assert (ejemplo ilustrativo)</h3>
+<pre><code>it('suma una cuota pagada', () =&gt; {
+  const gasto = { number_of_quotas: 3, payed_quotas: 1 };   // Arrange: preparar
+  const resultado = progreso(gasto);                        // Act: ejecutar
+  expect(resultado).toBe('1 / 3');                          // Assert: comprobar
+});</code></pre>
+
+<h2>2. Las pruebas en números</h2>
+<table>
+<tr><th>Proyecto</th><th>Tipo</th><th>Herramienta</th><th>Resultado</th></tr>
+<tr><td>API</td><td>Unitarias</td><td>Vitest</td><td>601 aprobadas</td></tr>
+<tr><td>API</td><td>Integración por HTTP con PostgreSQL, incluida concurrencia</td><td>Vitest + PostgreSQL 17 temporal</td><td>81 aprobadas, en 3 corridas seguidas</td></tr>
+<tr><td>Web</td><td>Unitarias y de componentes</td><td>Vitest + Testing Library + jsdom</td><td>320 aprobadas</td></tr>
+<tr><td>Web</td><td>Flujos completos en Chrome</td><td>Playwright</td><td>7 aprobados</td></tr>
+<tr><td>App</td><td>Lógica y widgets</td><td><code>flutter_test</code></td><td>262 aprobadas</td></tr>
+<tr><td>App</td><td>Flujo completo en emulador Android</td><td><code>integration_test</code></td><td>1 aprobado</td></tr>
+</table>
+
+<h2 class="page">3. API: pruebas unitarias</h2>
+<p>Prueban cada capa aislada, sin base de datos, reemplazando la capa de abajo por un <strong>doble de prueba</strong> (<em>mock</em> o <em>fake</em>): un objeto que imita al real y devuelve lo que la prueba necesita.</p>
+<ul>
+<li><strong>Controllers</strong>: con un service simulado, verifican que validen la forma del input y respondan el status correcto.</li>
+<li><strong>Services</strong>: con repositories simulados, verifican las reglas de negocio. Por ejemplo, que pagar un gasto con todas sus cuotas pagas lance <code>EXPENSE_ALREADY_PAID</code>.</li>
+<li><strong><code>verifyToken</code></strong>: token ausente, firma inválida, vencido, versión revocada.</li>
+<li><strong>Autorización de rutas</strong> (<code>routes.authorization.test.js</code>): levanta las rutas reales y verifica que cada ruta protegida responda 401 sin un token válido y que el usuario salga del token.</li>
+</ul>
+<div class="box"><strong class="label">La arquitectura hace posible probar</strong>
+Como los services reciben sus dependencias por constructor (inyección de dependencias), una prueba puede pasarles un repository falso y <code>runInTransaction = (fn) =&gt; fn()</code> en lugar de una transacción real. Si el service creara sus dependencias adentro, no se podría probar sin una base.</div>
+<p>Un detalle interesante: los errores conocidos que todavía no se corrigieron se documentan como pruebas <code>it.fails</code> con el nombre «BUG CONOCIDO». La prueba pasa mientras el error exista y avisa cuando se corrige.</p>
+
+<h2>4. API: pruebas de integración y concurrencia</h2>
+<p>Una prueba unitaria no detecta un SQL mal escrito ni un problema de bloqueo, porque no toca la base. Las <strong>pruebas de integración</strong> levantan la API real contra un <strong>PostgreSQL 17 temporal</strong> creado para la corrida, y le hacen pedidos HTTP de verdad: autenticación, entidades, gastos, compartidos, sesión de pago, notificaciones, paginación.</p>
+<ul>
+<li>Pusher se reemplaza por un doble (<code>fake-pusher.js</code>) que registra los eventos, así se puede comprobar qué avisos salieron, y hay protecciones para no tocar nunca servicios reales.</li>
+<li>Cada prueba arranca de una base limpia (<code>resetDatabase</code>).</li>
+</ul>
+<h3>Pruebas de concurrencia</h3>
+<p><code>tests/integration/concurrency.test.js</code> y <code>settlement.test.js</code> lanzan pedidos <strong>simultáneos</strong> sobre el mismo dato, varias rondas seguidas (15 en <code>concurrency.test.js</code>, porque los errores de concurrencia aparecen solo a veces), y comprueban que se cumplan las reglas. Algunas de esas pruebas, con su nombre real:</p>
+<ul>
+<li>«editar las cuotas mientras se paga no deja más cuotas pagas que cuotas»</li>
+<li>«revertir dos veces a la vez la última cuota no duplica el reembolso»</li>
+<li>«eliminar una entidad mientras se crea un gasto en ella no deja gastos activos adentro»</li>
+<li>«vincular dos entidades a la vez con la misma persona deja una sola vinculada»</li>
+<li>«dos cierres simultáneos pagan una sola vez»</li>
+<li>«terminar y descartar a la vez no borra una sesión ya cerrada»</li>
+<li>«marcar mientras se termina no deja ítems sueltos en una sesión cerrada»</li>
+<li>«si falla el snapshot no queda ningún pago registrado» (atomicidad)</li>
+</ul>
+<p>Son la prueba de que los bloqueos <code>FOR UPDATE</code> y el orden de bloqueo funcionan (ver el material de base de datos).</p>
+
+<h2 class="page">5. Web: unitarias y de componentes</h2>
+<ul>
+<li><strong>Unitarias</strong> (<code>*.test.js</code>): funciones puras de <code>utils/</code> (conversión de monedas, armado de resúmenes, reglas de los gráficos, filtros), los stores (sesión de pago, caché de pantallas, diálogo) y el manejo de errores.</li>
+<li><strong>De componentes</strong> (<code>*.test.jsx</code>): dibujan un componente en un DOM simulado (<strong>jsdom</strong>) con <strong>Testing Library</strong> e interactúan como un usuario: buscan por texto o rol, hacen click, comprueban lo que aparece. Cubren autenticación, compartidos y sesión de pago.</li>
+<li>Un test verifica que <code>es.json</code> y <code>en.json</code> tengan las mismas claves, variables y etiquetas.</li>
+</ul>
+<h3>Cómo se simula la API</h3>
+<p>En lugar de mockear módulos, se reemplaza el <strong>adapter</strong> de axios: la pieza que hace el pedido de red. La prueba registra qué responder para cada ruta y después verifica qué se llamó y con qué body y token. Así se prueba el código real de <code>api.js</code>, incluido su interceptor.</p>
+<pre><code>axios.defaults.adapter = async (config) =&gt; {
+  const route = routes.get(`${config.method} ${config.url}`);
+  ...
+};
+const { useSettlementStore } = await import('@/store/use-settlement-store');</code></pre>
+<p>(Además hay una razón práctica: <code>vi.mock</code> con el alias <code>@/</code> falla en Windows cuando la unidad está en minúscula.)</p>
+
+<h2>6. Web: pruebas end-to-end con Playwright</h2>
+<p>Las pruebas <strong>end-to-end</strong> (E2E) usan el sistema completo como lo usaría una persona: <strong>Playwright</strong> abre Chrome, la web habla con una API real levantada para la prueba y esa API con un PostgreSQL temporal. Cubren: inicio de sesión, bloqueo por intentos, cierre de todas las sesiones, aprobación y rechazo de compartidos, confirmación y reversión de pagos, y cierre y descarte de la sesión de pago.</p>
+<pre><code>test('marca un gasto, termina la sesión de pago y registra el pago', async ({ page }) =&gt; {
+  const account = await createAccount('Cuentas');                    // datos por la API
+  const entity  = await createEntity(account, 'Banco de cuentas');
+  const expense = await createExpense(account, entity.id, { name: 'Alquiler del mes' });
+  await signInBrowser(page, account);
+
+  await page.goto('/app/dashboard');
+  // inicia la sesión, marca el gasto y confirma...
+  expect(Number((await account.get(`/gastos/${expense.id}`)).payed_quotas)).toBe(0);  // marcar no paga
+  // termina la sesión...
+  expect(Number((await account.get(`/gastos/${expense.id}`)).payed_quotas)).toBe(1);  // terminar sí
+});</code></pre>
+<p>La prueba prepara los datos por la API (más rápido y estable que por la interfaz), actúa en el navegador buscando los botones por su texto traducido, y verifica el resultado en la API.</p>
+
+<h2>7. App: pruebas de lógica, widgets e integración</h2>
+<ul>
+<li><strong>Lógica</strong>: los Cubits con repositories falsos (<code>packages/em_services/test/fakes</code>): validaciones del formulario, paginación, actualizaciones locales, verificación del email, vinculación con Google.</li>
+<li><strong>Widgets</strong>: dibujan un widget en un entorno de prueba y verifican lo que muestra.</li>
+<li><strong>Integración</strong> (<code>integration_test/shared_flow_test.dart</code>): en un emulador Android contra una API y una base reales: inicio de sesión, aprobación de un gasto compartido y confirmación de su pago. Se corre a mano porque necesita un emulador.</li>
+</ul>
+
+<h2 class="page">8. Calidad estática e integración continua</h2>
+<table>
+<tr><th>Herramienta</th><th>Para qué</th></tr>
+<tr><td>ESLint</td><td>Análisis estático de JavaScript: detecta errores probables y aplica convenciones (web y API)</td></tr>
+<tr><td>Prettier</td><td>Formato automático del código de la web</td></tr>
+<tr><td><code>flutter analyze</code></td><td>Análisis estático de Dart</td></tr>
+</table>
+<p>Cada repo tiene un pipeline de <strong>integración continua</strong> en GitHub Actions que corre en cada push y pull request:</p>
+<table>
+<tr><th>Repo</th><th>Qué corre</th></tr>
+<tr><td>Web</td><td>Lint, pruebas y build; y en otro job, las pruebas E2E: descarga el repo de la API, instala PostgreSQL 17 y Chrome y corre Playwright. Si fallan, sube el reporte</td></tr>
+<tr><td>API</td><td>ESLint, pruebas unitarias y pruebas de integración con PostgreSQL</td></tr>
+<tr><td>App</td><td><code>flutter analyze</code> y las pruebas</td></tr>
+</table>
+<p>Así ningún cambio llega a la rama principal sin pasar las pruebas.</p>
+
+<h2>9. Prueba de carga</h2>
+<p>Requerimiento RNF-REN-08: con 25 conexiones simultáneas, el <strong>percentil 97,5</strong> de la latencia debe ser menor a 500 ms, sin errores. Se midió con <strong>autocannon</strong>, una herramienta que manda pedidos sin parar durante un tiempo, con 20 entidades y 100 gastos cargados, 15 segundos por combinación.</p>
+<div class="box"><strong class="label">Qué es un percentil</strong>
+El p97,5 = 47 ms significa que el 97,5 % de los pedidos tardó 47 ms o menos. Se usa en lugar del promedio porque el promedio esconde los casos lentos: lo que molesta al usuario son los pedidos que tardan mucho, aunque sean pocos. El p50 es la mediana: el pedido "típico".</div>
+<table>
+<tr><th>Operación</th><th>Conexiones</th><th>Pedidos/s</th><th>p50 (ms)</th><th>p97,5 (ms)</th><th>Errores</th></tr>
+<tr><td><code>GET /health</code></td><td>25</td><td>6584</td><td>3</td><td>5</td><td>0</td></tr>
+<tr><td><code>GET /dashboard</code></td><td>25</td><td>747</td><td>32</td><td>47</td><td>0</td></tr>
+<tr><td><code>GET /gastos/:id</code></td><td>25</td><td>784</td><td>31</td><td>40</td><td>0</td></tr>
+<tr><td><code>PUT /gastos/:id/favorito</code></td><td>25</td><td>1123</td><td>21</td><td>31</td><td>0</td></tr>
+<tr><td><code>GET /gastos/:id</code></td><td>50</td><td>775</td><td>62</td><td>88</td><td>0</td></tr>
+</table>
+<p><strong>Resultado</strong>: objetivo cumplido en todas las operaciones, y sin errores incluso con 50 conexiones.</p>
+<div class="box warn"><strong class="label">Límite honesto de la medición</strong>
+La API y PostgreSQL corrieron en la misma máquina. Las cifras comparan escenarios y muestran el comportamiento, pero no miden Vercel, Supabase ni la latencia de red de producción. Está documentado.</div>
+
+<h2>10. Prueba de recuperación</h2>
+<p>Requerimiento RNF-DIS-10. Se ejecutó tres veces:</p>
+<table>
+<tr><th>Escenario</th><th>Resultado</th></tr>
+<tr><td>Se apaga la base con la API en marcha</td><td><code>/health</code> responde 503 en unos 15 ms; las rutas de negocio, un 500 genérico sin detalles internos</td></tr>
+<tr><td>Vuelve la base</td><td>La API responde de nuevo unos 50 ms después, sin reiniciarse</td></tr>
+<tr><td>Caída abrupta durante 150 pagos simultáneos</td><td>Ningún pago confirmado se perdió y ninguno se duplicó</td></tr>
+<tr><td>Backup y restauración</td><td>Con <code>pg_dump</code> y <code>pg_restore</code>, las cinco tablas principales quedaron idénticas (cantidad de filas y hash)</td></tr>
+</table>
+<p>La caída de Pusher y Firebase se cubre con pruebas automatizadas: la operación de negocio sigue funcionando.</p>
+
+<h2 class="page">11. Trazabilidad y casos de prueba</h2>
+<p>La <strong>trazabilidad</strong> conecta cada pieza del sistema con su razón de ser y con su verificación:</p>
+<pre><code>Requerimiento (RF-PAG-07)  →  Caso de uso (CU-21)  →  Implementación (web, app, API)
+                                       ↓
+                           Caso de prueba (CP-21-03)  →  Prueba automatizada o Manual</code></pre>
+<ul>
+<li><code>docs/casos-de-prueba.md</code>: un caso <code>CP-&lt;CU&gt;-NN</code> por cada flujo de cada caso de uso, y <code>CP-RNF-NN</code> para los no funcionales, cada uno con su resultado esperado y la prueba que lo cubre (o "Manual").</li>
+<li><code>docs/trazabilidad.md</code>: la matriz completa: cada RF con sus CU, cada CU con su pantalla, su endpoint y sus pruebas, y cada RNF con dónde se cumple y cómo se verifica.</li>
+</ul>
+<div class="box say"><strong class="label">Para decirlo en la defensa</strong>
+"Si me piden un requerimiento cualquiera, puedo mostrar en la matriz qué caso de uso lo realiza, en qué pantalla de cada cliente y en qué endpoint está, y qué prueba lo verifica. Y lo que no cumplo del todo está documentado como limitación, no presentado como hecho."</div>
+
+<h2>12. Lo que no está probado</h2>
+<ul>
+<li>Las pruebas de componentes y widgets cubren autenticación, compartidos y sesión de pago, no todas las pantallas (las reglas de las demás están en funciones puras con pruebas).</li>
+<li>El flujo completo de la app se corre a mano porque requiere un emulador.</li>
+<li>Los services de categorías y dashboard de la API no tienen pruebas unitarias (sí los cubren las de integración).</li>
+<li>No se midió el rendimiento en Vercel y Supabase, ni la entrega real por Pusher, ni el funcionamiento en iOS.</li>
+</ul>
+
+</body>
+</html>

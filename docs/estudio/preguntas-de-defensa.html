@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Preguntas probables de la defensa</title>
+<style>
+@page {
+  size: A4;
+  margin: 18mm 18mm 20mm 18mm;
+  @bottom-left { content: "Expense Manager — Preguntas probables de la defensa"; font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+  @bottom-right { content: "Página " counter(page); font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+}
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.8pt; line-height: 1.45; color: #1e293b; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6px; color: #0f172a; }
+.subtitle { font-size: 12pt; color: #64748b; margin: 0 0 16px; }
+h2 { font-size: 17pt; color: #0f766e; margin: 22px 0 6px; break-after: avoid; }
+h2.page { break-before: page; margin-top: 0; }
+h3 { font-size: 12pt; color: #0f172a; margin: 14px 0 4px; break-after: avoid; }
+p { margin: 4px 0 8px; }
+ul, ol { margin: 0 0 8px; padding-left: 18px; }
+li { margin: 2px 0; }
+li::marker { color: #0f766e; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; color: #0f766e; }
+pre { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; font-size: 8.2pt; line-height: 1.35; white-space: pre-wrap; break-inside: avoid; margin: 6px 0 10px; }
+pre code { color: #0f172a; font-size: 8.2pt; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9pt; }
+tr { break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: #ccfbf1; }
+.toc { columns: 2; font-size: 9.6pt; margin: 6px 0 14px; }
+.toc div { margin: 1px 0; }
+.box { border-left: 4px solid #0f766e; background: #f0fdfa; padding: 8px 12px; margin: 8px 0 12px; border-radius: 0 6px 6px 0; break-inside: avoid; }
+.box.warn { border-color: #d97706; background: #fffbeb; }
+.box.say { border-color: #4f46e5; background: #eef2ff; }
+.box strong.label { display: block; margin-bottom: 2px; }
+.flow { counter-reset: step; list-style: none; padding-left: 0; }
+.flow li { counter-increment: step; position: relative; padding-left: 26px; margin: 4px 0; break-inside: avoid; }
+.flow li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: #0f766e; color: white; font-size: 8pt; text-align: center; line-height: 18px; font-weight: 600; }
+.qa { break-inside: avoid; margin: 0 0 10px; }
+.qa .q { font-weight: 600; color: #0f172a; margin: 0 0 2px; }
+.qa .a { margin: 0; padding-left: 12px; border-left: 2px solid #cbd5e1; }
+.note { color: #64748b; font-size: 9pt; }
+</style>
+</head>
+<body>
+<h1>Preguntas probables de la defensa</h1>
+<p class="subtitle">Preguntas que suele hacer un jurado, con una respuesta corta basada en lo que hace el proyecto.</p>
+
+<div class="box"><strong class="label">Cómo usar este documento</strong>
+Leé la pregunta, tapá la respuesta e intentá contestar en voz alta. Las respuestas son guías, no textos para memorizar: lo importante es poder justificar cada decisión. Al final de cada respuesta va el material donde está el detalle.</div>
+<div class="box warn"><strong class="label">Tres reglas para responder</strong>
+1. Empezá por la respuesta corta y después el detalle. 2. Si algo es una limitación, decilo y explicá cómo se mitiga y cómo se resolvería: está todo en <code>docs/limitaciones-y-trabajo-futuro.md</code>. 3. Si no sabés algo, decí qué harías para averiguarlo; no inventes.</div>
+
+<h2>1. El sistema y sus objetivos</h2>
+<div class="qa"><p class="q">¿Qué problema resuelve el sistema?</p><p class="a">Las deudas cotidianas de una persona están dispersas: cuotas de tarjeta, préstamos de familiares, suscripciones, plata que le deben, en distintas monedas. Cuesta saber cuánto se debe y qué ya se pagó, y cuando la deuda es con otra persona cada uno lleva su cuenta y divergen. El sistema las centraliza, facilita el cierre mensual con la sesión de pago y permite que dos personas compartan una única versión de la deuda. <em>(descripcion-general.md)</em></p></div>
+<div class="qa"><p class="q">¿Qué lo diferencia de otras apps de gastos?</p><p class="a">Tres cosas: la sesión de pago (un cierre periódico con snapshot inmutable y pago parcial), los gastos compartidos con aprobación y confirmación de pagos por las dos partes, y que está organizado por deudas con entidades (personas, tarjetas) y no por categorías de consumo.</p></div>
+<div class="qa"><p class="q">¿Qué queda fuera del alcance?</p><p class="a">Mover dinero (no se integra con bancos ni con Mercado Pago, solo registra), importar movimientos, finanzas de empresas y uso sin conexión. <em>(descripcion-general.md)</em></p></div>
+
+<h2>2. Arquitectura</h2>
+<div class="qa"><p class="q">Describí la arquitectura del sistema.</p><p class="a">Cliente-servidor con un backend único: una API REST en Node.js con Express y PostgreSQL, y dos clientes con la misma funcionalidad, una web en React y una app en Flutter. Servicios externos para identidad (Firebase), tiempo real (Pusher), push (Beams con FCM) y cotizaciones (BCRA). Cada proyecto está en capas con dependencias en un solo sentido. <em>(fundamentos-y-despliegue.pdf, docs/arquitectura.md)</em></p></div>
+<div class="qa"><p class="q">¿Por qué las reglas de negocio están solo en la API?</p><p class="a">Para que existan en un solo lugar: si estuvieran en los clientes habría que programarlas en JavaScript y en Dart y podrían divergir. Además, el cliente no es confiable: cualquiera puede mandar pedidos a mano. Los clientes validan solo para ayudar al usuario. El ejemplo más claro son los <code>edit_locks</code>: la API calcula qué campos se pueden editar y los clientes solo los leen.</p></div>
+<div class="qa"><p class="q">¿Cuáles son las capas de la API y para qué sirve cada una?</p><p class="a">Rutas → controller (HTTP: lee el pedido, valida la forma, responde) → service (reglas de negocio, no conoce HTTP) → repository (solo SQL). Las factories arman el grafo e inyectan las dependencias por constructor. Así cada capa tiene una responsabilidad y se puede probar aislada.</p></div>
+<div class="qa"><p class="q">¿Por qué Express y Node.js?</p><p class="a">Una API pasa casi todo su tiempo esperando a la base o a servicios externos; el modelo de un hilo con event loop de Node atiende muchos pedidos concurrentes sin bloquearse. Express es minimalista y su cadena de middleware encaja con lo que se necesita (CORS, autenticación, manejo de errores). Además, JavaScript es el mismo lenguaje que la web.</p></div>
+<div class="qa"><p class="q">¿Por qué dos clientes y no solo una web responsive?</p><p class="a">El uso típico es desde el celular, y la app permite notificaciones push con la app cerrada y almacenamiento seguro del token. La web cubre el uso en computadora, donde el cierre mensual es más cómodo con pantalla grande.</p></div>
+<div class="qa"><p class="q">¿Qué patrones de diseño usaste?</p><p class="a">Repository, Service Layer, Factory e inyección de dependencias, Middleware (Chain of Responsibility), Adapter (<code>FirebaseIdentity</code>), Singleton (conexión a la base, cliente de Pusher), Unit of Work (<code>withTransaction</code>), Observer/Pub-Sub (Pusher, stores), Null Object (clientes <code>null</code> sin configuración), Interceptor, Custom Hooks, BLoC/Cubit. <em>(buenas-practicas-y-patrones.pdf)</em></p></div>
+<div class="qa"><p class="q">¿Cómo se despliega?</p><p class="a">Web y API en Vercel (la API como funciones serverless), base en Supabase por el pooler en modo transacción, app en Google Play. La configuración por variables de entorno. CI en GitHub Actions en los tres repos.</p></div>
+<div class="qa"><p class="q">¿Qué implicó usar serverless?</p><p class="a">Que la API tiene que ser stateless (sesión en el JWT, nada en memoria), que no puede mantener conexiones abiertas (por eso Pusher), que los contadores de intentos van en la base y que los efectos posteriores a la respuesta pueden perderse: por eso la API espera a enviar sus avisos antes de responder, con un límite de 5 segundos.</p></div>
+
+<h2 class="page">3. Seguridad</h2>
+<div class="qa"><p class="q">¿Cómo funciona la autenticación?</p><p class="a">Con email y contraseña (gestionadas por Firebase Authentication, con verificación del email) o con Google. En los dos casos la API emite un JWT propio firmado con HS256, que vence a los 7 días, con <code>userId</code> y <code>tokenVersion</code>. El cliente lo manda en <code>Authorization: Bearer</code> y <code>verifyToken</code> lo valida en cada pedido. <em>(autenticacion-y-seguridad.pdf)</em></p></div>
+<div class="qa"><p class="q">¿Qué es un JWT y es seguro si se puede leer?</p><p class="a">Es un token con header, payload y firma. No está cifrado: el payload se lee. Es seguro porque está firmado con un secreto que solo tiene la API; si alguien lo modifica, la firma no coincide. Por eso solo lleva identificadores.</p></div>
+<div class="qa"><p class="q">Si un JWT no se puede anular, ¿cómo se cierra una sesión robada?</p><p class="a">Con <code>token_version</code>: cada token lleva la versión del usuario al emitirse y <code>verifyToken</code> la compara con la de la base. Cambiar la contraseña o «Cerrar todas las sesiones» la incrementa e invalida todos los tokens al instante.</p></div>
+<div class="qa"><p class="q">¿Cómo se guardan las contraseñas?</p><p class="a">En producción las guarda Firebase Authentication. Sin Firebase (local y pruebas) se usa bcrypt con costo 12: un hash con sal y lento a propósito. Las cuentas viejas con hash bcrypt se migran a Firebase en su próximo inicio de sesión, sin que el usuario lo note.</p></div>
+<div class="qa"><p class="q">¿Cómo evitás que un usuario vea datos de otro?</p><p class="a">El usuario sale siempre del token, nunca del body, y cada service verifica que el recurso pertenezca a ese usuario (<code>#getOwned</code>, <code>assertOwnedAll</code>) antes de operar. Eso previene IDOR. Responde 403, no 401, para no cerrar la sesión.</p></div>
+<div class="qa"><p class="q">¿Cómo prevenís la inyección SQL?</p><p class="a">Todas las consultas son parametrizadas (<code>$1, $2</code>): el SQL y los valores viajan separados. En las búsquedas con <code>LIKE</code> se escapan los comodines.</p></div>
+<div class="qa"><p class="q">¿Y la fuerza bruta?</p><p class="a">Límite de intentos con contadores en PostgreSQL, incrementados con una sola sentencia atómica (<code>INSERT … ON CONFLICT DO UPDATE</code>): por ejemplo, 5 intentos de login por email e IP cada 15 minutos. Van en la base porque en serverless no hay memoria compartida.</p></div>
+<div class="qa"><p class="q">¿Por qué guardás el token en localStorage si es vulnerable a XSS?</p><p class="a">Es un compromiso: una cookie HttpOnly evita que JavaScript la lea, pero obliga a manejar CSRF y complica usar la misma API desde la app. Se mitiga con que React escapa todo el texto, el token vence y se puede revocar. En la app el token va en el almacenamiento seguro del sistema.</p></div>
+<div class="qa"><p class="q">¿Cómo te asegurás de que nadie escuche las notificaciones de otro?</p><p class="a">Cada usuario tiene un canal privado de Pusher, y suscribirse requiere una firma que la API da solo para el canal del propio usuario. Además, los eventos llevan solo identificadores: los datos se piden a la API con un token válido.</p></div>
+
+<h2 class="page">4. Base de datos y concurrencia</h2>
+<div class="qa"><p class="q">¿Por qué PostgreSQL y no una base NoSQL?</p><p class="a">Los datos son muy relacionados y manejan dinero: hacen falta transacciones, claves foráneas, restricciones y bloqueos de filas. PostgreSQL además ofrece <code>jsonb</code>, que se usa para los snapshots. <em>(base-de-datos-y-transacciones.pdf)</em></p></div>
+<div class="qa"><p class="q">¿Por qué no usaste un ORM?</p><p class="a">Para tener control total de las consultas: bloqueos <code>FOR UPDATE</code>, <code>ON CONFLICT</code>, el dashboard en una sola consulta agregada, y ver exactamente cuántas consultas se hacen (cada una es un viaje de red). El costo es más código y migraciones manuales.</p></div>
+<div class="qa"><p class="q">¿Qué es una transacción y dónde la usás?</p><p class="a">Un grupo de operaciones que se aplican todas o ninguna (ACID). Toda operación con más de una escritura va en una: por ejemplo, terminar la sesión de pago registra pagos, crea el snapshot, cierra la sesión y libera los postergados; si algo falla, no queda nada a medias.</p></div>
+<div class="qa"><p class="q">¿Qué pasa si el usuario toca «Pagar» dos veces a la vez?</p><p class="a">La transacción bloquea el gasto con <code>SELECT … FOR UPDATE</code>; la segunda espera a que termine la primera, y cuando lee ya ve la cuota pagada y responde <code>EXPENSE_ALREADY_PAID</code>. Está probado con pruebas de integración que mandan pedidos simultáneos en varias rondas.</p></div>
+<div class="qa"><p class="q">¿Cómo evitás los deadlocks?</p><p class="a">Bloqueando siempre en el mismo orden: primero la sesión de pago y después los gastos, y los ids ordenados antes de bloquear varios gastos (<code>lockPurchases</code>).</p></div>
+<div class="qa"><p class="q">¿Qué pasa si Pusher falla después de guardar un pago?</p><p class="a">Nada grave: los efectos externos se ejecutan con <code>afterCommit</code>, después del COMMIT, y sus errores no se propagan. El pago queda guardado y el aviso se pierde, pero la notificación persistida y la recarga de la pantalla lo cubren. Y al revés: si la transacción falla, el aviso nunca sale.</p></div>
+<div class="qa"><p class="q">¿Para qué usaste AsyncLocalStorage?</p><p class="a">Para que la transacción en curso acompañe a toda la cadena de llamadas sin pasarla como parámetro. <code>executeQuery</code> la toma del contexto, así los repositories no cambian si se los llama dentro o fuera de una transacción.</p></div>
+<div class="qa"><p class="q">¿Por qué baja lógica y no borrar?</p><p class="a">Para poder restaurar, mantener el historial y que los snapshots viejos sigan apuntando a datos existentes. Un gasto pausado también es una baja lógica, así ninguna consulta tuvo que cambiar para excluirlo.</p></div>
+<div class="qa"><p class="q">¿Por qué no guardás las cuotas pagas en una columna?</p><p class="a">Porque se derivan del historial: se cuentan los movimientos <code>PAYMENT</code>. Un contador guardado podría desincronizarse; con un solo origen de verdad, no.</p></div>
+<div class="qa"><p class="q">¿Por qué paginación por cursor y no por offset?</p><p class="a">Con offset la base recorre y descarta las filas anteriores en cada página, y si se agrega o borra una fila se repiten o saltean elementos. Con cursor se sigue desde el último visto usando el índice. Se pide <code>limit + 1</code> para saber si hay otra página sin hacer un <code>COUNT</code>.</p></div>
+<div class="qa"><p class="q">¿Por qué el dashboard no está paginado?</p><p class="a">Es una decisión: balances, gráficos y la sesión de pago necesitan todos los gastos activos, que son una cantidad acotada. Lo que crece sin límite (finalizados, eliminados, historiales) sí se pagina. Está registrado como limitación con su solución.</p></div>
+
+<h2 class="page">5. Reglas de negocio</h2>
+<div class="qa"><p class="q">Explicá la sesión de pago.</p><p class="a">Es el cierre periódico. El usuario inicia una sesión (una sola abierta, guardada en el servidor), marca en el dashboard lo que paga, posterga lo que no, y al terminarla se registran todos los pagos juntos en una transacción y queda un snapshot inmutable. Se puede descartar sin registrar nada. <em>(reglas-de-negocio.pdf)</em></p></div>
+<div class="qa"><p class="q">¿Por qué desde el dashboard solo se puede pagar con una sesión abierta?</p><p class="a">Porque el dashboard es la herramienta del cierre: obligar a la sesión hace que todos los pagos del cierre queden juntos en un snapshot. Para pagos puntuales están los detalles del gasto y de la entidad, donde el pago es siempre directo.</p></div>
+<div class="qa"><p class="q">¿Qué es el pago parcial?</p><p class="a">Si de una entidad se pagó menos de lo marcado, se indica cuánto. Al terminar, las cuotas se pagan completas y la diferencia se crea como un gasto remanente en esa entidad, enlazado a la sesión. El snapshot muestra lo pagado neto. No se permite en entidades vinculadas.</p></div>
+<div class="qa"><p class="q">¿Cómo funciona un gasto compartido?</p><p class="a">Se crea en una entidad vinculada a otro usuario. Se genera una copia para la otra persona con el tipo opuesto, que la aprueba o rechaza. Los pagos quedan pendientes hasta que la contraparte los confirma, y entonces se registran en los dos gastos, vinculados. Revertir un pago confirmado o editar los datos de la deuda requiere que la otra parte acepte.</p></div>
+<div class="qa"><p class="q">¿Por qué la copia tiene el tipo opuesto?</p><p class="a">Porque es la misma deuda vista desde el otro lado: lo que para Ana es un ingreso (le deben) para Bruno es un egreso (debe).</p></div>
+<div class="qa"><p class="q">¿Por qué un pago compartido necesita confirmación?</p><p class="a">Para que los dos tengan la misma versión de la deuda. Si cualquiera pudiera registrar pagos solo, volverían a divergir, que es justo el problema que se quería resolver.</p></div>
+
+<h2>6. Clientes</h2>
+<div class="qa"><p class="q">¿Por qué zustand y no Redux o Context?</p><p class="a">Redux pide mucho código repetitivo; Context redibuja a todos sus consumidores ante cualquier cambio. zustand es mínimo, cada componente se suscribe solo a lo que usa y se puede usar fuera de React, por ejemplo desde el interceptor de axios. <em>(frontend-web-react.pdf)</em></p></div>
+<div class="qa"><p class="q">¿Cómo se manejan los errores en la web?</p><p class="a">De forma centralizada: el interceptor de axios normaliza cada error con un catálogo de códigos, lo muestra traducido y, ante un 401, cierra la sesión una sola vez. Ningún componente maneja errores por su cuenta, salvo los formularios de login y registro.</p></div>
+<div class="qa"><p class="q">¿Por qué no usás actualizaciones optimistas?</p><p class="a">En una app de dinero, mostrar un pago que después falla confunde. La pantalla se actualiza con la respuesta del servidor, que devuelve el recurso completo, sin recargar todo; mientras tanto, un spinner por elemento.</p></div>
+<div class="qa"><p class="q">¿Qué es el caché de pantallas?</p><p class="a">Stale-while-revalidate: al volver a una pantalla se muestran al instante los datos anteriores y se actualizan en segundo plano. Descarta respuestas superadas y se vacía al cambiar de cuenta.</p></div>
+<div class="qa"><p class="q">¿Qué es Cubit y por qué lo elegiste?</p><p class="a">Es la variante simple del patrón BLoC: la interfaz llama a métodos del Cubit, que emite estados inmutables, y la interfaz se redibuja. Separa la lógica de los widgets y se prueba sin interfaz. Se eligió sobre Bloc con eventos porque es más simple y alcanza. <em>(app-movil-flutter.pdf)</em></p></div>
+<div class="qa"><p class="q">¿Por qué la app está dividida en paquetes?</p><p class="a">Para que el compilador garantice la regla de dependencias de Clean Architecture: un paquete solo puede importar lo que declara, así un Cubit no puede usar Dio aunque alguien quiera.</p></div>
+<div class="qa"><p class="q">¿Cómo garantizás la paridad entre web y app?</p><p class="a">Con una regla explícita: todo cambio funcional se implementa en los dos clientes en el mismo cambio, y las reglas viven en la API. Los códigos de error, monedas y límites están espejados en los tres proyectos. Las diferencias permitidas son solo visuales.</p></div>
+
+<h2 class="page">7. Calidad y pruebas</h2>
+<div class="qa"><p class="q">¿Cómo probaste el sistema?</p><p class="a">Con la pirámide de testing: 601 unitarias y 81 de integración contra PostgreSQL real en la API (incluida concurrencia), 320 unitarias y de componentes y 7 flujos E2E con Playwright en la web, 262 de lógica y widgets y un flujo de integración en la app. Todo corre en CI. <em>(testing-y-calidad.pdf)</em></p></div>
+<div class="qa"><p class="q">¿Cómo sabés que cumple los requerimientos no funcionales?</p><p class="a">Con evidencias medidas: prueba de carga con autocannon (p97,5 de 47 ms en el dashboard con 25 conexiones, contra un objetivo de 500 ms, sin errores) y prueba de recuperación (se tiró la base durante 150 pagos y ninguno se perdió ni duplicó). Con la aclaración de que se midió en una máquina local, no en producción.</p></div>
+<div class="qa"><p class="q">¿Qué es la trazabilidad y cómo la aplicaste?</p><p class="a">Poder seguir cada requerimiento hasta su caso de uso, su implementación y su prueba. Está en <code>docs/trazabilidad.md</code> y <code>docs/casos-de-prueba.md</code>.</p></div>
+
+<h2>8. Autocrítica</h2>
+<div class="qa"><p class="q">¿Qué cambiarías si lo empezaras de nuevo?</p><p class="a">Respuestas posibles, todas documentadas: una herramienta de migraciones en lugar de scripts manuales; registro estructurado de logs en lugar de la consola; que la API mande solo códigos y los clientes armen todos los textos (hoy algunos llegan en español); y TypeScript para atrapar más errores al compilar.</p></div>
+<div class="qa"><p class="q">¿Cuáles son las principales limitaciones?</p><p class="a">Si la API cae, ningún cliente funciona (no hay modo sin conexión); push solo en Android; las mediciones no son de producción; algunas reglas solo se validan en los clientes (nombre del registro, aceptación de términos). Cada una tiene riesgo, mitigación y solución en <code>docs/limitaciones-y-trabajo-futuro.md</code>.</p></div>
+<div class="qa"><p class="q">¿Cómo escalaría el sistema con muchos usuarios?</p><p class="a">La API es stateless y serverless, así que escala horizontalmente sola; el cuello de botella sería la base, que ya usa un pooler, índices y paginación. Los próximos pasos serían paginar el dashboard calculando totales en la API, cachear lecturas frecuentes y medir en un entorno de producción.</p></div>
+<div class="qa"><p class="q">¿Cuál fue la parte más difícil?</p><p class="a">Respuesta sugerida: la concurrencia y la consistencia entre gastos compartidos y la sesión de pago, porque una misma acción (pagar, pausar, eliminar) tiene que mantener coherentes el gasto, su copia, la sesión abierta, el historial y las notificaciones, aunque lleguen pedidos a la vez. Se resolvió con transacciones, orden de bloqueo fijo, escrituras condicionadas y pruebas de concurrencia.</p></div>
+
+</body>
+</html>

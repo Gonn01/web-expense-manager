@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cómo se hace una feature de punta a punta</title>
+<style>
+@page {
+  size: A4;
+  margin: 18mm 18mm 20mm 18mm;
+  @bottom-left { content: "Plataforma de Gestión de Deudas — Cómo se hace una feature de punta a punta"; font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+  @bottom-right { content: "Página " counter(page); font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+}
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.6pt; line-height: 1.42; color: #1e293b; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6px; color: #0f172a; }
+.subtitle { font-size: 12pt; color: #64748b; margin: 0 0 18px; }
+h2 { font-size: 19pt; color: #0f766e; margin: 0 0 2px; break-after: avoid; }
+.section { break-before: page; }
+.stack { color: #64748b; margin: 0 0 10px; }
+h3 { font-size: 12.5pt; color: #0f172a; margin: 16px 0 4px; break-after: avoid; }
+h4 { font-size: 10.5pt; color: #0f172a; margin: 10px 0 3px; break-after: avoid; }
+p { margin: 4px 0 6px; }
+ul, ol { margin: 0 0 6px; padding-left: 18px; }
+li { margin: 2px 0; break-inside: avoid; }
+li::marker { color: #0f766e; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.4pt; color: #0f766e; }
+pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 7.9pt; line-height: 1.38; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #0f766e; border-radius: 4px; padding: 7px 9px; margin: 4px 0 8px; white-space: pre-wrap; break-inside: avoid; color: #0f172a; }
+pre .file { display: block; color: #64748b; font-size: 7.6pt; margin-bottom: 4px; border-bottom: 1px dashed #cbd5e1; padding-bottom: 3px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9pt; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: #ccfbf1; }
+tr { break-inside: avoid; }
+.note { color: #64748b; font-size: 9pt; }
+.rule { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 4px; padding: 6px 9px; margin: 6px 0 10px; break-inside: avoid; }
+.rule b:first-child { color: #0f766e; }
+.warn { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 4px; padding: 6px 9px; margin: 6px 0 10px; break-inside: avoid; }
+.warn b:first-child { color: #b45309; }
+.step { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #0f766e; color: #fff; font-size: 8.4pt; font-weight: 700; text-align: center; margin-right: 4px; }
+.lanes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 8px 0 12px; break-inside: avoid; }
+.lane { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; }
+.lane h4 { margin: 0 0 6px; text-align: center; }
+.box { border: 1px solid #94a3b8; background: #f8fafc; border-radius: 4px; padding: 2px 6px; font-size: 8.4pt; text-align: center; }
+.box small { display: block; color: #64748b; font-size: 7.6pt; }
+.arrow { text-align: center; color: #0f766e; font-size: 8.5pt; line-height: 1; }
+.lane.api { background: #f0fdfa; border-color: #5eead4; }
+.toc li { margin: 1px 0; }
+table.compact { font-size: 8.4pt; }
+table.compact th, table.compact td { padding: 3px 6px; }
+.check li { list-style: none; margin-left: -14px; }
+.check li::before { content: "☐ "; color: #0f766e; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.two > div { min-width: 0; }
+</style>
+</head>
+<body>
+
+<h1>Cómo se hace una feature de punta a punta</h1>
+<p class="subtitle">Plataforma de Gestión de Deudas — una feature real recorrida en la API Node, la web React y la app Flutter, siguiendo las reglas de los tres proyectos</p>
+
+<h3>La feature de ejemplo: alias de Mercado Pago de una entidad (RF-ENT-14)</h3>
+<p>El usuario puede cargar, cambiar o quitar el <strong>alias de Mercado Pago</strong> de una entidad financiera desde su detalle. El alias tiene de 6 a 20 letras, números, puntos o guiones. Con un alias cargado, <strong>Transferir</strong> lo copia al portapapeles y abre Mercado Pago, donde el usuario completa la transferencia. El sistema no ejecuta la transferencia ni registra un pago.</p>
+
+<p>Es un buen ejemplo porque no es trivial ni enorme, y toca casi todas las piezas que tiene que conocer quien agrega una feature:</p>
+<table>
+<tr><th>Pieza</th><th>Qué aporta la feature</th></tr>
+<tr><td>Base de datos</td><td>Una columna nueva y su migración manual</td></tr>
+<tr><td>API</td><td>Un endpoint nuevo (<code>PUT /entidades-financieras/:id/alias-mercado-pago</code>), validación de entrada, verificación de pertenencia, registro en el historial y un campo nuevo en el detalle</td></tr>
+<tr><td>Regla espejada</td><td>El formato del alias se valida igual en los tres proyectos</td></tr>
+<tr><td>Web</td><td>Función en <code>services/api.js</code>, hooks <code>-data</code> / <code>-ui</code>, un modal con formulario, una acción en el menú, textos en dos idiomas</td></tr>
+<tr><td>Flutter</td><td>Modelo, provider, repository, Cubit, diálogo con formulario, textos en dos idiomas</td></tr>
+<tr><td>Pruebas</td><td>Tests unitarios en los tres proyectos y la ruta en el test de autorización</td></tr>
+<tr><td>Documentación</td><td>RF, caso de uso, casos de prueba, trazabilidad, diagramas, Postman y las guías de arquitectura</td></tr>
+</table>
+<p>Lo que <em>no</em> tiene (y por eso es de dificultad media): no afecta a otro usuario (sin eventos de Pusher), no usa la sesión de pago, no es una lista paginada y no necesita códigos de error nuevos.</p>
+
+<h3>Contenido</h3>
+<ol class="toc">
+<li>Antes de escribir código: requerimiento, contrato y reglas</li>
+<li>API — Node/Express</li>
+<li>Web — React</li>
+<li>App móvil — Flutter</li>
+<li>Postman y documentación</li>
+<li>Paridad, valores espejados y decisiones finas</li>
+<li>Checklist completo y errores típicos</li>
+</ol>
+
+<div class="section">
+<h2>El recorrido de un pedido</h2>
+<p class="stack">«Guardar el alias», capa por capa, en los tres proyectos</p>
+<p>A los costados, los clientes; en el medio, el backend que comparten. Cada capa conoce solo a la de abajo.</p>
+<div class="lanes">
+  <div class="lane">
+    <h4>Web</h4>
+    <div class="box">DetalleEntidad.jsx<small>compone la pantalla</small></div><div class="arrow">↓</div>
+    <div class="box">MercadoPagoAliasModal<small>formulario, valida el formato</small></div><div class="arrow">↓</div>
+    <div class="box">use-entidad-ui.js<small>modal abierto, «guardando»</small></div><div class="arrow">↓</div>
+    <div class="box">use-entidad-data.js<small>llama a la API y aplica la respuesta</small></div><div class="arrow">↓</div>
+    <div class="box">services/api.js<small>axios + interceptor de errores</small></div>
+  </div>
+  <div class="lane api">
+    <h4>API</h4>
+    <div class="box">routes/<small>PUT /:id/alias-mercado-pago</small></div><div class="arrow">↓</div>
+    <div class="box">verifyToken<small>userId en req.session</small></div><div class="arrow">↓</div>
+    <div class="box">controller/<small>forma del body, badRequest</small></div><div class="arrow">↓</div>
+    <div class="box">services/<small>pertenencia, regla, historial</small></div><div class="arrow">↓</div>
+    <div class="box">repositories/<small>SQL parametrizado</small></div><div class="arrow">↓</div>
+    <div class="box">PostgreSQL<small>financial_entities.mercado_pago_alias</small></div>
+  </div>
+  <div class="lane">
+    <h4>Flutter</h4>
+    <div class="box">_MercadoPagoCard<small>widget de la página</small></div><div class="arrow">↓</div>
+    <div class="box">_MercadoPagoAliasDialog<small>formulario, valida el formato</small></div><div class="arrow">↓</div>
+    <div class="box">EntidadDetalleCubit<small>em_services</small></div><div class="arrow">↓</div>
+    <div class="box">EntidadesRepository<small>em_repositories</small></div><div class="arrow">↓</div>
+    <div class="box">EntidadesHttpProvider<small>em_http_providers (Dio)</small></div>
+  </div>
+</div>
+
+<h3>Cuando sale bien</h3>
+<ol>
+<li>La API responde <code>200 { message, data: entidad }</code> con <code>mercado_pago_alias</code> actualizado.</li>
+<li>La web desenvuelve <code>data.data</code> en <code>api.js</code>; Flutter lo convierte en <code>FinancialEntityDetail</code> en el provider.</li>
+<li>El hook de datos (web) o el Cubit (Flutter) aplican <em>solo ese campo</em> al detalle que ya tenían, y recargan el historial si está abierto.</li>
+<li>El modal o el diálogo se cierra recién ahora: nunca antes de que responda el servidor.</li>
+</ol>
+
+<h3>Cuando falla</h3>
+<p>En los tres proyectos el error se identifica por su <code>code</code>, nunca por el texto del mensaje.</p>
+<table class="compact">
+<colgroup><col style="width:17%"><col style="width:27%"><col style="width:28%"><col style="width:28%"></colgroup>
+<tr><th>Caso</th><th>API</th><th>Web</th><th>Flutter</th></tr>
+<tr><td>Formato inválido enviado sin cliente (Postman)</td><td><code>badRequest</code> → 400 <code>VALIDATION_ERROR</code></td><td rowspan="3">El interceptor de <code>api.js</code> normaliza el error con el catálogo y lo muestra (snackbar o diálogo). El <code>catch</code> del hook solo corta el flujo y el modal queda abierto.</td><td rowspan="3"><code>ApiErrorInterceptor</code> → <code>AppException</code> → el Cubit hace <code>logError</code> y emite <code>error</code> → el listener de la View lo muestra con <code>showErrorDialog</code>.</td></tr>
+<tr><td>Entidad ajena o eliminada</td><td>El service lanza <code>customError(ErrorCode.ENTITY_NOT_FOUND)</code> → <code>handleError</code> → 404</td></tr>
+<tr><td>Error inesperado</td><td><code>handleError</code> lo registra y responde 500 genérico</td></tr>
+<tr><td>Token vencido</td><td><code>verifyToken</code> → 401</td><td>El interceptor cierra la sesión una sola vez (<code>sessionExpiredHandled</code>) y va a <code>/login</code></td><td><code>AuthInterceptor</code> llama a <code>expireSession()</code> y el router redirige al login</td></tr>
+<tr><td>Formato inválido en el formulario</td><td>No llega: el cliente no envía</td><td>El modal muestra <code>mercadoPagoInvalidAlias</code> debajo del campo</td><td>El diálogo lo muestra en <code>errorText</code> del campo</td></tr>
+</table>
+</div>
+
+<!-- ============================ 1 ============================ -->
+<div class="section">
+<h2>1. Antes de escribir código</h2>
+<p class="stack">Leer, definir el contrato y decidir el orden de trabajo</p>
+
+<h3>1.1 Leer lo que ya existe</h3>
+<ol>
+<li><strong>El requerimiento y el caso de uso del área.</strong> Para una entidad: el módulo ENT de <code>docs/requerimientos-funcionales.md</code> y CU-14 «Ver detalle de entidad» de <code>docs/casos-de-uso.md</code>. Dicen cómo se comporta hoy esa pantalla y dónde encaja lo nuevo (<code>documentacion.md</code>, «Cómo», paso 1).</li>
+<li><strong>Las guías y las convenciones del proyecto que se va a tocar</strong>, en su propio repo: <code>arquitectura-&lt;web|api|flutter&gt;.md</code> y <code>convenciones-&lt;proyecto&gt;.md</code>, más <code>convenciones.md</code> (reglas comunes) en el repo de la web.</li>
+<li><strong>Un caso parecido ya resuelto</strong>, para copiar el patrón mayoritario. Acá: «marcar entidad favorita» (<code>PUT /:id/favorito</code>), que también cambia un solo campo de la entidad.</li>
+</ol>
+
+<div class="rule"><b>Regla:</b> si no hay regla escrita, vale el patrón mayoritario del proyecto; si tampoco hay mayoría clara, no se elige en silencio: se decide en equipo y se escribe en <code>convenciones.md</code> (sección 6) o en el <code>convenciones-&lt;proyecto&gt;.md</code>.</div>
+
+<h3>1.2 Escribir el requerimiento</h3>
+<p>Se agrega el RF con el siguiente número libre de su serie (los IDs no se reutilizan) y se lo enlaza con su caso de uso en las dos puntas:</p>
+<table>
+<tr><th>ID</th><th>Texto</th><th>CU</th></tr>
+<tr><td>RF-ENT-14</td><td>El usuario puede cargar, cambiar o quitar el alias de Mercado Pago de una entidad desde su detalle. El alias tiene de 6 a 20 letras, números, puntos o guiones (<code>VALIDATION_ERROR</code>). Con un alias cargado, el botón <strong>Transferir</strong> lo copia al portapapeles y abre Mercado Pago, donde el usuario lo pega y completa la transferencia. El sistema no ejecuta la transferencia, no precarga el destinatario ni el monto, y no registra un pago.</td><td>CU-14</td></tr>
+</table>
+<p>Y en CU-14 se suman los flujos alternativos <strong>2b</strong> (cargar, cambiar o quitar el alias; si el formato es inválido, lo informa y no cambia nada) y <strong>2c</strong> (Transferir). El texto se escribe en presente, describiendo el comportamiento resultante, nunca «ahora se agregó».</p>
+
+<h3>1.3 Definir el contrato de la API</h3>
+<p>Los dos clientes dependen del mismo backend, así que el contrato se fija primero. Todo cambio de contrato afecta a la web y a Flutter.</p>
+<table>
+<tr><th>Elemento</th><th>Decisión</th></tr>
+<tr><td>Método y ruta</td><td><code>PUT /api/entidades-financieras/:id/alias-mercado-pago</code> (protegida por <code>verifyToken</code>)</td></tr>
+<tr><td>Body</td><td><code>{ "alias": "banco.demo" }</code>; <code>null</code> o texto vacío quita el alias</td></tr>
+<tr><td>Éxito</td><td><code>200 { message, data: entidad }</code>, con <code>mercado_pago_alias</code> en la entidad</td></tr>
+<tr><td>Formato inválido</td><td><code>400 { error, code: "VALIDATION_ERROR" }</code></td></tr>
+<tr><td>Entidad ajena o inexistente</td><td><code>404 { error, code: "ENTITY_NOT_FOUND" }</code></td></tr>
+<tr><td>Sin token o token vencido</td><td><code>401</code> (los clientes cierran la sesión)</td></tr>
+<tr><td>Lectura</td><td><code>GET /entidades-financieras/:id</code> devuelve <code>mercado_pago_alias</code> (o <code>null</code>)</td></tr>
+</table>
+<p>No hace falta un código de error nuevo: <code>VALIDATION_ERROR</code> y <code>ENTITY_NOT_FOUND</code> ya existen en los tres catálogos. Si hiciera falta uno, se agrega en el <code>CATALOG</code> de la API <strong>y</strong> en <code>ErrorCode</code> + <code>ERROR_PRESENTATION</code> de la web <strong>y</strong> en <code>ErrorCodes</code> + <code>ErrorCatalog</code> de Flutter, en el mismo cambio.</p>
+
+<h3>1.4 Orden de trabajo recomendado</h3>
+<table>
+<tr><th>#</th><th>Paso</th><th>Por qué en ese orden</th></tr>
+<tr><td>1</td><td>Requerimiento y caso de uso</td><td>Fijan qué se construye antes de cómo</td></tr>
+<tr><td>2</td><td>API: migración → repository → service → controller → ruta → tests</td><td>Los clientes necesitan el endpoint funcionando para probar</td></tr>
+<tr><td>3</td><td>Request en la colección de Postman</td><td>Permite probar el contrato sin clientes</td></tr>
+<tr><td>4</td><td>Web y Flutter (en cualquier orden, pero los dos)</td><td>Regla de paridad: un cambio funcional no está completo en un solo cliente</td></tr>
+<tr><td>5</td><td>Resto de la documentación</td><td>Se cierra en el mismo cambio, no después</td></tr>
+</table>
+</div>
+
+<!-- ============================ API ============================ -->
+<div class="section">
+<h2>2. API — Node/Express</h2>
+<p class="stack">api-plataformas-desarrollo · capas <code>routes → controller → service → repository</code>, SQL crudo con postgres.js</p>
+
+<h3><span class="step">1</span>Migración manual</h3>
+<p>No hay ORM ni herramienta de migraciones: un cambio de esquema es un <code>.sql</code> en <code>migrations/manual/&lt;AAAA-MM-DD&gt;_&lt;motivo&gt;.sql</code>, que se ejecuta a mano contra la base <strong>antes</strong> de desplegar el código que lo usa.</p>
+<pre><span class="file">migrations/manual/2026-11-22_entidades_alias_mercado_pago.sql</span>ALTER TABLE public.financial_entities
+    ADD COLUMN IF NOT EXISTS mercado_pago_alias text;</pre>
+<p>Hasta regenerar <code>migrations/schema.sql</code> con <code>pg_dump</code>, la migración se suma a <code>PENDING_MIGRATIONS</code> para que los tests de integración la apliquen sobre su Postgres temporal:</p>
+<pre><span class="file">tests/integration/support/global-setup.js</span>const PENDING_MIGRATIONS = [
+    …
+    fileURLToPath(new URL("../../../migrations/manual/2026-11-22_entidades_alias_mercado_pago.sql", import.meta.url)),
+    …
+];</pre>
+
+<h3><span class="step">2</span>Repository: el único lugar con SQL</h3>
+<p>Parámetros posicionales (<code>$1, $2…</code>), nunca valores concatenados. El <code>WHERE</code> filtra por dueño y por <code>deleted = false</code> (baja lógica). Además, las lecturas del detalle (<code>getById</code>, <code>getByIds</code>) suman la columna nueva a su <code>SELECT</code>.</p>
+<pre><span class="file">repositories/entidades-financieras.repository.js</span>    async setMercadoPagoAlias(id, userId, alias) {
+        return await executeQuery(
+            `UPDATE financial_entities
+             SET mercado_pago_alias = $3
+             WHERE id = $1 AND user_id = $2 AND deleted = false
+             RETURNING id, name, user_id, deleted, created_at, linked_user_id, is_favorite, mercado_pago_alias`,
+            [id, userId, alias]
+        );
+    }</pre>
+
+<h3><span class="step">3</span>Helper puro de validación en <code>utils/</code></h3>
+<p>Un helper puro que usa un solo recurso vive en <code>utils/</code>, con un nombre de su tema. Devuelve tres valores distintos para que el controller pueda decidir: el alias limpio, <code>null</code> (quitar) o <code>undefined</code> (inválido).</p>
+<pre><span class="file">utils/mercado-pago-alias.js</span>const ALIAS_PATTERN = /^[a-zA-Z0-9.-]{6,20}$/;
+
+export function normalizeMercadoPagoAlias(value) {
+    if (value === null) return null;
+    if (typeof value !== "string") return undefined;
+    const alias = value.trim();
+    if (!alias) return null;
+    return ALIAS_PATTERN.test(alias) ? alias : undefined;
+}</pre>
+
+<h3><span class="step">4</span>Service: reglas de negocio y pertenencia</h3>
+<p>El service no conoce <code>req</code> ni <code>res</code>. Primero verifica que la entidad sea del usuario (si no, <code>ENTITY_NOT_FOUND</code>, que evita revelar entidades ajenas), no escribe si el valor no cambió y registra el cambio en el historial de la entidad.</p>
+<pre><span class="file">services/entidades-financieras.service.js</span>  async actualizarAliasMercadoPago(id, alias, userId) {
+    const [actual] = await this.entidadesFinancierasRepository.getById(id, userId);
+    if (!actual) throw customError(ErrorCode.ENTITY_NOT_FOUND);
+
+    const anterior = actual.mercado_pago_alias ?? null;
+    if (anterior === alias) return actual;
+
+    const [row] = await this.entidadesFinancierasRepository.setMercadoPagoAlias(id, userId, alias);
+    await this.#log(
+      id,
+      MovementType.EDITED,
+      `Alias de Mercado Pago: ${anterior ? `"${anterior}"` : "sin alias"} → ${alias ? `"${alias}"` : "sin alias"}`,
+    );
+
+    return row;
+  }</pre>
+<div class="rule"><b>Por qué no hay transacción:</b> la regla es «toda operación con más de una escritura va en <code>this.tx(…)</code>», pero el historial de entidades es <em>best-effort</em>: <code>#log</code> lo escribe con <code>bestEffort</code> y, si falla, lo registra con <code>logRed</code> y la operación sigue. La única escritura que importa es el <code>UPDATE</code>. Si la feature escribiera, por ejemplo, la entidad y un gasto, tendría que ir en <code>this.tx(async () =&gt; { … })</code>.</div>
+<p>El detalle de la entidad (<code>#detalle</code> del mismo service) devuelve el campo nuevo, con <code>null</code> por defecto, para que los clientes lo lean sin pedir nada más: <code>mercado_pago_alias: entity.mercado_pago_alias ?? null</code>.</p>
+
+<h3><span class="step">5</span>Controller: adaptador HTTP sin reglas de negocio</h3>
+<p>Toma el <code>userId</code> de <code>req.session</code> (nunca del body), valida la <em>forma</em> del input con <code>badRequest</code> (400 <code>VALIDATION_ERROR</code>) y delega. Todo <code>catch</code> termina en <code>handleError</code>, que traduce un <code>CustomError</code> a <code>{ error, code }</code> y cualquier otra cosa a un 500.</p>
+<pre><span class="file">controller/entidades-financieras.controller.js</span>    actualizarAliasMercadoPago = async (req, res) =&gt; {
+        try {
+            const { id } = req.params;
+            const { userId } = req.session;
+            const alias = normalizeMercadoPagoAlias(req.body?.alias);
+
+            if (alias === undefined) {
+                return badRequest(res, "El alias debe tener entre 6 y 20 letras, números, puntos o guiones");
+            }
+
+            const entidad = await this.entidadesFinancierasService.actualizarAliasMercadoPago(id, alias, userId);
+
+            res.json({
+                message: "Alias de Mercado Pago actualizado con éxito",
+                data: entidad
+            });
+        } catch (err) {
+            return handleError(res, err);
+        }
+    }</pre>
+
+<h3><span class="step">6</span>Ruta y factory</h3>
+<pre><span class="file">routes/entidades-financieras.routes.js</span>router.put("/:id/favorito", controller.favorito);
+router.put("/:id/alias-mercado-pago", controller.actualizarAliasMercadoPago);</pre>
+<p>El recurso ya existía, así que no hay que montar nada nuevo en <code>routes/index.js</code> ni tocar la factory: <code>makeEntidadesFinancierasController()</code> ya arma <code>repository → service → controller</code> a mano (no hay contenedor de DI). En un recurso nuevo se crean los cinco archivos: <code>&lt;recurso&gt;.routes.js</code>, <code>.factory.js</code>, <code>.controller.js</code>, <code>.service.js</code> y <code>.repository.js</code>.</p>
+
+<h3><span class="step">7</span>Tests</h3>
+<div class="two">
+<div>
+<h4>Helper puro</h4>
+<pre><span class="file">tests/mercado-pago-alias.test.js</span>it.each([undefined, 123, "corto", "a".repeat(21),
+         "con espacio", "muñeca.azul"])(
+    "rechaza %s",
+    (value) =&gt; {
+        expect(normalizeMercadoPagoAlias(value))
+            .toBeUndefined();
+    },
+);</pre>
+</div>
+<div>
+<h4>Service (con el repository simulado)</h4>
+<pre><span class="file">tests/entidades-financieras.operaciones.test.js</span>it("no modifica una entidad ajena", async () =&gt; {
+    entidadesFinancierasRepository.getById
+        .mockResolvedValue([]);
+
+    await expect(service.actualizarAliasMercadoPago(
+        ENTIDAD, "banco.demo", USER))
+        .rejects.toMatchObject({
+            code: ErrorCode.ENTITY_NOT_FOUND,
+        });
+    expect(entidadesFinancierasRepository
+        .setMercadoPagoAlias).not.toHaveBeenCalled();
+});</pre>
+</div>
+</div>
+<p>Los otros casos del service: guarda y registra el historial, permite quitar el alias, y no escribe si no cambió. El código de error se compara contra <code>ErrorCode.X</code>, nunca contra el texto, también en los tests.</p>
+<p>Toda ruta protegida nueva se agrega a <code>PROTECTED_ROUTES</code>; el test levanta las rutas reales y comprueba que respondan 401 sin token y que el usuario salga del token, no del body:</p>
+<pre><span class="file">tests/routes.authorization.test.js</span>    ["put", "/entidades-financieras/1/alias-mercado-pago"],</pre>
+
+<h3>Antes de dar la API por terminada</h3>
+<pre>npx eslint .
+npm test
+npm run test:integration</pre>
+</div>
+
+<!-- ============================ WEB ============================ -->
+<div class="section">
+<h2>3. Web — React</h2>
+<p class="stack">web-plataformas-de-desarrollo · página → hooks <code>-data</code> / <code>-ui</code> → store → <code>services/</code></p>
+
+<h3><span class="step">1</span>La llamada HTTP en <code>services/api.js</code></h3>
+<p>Toda llamada a la API propia pasa por la instancia única de axios. Cada función recibe el token por argumento (no hay header por defecto) y devuelve <code>data.data</code> ya desenvuelto. El interceptor muestra el error: la función no lo maneja.</p>
+<pre><span class="file">src/services/api.js</span>export const updateEntityMercadoPagoAlias = async (id, alias, token) =&gt; {
+    const { data } = await api.put(
+        `/entidades-financieras/${id}/alias-mercado-pago`,
+        { alias },
+        { headers: { Authorization: `Bearer ${token}` } },
+    );
+    return data.data;
+};</pre>
+
+<h3><span class="step">2</span>La regla en <code>utils/</code>, con su test al lado</h3>
+<p>La usa una sola carpeta de <code>pages/</code>, así que vive en <code>pages/detalle_entidad/utils/</code>, no en <code>src/utils/</code>. Es la misma expresión que la API (valor espejado) y acepta vacío porque vacío significa «quitar».</p>
+<div class="two">
+<div>
+<pre><span class="file">src/pages/detalle_entidad/utils/mercado-pago.js</span>export const MERCADO_PAGO_URL =
+    'https://www.mercadopago.com.ar/';
+
+const ALIAS_PATTERN = /^[a-zA-Z0-9.-]{6,20}$/;
+
+export const isValidMercadoPagoAlias = (value) =&gt; {
+    const alias = (value ?? '').trim();
+    return alias === '' || ALIAS_PATTERN.test(alias);
+};</pre>
+</div>
+<div>
+<pre><span class="file">src/pages/detalle_entidad/utils/mercado-pago.test.js</span>import { describe, expect, it } from 'vitest';
+import { isValidMercadoPagoAlias } from './mercado-pago';
+
+describe('isValidMercadoPagoAlias', () =&gt; {
+    it('acepta vacío para poder quitar el alias', () =&gt; {
+        expect(isValidMercadoPagoAlias('   ')).toBe(true);
+        expect(isValidMercadoPagoAlias(null)).toBe(true);
+    });
+});</pre>
+</div>
+</div>
+
+<h3><span class="step">3</span>Hook de datos: llama a la API y aplica la respuesta</h3>
+<p><code>use-entidad-data.js</code> habla con la API. No hay actualización optimista: el estado cambia con lo que devuelve el servidor, y se aplica solo ese campo en lugar de volver a pedir toda la pantalla. Como el cambio deja una línea en el historial, lo recarga si esa pestaña está abierta.</p>
+<pre><span class="file">src/pages/detalle_entidad/hooks/use-entidad-data.js</span>    const actualizarAliasMercadoPago = useCallback(
+        async (alias) =&gt; {
+            const data = await updateEntityMercadoPagoAlias(id, alias, token);
+            setEntity((prev) =&gt;
+                prev ? { ...prev, mercado_pago_alias: data.mercado_pago_alias ?? null } : prev,
+            );
+            reloadHistoryIfOpen();
+        },
+        [id, token, reloadHistoryIfOpen],
+    );</pre>
+
+<h3><span class="step">4</span>Hook de interfaz: modal abierto y «guardando»</h3>
+<p>El estado de la interfaz vive en <code>use-entidad-ui.js</code>, nunca en la página (una página no tiene <code>useState</code> propio). El <code>catch</code> solo corta el flujo: el interceptor ya mostró el error, así que no se muestra otra vez. Si falla, el modal queda abierto con lo escrito.</p>
+<pre><span class="file">src/pages/detalle_entidad/hooks/use-entidad-ui.js</span>    const [openMercadoPagoAlias, setOpenMercadoPagoAlias] = useState(false);
+    const [savingMercadoPagoAlias, setSavingMercadoPagoAlias] = useState(false);
+    …
+    async function onSaveMercadoPagoAlias(alias) {
+        setSavingMercadoPagoAlias(true);
+        try {
+            await actualizarAliasMercadoPago(alias);
+            setOpenMercadoPagoAlias(false);
+        } catch (err) {
+            console.error('Error guardando alias de Mercado Pago', err);
+        } finally {
+            setSavingMercadoPagoAlias(false);
+        }
+    }</pre>
+
+<h3><span class="step">5</span>El componente: <code>MercadoPagoAliasModal.jsx</code></h3>
+<p>Un componente por archivo, en <code>pages/detalle_entidad/components/</code>. No llama a la API: recibe <code>onSave</code> y <code>saving</code>. Puntos que piden las reglas:</p>
+<ul>
+<li><strong>Descartar cambios</strong> (RNF-USA-11): la X, Cancelar, Escape y el clic en el fondo llaman a <code>requestClose = useDiscardGuard(dirty, onClose, { busy: saving })</code>, que pide confirmación si hay cambios y no cierra mientras guarda.</li>
+<li><strong>Botón de guardar</strong> con la clase <code>btn-save</code>; mientras guarda, el texto queda <code>invisible</code> y el spinner va encima, así el botón no cambia de tamaño (nunca «Guardando…»).</li>
+<li><strong>Textos</strong> con <code>t()</code> de <code>@/i18n</code>; <strong>colores</strong> con su par <code>dark:</code>; el modal usa <code>max-h-full overflow-y-auto</code> para funcionar desde 360px.</li>
+</ul>
+<pre><span class="file">src/pages/detalle_entidad/components/MercadoPagoAliasModal.jsx (extracto)</span>export default function MercadoPagoAliasModal({ initialAlias, onClose, onSave, saving }) {
+    const initial = initialAlias ?? '';
+    const [alias, setAlias] = useState(initial);
+    const [error, setError] = useState('');
+
+    const trimmed = alias.trim();
+    const dirty = trimmed !== initial;
+    const requestClose = useDiscardGuard(dirty, onClose, { busy: saving });
+
+    const submit = () =&gt; {
+        if (!isValidMercadoPagoAlias(trimmed)) {
+            setError(t('detalleEntidad.mercadoPagoInvalidAlias'));
+            return;
+        }
+        onSave(trimmed || null);
+    };
+    …
+                    &lt;button
+                        type="button"
+                        disabled={saving || !dirty}
+                        onClick={submit}
+                        className="btn-save relative rounded-lg bg-primary px-4 py-2 font-bold text-background-dark"
+                    &gt;
+                        &lt;span className={saving ? 'invisible' : ''}&gt;{t('detalleEntidad.save')}&lt;/span&gt;
+                        {saving &amp;&amp; (
+                            &lt;span className="absolute inset-0 m-auto h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current" /&gt;
+                        )}
+                    &lt;/button&gt;</pre>
+
+<h3><span class="step">6</span>La página compone</h3>
+<p><code>DetalleEntidad.jsx</code> toma todo de sus hooks y suma dos ítems al menú de opciones de la entidad: agregar/editar el alias y, solo con alias cargado, <strong>Transferir por Mercado Pago</strong>. El aviso usa el snackbar global (<code>useSnackbarStore</code>), nunca <code>window.alert</code>.</p>
+<pre><span class="file">src/pages/detalle_entidad/DetalleEntidad.jsx (extracto)</span>    const transferWithMercadoPago = async () =&gt; {
+        const snackbar = useSnackbarStore.getState();
+        try {
+            await navigator.clipboard.writeText(mercadoPagoAlias);
+        } catch {
+            snackbar.show(t('common.couldnTCopyToClipboard'), 'error');
+            return;
+        }
+        snackbar.show(t('detalleEntidad.mercadoPagoAliasCopied'), 'success');
+        window.open(MERCADO_PAGO_URL, '_blank', 'noopener,noreferrer');
+    };
+    …
+                            mercadoPagoAlias &amp;&amp; {
+                                icon: 'open_in_new',
+                                label: t('detalleEntidad.mercadoPagoTransfer'),
+                                onClick: transferWithMercadoPago,
+                            },
+                            {
+                                icon: 'account_balance_wallet',
+                                label: mercadoPagoAlias
+                                    ? t('detalleEntidad.mercadoPagoEditAlias')
+                                    : t('detalleEntidad.mercadoPagoAddAlias'),
+                                onClick: () =&gt; setOpenMercadoPagoAlias(true),
+                            },</pre>
+<p>El <code>catch {}</code> sin variable está permitido (ESLint <code>no-empty</code> con <code>allowEmptyCatch</code>); acá además muestra el error porque no pasa por el interceptor (no es una llamada HTTP).</p>
+
+<h3><span class="step">7</span>Textos en los dos idiomas</h3>
+<p>Cada clave existe en <code>es.json</code> y en <code>en.json</code>, con las mismas variables; <code>utils/locale-catalog.test.js</code> falla si una falta.</p>
+<div class="two">
+<div><pre><span class="file">src/i18n/locales/es.json</span>"mercadoPagoAlias": "Alias de Mercado Pago",
+"mercadoPagoTransfer": "Transferir por Mercado Pago",
+"mercadoPagoInvalidAlias": "El alias debe tener entre
+  6 y 20 letras, números, puntos o guiones.",</pre></div>
+<div><pre><span class="file">src/i18n/locales/en.json</span>"mercadoPagoAlias": "Mercado Pago alias",
+"mercadoPagoTransfer": "Transfer with Mercado Pago",
+"mercadoPagoInvalidAlias": "The alias must have
+  6 to 20 letters, numbers, dots or hyphens.",</pre></div>
+</div>
+
+<h3>Lo que la feature no necesitó (y cuándo sí)</h3>
+<table>
+<tr><th>Pieza</th><th>Cuándo hace falta</th></tr>
+<tr><td>Store de zustand</td><td>Solo si el estado lo comparten varias pantallas. El alias solo se ve en el detalle.</td></tr>
+<tr><td>Ruta nueva en <code>App.jsx</code></td><td>Solo para una pantalla nueva (dentro de <code>/app</code>, con <code>lazy()</code> y entrada en <code>Sidebar</code> si es navegable).</td></tr>
+<tr><td><code>usePagedList</code> + <code>LoadMoreButton</code></td><td>Solo para listas que crecen sin límite, con filtros en el servidor.</td></tr>
+<tr><td><code>usePusherChannel</code></td><td>Solo si la pantalla depende de acciones de otro usuario.</td></tr>
+<tr><td><code>meta: { silentCodes }</code></td><td>Solo si el formulario muestra él mismo un error de la API.</td></tr>
+</table>
+
+<h3>Antes de dar la web por terminada</h3>
+<pre>npm run lint
+npm run format
+npm test
+npm run build</pre>
+</div>
+
+<!-- ============================ FLUTTER ============================ -->
+<div class="section">
+<h2>4. App móvil — Flutter</h2>
+<p class="stack">app_expense_manager · UI (<code>lib/</code>) → <code>em_services</code> → <code>em_repositories</code> → <code>em_http_providers</code> → <code>em_core</code>; <code>em_models</code> en todas</p>
+
+<h3><span class="step">1</span>Modelo en <code>em_models</code></h3>
+<p>Escrito a mano, sin generación de código. <code>fromJson</code> nunca falla por un campo faltante. Como el alias tiene que poder volver a <code>null</code> (quitarlo), <code>copyWith</code> lleva el flag <code>resetMercadoPagoAlias</code>: con <code>?? this.x</code> solo no se podría borrar.</p>
+<pre><span class="file">packages/em_models/lib/src/response/financial_entity_detail.dart (extracto)</span>  final String? mercadoPagoAlias;
+  …
+  FinancialEntityDetail copyWith({
+    String? mercadoPagoAlias,
+    bool resetMercadoPagoAlias = false,
+    …
+  }) =&gt; FinancialEntityDetail(
+    mercadoPagoAlias: resetMercadoPagoAlias
+        ? null
+        : (mercadoPagoAlias ?? this.mercadoPagoAlias),
+    …
+  );
+
+  factory FinancialEntityDetail.fromJson(Map&lt;String, dynamic&gt; json) =&gt;
+      FinancialEntityDetail(
+        mercadoPagoAlias: asStringOrNull(json['mercado_pago_alias']),
+        …
+      );</pre>
+
+<h3><span class="step">2</span>Provider HTTP en <code>em_http_providers</code></h3>
+<p>Un método por endpoint, con parámetros primitivos, el esqueleto fijo de <code>try</code> / <code>on DioException</code> / <code>catch</code>, y siempre lanza <code>AppException</code>. Devuelve un modelo, nunca un <code>Map</code>.</p>
+<pre><span class="file">packages/em_http_providers/lib/src/providers/entidades_http_provider.dart</span>  Future&lt;FinancialEntityDetail&gt; updateMercadoPagoAlias(
+    int id,
+    String? alias,
+  ) async {
+    try {
+      final res = await client.put&lt;Map&lt;String, dynamic&gt;&gt;(
+        '$_base/$id/alias-mercado-pago',
+        data: {'alias': alias},
+      );
+      if (!isSuccessStatusCode(res.statusCode)) {
+        throw httpError('Error al guardar el alias', res.statusCode);
+      }
+      return FinancialEntityDetail.fromJson(unwrapMap(res));
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    } catch (e, st) {
+      throw wrapUnknownError(e, st);
+    }
+  }</pre>
+
+<h3><span class="step">3</span>Repository en <code>em_repositories</code>: interfaz + implementación</h3>
+<p>Dos archivos, una clase cada uno. El Cubit depende solo de la interfaz. Como el recurso ya existía, el repository ya estaba registrado en <code>repositories_injector_extension.dart</code>.</p>
+<div class="two">
+<div><pre><span class="file">entidades_repository.dart</span>Future&lt;FinancialEntityDetail&gt;
+    updateMercadoPagoAlias(int id, String? alias);</pre></div>
+<div><pre><span class="file">entidades_repository_impl.dart</span>@override
+Future&lt;FinancialEntityDetail&gt; updateMercadoPagoAlias(
+        int id, String? alias) =&gt;
+    _http.updateMercadoPagoAlias(id, alias);</pre></div>
+</div>
+
+<h3><span class="step">4</span>La regla en <code>em_services</code>, exportada y probada</h3>
+<p>La lógica de negocio vive en <code>em_services</code> y se prueba en <code>packages/em_services/test/</code>. La función se exporta en el barrel del paquete (<code>lib/em_services.dart</code>).</p>
+<div class="two">
+<div><pre><span class="file">em_services/…/entidad_detalle/mercado_pago_alias.dart</span>const mercadoPagoUrl =
+    'https://www.mercadopago.com.ar/';
+
+final _aliasPattern =
+    RegExp(r'^[a-zA-Z0-9.-]{6,20}$');
+
+bool isValidMercadoPagoAlias(String value) {
+  final alias = value.trim();
+  return alias.isEmpty ||
+      _aliasPattern.hasMatch(alias);
+}</pre></div>
+<div><pre><span class="file">em_services/test/mercado_pago_alias_test.dart</span>test('rechaza longitudes y caracteres inválidos',
+    () {
+  for (final value in ['corto', 'a' * 21,
+      'con espacio', 'muñeca.azul']) {
+    expect(isValidMercadoPagoAlias(value),
+        isFalse, reason: value);
+  }
+});</pre></div>
+</div>
+
+<h3><span class="step">5</span>Cubit: estado, errores y respuesta del servidor</h3>
+<p>El Cubit recibe todo por constructor, no navega, no muestra diálogos, no conoce <code>BuildContext</code> ni llama a <code>di&lt;&gt;</code>. Registra el error con <code>logError</code> (<code>AnalyticsErrorLoggerMixin</code>) y lo deja en el State, donde lo lee el listener de la View. Sin actualización optimista: emite el detalle con lo que devolvió la API.</p>
+<pre><span class="file">packages/em_services/lib/src/services/entidad_detalle/entidad_detalle_cubit.dart</span>  Future&lt;void&gt; actualizarAliasMercadoPago(String value) async {
+    final alias = value.trim();
+    try {
+      final updated = await _entidades.updateMercadoPagoAlias(
+        _entityId!,
+        alias.isEmpty ? null : alias,
+      );
+      if (isClosed) return;
+      final detail = state.detail;
+      if (detail != null) {
+        emit(
+          state.copyWith(
+            detail: detail.copyWith(
+              mercadoPagoAlias: updated.mercadoPagoAlias,
+              resetMercadoPagoAlias: updated.mercadoPagoAlias == null,
+            ),
+          ),
+        );
+      }
+      _reloadHistoryIfOpen();
+    } on AppException catch (e) {
+      logError(e);
+      if (isClosed) return;
+      emit(state.copyWith(error: e));
+    }
+  }</pre>
+
+<h3><span class="step">6</span>Widgets: partes privadas de la página</h3>
+<p>Los widgets que usa una sola página van en <code>lib/layout/&lt;feature&gt;/widgets/</code>, como <code>part of</code> la Page, con el nombre de la página sin <code>_page</code> como prefijo y un tipo por archivo. La Page declara todos los imports y lista sus <code>part</code>:</p>
+<pre><span class="file">lib/layout/entidad_detalle/entidad_detalle_page.dart</span>part 'widgets/entidad_detalle_mercado_pago_card.dart';
+part 'widgets/entidad_detalle_mercado_pago_alias_dialog.dart';</pre>
+<p><strong>El diálogo</strong> va dentro de <code>DiscardChangesScope</code> (pide confirmación si hay cambios y no se cierra mientras guarda), usa <code>BusyLabel</code> en el botón y se cierra recién cuando respondió el servidor, con <code>closeDialog</code>:</p>
+<pre><span class="file">lib/layout/entidad_detalle/widgets/entidad_detalle_mercado_pago_alias_dialog.dart (extracto)</span>  Future&lt;void&gt; _submit() async {
+    final value = _controller.text.trim();
+    if (!isValidMercadoPagoAlias(value)) {
+      setState(() =&gt; _error = context.l10n.mercadoPagoInvalidAlias);
+      return;
+    }
+    setState(() =&gt; _busy = true);
+    try {
+      await widget.onSubmit(value);
+    } finally {
+      if (mounted) closeDialog(context);
+    }
+  }
+  …
+    return DiscardChangesScope(
+      dirty: dirty,
+      busy: _busy,
+      child: AlertDialog(
+        …
+        actions: [
+          TextButton(
+            onPressed: _busy ? null : () =&gt; Navigator.maybePop(context),
+            child: Text(l10n.actionCancel),
+          ),
+          FilledButton(
+            onPressed: !_busy &amp;&amp; dirty ? _submit : null,
+            child: BusyLabel(busy: _busy, child: Text(l10n.actionSave)),
+          ),
+        ],
+      ),
+    );</pre>
+<p><strong>La tarjeta</strong> toma el Cubit con <code>context.read</code> (no con <code>di&lt;&gt;</code>, prohibido en widgets) y le pasa su método como <code>onSubmit</code>. Transferir copia el alias y abre Mercado Pago con <code>url_launcher</code>; <code>showEmSnack</code> solo confirma una acción propia exitosa y, si algo falla, se avisa con <code>showNoticeDialog</code>:</p>
+<pre><span class="file">lib/layout/entidad_detalle/widgets/entidad_detalle_mercado_pago_card.dart (extracto)</span>  Future&lt;void&gt; _edit(BuildContext context) async {
+    final cubit = context.read&lt;EntidadDetalleCubit&gt;();
+    await showDialog&lt;void&gt;(
+      context: context,
+      builder: (_) =&gt; _MercadoPagoAliasDialog(
+        initialAlias: alias ?? '',
+        onSubmit: cubit.actualizarAliasMercadoPago,
+      ),
+    );
+  }
+
+  Future&lt;void&gt; _transfer(BuildContext context, String value) async {
+    final l10n = context.l10n;
+    await Clipboard.setData(ClipboardData(text: value));
+    var opened = false;
+    try {
+      opened = await launchUrl(Uri.parse(mercadoPagoUrl), mode: LaunchMode.externalApplication);
+    } on PlatformException {
+      opened = false;
+    }
+    if (!context.mounted) return;
+    if (opened) {
+      showEmSnack(context, l10n.mercadoPagoAliasCopied);
+    } else {
+      await showNoticeDialog(context, l10n.mercadoPagoOpenError);
+    }
+  }</pre>
+<p>Si la API rechaza el alias, el Cubit deja el <code>error</code> en el State y el listener de <code>_EntidadDetalleView</code> lo muestra con <code>showErrorDialog</code> (respetando <code>error.silent</code>).</p>
+
+<h3><span class="step">7</span>Textos</h3>
+<p>Ningún texto visible escrito en el código: todo sale de <code>context.l10n</code>. Las claves van en <code>lib/l10n/app_es.arb</code> (plantilla) y <code>app_en.arb</code>, y se regenera con <code>melos run gen-l10n</code>. <code>em_design</code> no conoce l10n: sus componentes reciben el texto por parámetro.</p>
+<pre><span class="file">lib/l10n/app_es.arb (extracto)</span>"mercadoPagoAlias": "Alias de Mercado Pago",
+"mercadoPagoNoAlias": "Sin alias cargado",
+"mercadoPagoOpenError": "El alias quedó copiado, pero no se pudo abrir Mercado Pago.",</pre>
+
+<h3>Antes de dar Flutter por terminado</h3>
+<pre>dart format lib packages
+melos run analyze
+melos run test</pre>
+</div>
+
+<!-- ============================ DOCS ============================ -->
+<div class="section">
+<h2>5. Postman y documentación</h2>
+<p class="stack">Todo en el repo de la web, aunque el código esté en otro proyecto — y en el mismo cambio</p>
+
+<h3>Colección de Postman</h3>
+<p>Todo endpoint agregado, modificado o eliminado se refleja en <code>postman/expense-manager.postman_collection.json</code>, que tiene que seguir cubriendo todas las rutas de la API. Para esta feature, la request «Actualizar alias de Mercado Pago» dentro de la carpeta de entidades:</p>
+<pre><span class="file">postman/expense-manager.postman_collection.json (extracto)</span>"name": "Actualizar alias de Mercado Pago",
+"request": {
+  "method": "PUT",
+  "url": { "raw": "{{baseUrl}}/entidades-financieras/{{entityId}}/alias-mercado-pago" },
+  "body": { "mode": "raw", "raw": "{\n  \"alias\": \"banco.demo\"\n}" }
+}</pre>
+
+<h3>Qué se actualizó y por qué</h3>
+<p>Se recorre la tabla «Qué actualizar según el cambio» de <code>.claude/guides/documentacion.md</code> fila por fila:</p>
+<table>
+<tr><th>Archivo</th><th>Qué se cambió</th><th>Fila de la tabla que lo pide</th></tr>
+<tr><td><code>docs/requerimientos-funcionales.md</code></td><td>RF-ENT-14</td><td>Comportamiento nuevo visible para el usuario</td></tr>
+<tr><td><code>docs/casos-de-uso.md</code></td><td>CU-14: flujos 2b y 2c, y RF-ENT-14 en su lista de requerimientos</td><td>Ídem</td></tr>
+<tr><td><code>docs/casos-de-prueba.md</code></td><td>CP-14-05 (cargar un alias válido y uno inválido; automatizado en los tres proyectos) y CP-14-06 (Transferir; manual)</td><td>Flujo nuevo de un caso de uso</td></tr>
+<tr><td><code>docs/trazabilidad.md</code></td><td>RF-ENT-14 → CU-14, y el endpoint en la fila de CU-14</td><td>RF nuevo; endpoint que realiza un CU</td></tr>
+<tr><td><code>docs/estudio/endpoints-de-la-api.html</code> + <code>.pdf</code></td><td>Ficha del <code>PUT</code> y el campo nuevo en la ficha del <code>GET</code> del detalle</td><td>Endpoint nuevo</td></tr>
+<tr><td><code>docs/diagramas/der.svg</code></td><td>Columna <code>mercado_pago_alias</code> en <code>financial_entities</code></td><td>Cambia el esquema</td></tr>
+<tr><td><code>docs/diagramas/clases_dominio.svg</code></td><td>Atributo <code>aliasMercadoPago: String [0..1]</code></td><td>Atributo nuevo del dominio</td></tr>
+<tr><td><code>docs/diagramas/clases_diseno_&lt;api|web|flutter&gt;.svg</code></td><td>Los métodos nuevos del service, repository, hooks, Cubit y provider</td><td>Cambian las clases de diseño</td></tr>
+<tr><td><code>arquitectura-&lt;api|web|flutter&gt;.md</code> (cada repo)</td><td>Un párrafo «Alias de Mercado Pago» con la ruta, la validación y dónde vive cada pieza</td><td>Patrón o pieza nueva del proyecto</td></tr>
+<tr><td>Colección de Postman</td><td>La request nueva</td><td>Endpoint nuevo</td></tr>
+</table>
+
+<h3>Qué se revisó y no hizo falta cambiar</h3>
+<table>
+<tr><th>Archivo</th><th>Por qué no</th></tr>
+<tr><td><code>docs/descripcion-general.md</code></td><td>No agrega un módulo ni un servicio externo: no hay integración con la API de Mercado Pago (eso sigue listado como fuera de alcance)</td></tr>
+<tr><td>Política de privacidad (los dos clientes)</td><td>Ya dice que se guardan «entidades»; el alias es un dato más de la entidad, no un tipo de dato nuevo ni se comparte con otro servicio</td></tr>
+<tr><td><code>UserRepository.deleteAccountData</code></td><td>La columna está en una tabla que ya se borra al eliminar la cuenta; solo una <em>tabla</em> nueva con datos del usuario obliga a sumarla</td></tr>
+<tr><td>Catálogos de errores</td><td>No hay códigos nuevos</td></tr>
+<tr><td><code>docs/requerimientos-no-funcionales.md</code>, <code>mision-vision-valores.md</code></td><td>No cambia seguridad, rendimiento ni ningún compromiso de la tabla de valores</td></tr>
+<tr><td><code>CLAUDE.md</code> y <code>README.md</code> de cada repo</td><td>No cambia ningún comando, carpeta, capa, variable de entorno ni librería principal</td></tr>
+</table>
+
+<div class="rule"><b>Cierre de la tarea:</b> al terminar se dice explícitamente qué archivos de documentación se actualizaron o, si no hizo falta ninguno, por qué. Y se documenta lo que el código hace de verdad: una regla que la API no hace cumplir se registra como limitación conocida, no como cumplida.</div>
+</div>
+
+<!-- ============================ PARIDAD ============================ -->
+<div class="section">
+<h2>6. Paridad, valores espejados y decisiones finas</h2>
+<p class="stack">Lo que distingue una feature bien hecha de una que «funciona»</p>
+
+<h3>Paridad: mismo comportamiento, interfaz libre</h3>
+<p>La regla de paridad es de comportamiento, no de aspecto. En esta feature las dos interfaces son distintas, y está bien:</p>
+<table>
+<tr><th>Aspecto</th><th>Web</th><th>Flutter</th><th>¿Tiene que coincidir?</th></tr>
+<tr><td>Dónde se edita el alias</td><td>Ítem del menú de opciones de la entidad</td><td>Tarjeta <code>_MercadoPagoCard</code> en el cuerpo del detalle</td><td>No: es interfaz</td></tr>
+<tr><td>Formato válido</td><td><code>/^[a-zA-Z0-9.-]{6,20}$/</code></td><td><code>RegExp(r'^[a-zA-Z0-9.-]{6,20}$')</code></td><td><strong>Sí</strong>: es regla</td></tr>
+<tr><td>Vacío quita el alias</td><td><code>onSave(trimmed || null)</code></td><td><code>alias.isEmpty ? null : alias</code></td><td><strong>Sí</strong></td></tr>
+<tr><td>Transferir</td><td>Copia y abre Mercado Pago en otra pestaña; si no puede copiar, avisa y no abre</td><td>Copia y abre la app; si no puede abrirla, avisa que el alias quedó copiado</td><td><strong>Sí</strong> en lo que hace; el fallo depende de la plataforma y CU-14 2c lo documenta</td></tr>
+<tr><td>Textos</td><td><code>es.json</code> / <code>en.json</code></td><td><code>app_es.arb</code> / <code>app_en.arb</code></td><td>El significado sí; las claves y algunos textos propios de cada interfaz no</td></tr>
+</table>
+
+<h3>Valores espejados</h3>
+<p>El formato del alias existe en tres lugares y tiene que coincidir: <code>utils/mercado-pago-alias.js</code> (API), <code>pages/detalle_entidad/utils/mercado-pago.js</code> (web) y <code>em_services/…/mercado_pago_alias.dart</code> (Flutter). Si mañana pasa a 25 caracteres, cambia en los tres en el mismo cambio, junto con el RF y los textos de error.</p>
+<div class="warn"><b>Para tener en cuenta:</b> la tabla de valores espejados de <code>convenciones.md</code> (sección 5) no lista todavía el formato del alias, como sí lista el máximo de cuotas o el largo del comentario de un pago. Al agregar una regla espejada, lo correcto es sumarla a esa tabla en el mismo cambio, para que quien la toque después sepa que vive en tres lugares.</div>
+
+<h3>La validación del cliente no reemplaza a la del servidor</h3>
+<p>Los clientes validan el formato para dar una respuesta inmediata, pero la autoridad es la API: el controller vuelve a validar y responde 400 aunque alguien llame al endpoint sin pasar por un cliente (por ejemplo, desde Postman). Por la misma razón, la pertenencia la decide el service con el <code>userId</code> del token, nunca un dato que mande el cliente.</p>
+
+<h3>Decisiones finas de esta feature</h3>
+<ul>
+<li><strong>Tres resultados en el helper de la API</strong> (alias, <code>null</code>, <code>undefined</code>): separa «quitar» de «inválido» sin un segundo parámetro.</li>
+<li><strong>No escribir si no cambió</strong>: evita una línea de historial «"a" → "a"» y una consulta de más.</li>
+<li><strong>404 y no 403 para una entidad ajena</strong>: <code>getById</code> filtra por <code>user_id</code>, así que una entidad de otro usuario «no existe» para este, y no se revela que existe. Un 401 sería un error grave: los clientes cerrarían la sesión.</li>
+<li><strong>Aplicar la respuesta, no recargar la pantalla</strong>: el PUT devuelve la entidad y los dos clientes actualizan solo ese campo, más el historial si está a la vista.</li>
+<li><strong>El historial es best-effort</strong>: si no se puede registrar la línea, el alias igual se guarda.</li>
+<li><strong>No se integra con Mercado Pago</strong>: no hay un enlace público documentado para precargar el destinatario, así que se copia el alias. Esa frontera está escrita en el RF y en el alcance.</li>
+</ul>
+</div>
+
+<!-- ============================ CHECKLIST ============================ -->
+<div class="section">
+<h2>7. Checklist completo y errores típicos</h2>
+<p class="stack">Una lista para copiar en la descripción del cambio</p>
+
+<div class="two">
+<div>
+<h3>Antes</h3>
+<ul class="check">
+<li>Leí el RF y el CU del área</li>
+<li>Leí la guía de arquitectura y las convenciones de cada proyecto que toco</li>
+<li>Escribí o ajusté el RF y el CU</li>
+<li>Definí el contrato: método, ruta, body, respuesta y errores</li>
+</ul>
+
+<h3>API</h3>
+<ul class="check">
+<li>Migración en <code>migrations/manual/</code> y en <code>PENDING_MIGRATIONS</code></li>
+<li>Repository con SQL parametrizado y <code>deleted = false</code></li>
+<li>Service con verificación de pertenencia y <code>customError(ErrorCode.X)</code></li>
+<li><code>this.tx(…)</code> si hay más de una escritura</li>
+<li>Controller: <code>userId</code> de <code>req.session</code>, <code>badRequest</code>, <code>handleError</code></li>
+<li>Ruta (y factory + <code>routes/index.js</code> si el recurso es nuevo)</li>
+<li>Movimiento de historial si corresponde</li>
+<li>Evento de Pusher si afecta a otro usuario</li>
+<li>Códigos de error nuevos en el <code>CATALOG</code> y en los dos clientes</li>
+<li>Tests de service/utils y ruta en <code>PROTECTED_ROUTES</code></li>
+<li>Tabla nueva con datos de usuario → <code>deleteAccountData</code></li>
+<li><code>npx eslint .</code>, <code>npm test</code>, <code>npm run test:integration</code></li>
+</ul>
+</div>
+<div>
+<h3>Web</h3>
+<ul class="check">
+<li>Función en <code>services/api.js</code> con el token por argumento</li>
+<li>Regla pura en <code>utils/</code> de la carpeta que la usa, con su test</li>
+<li>Datos en <code>use-&lt;feature&gt;-data.js</code>; interfaz en <code>use-&lt;feature&gt;-ui.js</code></li>
+<li>Componente que no llama a la API; <code>useDiscardGuard</code>, <code>btn-save</code>, spinner sin cambiar el tamaño</li>
+<li>Página sin <code>useState</code></li>
+<li>Pares <code>dark:</code>, mobile-first desde 360px</li>
+<li>Textos en <code>es.json</code> y <code>en.json</code></li>
+<li><code>npm run lint</code>, <code>format</code>, <code>test</code>, <code>build</code></li>
+</ul>
+
+<h3>Flutter</h3>
+<ul class="check">
+<li>Modelo con <code>fromJson</code> defensivo y <code>reset&lt;X&gt;</code> si vuelve a <code>null</code></li>
+<li>Provider con el esqueleto fijo y <code>AppException</code></li>
+<li>Repository: interfaz + impl, registrado</li>
+<li>Regla en <code>em_services</code>, exportada y con test</li>
+<li>Cubit con <code>logError</code>, sin <code>BuildContext</code> ni <code>di&lt;&gt;</code></li>
+<li>Widgets <code>part of</code> la Page; <code>DiscardChangesScope</code>, <code>BusyLabel</code></li>
+<li>Claves en los dos <code>.arb</code> y <code>gen-l10n</code></li>
+<li><code>dart format</code>, <code>melos run analyze</code>, <code>melos run test</code></li>
+</ul>
+
+<h3>Cierre</h3>
+<ul class="check">
+<li>Request en la colección de Postman</li>
+<li>Documentación según <code>documentacion.md</code></li>
+<li>Valor espejado en la tabla de <code>convenciones.md</code></li>
+<li>Resumen: qué docs se actualizaron y si la paridad está completa</li>
+</ul>
+</div>
+</div>
+
+<h3>Errores típicos y la regla que rompen</h3>
+<table>
+<tr><th>Error</th><th>Regla</th></tr>
+<tr><td>Tomar el <code>userId</code> del body o no verificar que la entidad sea del usuario</td><td>Autorización de la API: el usuario sale del token y todo service verifica pertenencia (evita IDOR)</td></tr>
+<tr><td>Concatenar el alias en el SQL</td><td>SQL parametrizado, solo en <code>repositories/</code></td></tr>
+<tr><td>Validar en el controller si la entidad «puede» tener alias</td><td>El controller valida la forma; las reglas de negocio van en el service</td></tr>
+<tr><td><code>throw new Error("Alias inválido")</code> en el service</td><td><code>customError(ErrorCode.X)</code>; los clientes deciden por <code>code</code></td></tr>
+<tr><td>Comparar <code>err.code === 'VALIDATION_ERROR'</code></td><td>Siempre contra <code>ErrorCode.X</code> / <code>ErrorCodes.x</code>, también en tests</td></tr>
+<tr><td>Llamar a <code>api.js</code> desde <code>MercadoPagoAliasModal</code></td><td>Los componentes usan un hook o una acción de un store</td></tr>
+<tr><td>Mostrar el error en el <code>catch</code> del hook</td><td>Ya lo mostró el interceptor; el <code>catch</code> solo corta el flujo</td></tr>
+<tr><td>Poner el alias en pantalla antes de que responda la API</td><td>Sin actualizaciones optimistas</td></tr>
+<tr><td>Guardar <code>openMercadoPagoAlias</code> con <code>useState</code> en <code>DetalleEntidad.jsx</code></td><td>Una página no tiene <code>useState</code>: va en <code>use-entidad-ui.js</code></td></tr>
+<tr><td>Poner <code>mercado-pago.js</code> en <code>src/utils/</code></td><td>Lo que usa una sola carpeta de <code>pages/</code> vive en ella</td></tr>
+<tr><td>Escribir «Alias de Mercado Pago» directo en el JSX o en el widget</td><td>Todo texto visible va en los catálogos de idioma</td></tr>
+<tr><td><code>di&lt;EntidadesRepository&gt;()</code> dentro de la tarjeta</td><td><code>di&lt;&gt;</code> solo en la Page; los widgets leen el Cubit del contexto</td></tr>
+<tr><td><code>copyWith(mercadoPagoAlias: null)</code> para quitarlo</td><td>Con <code>??</code> no vuelve a <code>null</code>: hace falta <code>resetMercadoPagoAlias</code></td></tr>
+<tr><td>Dejar un comentario explicando la expresión regular</td><td>Sin comentarios en el código; el porqué va en el RF o en la guía</td></tr>
+<tr><td>Hacerlo solo en la web «y después Flutter»</td><td>Paridad: el cambio funcional se hace en los dos clientes o se declara pendiente</td></tr>
+<tr><td>Actualizar la documentación «en otro PR»</td><td>La documentación se cierra en el mismo cambio</td></tr>
+<tr><td>Hacer el commit desde el asistente de IA</td><td>Git de solo lectura: el commit y el push los hace una persona</td></tr>
+</table>
+
+<p class="note">Material de estudio armado a partir del código real de los tres repositorios (API, web y Flutter) y de sus guías (<code>.claude/guides/arquitectura-*.md</code>, <code>convenciones*.md</code>, <code>documentacion.md</code>). Los extractos de código están recortados donde dice «…». Si cambia alguna de las piezas citadas, se actualiza este HTML y se vuelve a imprimir su PDF.</p>
+</div>
+
+</body>
+</html>

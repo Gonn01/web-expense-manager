@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Endpoints de la API</title>
+<style>
+@page {
+  size: A4;
+  margin: 16mm 16mm 18mm 16mm;
+  @bottom-left { content: "Plataforma de Gestión de Deudas — Endpoints de la API"; font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+  @bottom-right { content: "Página " counter(page); font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+}
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.3pt; line-height: 1.4; color: #1e293b; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6px; color: #0f172a; }
+.subtitle { font-size: 12pt; color: #64748b; margin: 0 0 16px; }
+h2 { font-size: 18pt; color: #0f766e; margin: 0 0 2px; break-after: avoid; }
+.section { break-before: page; }
+.lead { color: #475569; margin: 0 0 10px; }
+h3 { font-size: 12pt; color: #0f172a; margin: 14px 0 4px; break-after: avoid; }
+ul { margin: 0; padding-left: 16px; }
+li { margin: 2px 0; }
+li::marker { color: #0f766e; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.3pt; color: #0f766e; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 8.8pt; }
+th, td { border: 1px solid #cbd5e1; padding: 4px 7px; text-align: left; vertical-align: top; }
+th { background: #ccfbf1; }
+tr { break-inside: avoid; }
+.note { color: #64748b; font-size: 8.8pt; }
+.box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 4px; padding: 8px 12px; margin: 10px 0; }
+.box h3 { margin-top: 0; }
+.ep { border: 1px solid #cbd5e1; border-radius: 5px; margin: 10px 0; padding: 0 0 6px; break-inside: avoid; }
+.ep-head { background: #f1f5f9; border-bottom: 1px solid #cbd5e1; padding: 5px 9px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 9.6pt; font-weight: 600; color: #0f172a; border-radius: 5px 5px 0 0; }
+.ep-head .tag { float: right; font-family: "Segoe UI", sans-serif; font-weight: 400; font-size: 8pt; color: #64748b; }
+.m { display: inline-block; min-width: 50px; text-align: center; border-radius: 3px; color: #fff; font-size: 8pt; padding: 1px 5px; margin-right: 6px; }
+.GET { background: #0369a1; } .POST { background: #15803d; } .PUT { background: #b45309; } .DELETE { background: #b91c1c; }
+.row { display: flex; padding: 3px 9px 0; }
+.row .k { flex: 0 0 105px; font-weight: 600; color: #0f766e; font-size: 8.8pt; }
+.row .v { flex: 1; }
+.row .v ul { padding-left: 14px; }
+</style>
+</head>
+<body>
+
+<h1>Endpoints de la API</h1>
+<p class="subtitle">Plataforma de Gestión de Deudas — para qué sirve cada endpoint, cuándo se usa, qué verifica antes de actuar y qué restricciones tiene · Diciembre 2026</p>
+
+<p class="note">Relevado del código de la API (<code>api-plataformas-desarrollo</code>: <code>routes/</code>, <code>controller/</code>, <code>services/</code>, <code>utils/</code> y <code>middleware/</code>). Describe lo que el código hace hoy. Los dos clientes (web React y app Flutter) usan los mismos endpoints. La colección de Postman <code>postman/expense-manager.postman_collection.json</code> del repo web tiene un ejemplo de cada uno.</p>
+
+<div class="box">
+<h3>Cómo leer cada ficha</h3>
+<ul>
+<li><strong>Para qué</strong>: qué hace el endpoint, en palabras.</li>
+<li><strong>Cuándo</strong>: en qué momento lo llama la aplicación.</li>
+<li><strong>Verifica antes</strong>: las comprobaciones que hace antes de su función principal, en el orden en que las hace. Si una falla, no se cambia nada.</li>
+<li><strong>Restricciones</strong>: límites de negocio y efectos secundarios, como avisos a la otra persona o cambios en la sesión de pago.</li>
+<li>Entre paréntesis va el código de error que devuelve cada comprobación (por ejemplo <code>409 EXPENSE_ALREADY_PAID</code>).</li>
+</ul>
+</div>
+
+<h3>Índice</h3>
+<table>
+<tr><th>Módulo</th><th>Prefijo</th><th>Endpoints</th><th>Token</th></tr>
+<tr><td>1. Reglas comunes</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>2. Salud</td><td><code>/api/health</code></td><td>1</td><td>No</td></tr>
+<tr><td>3. Autenticación</td><td><code>/api/auth</code></td><td>5</td><td>No</td></tr>
+<tr><td>4. Usuario y cuenta</td><td><code>/api/user</code></td><td>10</td><td>Sí</td></tr>
+<tr><td>5. Entidades financieras</td><td><code>/api/entidades-financieras</code></td><td>12</td><td>Sí</td></tr>
+<tr><td>6. Dashboard</td><td><code>/api/dashboard</code></td><td>1</td><td>Sí</td></tr>
+<tr><td>7. Gastos</td><td><code>/api/gastos</code></td><td>16</td><td>Sí</td></tr>
+<tr><td>8. Categorías</td><td><code>/api/categorias</code></td><td>2</td><td>Sí</td></tr>
+<tr><td>9. Notificaciones</td><td><code>/api/notificaciones</code></td><td>4</td><td>Sí</td></tr>
+<tr><td>10. Gastos compartidos</td><td><code>/api/notificaciones/pendientes</code></td><td>16</td><td>Sí</td></tr>
+<tr><td>11. Sesión de pago</td><td><code>/api/settlement</code></td><td>9</td><td>Sí</td></tr>
+<tr><td colspan="2"><strong>Total</strong></td><td><strong>76</strong></td><td></td></tr>
+</table>
+
+<!-- ============================ COMUNES ============================ -->
+<div class="section">
+<h2>1. Reglas comunes a todos los endpoints</h2>
+
+<h3>Autenticación con token (middleware <code>verifyToken</code>)</h3>
+<p>Todas las rutas, salvo <code>/api/health</code> y <code>/api/auth/*</code>, pasan antes por el middleware <code>verifyToken</code>, que hace tres comprobaciones:</p>
+<ul>
+<li>Que llegue el encabezado <code>Authorization: Bearer &lt;token&gt;</code>. Si falta, responde <code>401</code> «Token no proporcionado».</li>
+<li>Que el JWT tenga firma válida (HS256) y no esté vencido. Si no, responde <code>401</code> «Token inválido o vencido».</li>
+<li>Que la <strong>versión de token</strong> (<code>token_version</code>) del JWT coincida con la del usuario en la base. Cambiar la contraseña o cerrar todas las sesiones incrementa esa versión, así que los tokens anteriores dan <code>401</code>. Si el usuario ya no existe, también da <code>401</code>.</li>
+</ul>
+<p>Si el token es válido, el <code>userId</code> sale del token y nunca del body. Con ese id, cada servicio verifica después que el recurso pedido sea del usuario.</p>
+
+<h3>Verificación de pertenencia</h3>
+<ul>
+<li><strong>Entidad</strong>: se busca por <code>id</code> y <code>user_id</code>. Si no es del usuario, responde como si no existiera (<code>404 ENTITY_NOT_FOUND</code>).</li>
+<li><strong>Gasto</strong>: un gasto es del usuario si pertenece a una de sus entidades. Si el gasto no existe, responde <code>404 EXPENSE_NOT_FOUND</code>; si existe pero es de otra persona, <code>403 NOT_AUTHORIZED</code>. La copia de un gasto compartido que todavía no se aceptó (no tiene entidad) solo la puede leer su receptor.</li>
+</ul>
+
+<h3>Formato de respuesta y de error</h3>
+<ul>
+<li>Éxito: <code>{ message?, data }</code>. Listas paginadas: <code>{ items, next_before }</code> o <code>{ items, next_after }</code>.</li>
+<li>Error: <code>{ error, code, details? }</code>. Los clientes deciden por <code>code</code>, nunca por el texto.</li>
+<li>Semántica: <code>400</code> datos inválidos, <code>401</code> sesión inválida (el cliente cierra la sesión), <code>403</code> sin permiso, <code>404</code> no existe, <code>409</code> conflicto de negocio, <code>429</code> demasiados intentos, <code>503</code> servicio externo sin configurar o base caída.</li>
+</ul>
+
+<h3>Paginación por cursor</h3>
+<ul>
+<li><code>limit</code>: 10 por defecto y 100 como máximo. Las notificaciones usan 30 por defecto, y el historial para gráficos 6 por defecto y 24 como máximo.</li>
+<li><code>before</code> / <code>after</code>: id del último elemento recibido. Tienen que ser enteros positivos (si no, <code>400</code>).</li>
+<li><code>from</code> / <code>to</code>: fechas ISO 8601. Si vienen invertidas, se ordenan solas.</li>
+<li>La respuesta trae <code>next_before</code> o <code>next_after</code>. Si es <code>null</code>, no hay más páginas.</li>
+</ul>
+
+<h3>Transacciones y efectos</h3>
+<ul>
+<li>Las operaciones con más de una escritura corren en una <strong>transacción</strong>. Si algo falla, no queda nada a medias. Cuando dos usuarios pueden tocar el mismo gasto (el original y su copia compartida), se <strong>bloquean las filas</strong> de ambos antes de leerlas.</li>
+<li>Los avisos en tiempo real (Pusher), las notificaciones guardadas y los push se envían <strong>solo después de que la transacción se confirma</strong>.</li>
+<li>Los historiales secundarios (por ejemplo, el de la entidad) se escriben «si se puede»: si fallan, no se cancela la operación principal.</li>
+</ul>
+
+<h3>Límite de intentos (autenticación)</h3>
+<table>
+<tr><th>Acción</th><th>Límite</th></tr>
+<tr><td>Login con email</td><td>5 intentos cada 15 min por email + IP, y 30 cada 15 min por IP. Un login correcto reinicia el contador del email.</td></tr>
+<tr><td>Registro</td><td>10 por hora por IP</td></tr>
+<tr><td>Login con Google</td><td>30 cada 15 min por IP</td></tr>
+<tr><td>Comprobar la contraseña actual (vincular Google, cambiar contraseña, eliminar cuenta)</td><td>5 cada 15 min por usuario</td></tr>
+<tr><td>Reenviar verificación / Recuperar contraseña</td><td>3 cada 15 min por email, y 20 por hora por IP</td></tr>
+</table>
+<p>Al pasarse responde <code>429 TOO_MANY_ATTEMPTS</code> con <code>details.retry_after_seconds</code>. Los contadores se guardan en la base, así que valen aunque haya varias instancias de la API.</p>
+</div>
+
+<!-- ============================ HEALTH ============================ -->
+<div class="section">
+<h2>2. Salud</h2>
+<p class="lead">Público, sin token.</p>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/health</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Indicar si la API está viva y si llega a la base de datos. Devuelve <code>status</code>, <code>database</code>, <code>uptime</code> y <code>timestamp</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En el monitoreo, después de un despliegue y en las pruebas e2e, para esperar a que la API levante.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Nada: hace un ping a la base.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Responde <code>200</code> si la base contesta y <code>503</code> si no.</div></div>
+</div>
+
+<!-- ============================ AUTH ============================ -->
+<h2 style="margin-top:22px">3. Autenticación</h2>
+<p class="lead">Públicos, sin token. En la web son <em>rutas silenciosas</em>: el formulario muestra el error en lugar del aviso global. El email se normaliza (minúsculas, sin espacios). Con Firebase configurado (producción), las contraseñas viven en Firebase Authentication; sin Firebase (local y tests), se guardan con bcrypt.</p>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/auth/register</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Crear una cuenta con nombre, email y contraseña. Body: <code>name, email, password, language</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En la pantalla de registro.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que vengan <code>name</code>, <code>email</code> y <code>password</code> (<code>400</code>).</li>
+<li>El límite de registros por IP (<code>429</code>).</li>
+<li>Que el email no tenga cuenta. Si tiene una con contraseña, responde <code>409 EMAIL_ALREADY_REGISTERED</code>. Si tiene una creada solo con Google, <code>409 EMAIL_REGISTERED_WITH_GOOGLE</code>, para que entre con Google y defina la contraseña en Configuración.</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Con Firebase: crea el usuario en Firebase, envía el email de verificación en el idioma indicado y responde <code>verification_sent: true</code>. <strong>No inicia sesión</strong>: hay que verificar el email primero. Sin Firebase: guarda el hash bcrypt y responde <code>verification_sent: false</code>.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/auth/login</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Iniciar sesión con email y contraseña. Devuelve el usuario (sin hash ni versión de token) y el JWT de sesión.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En la pantalla de login.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que vengan <code>email</code> y <code>password</code> (<code>400</code>).</li>
+<li>El límite de intentos (<code>429</code>).</li>
+<li>Con Firebase, la contraseña contra Firebase y que el email esté <strong>verificado</strong> (<code>403 EMAIL_NOT_VERIFIED</code>). Si Firebase no reconoce la contraseña, prueba con el hash bcrypt anterior y, si coincide, migra la cuenta a Firebase sin que el usuario lo note.</li>
+<li>Credenciales incorrectas: <code>401 INVALID_CREDENTIALS</code>. Hace la comparación con bcrypt aunque el email no exista, para que el tiempo de respuesta no revele si la cuenta existe.</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Un login correcto reinicia el contador de intentos del email.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/auth/firebase-login</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Iniciar sesión (o registrarse) con Google. Body: <code>idToken</code> de Google y, si hace falta vincular, <code>password</code> o <code>discardPassword</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al tocar «Continuar con Google» en login o registro.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que <code>idToken</code> sea un texto no vacío (<code>400</code>).</li>
+<li>El límite por IP (<code>429</code>).</li>
+<li>La firma del token con Firebase Admin, y que la cuenta de Google tenga email verificado (<code>403 GOOGLE_EMAIL_NOT_VERIFIED</code>).</li>
+<li>Si ya existe una cuenta con contraseña y ese email, exige la contraseña para vincular Google (<code>409 LINK_REQUIRES_PASSWORD</code>). La compara con límite de intentos (<code>400 INCORRECT_PASSWORD</code>). Con <code>discardPassword: true</code>, en cambio, vincula Google y descarta la contraseña.</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Hay una sola cuenta por email. Si no existe ninguna, la crea con el nombre y el avatar de Google. Si dos pedidos llegan a la vez, reintenta una vez ante el duplicado.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/auth/resend-verification</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Volver a enviar el email de verificación. Body: <code>email, password, language</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Cuando el login responde «email no verificado» y el usuario pide otro enlace.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que Firebase esté configurado (<code>503 AUTH_EMAIL_NOT_CONFIGURED</code>).</li>
+<li>Que vengan email y contraseña (<code>400</code>).</li>
+<li>El límite de intentos (<code>429</code>).</li>
+<li>Las credenciales (<code>401 INVALID_CREDENTIALS</code>): solo el dueño de la cuenta puede pedir el reenvío.</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Si el email ya está verificado, no envía nada y responde <code>already_verified: true</code>.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/auth/forgot-password</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Enviar el email para restablecer la contraseña. Body: <code>email, language</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En «Olvidé mi contraseña».</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que Firebase esté configurado (<code>503</code>).</li>
+<li>Que venga el email (<code>400</code>).</li>
+<li>El límite de intentos (<code>429</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Si la cuenta existe y todavía no estaba en Firebase (cuenta antigua con bcrypt), primero la pasa a Firebase. Responde siempre <code>{ sent: true }</code>, <strong>sin revelar si el email tiene cuenta</strong>.</div></div>
+</div>
+</div>
+
+<!-- ============================ USER ============================ -->
+<div class="section">
+<h2>4. Usuario y cuenta</h2>
+<p class="lead">Requieren token. Todos operan sobre el usuario del token. Si ese usuario ya no existe, responden <code>404 USER_NOT_FOUND</code>.</p>
+
+<div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/user/preferred-currency</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Guardar la moneda preferida, la que se usa para mostrar los totales convertidos.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Configuración, al elegir la moneda.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que <code>preferred_currency</code> sea una moneda soportada (ARS, USD, EUR, BRL, CLP, UYU, entre otras). Si no, <code>400</code>.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/user/sueldo</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Guardar el sueldo y su moneda, para comparar los gastos contra el ingreso.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Configuración o en el dashboard, al cargar el sueldo.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que venga <code>sueldo</code> y sea un número ≥ 0. Si viene <code>sueldo_currency</code>, que sea una moneda válida. Si falla algo, <code>400</code>.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Si no se manda la moneda, se conserva la que ya tenía.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m DELETE">DELETE</span>/api/user/sueldo</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Borrar el sueldo cargado.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Configuración, al quitar el sueldo.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que el usuario exista.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/user/password-status</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Indicar si la cuenta tiene contraseña (<code>has_password</code>), en la base o en Firebase.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al abrir Configuración, para mostrar «Cambiar contraseña» o «Definir contraseña» (cuentas creadas solo con Google), y antes de eliminar la cuenta, para saber si pedir la contraseña o reautenticar con Google.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que el usuario exista.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/user/password</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Cambiar la contraseña, o definirla si la cuenta solo usaba Google. Body: <code>current_password, new_password</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Configuración → Contraseña.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que <code>new_password</code> tenga al menos 6 caracteres (<code>400</code>).</li>
+<li>Si la cuenta ya tiene contraseña, el límite de intentos (<code>429</code>) y que <code>current_password</code> sea correcta (<code>400 INCORRECT_PASSWORD</code>). Si no tiene, no pide la actual.</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Devuelve un <strong>token nuevo</strong>, que el cliente guarda: el cambio sube la versión del token, así que las demás sesiones abiertas dejan de valer.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/user/sessions/revoke</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Cerrar todas las sesiones de la cuenta, en todos los dispositivos.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Configuración → «Cerrar todas las sesiones».</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que el usuario exista.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Sube la versión del token. Todos los tokens emitidos hasta ese momento, incluido el que hizo el pedido, responden <code>401</code> en el siguiente request.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m DELETE">DELETE</span>/api/user</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Eliminar la cuenta y todos sus datos. Body: <code>password</code> o <code>id_token</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Configuración → «Eliminar cuenta», después de confirmar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li><strong>Reautenticación</strong>. Si la cuenta tiene contraseña, la pide con límite de intentos (<code>400 INCORRECT_PASSWORD</code>). Si solo usa Google, pide un <code>id_token</code> de la <strong>misma</strong> cuenta de Google, con un inicio de sesión de hace <strong>5 minutos o menos</strong> (<code>400 REAUTHENTICATION_REQUIRED</code>).</li>
+<li>Bloquea la fila del usuario y confirma que siga existiendo.</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Todo en una transacción:
+<ul>
+<li>elimina sus entidades con sus gastos y cierra sus gastos compartidos;</li>
+<li>desarma las copias de gastos que otras personas le habían compartido;</li>
+<li>desvincula las entidades de otros usuarios que apuntaban a esta cuenta (queda en el historial de esas entidades);</li>
+<li>borra sus datos y su usuario de Firebase.</li>
+</ul>
+Después de confirmar, borra su registro de notificaciones push.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/user/push-token?user_id=</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Generar el token de Pusher Beams que asocia el dispositivo con el usuario, para recibir notificaciones push.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En la app Android, cuando el SDK de Beams registra el dispositivo después del login.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que <code>user_id</code> sea el del token: nadie puede pedir el token push de otra persona (<code>403 NOT_AUTHORIZED</code>).</li>
+<li>Que el push esté configurado en el servidor (<code>503 PUSH_NOT_CONFIGURED</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Responde el token tal como lo espera Beams, sin el envoltorio <code>data</code>.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/user/push-language</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Guardar el idioma en que llegan los textos de las notificaciones push.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En la app, al iniciar sesión y al cambiar el idioma.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que <code>language</code> sea <code>es</code> o <code>en</code> (<code>400</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/user/realtime-auth</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Firmar la suscripción al canal privado de Pusher, para recibir avisos en tiempo real. Body: <code>socket_id, channel_name</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Automáticamente, cuando el cliente de Pusher se conecta después del login.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que <code>socket_id</code> tenga el formato <code>número.número</code> y que venga <code>channel_name</code> (<code>400</code>).</li>
+<li>Que el canal sea <strong>el del propio usuario</strong>, <code>private-notificaciones-&lt;userId&gt;</code> (<code>403</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Los eventos de ese canal llevan solo identificadores. El cliente pide el resto con los endpoints normales.</div></div>
+</div>
+</div>
+
+<!-- ============================ ENTIDADES ============================ -->
+<div class="section">
+<h2>5. Entidades financieras</h2>
+<p class="lead">Requieren token. Una entidad agrupa gastos (un banco, una tarjeta, una persona). Puede estar <strong>vinculada</strong> a otro usuario: entonces sus gastos se comparten con esa persona, que los tiene que aceptar.</p>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/entidades-financieras</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Listar las entidades del usuario.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al entrar a la aplicación (el layout las precarga) y en la pantalla de entidades, también para elegir entidad en los formularios.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Solo el token: filtra por el usuario.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">No está paginada.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/entidades-financieras/:id</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Ver los datos de una entidad: nombre, favorita, alias de Mercado Pago y usuario vinculado. También trae los gastos pendientes de aprobación, los conteos por estado (activos, finalizados, eliminados, pausados) y cuántos son fijos.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al abrir el detalle de una entidad.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que la entidad exista y sea del usuario (<code>404 ENTITY_NOT_FOUND</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/entidades-financieras/:id/gastos</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Listar los gastos de la entidad, paginados y filtrados en el servidor. Query: <code>estado, limit, after, q, currency, type, fixed, created_from, created_to</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En el detalle de la entidad. Sin <code>estado</code> trae, en un solo pedido, la primera página de los cuatro estados, los conteos y los totales para los filtros. Con <code>estado</code> + <code>after</code> es «Cargar más» de una pestaña.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li><code>estado</code> ∈ activos, finalizados, eliminados, pausados. <code>limit</code> y <code>after</code> son enteros positivos, y <code>after</code> requiere <code>estado</code>.</li>
+<li><code>q</code> tiene hasta 100 caracteres, <code>currency</code> es una moneda válida, <code>type</code> es EGRESO o INGRESO y <code>fixed</code> es true o false.</li>
+<li>Las fechas son ISO 8601.</li>
+<li>Cualquier error de los anteriores: <code>400</code>.</li>
+<li>Que la entidad sea del usuario (<code>404</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Los conteos solo vienen en la primera página.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/entidades-financieras/:id/movements</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Ver el historial de la entidad: creación, renombres, vínculos, gastos creados, movidos, eliminados o pausados, etc. Query: <code>limit, before, from, to</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En la pestaña Historial del detalle de la entidad.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Los parámetros de paginación (<code>400</code>) y que la entidad sea del usuario (<code>404</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/entidades-financieras</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Crear una entidad y, opcionalmente, vincularla a otro usuario por email. Body: <code>name, email?</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En «Nueva entidad».</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que venga <code>name</code> y que <code>email</code>, si viene, sea texto (<code>400</code>).</li>
+<li>Que el usuario no tenga otra entidad con ese nombre (<code>400 ENTITY_ALREADY_EXISTS</code>).</li>
+<li>Con email: que exista un usuario con ese email (<code>404 USER_EMAIL_NOT_FOUND</code>), que no sea él mismo (<code>400 CANNOT_LINK_OWN_ACCOUNT</code>) y que no tenga ya otra entidad vinculada a ese usuario (<code>400 ENTITY_ALREADY_LINKED</code>, con el nombre de la entidad existente).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Corre en una transacción que bloquea los vínculos del usuario, así que dos pedidos simultáneos no pueden vincular dos entidades a la misma persona. Registra la creación y el vínculo en el historial y avisa en tiempo real al usuario vinculado.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/entidades-financieras/:id</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Renombrar la entidad. Body: <code>name</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al editar la entidad.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que la entidad sea del usuario (<code>404</code>) y que el nuevo nombre no lo tenga otra de sus entidades (<code>400 ENTITY_ALREADY_EXISTS</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Si el nombre cambió, lo registra en el historial («Nombre: anterior → nuevo»).</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m DELETE">DELETE</span>/api/entidades-financieras/:id</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Eliminar la entidad y todos sus gastos (baja lógica, se puede restaurar).</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Desde el detalle o la lista de entidades, después de confirmar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Bloquea la entidad y confirma que sea del usuario (<code>404 ENTITY_NOT_FOUND</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Todo en una transacción:
+<ul>
+<li><strong>cierra los gastos compartidos</strong>: confirma los pagos que la otra persona tenía pendientes, retira los propios, cancela las reversiones y las ediciones pendientes, y da de baja las copias que todavía no se habían aceptado;</li>
+<li>quita sus gastos de la sesión de pago abierta;</li>
+<li>registra la desvinculación y la baja;</li>
+<li>avisa a la persona vinculada y le ofrece eliminar su propia entidad espejo.</li>
+</ul></div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/entidades-financieras/:id/restaurar</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Restaurar una entidad eliminada junto con sus gastos.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Desde la lista de entidades eliminadas.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que la entidad sea del usuario (<code>404</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Los gastos restaurados <strong>quedan sin compartir</strong>: se rompe su relación con las copias de la otra persona. También pierden la postergación, y todo queda en el historial.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/entidades-financieras/:id/favorito</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Marcar o desmarcar la entidad como favorita (<code>favorite</code>, por defecto <code>true</code>).</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al tocar la estrella.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que la entidad sea del usuario (<code>404</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/entidades-financieras/:id/alias-mercado-pago</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Guardar o borrar el alias de Mercado Pago de la entidad, para copiarlo al pagar.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En el detalle de la entidad.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que el alias tenga entre 6 y 20 letras, números, puntos o guiones (<code>400</code>); <code>null</code> o vacío lo borra. Que la entidad sea del usuario (<code>404</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Si no cambió, no escribe nada. Si cambió, lo registra en el historial.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/entidades-financieras/:id/vincular-usuario</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Vincular la entidad a otro usuario por su email. Body: <code>email</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En el detalle de la entidad → «Vincular usuario».</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que venga el email (<code>400</code>) y que la entidad sea del usuario (<code>404</code>). Después, las mismas reglas que al crear: el usuario existe, no es uno mismo y no hay otra entidad vinculada a esa persona.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Bloquea los vínculos del usuario durante la operación. Si la entidad ya estaba vinculada a otra persona, la reemplaza y avisa a la anterior que fue desvinculada. Avisa a la nueva persona.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m DELETE">DELETE</span>/api/entidades-financieras/:id/vincular-usuario</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Quitar el vínculo de la entidad con otro usuario.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En el detalle de la entidad → «Desvincular».</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que la entidad sea del usuario (<code>404</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Si tenía vínculo, lo registra en el historial y avisa a la otra persona.</div></div>
+</div>
+</div>
+
+<!-- ============================ DASHBOARD ============================ -->
+<div class="section">
+<h2>6. Dashboard</h2>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/dashboard?entity_id=</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Devolver las entidades del usuario con todos sus gastos activos: monto por cuota, cuotas pagadas y pendientes, estado compartido, etc. Es la base de los balances, los gráficos y la sesión de pago. Con <code>entity_id</code>, devuelve solo esa entidad.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al entrar al dashboard (que repinta desde la caché y se revalida en segundo plano). Con <code>entity_id</code>: en los gráficos de una entidad y al copiar su resumen.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que <code>entity_id</code>, si viene, sea un entero positivo (<code>400</code>). Filtra siempre por el usuario del token.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v"><strong>No está paginado</strong>, a propósito: los balances y la sesión de pago necesitan todos los gastos activos.</div></div>
+</div>
+
+<!-- ============================ GASTOS ============================ -->
+<h2 style="margin-top:22px">7. Gastos</h2>
+<p class="lead">Requieren token. Un gasto puede ser de <strong>pago único</strong>, <strong>en cuotas</strong> (hasta 360) o <strong>fijo</strong> (se repite sin fin). Un gasto fijo puede tener <strong>monto variable</strong>: cada pago pide el monto pagado. Si la entidad está vinculada, el gasto es <strong>compartido</strong>: la otra persona recibe una copia de tipo opuesto (un egreso para uno es un ingreso para el otro) que tiene que aceptar, y los pagos de uno quedan pendientes hasta que el otro los confirma.</p>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/gastos</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Crear un gasto. Body: <code>financial_entity_id, name, amount, currency_type, number_of_quotas, fixed_expense, variable_amount, type, payed_quotas, category_ids, payment_entity_id, postponed, image_url</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En «Nuevo gasto», desde el dashboard o desde el detalle de una entidad.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que vengan entidad, nombre, monto y moneda (<code>400</code>).</li>
+<li>Monto variable solo si es fijo, y un gasto variable no se puede crear con cuotas ya pagas (<code>400</code>).</li>
+<li>Monto &gt; 0 y moneda válida (<code>400 VALIDATION_ERROR</code>).</li>
+<li>Cuotas: si es fijo, ≥ 0 (1 por defecto); si no, entero de 1 a 360 (<code>400</code>).</li>
+<li>No se puede crear postergado si ya nace con todas las cuotas pagas (<code>409 PAID_EXPENSE_NOT_POSTPONABLE</code>).</li>
+<li>Bloquea las entidades y confirma que la entidad sea del usuario (<code>404 FINANCIAL_ENTITY_NOT_FOUND</code>), igual que la entidad de pago si es otra (<code>404 PAYMENT_ENTITY_NOT_FOUND</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v"><ul>
+<li>Registra la creación, un pago por cada cuota ya paga y las categorías.</li>
+<li><strong>Entidad vinculada</strong>: el gasto queda <em>pendiente de aprobación</em>, se crea la copia de tipo opuesto para la otra persona y se le avisa. Las cuotas ya pagas quedan como pagos pendientes de confirmación.</li>
+<li><strong>Entidad de pago distinta</strong>: crea además un gasto espejo de tipo opuesto en esa entidad (por ejemplo, la compra en un comercio pagada con una tarjeta).</li>
+</ul></div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/gastos/:id</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Ver el detalle completo de un gasto: datos, categorías, historial, último pago, <code>edit_locks</code> (qué campos se pueden editar y por qué), la solicitud de edición pendiente, la contraparte, si se puede compartir y el snapshot de origen si es un remanente.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al abrir el detalle de un gasto.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que el gasto exista (<code>404 EXPENSE_NOT_FOUND</code>) y sea del usuario, o que el usuario sea el receptor de una copia todavía sin aceptar (<code>403</code>).</li>
+<li>Si el gasto está <strong>pausado</strong>, responde <code>404 EXPENSE_PAUSED</code>, para que el cliente sepa que se reanuda desde «Pausados».</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/gastos/:id/movements</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Ver el historial del gasto, paginado (<code>limit, before, from, to</code>). Incluye los pagos que registró la contraparte, numerados.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En el historial del detalle del gasto y en «Cargar más».</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Los parámetros (<code>400</code>) y la pertenencia, igual que el detalle.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/gastos/:id</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Editar un gasto: nombre, monto, moneda, tipo, frecuencia, cuotas, monto variable, entidad, categorías e imagen.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al guardar el formulario de edición del gasto.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Pertenencia (<code>404</code>/<code>403</code>). Bloquea el gasto y, si es un original compartido sin aceptar, también su copia, y vuelve a leerlos.</li>
+<li>Los valores: nombre no vacío, monto &gt; 0, tipo y moneda válidos, cuotas, y monto variable solo en gastos fijos (<code>400</code>).</li>
+<li><strong>Bloqueos de edición</strong> (<code>409 EXPENSE_FIELD_NOT_EDITABLE</code>, con el motivo):
+<ul>
+<li>las cuotas pagadas nunca se editan: se usa Pagar o Revertir;</li>
+<li>un gasto finalizado solo admite cambiar el nombre y las categorías;</li>
+<li>un gasto compartido no admite cambios de estructura (monto, moneda, tipo, frecuencia, cuotas, monto variable, entidad), y su nombre se cambia con una solicitud de edición;</li>
+<li>con pagos registrados no cambian la moneda, el tipo ni la frecuencia.</li>
+</ul></li>
+<li>La cantidad de cuotas no puede quedar por debajo de las pagadas más las pendientes (<code>400</code>).</li>
+<li>Para moverlo de entidad, la nueva tiene que ser del usuario (<code>404</code>) y ni la de origen ni la de destino pueden estar vinculadas (<code>409 EXPENSE_ENTITY_NOT_EDITABLE</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Registra cada cambio en el historial del gasto y, si corresponde, en el de las entidades. Si el original todavía no fue aceptado, propaga el cambio a la copia de la otra persona y le avisa. No toca la marca de la sesión de pago ni la postergación.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m DELETE">DELETE</span>/api/gastos/:id</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Eliminar un gasto (baja lógica).</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Desde el detalle del gasto o de la entidad, después de confirmar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que exista y sea del usuario. Si está pausado, también lo puede eliminar.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Si era compartido, primero <strong>lo cierra</strong>: resuelve los pagos y reversiones pendientes, cancela las ediciones y le ofrece a la otra persona eliminar su copia. Después lo <strong>quita de las sesiones de pago abiertas</strong> y lo registra en ambos historiales.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/gastos/:id/categorias</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Reemplazar las categorías del gasto. Body: <code>category_ids</code> (array).</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al cambiar las categorías desde el detalle.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que <code>category_ids</code> sea un array (<code>400</code>) y que el gasto sea del usuario.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Borra las categorías anteriores e inserta las nuevas en una transacción. El servicio no comprueba que las categorías enviadas sean del usuario.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/gastos/:id/postergar</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Postergar un gasto para la próxima sesión de pago, o quitarle la postergación (<code>postponed</code>, por defecto <code>true</code>).</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En el dashboard o en el detalle del gasto, cuando este mes no se va a pagar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Pertenencia, con bloqueo del gasto. No se puede postergar un gasto con todas sus cuotas pagas (<code>409 PAID_EXPENSE_NOT_POSTPONABLE</code>). Si ya estaba en ese estado, no hace nada.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Al postergar, le <strong>quita la marca</strong> en la sesión de pago abierta. Lo registra en el historial y avisa a la contraparte si es compartido. Las postergaciones se liberan solas al terminar una sesión de pago.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/gastos/:id/favorito</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Marcar o desmarcar el gasto como favorito.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al tocar la estrella del gasto.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Pertenencia.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Cuando un gasto se termina de pagar, la API le quita el favorito sola.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/gastos/:id/settle-quota</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Pagar una o varias cuotas, o marcar el gasto en la sesión de pago abierta. Body: <code>direct, quotas, amount, comment</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En el modal de pago. Desde el dashboard, con una sesión abierta, <em>marca</em> el gasto. Desde el detalle del gasto o de la entidad, va siempre con <code>direct: true</code> y paga en el momento.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que el id sea numérico, el comentario tenga hasta 200 caracteres y <code>quotas</code> sea un entero de 1 a 360 (<code>400</code>).</li>
+<li>Bloquea el gasto y su copia compartida, y verifica la pertenencia.</li>
+<li>Que no esté rechazado por la otra persona (<code>409 EXPENSE_NOT_ACTIVE</code>), que no tenga todas las cuotas pagas (<code>409 EXPENSE_ALREADY_PAID</code>) y que las cuotas que faltan no estén ya cubiertas por pagos esperando confirmación (<code>409 EXPENSE_QUOTAS_COVERED</code>).</li>
+<li>Con más de una cuota, que queden suficientes cuotas libres (<code>400</code>).</li>
+<li>Monto variable: <code>amount</code> es obligatorio (<code>400 VARIABLE_AMOUNT_REQUIRED</code>) y se paga una cuota por vez. En un gasto que no es variable, <code>amount</code> está prohibido (<code>400</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v"><ul>
+<li><strong>Con sesión abierta y sin <code>direct</code></strong>: solo <em>marca</em> el gasto, con su monto si es variable. En ese caso no admite varias cuotas, gastos postergados (<code>409 EXPENSE_POSTPONED</code>) ni comentario.</li>
+<li><strong>Sin sesión, o con <code>direct</code></strong>: registra el pago. Si el gasto es compartido, primero confirma los pagos que la otra persona tenía pendientes; lo que sobra queda como pago pendiente de su confirmación y se le avisa. Si el gasto estaba marcado, le quita la marca.</li>
+</ul></div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/gastos/settle-lote</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Marcar varios gastos a la vez en la sesión de pago abierta. Body: <code>purchase_ids</code> y <code>amounts</code> (<code>{ id: monto }</code> para los de monto variable). No paga: los pagos se registran al terminar la sesión.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En el dashboard, al marcar varios gastos juntos. Antes, el cliente recorre los gastos de monto variable con un asistente que pide cada monto.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que <code>purchase_ids</code> sea un array no vacío y <code>amounts</code> un objeto de montos &gt; 0 (<code>400</code>).</li>
+<li>Que haya una <strong>sesión de pago abierta</strong> (<code>409 SETTLEMENT_REQUIRED</code>).</li>
+<li>Para cada gasto: que exista, sea del usuario, esté activo, no esté postergado, traiga su monto si es variable, no esté todo pago y no tenga las cuotas cubiertas. Mandar un monto para un gasto no variable rechaza todo el lote (<code>400</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Es parcial: responde <code>updated</code> (los que marcó) y <code>failed</code> (cada uno con su motivo).</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/gastos/:id/pagos/:movementId/revertir</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Deshacer un pago concreto del historial.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En el historial del gasto, con «Revertir» sobre un pago.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Pertenencia del gasto, y que el pago exista y sea de ese gasto (<code>404 PAYMENT_NOT_FOUND</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">El resultado depende del caso:
+<ul>
+<li><strong>pago pendiente de confirmación</strong>: solo lo puede retirar quien lo registró (si no, <code>409 PAYMENT_REGISTERED_BY_OTHER</code>). Resultado: <em>retirado</em>;</li>
+<li><strong>pago confirmado de un gasto compartido</strong>: le pide la reversión a la otra persona (<code>409 REVERSAL_ALREADY_REQUESTED</code> si ya hay una pedida). Resultado: <em>solicitada</em>;</li>
+<li><strong>pago de un gasto no compartido</strong>: lo revierte y registra la devolución. Resultado: <em>revertido</em>.</li>
+</ul></div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/gastos/:id/refund-cuota</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Revertir el <strong>último</strong> pago del gasto.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En la acción rápida «Revertir cuota».</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Pertenencia, y que haya cuotas pagas (<code>400 NO_QUOTAS_TO_REVERT</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Aplica las mismas reglas que revertir un pago concreto.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/gastos/:id/restaurar</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Restaurar un gasto eliminado.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Desde la pestaña «Eliminados» del detalle de la entidad.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que exista (<code>404</code>) y sea del usuario.</li>
+<li>Que no esté pausado: un gasto pausado se reanuda, no se restaura (<code>409 PAUSED_EXPENSE_NOT_RESTORABLE</code>).</li>
+<li>Que nunca haya sido compartido (<code>409 SHARED_EXPENSE_NOT_RESTORABLE</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Si estaba postergado, vuelve sin la postergación. Queda registrado en ambos historiales.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/gastos/:id/pausar</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Pausar un gasto: deja de contar en el dashboard y en las sesiones hasta que se reanude.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Desde el detalle del gasto, por ejemplo con una suscripción suspendida.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Pertenencia.</li>
+<li><strong>Si es compartido</strong> (aunque esté pendiente de aprobación), no pausa: crea una <em>solicitud de pausa</em> para la otra persona. Para eso exige que ambos gastos estén activos (<code>409 SHARED_EXPENSE_NOT_PAUSABLE</code>) y que no haya otra solicitud pendiente (<code>409 EDIT_ALREADY_REQUESTED</code>).</li>
+<li><strong>Si no es compartido</strong>: que esté activo (<code>409 EXPENSE_NOT_ACTIVE</code>), que no tenga todas las cuotas pagas (<code>409 PAID_EXPENSE_NOT_PAUSABLE</code>) y que no haya pagos ni reversiones esperando confirmación (<code>409 EXPENSE_PAYMENTS_IN_PROGRESS</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Al pausar, <strong>le quita la marca</strong> en la sesión de pago abierta y <strong>le quita la postergación</strong>. La respuesta indica con <code>requested</code> si se pausó o si solo se pidió.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/gastos/:id/reanudar</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Reanudar un gasto pausado.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Desde la pestaña «Pausados» del detalle de la entidad.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que exista (<code>404</code>), sea del usuario y esté pausado (<code>409 EXPENSE_NOT_PAUSED</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Si es compartido, crea una solicitud de reanudación para la otra persona en lugar de reanudar.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/gastos/:id/compartir</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Compartir un gasto que se creó antes de vincular la entidad.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En el detalle del gasto, cuando la API indica <code>can_share</code>.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Pertenencia, con bloqueo del gasto. Para compartirlo, la entidad tiene que estar vinculada, el gasto no tiene que haberse compartido antes y tiene que estar activo (<code>409 EXPENSE_NOT_SHAREABLE</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Crea la copia de tipo opuesto, pendiente de aprobación, con los pagos ya registrados. El original también pasa a pendiente. Avisa a la otra persona.</div></div>
+</div>
+</div>
+
+<!-- ============================ CATEGORIAS ============================ -->
+<div class="section">
+<h2>8. Categorías</h2>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/categorias</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Listar las categorías del usuario (nombre y color), de la más nueva a la más vieja.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al entrar a la aplicación (se precargan) y en los selectores de categoría.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Solo el token: filtra por el usuario.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">No devuelve las categorías eliminadas.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/categorias</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Crear una categoría. Body: <code>name, color?</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Desde el selector de categorías del formulario del gasto.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que venga <code>name</code> (<code>400</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Sin color usa <code>#52b788</code>. No controla nombres repetidos.</div></div>
+</div>
+
+<!-- ============================ NOTIFICACIONES ============================ -->
+<h2 style="margin-top:22px">9. Notificaciones</h2>
+<p class="lead">Cada aviso en tiempo real también se guarda como notificación, para verlo después.</p>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/notificaciones?limit=&amp;before=</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Listar las notificaciones del usuario, paginadas, con <code>unread_count</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al abrir el panel de notificaciones (y con «Cargar más»). También después de un evento en tiempo real, para construir el aviso visible.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que <code>before</code>, si viene, sea numérico (<code>400 VALIDATION_ERROR</code>). <code>limit</code> va de 30 por defecto a 100 como máximo.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/leer-todas</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Marcar todas como leídas.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En «Marcar todas como leídas».</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Solo el token.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Devuelve <code>unread_count: 0</code>.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/:id/leer</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Marcar una notificación como leída.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al abrir o tocar una notificación.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que el id sea numérico (<code>400</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Solo afecta notificaciones propias: si el id es de otra persona, no hace nada. Devuelve el nuevo <code>unread_count</code>.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/:id/eliminar-gasto</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Responder a una notificación que ofrece borrar algo propio: «la otra persona eliminó el gasto compartido, ¿eliminás tu copia?» o «eliminó la entidad vinculada, ¿eliminás la tuya?». Body: <code>eliminar</code> (booleano).</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En los botones Eliminar / Conservar de esas notificaciones.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que el id sea numérico y <code>eliminar</code> sea booleano (<code>400</code>).</li>
+<li>Bloquea la notificación y confirma que sea del usuario (<code>404 NOTIFICATION_NOT_FOUND</code>).</li>
+<li>Que la notificación realmente ofrezca eliminar algo (<code>409 NOTIFICATION_WITHOUT_ACTION</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Es idempotente: si ya se respondió, devuelve la respuesta anterior. Con <code>true</code> elimina el gasto o la entidad propios con sus reglas normales; si ya no existían, sigue igual. Guarda la respuesta y marca la notificación como leída.</div></div>
+</div>
+</div>
+
+<!-- ============================ COMPARTIDOS ============================ -->
+<div class="section">
+<h2>10. Gastos compartidos</h2>
+<p class="lead">Prefijo <code>/api/notificaciones/pendientes</code>. Es la bandeja «Compartidos»: gastos para aceptar, pagos para confirmar, reversiones y ediciones. El <strong>emisor</strong> es quien creó el gasto en su entidad vinculada; el <strong>receptor</strong> es quien recibe la copia. Todas las acciones bloquean el gasto y su copia antes de cambiarlos, y avisan en tiempo real a la otra persona.</p>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/notificaciones/pendientes</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Traer todo lo pendiente entre usuarios:
+<ul>
+<li><code>recibidos</code>: copias para aceptar;</li>
+<li><code>emitidos</code>: gastos propios esperando respuesta o rechazados, con sus <code>edit_locks</code>;</li>
+<li><code>pagos</code>, <code>reversiones</code> y <code>ediciones</code>, cada uno separado en «por confirmar» (le toca al usuario) y «esperando» (le toca a la otra persona).</li>
+</ul></div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al abrir la pantalla Compartidos, y para el contador del menú lateral.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Solo el token.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
+</div>
+
+<h3>Aceptación del gasto compartido</h3>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/:id/aprobar<span class="tag">receptor</span></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Aceptar una copia recibida y ubicarla en una entidad propia, existente o nueva. Body: <code>financial_entity_id</code> o <code>new_entity_name</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Recibidos → Aceptar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que la copia exista (<code>404</code>) y que el usuario sea su receptor (<code>403</code>).</li>
+<li>Que siga pendiente de aprobación (<code>400 EXPENSE_NOT_PENDING_APPROVAL</code>).</li>
+<li>Que venga una entidad o un nombre para crear una (<code>400 ENTITY_OR_NAME_REQUIRED</code>), y que la entidad sea del usuario (<code>400 ENTITY_NOT_FOUND_OR_NOT_OWNED</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Si la entidad elegida no está vinculada y el usuario no tiene otra vinculada al emisor, <strong>la vincula al emisor</strong>. Activa la copia y el original, lo registra y avisa al emisor.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/:id/rechazar<span class="tag">receptor</span></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Rechazar una copia recibida.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Recibidos → Rechazar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que el usuario sea el receptor (<code>403</code>) y que la copia siga pendiente (<code>400</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">La copia y el original pasan a «rechazado» y se rechazan los pagos pendientes del original. Se avisa al emisor, que después puede reintentar o descartar.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/:id/reintentar<span class="tag">emisor</span></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Volver a enviar un gasto que la otra persona rechazó.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Emitidos (rechazados) → Reintentar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que el gasto exista (<code>404</code>) y su entidad sea del usuario (<code>403</code>), y que tenga copia (<code>400 NO_LINKED_SHARED_EXPENSE</code>).</li>
+<li>Que el original y la copia estén rechazados (<code>400 SHARED_EXPENSE_NOT_REJECTED</code>).</li>
+<li>Que la entidad siga vinculada al mismo receptor (<code>409 SHARED_EXPENSE_UNLINKED</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Ambos vuelven a «pendiente de aprobación» y se avisa al receptor.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/:id/descartar<span class="tag">emisor</span></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Eliminar un gasto propio que la otra persona rechazó.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Emitidos (rechazados) → Descartar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Las mismas comprobaciones de pertenencia y de estado «rechazado» que reintentar.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Elimina el original, lo registra y avisa a ambos.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/:id/retirar<span class="tag">emisor</span></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Retirar un gasto compartido que la otra persona todavía no respondió.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Emitidos (pendientes) → Retirar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Pertenencia, y que el original y la copia estén pendientes de aprobación (<code>400 EXPENSE_NOT_PENDING_APPROVAL</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Elimina el original y la copia, retira los pagos pendientes, quita el gasto de las sesiones de pago abiertas y avisa a ambos.</div></div>
+</div>
+
+<h3>Pagos de gastos compartidos</h3>
+<p class="note">El pago de una persona sobre un gasto compartido queda <em>pendiente</em> hasta que la otra lo confirma; recién ahí se registra en las dos copias. Se identifica por el <code>movementId</code> del pago.</p>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/pagos/:movementId/confirmar<span class="tag">contraparte</span></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Confirmar un pago que registró la otra persona.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Pagos por confirmar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que el pago pendiente exista (<code>404 PENDING_PAYMENT_NOT_FOUND</code>), que <strong>no</strong> lo haya registrado el mismo usuario y que el usuario sea la contraparte del gasto (<code>403</code>). Bloquea ambos gastos.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Lo confirma y registra el pago espejo en la copia propia, salvo que ya esté saldada. Le quita la marca de la sesión de pago de quien confirma, limpia los favoritos si terminó de pagarse y avisa a quien pagó.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/pagos/:movementId/rechazar<span class="tag">contraparte</span></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Rechazar un pago que registró la otra persona.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Pagos por confirmar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Las mismas comprobaciones que confirmar.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">El pago queda rechazado, se quita la marca de la sesión de quien rechaza y se avisa.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/pagos/:movementId/retirar<span class="tag">quien pagó</span></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Retirar un pago propio que todavía no se confirmó.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Pagos esperando.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que el pago pendiente exista (<code>404</code>) y que lo haya registrado el mismo usuario (<code>403</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Queda como «retirado» y se avisa a la contraparte.</div></div>
+</div>
+
+<h3>Reversiones de pagos compartidos</h3>
+<p class="note">La reversión se pide con <code>POST /api/gastos/:id/pagos/:movementId/revertir</code>. Estos tres endpoints la responden o la cancelan.</p>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/pagos/:movementId/reversion/aceptar<span class="tag">contraparte</span></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Aceptar que se deshaga un pago confirmado.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Reversiones por confirmar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que sea un pago confirmado de un gasto compartido (<code>404 PAYMENT_NOT_FOUND</code>) y que el usuario sea el dueño o la contraparte (<code>403</code>). Bloquea ambos gastos.</li>
+<li>Que haya una solicitud pendiente (<code>404 REVERSAL_NOT_FOUND</code>) y que no la haya pedido el mismo usuario (<code>403</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Revierte los dos pagos del par (original y espejo), registra la devolución en ambos y avisa a quien la pidió.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/pagos/:movementId/reversion/rechazar<span class="tag">contraparte</span></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Rechazar la reversión: el pago sigue vigente.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Reversiones por confirmar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Las mismas comprobaciones que aceptar.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Cierra la solicitud en ambos pagos, lo registra y avisa.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/pagos/:movementId/reversion/cancelar<span class="tag">quien la pidió</span></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Cancelar una solicitud de reversión propia.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Reversiones esperando.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Pago compartido y participación del usuario. Que haya una solicitud (<code>404</code>) y que la haya pedido el mismo usuario (<code>403</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Cierra la solicitud y avisa a la contraparte.</div></div>
+</div>
+
+<h3>Ediciones de gastos compartidos</h3>
+<p class="note">Un gasto compartido activo no se edita directamente: se manda una <em>solicitud de edición</em> que la otra persona aprueba. La pausa y la reanudación de un gasto compartido también usan este mecanismo (<code>changes.paused</code>).</p>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/gastos/:id/edicion<span class="tag">cualquiera de los dos</span></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Pedir un cambio en un gasto compartido. Body: <code>name, amount, currency_type, type, fixed_expense, number_of_quotas</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al guardar la edición de un gasto compartido activo.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que el id sea numérico y el gasto sea del usuario (<code>404</code>/<code>403</code>), y que esté compartido con alguien (<code>400 NO_LINKED_SHARED_EXPENSE</code>). Bloquea ambos gastos.</li>
+<li>Que no haya otra solicitud pendiente (<code>409 EDIT_ALREADY_REQUESTED</code>).</li>
+<li>Que los valores sean válidos y cambien al menos un dato (<code>400 EDIT_WITHOUT_CHANGES</code>).</li>
+<li>Que el cambio se pueda aplicar a <strong>ambos</strong> gastos: los dos activos (<code>409 EXPENSE_NOT_ACTIVE</code>) y respetando los bloqueos de finalizado y de «tiene pagos» (<code>409 EXPENSE_FIELD_NOT_EDITABLE</code>). Las cuotas no pueden bajar de las comprometidas (<code>400</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Guarda la solicitud, la registra en ambos historiales y avisa. Si cambia el tipo, a la otra persona se le muestra invertido.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/ediciones/:editId/aprobar<span class="tag">contraparte</span></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Aprobar la solicitud: aplica el cambio a los dos gastos.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Ediciones por confirmar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que la solicitud exista y siga pendiente (<code>404 EDIT_REQUEST_NOT_FOUND</code>) y que el usuario sea la contraparte (<code>403</code>). Bloquea ambos gastos y <strong>vuelve a validar</strong> que el cambio se pueda aplicar, porque pudo pasar algo desde el pedido. Si es una pausa, revalida las condiciones para pausar.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Aplica el cambio a los dos gastos, con el tipo invertido en la copia. Si es una pausa, pausa o reanuda ambos (y les quita la marca y la postergación). Registra un renombre en el historial de las entidades y avisa a los dos.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/ediciones/:editId/rechazar<span class="tag">contraparte</span></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Rechazar la solicitud de edición o de pausa.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Ediciones por confirmar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que la solicitud esté pendiente (<code>404</code>) y que el usuario sea la contraparte (<code>403</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">La marca como rechazada, lo registra y avisa a quien la pidió.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/ediciones/:editId/cancelar<span class="tag">quien la pidió</span></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Cancelar una solicitud propia.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Ediciones esperando, o en el detalle del gasto.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que esté pendiente (<code>404</code>) y que la haya pedido el mismo usuario (<code>403</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">La marca como cancelada y avisa a la contraparte.</div></div>
+</div>
+</div>
+
+<!-- ============================ SETTLEMENT ============================ -->
+<div class="section">
+<h2>11. Sesión de pago</h2>
+<p class="lead">Prefijo <code>/api/settlement</code>. La sesión de pago es el «cierre del mes»: con una sesión abierta, pagar desde el dashboard solo <em>marca</em> los gastos, y los pagos reales se registran al terminarla, junto con un <em>snapshot</em> que queda en el historial. Cada usuario tiene como máximo una sesión abierta.</p>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/settlement/session</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Traer la sesión abierta con los gastos marcados (y el monto de los variables) y los pagos parciales. Si no hay sesión, devuelve <code>null</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al entrar a la aplicación (el layout la precarga) y al volver al dashboard.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Solo el token.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/settlement/session</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Iniciar una sesión de pago.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En el dashboard → «Iniciar sesión de pago».</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que no haya otra sesión abierta. Si hay una, la devuelve con <code>alreadyOpen: true</code> y <code>200</code> en lugar de crear otra.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Responde <code>201</code> al crearla. Un índice único garantiza una sola sesión abierta por usuario; si dos pedidos llegan juntos, el segundo recibe la que ya existe.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/settlement/session/items</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Marcar o desmarcar gastos en la sesión. Body: <code>checked</code> y <code>purchase_id</code> (con <code>amount</code> si es de monto variable) o <code>purchase_ids</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al tildar o destildar gastos en el dashboard, de a uno o todos los de una entidad.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que <code>checked</code> sea booleano y venga <code>purchase_id</code> o <code>purchase_ids</code> (<code>400</code>).</li>
+<li>Que haya una sesión abierta (<code>409 SETTLEMENT_REQUIRED</code>), que se bloquea.</li>
+<li>Al marcar, que todos los gastos sean del usuario (<code>403</code>).</li>
+<li><strong>De a uno</strong>: el monto según el tipo de gasto (obligatorio si es variable, prohibido si no) y que el gasto sea marcable. Si no lo es, devuelve el error correspondiente: <code>EXPENSE_NOT_ACTIVE</code>, <code>EXPENSE_ALREADY_PAID</code>, <code>EXPENSE_POSTPONED</code>, <code>EXPENSE_QUOTAS_COVERED</code> o <code>VARIABLE_AMOUNT_REQUIRED</code>.</li>
+<li><strong>En lote</strong>: marca solo los marcables y saltea los demás sin error. Como el lote no lleva montos, los gastos de monto variable quedan sin marcar.</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Desmarcar solo quita la marca. Devuelve el estado completo de la sesión.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/settlement/session/partials</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Registrar (o quitar) un <strong>pago parcial</strong> de una entidad en una moneda: «de lo que debía en esta entidad pagué solo X». Body: <code>entity_id, currency, amount?, name?</code>. Si <code>amount</code> viene vacío, quita el parcial.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En el dashboard, con una sesión abierta, al usar «Pago parcial» sobre una entidad.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que vengan <code>entity_id</code> (entero) y <code>currency</code> (válida). Si viene <code>amount</code>, que sea &gt; 0 y que venga <code>name</code>, el nombre del gasto remanente (<code>400</code>).</li>
+<li>Que haya una sesión abierta (<code>409 SETTLEMENT_REQUIRED</code>) y que la entidad sea del usuario (<code>404</code>).</li>
+<li>Que la entidad no esté vinculada (<code>409 PARTIAL_PAYMENT_SHARED</code>).</li>
+<li>Antes de validar, <strong>marca automáticamente</strong> los gastos marcables de esa entidad y moneda que faltaban; los variables, con su monto estimado.</li>
+<li>Que haya algo para pagar (<code>409 PARTIAL_PAYMENT_NOTHING_TO_PAY</code>), que ningún gasto sea compartido (<code>409 PARTIAL_PAYMENT_SHARED</code>) y que lo pagado sea <strong>menor</strong> que el total marcado (<code>400 PARTIAL_PAYMENT_NOT_LESS</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Hay un parcial por entidad y moneda. La diferencia se convierte en un gasto nuevo recién al terminar la sesión.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/settlement/session/finish</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Terminar la sesión: <strong>registrar los pagos</strong> de todo lo marcado y guardar el snapshot.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En el dashboard → «Terminar sesión de pago».</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que haya una sesión abierta (<code>400 NO_OPEN_SESSION</code>), que se bloquea.</li>
+<li>Para cada gasto marcado, vuelve a comprobar que todavía corresponda pagarlo. Descarta los que ya no son del usuario o están eliminados, postergados, todos pagos, rechazados o con las cuotas cubiertas.</li>
+<li>Que quede al menos un gasto. Si no, responde <code>409 SETTLEMENT_EMPTY</code> y no se guarda nada.</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Todo en una transacción:
+<ul>
+<li><strong>Pagos</strong>: los gastos propios se pagan (los variables, con el monto marcado). En los compartidos, primero se confirma un pago pendiente de la otra persona si lo hay; si no, se deja un pago pendiente de su confirmación y se le avisa.</li>
+<li><strong>Pagos parciales</strong>: crea un gasto nuevo de pago único por la diferencia (el <em>remanente</em>) en esa entidad.</li>
+<li><strong>Snapshot</strong> con los ítems, los totales por moneda (egreso, ingreso, remanente) y los parciales.</li>
+<li>Cierra la sesión y <strong>libera todas las postergaciones</strong> del usuario.</li>
+</ul></div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m DELETE">DELETE</span>/api/settlement/session</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Descartar la sesión abierta sin pagar nada.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En el dashboard → «Descartar sesión».</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Bloquea la sesión si existe.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Si no había sesión, responde <code>discarded: false</code> sin error. Borra las marcas y los parciales, pero <strong>no</strong> las postergaciones.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/settlement/snapshots</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Listar las sesiones terminadas, con sus totales, paginadas (<code>limit, before, from, to</code>).</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En la pantalla Historial de sesiones de pago, con filtro de fechas y «Cargar más».</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Los parámetros de paginación (<code>400</code>). Filtra por el usuario.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/settlement/chart-history</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Devolver las últimas sesiones listas para graficar, con solo los ítems efectivamente pagados. Query: <code>limit, before, entity_id</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En los gráficos de evolución del dashboard y del detalle de la entidad.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que <code>limit</code>, <code>before</code> y <code>entity_id</code> sean enteros positivos (<code>400</code>). <code>limit</code> va de 6 por defecto a 24 como máximo.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Excluye los pagos que después se rechazaron, retiraron o revirtieron. Si un ítem viejo no guardó sus categorías, usa las actuales del gasto.</div></div>
+</div>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/settlement/snapshots/:id</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Ver el detalle de una sesión terminada: cada ítem con su <strong>estado de pago actual</strong> (pagado, aprobado, pendiente, rechazado, retirado, revertido o con reversión pendiente), los totales confirmados y los pagos parciales con su remanente.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al abrir una sesión del historial, y al terminar una sesión para mostrar el resumen.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que el snapshot exista y sea del usuario (<code>404 SNAPSHOT_NOT_FOUND</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">El estado se calcula cada vez, así que refleja lo que pasó con los pagos después de cerrar la sesión.</div></div>
+</div>
+</div>
+
+</body>
+</html>
