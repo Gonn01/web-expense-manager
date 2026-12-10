@@ -10,6 +10,7 @@ import { SettlementBar } from './components/SettlementBar';
 import SettlementToggle from './components/SettlementToggle';
 import { useDashboardUI } from './hooks/use-dashboard-ui';
 import { useDashboardData } from './hooks/use-dashboard-data';
+import { useDashboardTour } from './hooks/use-dashboard-tour';
 import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import { useUIStore } from '@/store/use-ui-store';
 import Loader from '@/components/Loader';
@@ -20,6 +21,7 @@ import { t } from '@/i18n';
 
 export default function Dashboard() {
     const data = useDashboardData();
+    useDashboardTour(!data.loading);
     const ui = useDashboardUI(data.groups, data.settleQuotas, data.postergarGasto, {
         entities: data.entities,
         sharedByEntity: data.sharedByEntity,
@@ -72,6 +74,7 @@ export default function Dashboard() {
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     <SettlementToggle />
                     <button
+                        data-tour="charts"
                         onClick={() => ui.setShowCharts(true)}
                         className="cursor-pointer shrink-0 flex items-center h-11 px-4 sm:px-5 rounded-lg border border-primary/60 text-primary font-bold hover:bg-primary/10 transition-colors"
                     >
@@ -79,6 +82,7 @@ export default function Dashboard() {
                         {t('common.viewCharts')}
                     </button>
                     <button
+                        data-tour="create-expense"
                         onClick={() => ui.setOpenNewExpense(true)}
                         className="cursor-pointer flex items-center justify-center h-11 px-4 sm:px-5 rounded-lg bg-primary text-background-dark font-bold w-full sm:w-auto"
                     >
@@ -90,7 +94,7 @@ export default function Dashboard() {
 
             <SettlementBar totalItems={allItems.length} postponedItems={postponedCount} />
 
-            <div className="lg:hidden mb-4">
+            <div className="lg:hidden mb-4" data-tour="balances">
                 <BalancesPanel
                     summary={summary}
                     currency={ui.currency}
@@ -120,6 +124,7 @@ export default function Dashboard() {
                         <Icon name="chevron_right" />
                     </button>
                     <div
+                        data-tour="balances"
                         inert={balancesHidden}
                         aria-hidden={balancesHidden}
                         className={`flex flex-col w-max min-w-60 h-full overflow-y-auto transition-opacity duration-200 motion-reduce:transition-none ${
@@ -157,6 +162,7 @@ export default function Dashboard() {
                         activeFiltersCount={ui.activeFiltersCount}
                         onOpenFilters={() => ui.setOpenFilters(true)}
                         onOpenExport={() => ui.setShowExportExcel(true)}
+                        onCreateExpense={() => ui.setOpenNewExpense(true)}
                         preferredCurrency={ui.preferredCurrency}
                         rates={rates}
                         settleModal={ui.settleModal}

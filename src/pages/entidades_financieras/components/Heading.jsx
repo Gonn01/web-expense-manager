@@ -8,7 +8,7 @@ export default function Heading({ onCreate, viewMode, setViewMode, setShowDelete
                 <h1 className="text-slate-900 dark:text-white text-3xl sm:text-4xl font-black tracking-tighter">
                     {t('entidadesFinancieras.myEntities')}
                 </h1>
-                <InfoTooltip align="start" text={t('entity.headingInfo')} />
+                <InfoTooltip align="start" text={t('entity.whatIsAnEntity')} />
             </div>
 
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">

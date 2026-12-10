@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block') layer(base);
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block')
+layer(base);
 @import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -190,4 +191,80 @@ textarea:focus-visible {
     .animate-onboarding-prev {
         animation: none;
     }
+}
+
+.driver-popover.em-tour {
+    max-width: min(320px, calc(100vw - 24px));
+    border-radius: 12px;
+    padding: 16px;
+    background-color: #ffffff;
+    color: #0f172a;
+    font-family: inherit;
+}
+
+.dark .driver-popover.em-tour {
+    background-color: #1c2620;
+    color: #ffffff;
+}
+
+.driver-popover.em-tour .driver-popover-title {
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.driver-popover.em-tour .driver-popover-description {
+    font-size: 14px;
+    line-height: 1.45;
+    color: #475569;
+}
+
+.dark .driver-popover.em-tour .driver-popover-description,
+.dark .driver-popover.em-tour .driver-popover-progress-text {
+    color: #9eb7a8;
+}
+
+.driver-popover.em-tour .driver-popover-footer {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.driver-popover.em-tour .driver-popover-footer button {
+    text-shadow: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1px solid rgb(0 0 0 / 0.12);
+    background-color: transparent;
+    color: inherit;
+}
+
+.dark .driver-popover.em-tour .driver-popover-footer button {
+    border-color: rgb(255 255 255 / 0.15);
+}
+
+.driver-popover.em-tour .driver-popover-footer .driver-popover-next-btn {
+    border-color: transparent;
+    background-color: var(--color-primary);
+    color: #111714;
+}
+
+.driver-popover.em-tour .em-tour-skip {
+    border-color: transparent;
+}
+
+.dark .driver-popover.em-tour .driver-popover-arrow-side-top {
+    border-top-color: #1c2620;
+}
+
+.dark .driver-popover.em-tour .driver-popover-arrow-side-bottom {
+    border-bottom-color: #1c2620;
+}
+
+.dark .driver-popover.em-tour .driver-popover-arrow-side-left {
+    border-left-color: #1c2620;
+}
+
+.dark .driver-popover.em-tour .driver-popover-arrow-side-right {
+    border-right-color: #1c2620;
 }

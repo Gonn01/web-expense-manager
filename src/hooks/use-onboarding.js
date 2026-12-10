@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import useAuth from '@/store/use-auth-store';
-import { hasSeenOnboarding, useOnboardingStore } from '@/store/use-onboarding-store';
+import {
+    hasSeenDashboardTour,
+    hasSeenOnboarding,
+    markDashboardTourSeen,
+    useOnboardingStore,
+} from '@/store/use-onboarding-store';
+import { useDialogStore } from '@/store/use-dialog-store';
 import { ONBOARDING_STEPS } from '@/utils/onboarding-steps';
+import { t } from '@/i18n';
 
 const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
 
@@ -17,6 +25,9 @@ export function useOnboardingAutoOpen() {
 export function useOnboarding() {
     const open = useOnboardingStore((s) => s.open);
     const closeOnboarding = useOnboardingStore((s) => s.closeOnboarding);
+    const userId = useOnboardingStore((s) => s.userId);
+    const requestTour = useOnboardingStore((s) => s.requestTour);
+    const navigate = useNavigate();
     const [step, setStep] = useState(0);
     const [direction, setDirection] = useState(1);
     const dialogRef = useRef(null);
@@ -30,14 +41,33 @@ export function useOnboarding() {
         setStep(0);
     }, [closeOnboarding]);
 
+    const offerTour = useCallback(async () => {
+        const owner = userId;
+        finish();
+        if (hasSeenDashboardTour(owner)) return;
+        const accepted = await useDialogStore.getState().confirm({
+            title: t('tour.offerTitle'),
+            message: t('tour.offerMessage'),
+            tone: 'info',
+            confirmLabel: t('tour.start'),
+            cancelLabel: t('tour.skip'),
+        });
+        if (!accepted) {
+            markDashboardTourSeen(owner);
+            return;
+        }
+        requestTour();
+        navigate('/app/dashboard');
+    }, [userId, finish, requestTour, navigate]);
+
     const next = useCallback(() => {
         if (isLast) {
-            finish();
+            offerTour();
             return;
         }
         setDirection(1);
         setStep((s) => s + 1);
-    }, [isLast, finish]);
+    }, [isLast, offerTour]);
 
     const back = useCallback(() => {
         if (isFirst) return;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { useUIStore } from '@/store/use-ui-store';
 import { useOnboardingStore } from '@/store/use-onboarding-store';
@@ -45,6 +46,12 @@ export function useConfiguracionUI() {
     const openOnboarding = useOnboardingStore((s) => s.openOnboarding);
 
     const onOpenTutorial = () => openOnboarding(user?.id);
+    const requestTour = useOnboardingStore((s) => s.requestTour);
+    const navigate = useNavigate();
+    const onOpenTour = () => {
+        requestTour();
+        navigate('/app/dashboard');
+    };
 
     const [moneda, setMoneda] = useState(monedaActual);
     const [sueldo, setSueldo] = useState(sueldoActual === '' ? '' : String(sueldoActual));
@@ -186,5 +193,6 @@ export function useConfiguracionUI() {
         onChangeLanguage,
 
         onOpenTutorial,
+        onOpenTour,
     };
 }

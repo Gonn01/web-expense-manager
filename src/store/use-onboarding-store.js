@@ -18,9 +18,32 @@ function markOnboardingSeen(userId) {
     } catch {}
 }
 
+const tourStorageKey = (userId) => `dashboardTour:seen:${userId}`;
+
+export function hasSeenDashboardTour(userId) {
+    if (userId == null) return true;
+    try {
+        return localStorage.getItem(tourStorageKey(userId)) === '1';
+    } catch {
+        return true;
+    }
+}
+
+export function markDashboardTourSeen(userId) {
+    if (userId == null) return;
+    try {
+        localStorage.setItem(tourStorageKey(userId), '1');
+    } catch {}
+}
+
 export const useOnboardingStore = create((set, get) => ({
     open: false,
     userId: null,
+    tourRequested: false,
+
+    requestTour: () => set({ tourRequested: true }),
+
+    clearTourRequest: () => set({ tourRequested: false }),
 
     openOnboarding: (userId) => set({ open: true, userId }),
 

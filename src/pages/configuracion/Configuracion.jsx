@@ -49,6 +49,7 @@ export default function Configuracion() {
         onChangeLanguage,
 
         onOpenTutorial,
+        onOpenTour,
     } = useConfiguracionUI();
 
     return (
@@ -98,7 +99,7 @@ export default function Configuracion() {
                     onClear={onClearSueldo}
                 />
 
-                <TutorialCard onOpenTutorial={onOpenTutorial} />
+                <TutorialCard onOpenTutorial={onOpenTutorial} onOpenTour={onOpenTour} />
 
                 <TerminosCard />
 

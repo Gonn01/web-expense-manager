@@ -2,7 +2,7 @@ import { t } from '@/i18n';
 
 export const ONBOARDING_STEPS = Object.freeze([
     {
-        icon: 'account_balance_wallet',
+        image: '/logo.png',
         title: t('onboarding.hiWelcomeToExpenseManager'),
         text: t('onboarding.yourInstallmentsClearAndInOnePlace'),
     },
@@ -15,6 +15,11 @@ export const ONBOARDING_STEPS = Object.freeze([
         icon: 'monitoring',
         title: t('onboarding.knowWhatYouOwe'),
         text: t('onboarding.seeWhatYouOweTodayTheTotal'),
+    },
+    {
+        icon: 'payments',
+        title: t('onboarding.payInAPaymentSession'),
+        text: t('onboarding.startAPaymentSessionMarkWhatYouPay'),
     },
     {
         icon: 'group',
