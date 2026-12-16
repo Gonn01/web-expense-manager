@@ -12,7 +12,7 @@ export default function SettlementToggle() {
     if (active) return null;
 
     return (
-        <div className="flex items-center gap-1.5">
+        <div data-tour="settlement" className="flex items-center gap-1.5">
             <button
                 onClick={async () => {
                     setStarting(true);

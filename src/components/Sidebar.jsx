@@ -136,11 +136,22 @@ export default function Sidebar() {
     const email = user?.email;
 
     const navItems = [
-        { to: '/app/dashboard', icon: 'dashboard', label: 'Dashboard' },
-        { to: '/app/entidades', icon: 'account_balance', label: t('common.financialEntities') },
-        { to: '/app/settlement', icon: 'history', label: t('common.settlementHistory') },
+        { to: '/app/dashboard', tour: 'nav-dashboard', icon: 'dashboard', label: 'Dashboard' },
+        {
+            to: '/app/entidades',
+            tour: 'nav-entities',
+            icon: 'account_balance',
+            label: t('common.financialEntities'),
+        },
+        {
+            to: '/app/settlement',
+            tour: 'nav-history',
+            icon: 'history',
+            label: t('common.settlementHistory'),
+        },
         {
             to: '/app/compartidos',
+            tour: 'nav-shared',
             icon: 'group',
             label: t('common.shared'),
             badge: pendingCount + pendingPaymentsCount,
@@ -206,10 +217,11 @@ export default function Sidebar() {
                     </div>
 
                     <nav className="flex flex-col gap-2 mt-4 w-full">
-                        {navItems.map(({ to, icon, label, badge }) => (
+                        {navItems.map(({ to, tour, icon, label, badge }) => (
                             <NavLink
                                 key={to}
                                 to={to}
+                                data-tour={tour}
                                 title={collapsed ? label : undefined}
                                 onClick={closeMobile}
                                 className={({ isActive }) => linkClass(isActive)}
@@ -233,6 +245,7 @@ export default function Sidebar() {
                 <div className="mt-auto pt-6 flex flex-col gap-1 w-full">
                     <NavLink
                         to="/app/configuracion"
+                        data-tour="nav-settings"
                         title={collapsed ? t('common.settings') : undefined}
                         onClick={closeMobile}
                         className={({ isActive }) => linkClass(isActive)}

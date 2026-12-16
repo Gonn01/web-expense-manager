@@ -83,6 +83,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 | CU-55 | Consultar términos y condiciones | Visitante, Usuario | 01 |
 | CU-56 | Pausar y reanudar gasto | Usuario, Contraparte | 03 |
 | CU-57 | Retirar gasto compartido pendiente | Usuario, Contraparte | 05 |
+| CU-58 | Ver recorrido guiado del dashboard | Usuario | 01 |
 
 **Precondición común**: salvo CU-01, CU-02, CU-03, CU-50, CU-51, CU-52, CU-54 y CU-55, todos los casos de uso requieren que el actor tenga una sesión iniciada. No se repite en cada especificación.
 
@@ -270,6 +271,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 3a. El usuario toca Saltar (o Escape en la web, o atrás en la app): el tutorial se cierra y se da por visto.
     - 3b. El usuario toca Atrás o un punto del indicador: el cliente muestra ese paso.
     - 1a. El usuario toca "Ver tutorial de nuevo" en Configuración: el cliente muestra el tutorial desde el primer paso, aunque ya lo haya visto.
+    - 4a. El usuario tocó Finalizar y todavía no vio el recorrido del dashboard en ese dispositivo: el cliente le pregunta si quiere un recorrido rápido; si toca Empezar, sigue en CU-58; si toca Saltar, lo da por visto.
 - **Postcondición**: el tutorial no vuelve a abrirse solo para ese usuario en ese dispositivo.
 
 ### CU-47 — Elegir idioma
@@ -360,6 +362,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 5c. El usuario abre los gráficos: el sistema muestra cuotas, montos y la distribución por categoría de los egresos de la próxima sesión de pago, con el porcentaje del sueldo que representan si el usuario lo cargó. Con un único selector, el usuario puede avanzar a las sesiones siguientes con cuotas pendientes o retroceder a las sesiones pasadas del historial de sesiones, que se cargan a medida que las pide y muestran solo los pagos y cobros confirmados; los tres gráficos se mueven con el selector, y tocar un punto de los gráficos de evolución elige esa sesión.
     - 5d. El usuario oculta o muestra la columna de balances: el cliente recuerda la preferencia (solo en la web).
     - 4a. No se pudo obtener la cotización: el dashboard se muestra sin equivalencias.
+    - 2a. No tiene gastos activos: el sistema muestra un estado vacío que explica qué va a ver y un botón para crear un gasto (CU-17). Si tiene gastos pero ninguno coincide con los filtros, solo lo avisa.
 
 ---
 
@@ -376,7 +379,8 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     2. El sistema trae sus entidades en una sola consulta (activas y eliminadas) y muestra las activas con la cantidad de gastos, los pendientes y a quién está vinculada cada una.
     3. El usuario escribe en el buscador; el sistema filtra por nombre.
 - **Flujos alternativos**
-    - 2a. No tiene entidades: el sistema muestra un estado vacío con la opción de crear una.
+    - 2a. No tiene entidades: el sistema muestra un estado vacío que explica qué es una entidad, con un botón para crear la primera.
+    - 3a. Ninguna entidad coincide con la búsqueda: el sistema lo avisa con el texto buscado.
     - 2b. El usuario alterna entre vista de lista y de grilla (solo en la web).
     - 2c. El usuario elige "Ver eliminadas": el sistema muestra las entidades eliminadas ya traídas en el paso 2, sin otra consulta. Al elegir restaurar una y confirmar, el sistema la reactiva, lo registra en su historial y la entidad vuelve al listado de activas, sin vínculo.
 
@@ -1011,6 +1015,21 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 3a. El gasto ya no está rechazado: el sistema lo informa.
     - 3b. El gasto se creó con "pagar con otra entidad": se descarta solo este; el gasto de esa entidad sigue activo y, si hace falta, se elimina aparte (CU-20).
 - **Postcondición**: el gasto deja de aparecer para las dos partes, queda guardado y no se puede restaurar.
+
+### CU-58 — Ver recorrido guiado del dashboard
+
+- **Actor**: Usuario
+- **Requerimientos**: RF-CFG-12
+- **Flujo principal**
+    1. El usuario acepta el recorrido al terminar el tutorial de bienvenida (CU-44) o toca "Ver recorrido de nuevo" en Configuración.
+    2. El cliente abre el dashboard, oscurece la pantalla y resalta el primer elemento con su globito.
+    3. El usuario avanza con Siguiente por crear gasto, la lista de entidades, los balances, la sesión de pago, los gráficos y cada opción del menú (Dashboard, Entidades Financieras, Historial de sesiones, Compartidos y Configuración).
+    4. En el último paso toca Listo: el cliente cierra el recorrido y guarda en el dispositivo que ese usuario ya lo vio.
+- **Flujos alternativos**
+    - 2a. Un elemento no está en pantalla (por ejemplo, la columna de balances oculta): el cliente saltea ese paso. En la web en el celular, con el menú cerrado, resalta el botón del menú en un solo paso que nombra todas las opciones.
+    - 3a. El usuario toca Anterior: el cliente vuelve al paso anterior.
+    - 3b. El usuario toca Saltar (o Escape en la web): el recorrido se cierra y se da por visto.
+- **Postcondición**: el recorrido no se vuelve a ofrecer solo al terminar el tutorial; se puede ver de nuevo desde Configuración.
 
 ### CU-46 — Pedir y responder edición de un gasto compartido
 

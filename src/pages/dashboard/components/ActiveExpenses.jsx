@@ -21,6 +21,7 @@ export default function ActiveExpenses({
     activeFiltersCount,
     onOpenFilters,
     onOpenExport,
+    onCreateExpense,
     preferredCurrency,
     rates,
     settleModal,
@@ -35,6 +36,7 @@ export default function ActiveExpenses({
     onSharedResolved,
 }) {
     const navigate = useNavigate();
+    const hasActiveExpenses = groups.some((g) => g.items.length > 0);
 
     const visibleEntities = filteredGroups.length;
     const visibleExpenses = filteredGroups.reduce((sum, g) => sum + g.items.length, 0);
@@ -59,7 +61,10 @@ export default function ActiveExpenses({
 
     return (
         <div className="flex flex-col gap-4 rounded-xl border border-black/10 dark:border-white/10 p-3 sm:p-4 bg-white dark:bg-white/5 lg:min-h-0 flex-1">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+            <div
+                data-tour="entities"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
+            >
                 <div className="shrink-0">
                     <h3 className="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">
                         {t('dashboard.entities')}
@@ -133,11 +138,33 @@ export default function ActiveExpenses({
                     />
                 ))}
 
-                {filteredGroups.length === 0 && (
-                    <div className="text-center text-sm text-slate-500 dark:text-slate-400 py-8">
-                        {t('dashboard.thereAreNoEntitiesWithActiveExpenses')}
-                    </div>
-                )}
+                {filteredGroups.length === 0 &&
+                    (hasActiveExpenses ? (
+                        <div className="text-center text-sm text-slate-500 dark:text-slate-400 py-8">
+                            {t('dashboard.thereAreNoEntitiesWithActiveExpenses')}
+                        </div>
+                    ) : (
+                        <div className="flex flex-col items-center gap-2 py-10 text-center">
+                            <Icon
+                                name="receipt_long"
+                                className="text-5xl text-slate-400 dark:text-slate-500"
+                            />
+                            <p className="font-semibold text-slate-700 dark:text-slate-200">
+                                {t('dashboard.noActiveExpensesYet')}
+                            </p>
+                            <p className="max-w-sm text-sm text-slate-500 dark:text-slate-400">
+                                {t('dashboard.createAnExpenseToStart')}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={onCreateExpense}
+                                className="cursor-pointer mt-2 flex items-center h-10 px-4 rounded-lg bg-primary text-background-dark font-bold"
+                            >
+                                <Icon name="add_circle" className="mr-2" />
+                                {t('common.createExpenseDebt')}
+                            </button>
+                        </div>
+                    ))}
             </div>
 
             <ConfirmInstallmentPaymentModal

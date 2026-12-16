@@ -8,9 +8,13 @@ export default function OnboardingSlide({ step, direction, titleId, descriptionI
             className={`flex flex-col items-center text-center motion-reduce:animate-none ${animation}`}
             aria-live="polite"
         >
-            <div className="mb-5 flex size-16 sm:size-20 items-center justify-center rounded-full bg-primary/20 text-primary">
-                <Icon name={step.icon} className="text-4xl sm:text-5xl" />
-            </div>
+            {step.image ? (
+                <img src={step.image} alt="" className="mb-5 size-16 sm:size-20" />
+            ) : (
+                <div className="mb-5 flex size-16 sm:size-20 items-center justify-center rounded-full bg-primary/20 text-primary">
+                    <Icon name={step.icon} className="text-4xl sm:text-5xl" />
+                </div>
+            )}
             <h2
                 id={titleId}
                 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white break-words"

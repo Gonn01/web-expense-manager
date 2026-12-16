@@ -1,5 +1,6 @@
 import Icon from '@/components/Icon';
 import FieldError from '@/components/FieldError';
+import InfoTooltip from '@/components/InfoTooltip';
 import Select from '@/components/Select';
 import NewEntityInlineForm from './NewEntityInlineForm';
 import { t } from '@/i18n';
@@ -24,9 +25,12 @@ export default function EntitySelector({
 
     return (
         <div className="space-y-2" data-field="entity">
-            <label className="text-slate-900 dark:text-white text-sm font-medium">
-                {t('modals.financialEntity')}
-            </label>
+            <div className="flex items-center gap-1.5">
+                <label className="text-slate-900 dark:text-white text-sm font-medium">
+                    {t('modals.financialEntity')}
+                </label>
+                <InfoTooltip align="start" text={t('entity.whatIsAnEntity')} />
+            </div>
 
             <div className="relative">
                 {loading ? (
