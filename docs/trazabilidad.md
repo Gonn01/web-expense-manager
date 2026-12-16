@@ -226,6 +226,17 @@ La columna **CU** es la misma de [requerimientos-funcionales.md](requerimientos-
 | RF-NOT-06 | Aviso cuando se pierde el vínculo | CU-15, CU-38 |
 | RF-NOT-07 | Ofrecer eliminar el gasto que la otra parte eliminó | CU-38 |
 
+### PLN — Planes
+
+| RF | Requerimiento | CU |
+| --- | --- | --- |
+| RF-PLN-01 | Plan Gratis o Pago, cambio manual y consulta del plan | CU-59 |
+| RF-PLN-02 | Límites del plan Gratis: entidades, gastos activos, categorías y personas | CU-10, CU-15, CU-17, CU-25 |
+| RF-PLN-03 | Notificaciones solo en Pago | CU-38, CU-59 |
+| RF-PLN-04 | Historial de sesiones de 3 meses en Gratis | CU-30, CU-08 |
+| RF-PLN-05 | Solo el gráfico por categoría en Gratis | CU-08, CU-14 |
+| RF-PLN-06 | Tarjeta «Tu plan» en Configuración | CU-59 |
+
 ## 2. Casos de uso → implementación
 
 La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide con el campo *Requerimientos* de cada caso de uso.
@@ -239,16 +250,16 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-05 | Ver perfil | RF-CFG-01 | `pages/configuracion/` (`PerfilCard`) | `layout/configuracion/` (tarjeta de perfil) | — (datos del inicio de sesión) |
 | CU-06 | Cambiar moneda preferida | RF-CFG-02 | `pages/configuracion/` (`PreferenciasCard`) | `layout/configuracion/` (tarjeta de moneda) | PUT `/user/preferred-currency` |
 | CU-07 | Registrar sueldo | RF-CFG-03 | `pages/configuracion/` (`SueldoCard`) | `layout/configuracion/` (tarjeta de sueldo) | PUT, DELETE `/user/sueldo` |
-| CU-08 | Consultar dashboard | RF-DSH-01, RF-DSH-02, RF-DSH-03, RF-DSH-04, RF-DSH-05, RF-DSH-06, RF-DSH-07, RF-DSH-08, RF-DSH-10 | `/app/dashboard` · `pages/dashboard/` | `layout/dashboard/` | GET `/dashboard`, GET `/settlement/chart-history`; cotizaciones del BCRA (`services/api-bcra.js`) |
+| CU-08 | Consultar dashboard | RF-DSH-01, RF-DSH-02, RF-DSH-03, RF-DSH-04, RF-DSH-05, RF-DSH-06, RF-DSH-07, RF-DSH-08, RF-DSH-10, RF-PLN-04, RF-PLN-05 | `/app/dashboard` · `pages/dashboard/` | `layout/dashboard/` | GET `/dashboard`, GET `/settlement/chart-history`; cotizaciones del BCRA (`services/api-bcra.js`) |
 | CU-09 | Listar y buscar entidades | RF-ENT-01, RF-ENT-13 | `/app/entidades` · `pages/entidades_financieras/` | `layout/entidades/` | GET `/entidades-financieras`, PUT `/entidades-financieras/:id/restaurar` |
-| CU-10 | Crear entidad | RF-ENT-02, RF-ENT-03, RF-GAS-03 | `pages/entidades_financieras/` (`NewEntityModal`) | `layout/entidades/` | POST `/entidades-financieras` |
+| CU-10 | Crear entidad | RF-ENT-02, RF-ENT-03, RF-GAS-03, RF-PLN-02 | `pages/entidades_financieras/` (`NewEntityModal`) | `layout/entidades/` | POST `/entidades-financieras` |
 | CU-11 | Renombrar entidad | RF-ENT-04 | `pages/detalle_entidad/` (`EditEntityModal`) | `layout/entidad_detalle/` | PUT `/entidades-financieras/:id` |
 | CU-12 | Eliminar entidad | RF-ENT-05 | `pages/detalle_entidad/` | `layout/entidad_detalle/` | DELETE `/entidades-financieras/:id` |
 | CU-13 | Marcar entidad como favorita | RF-DSH-10, RF-ENT-06 | `pages/entidades_financieras/`, `pages/dashboard/` | `layout/entidades/`, `layout/dashboard/` | PUT `/entidades-financieras/:id/favorito` |
-| CU-14 | Ver detalle de entidad | RF-ENT-07, RF-ENT-08, RF-ENT-14, RF-ENT-15, RF-CMP-20 | `/app/entidades/:id` · `pages/detalle_entidad/` | `layout/entidad_detalle/` | GET `/entidades-financieras/:id`, `/:id/gastos`, `/:id/movements`; PUT `/:id/alias-mercado-pago`; GET `/dashboard?entity_id=` |
-| CU-15 | Vincular / desvincular usuario | RF-ENT-03, RF-ENT-09, RF-ENT-10, RF-NOT-06 | `pages/detalle_entidad/` (`LinkUserDialog`) | `layout/entidad_detalle/` | PUT, DELETE `/entidades-financieras/:id/vincular-usuario` |
+| CU-14 | Ver detalle de entidad | RF-ENT-07, RF-ENT-08, RF-ENT-14, RF-ENT-15, RF-CMP-20, RF-PLN-05 | `/app/entidades/:id` · `pages/detalle_entidad/` | `layout/entidad_detalle/` | GET `/entidades-financieras/:id`, `/:id/gastos`, `/:id/movements`; PUT `/:id/alias-mercado-pago`; GET `/dashboard?entity_id=` |
+| CU-15 | Vincular / desvincular usuario | RF-ENT-03, RF-ENT-09, RF-ENT-10, RF-NOT-06, RF-PLN-02 | `pages/detalle_entidad/` (`LinkUserDialog`) | `layout/entidad_detalle/` | PUT, DELETE `/entidades-financieras/:id/vincular-usuario` |
 | CU-16 | Ver gastos eliminados | RF-ENT-11, RF-ENT-15, RF-GAS-10 | `pages/detalle_entidad/` (`DeletedGastoRow`) | `layout/entidad_detalle/` | GET `/entidades-financieras/:id/gastos?estado=`, POST `/gastos/:id/restaurar` |
-| CU-17 | Crear gasto | RF-DSH-10, RF-GAS-01, RF-GAS-02, RF-GAS-03, RF-GAS-04, RF-GAS-05, RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01 | `components/modals/Expenses/` | `widgets/new_expense_sheet.dart` | POST `/gastos` |
+| CU-17 | Crear gasto | RF-DSH-10, RF-GAS-01, RF-GAS-02, RF-GAS-03, RF-GAS-04, RF-GAS-05, RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01, RF-PLN-02 | `components/modals/Expenses/` | `widgets/new_expense_sheet.dart` | POST `/gastos` |
 | CU-18 | Ver detalle de gasto | RF-GAS-07, RF-GAS-13 | `/app/gastos/:id` · `pages/detalle_gasto/` | `layout/gasto_detalle/` | GET `/gastos/:id`, GET `/gastos/:id/movements` |
 | CU-19 | Editar gasto | RF-GAS-08, RF-GAS-15, RF-GAS-16, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CTA-13, RF-CMP-22 | `components/modals/Expenses/`; `pages/detalle_gasto/` (`TransferExpenseModal`) | `widgets/new_expense_sheet_edit_expense_sheet.dart`, `widgets/new_expense_sheet_transfer_expense_sheet.dart` | PUT `/gastos/:id`, PUT `/gastos/:id/categorias` |
 | CU-20 | Eliminar gasto | RF-GAS-09, RF-CTA-13 | `pages/detalle_gasto/` (`DeleteExpenseModal`) | `layout/gasto_detalle/` | DELETE `/gastos/:id` |
@@ -256,12 +267,12 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-22 | Revertir un pago | RF-PAG-09, RF-CTA-13, RF-CMP-12, RF-CMP-13 | `pages/detalle_gasto/` | `layout/gasto_detalle/` | POST `/gastos/:id/pagos/:movementId/revertir`, POST `/gastos/:id/refund-cuota` |
 | CU-23 | Postergar gasto | RF-DSH-04, RF-DSH-10, RF-GAS-06, RF-GAS-11, RF-PAG-06 | `pages/dashboard/`, `pages/detalle_gasto/` | `layout/dashboard/`, `layout/gasto_detalle/` | PUT `/gastos/:id/postergar` |
 | CU-24 | Marcar gasto como favorito | RF-DSH-10, RF-GAS-12 | `pages/dashboard/`, `pages/detalle_gasto/` | `layout/dashboard/`, `layout/gasto_detalle/` | PUT `/gastos/:id/favorito` |
-| CU-25 | Gestionar categorías | RF-CAT-01, RF-CAT-02 | `components/modals/Expenses/` | `widgets/new_expense_sheet_category_picker_sheet.dart` | GET, POST `/categorias`; PUT `/gastos/:id/categorias` |
+| CU-25 | Gestionar categorías | RF-CAT-01, RF-CAT-02, RF-PLN-02 | `components/modals/Expenses/` | `widgets/new_expense_sheet_category_picker_sheet.dart` | GET, POST `/categorias`; PUT `/gastos/:id/categorias` |
 | CU-26 | Iniciar sesión de pago | RF-CTA-01, RF-CTA-02, RF-CTA-04 | `pages/dashboard/` (`SettlementToggle`, `SettlementBar`); `store/use-settlement-store.js` | `layout/dashboard/` | GET, POST `/settlement/session` |
 | CU-27 | Marcar o desmarcar gastos | RF-PAG-02, RF-PAG-06, RF-PAG-07, RF-PAG-08, RF-PAG-10, RF-PAG-13, RF-CTA-03, RF-CTA-04, RF-CTA-14, RF-CMP-17 | `pages/dashboard/` (`SplitButton`, `PartialPaymentModal`); `store/use-settlement-store.js` | `layout/dashboard/` | PUT `/settlement/session/items`, PUT `/settlement/session/partials`, POST `/gastos/settle-lote` |
 | CU-28 | Finalizar sesión de pago | RF-PAG-08, RF-PAG-13, RF-CTA-05, RF-CTA-06, RF-CTA-07, RF-CTA-11, RF-CTA-14, RF-CMP-08, RF-CMP-17 | `pages/dashboard/` (`SettlementBar`) | `layout/dashboard/` | POST `/settlement/session/finish` |
 | CU-29 | Descartar sesión | RF-CTA-08 | `pages/dashboard/` (`SettlementBar`) | `layout/dashboard/` | DELETE `/settlement/session` |
-| CU-30 | Consultar historial de sesiones | RF-CTA-06, RF-CTA-09, RF-CTA-12, RF-CTA-14 | `/app/settlement`, `/app/settlement/:id` · `pages/cuentas/` | `layout/settlement_history/` | GET `/settlement/snapshots`, GET `/settlement/snapshots/:id` |
+| CU-30 | Consultar historial de sesiones | RF-CTA-06, RF-CTA-09, RF-CTA-12, RF-CTA-14, RF-PLN-04 | `/app/settlement`, `/app/settlement/:id` · `pages/cuentas/` | `layout/settlement_history/` | GET `/settlement/snapshots`, GET `/settlement/snapshots/:id` |
 | CU-31 | Compartir resumen por WhatsApp | RF-DSH-09, RF-CTA-10 | `pages/dashboard/` (copiar resumen); `pages/cuentas/` | `widgets/whatsapp_copy_button.dart` | GET `/dashboard?entity_id=` |
 | CU-32 | Ver compartidos | RF-DSH-08, RF-CMP-02, RF-CMP-11 | `/app/compartidos` · `pages/compartidos/` | `layout/compartidos/` | GET `/notificaciones/pendientes` |
 | CU-33 | Aprobar gasto compartido | RF-DSH-08, RF-CMP-03, RF-CMP-04, RF-CMP-07, RF-CMP-20 | `components/compartidos/` (`AprobarModal`) | `widgets/approve_shared_expense_dialog.dart` | POST `/notificaciones/pendientes/:id/aprobar` |
@@ -269,7 +280,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-35 | Reintentar gasto rechazado | RF-CMP-06, RF-CMP-07 | `pages/compartidos/` (`EmitidoCard`) | `layout/compartidos/` | POST `/notificaciones/pendientes/:id/reintentar` |
 | CU-36 | Confirmar pago compartido | RF-PAG-08, RF-CMP-08, RF-CMP-10, RF-CMP-20 | `components/compartidos/` (`PagoCompartidoCard`) | `widgets/shared_payment_response.dart` | POST `/notificaciones/pendientes/pagos/:movementId/confirmar` |
 | CU-37 | Rechazar pago compartido | RF-CMP-09, RF-CMP-10, RF-CMP-20 | `components/compartidos/` (`PagoCompartidoCard`) | `widgets/shared_payment_response.dart` | POST `/notificaciones/pendientes/pagos/:movementId/rechazar` |
-| CU-38 | Recibir notificaciones en tiempo real | RF-NOT-01, RF-NOT-02, RF-NOT-03, RF-NOT-04, RF-NOT-05, RF-NOT-06, RF-NOT-07 | `components/notifications/`, `components/Sidebar.jsx`, `hooks/use-pusher-channel.js`, `lib/pusher.js` | `layout/notificaciones/`, `notifications/` | GET `/notificaciones`, POST `/notificaciones/:id/leer`, `/leer-todas`, `/:id/eliminar-gasto`; POST `/user/realtime-auth`; GET `/user/push-token`; PUT `/user/push-language` |
+| CU-38 | Recibir notificaciones en tiempo real | RF-NOT-01, RF-NOT-02, RF-NOT-03, RF-NOT-04, RF-NOT-05, RF-NOT-06, RF-NOT-07, RF-PLN-03 | `components/notifications/`, `components/Sidebar.jsx`, `hooks/use-pusher-channel.js`, `lib/pusher.js` | `layout/notificaciones/`, `notifications/` | GET `/notificaciones`, POST `/notificaciones/:id/leer`, `/leer-todas`, `/:id/eliminar-gasto`; POST `/user/realtime-auth`; GET `/user/push-token`; PUT `/user/push-language` |
 | CU-39 | Elegir tema | RF-CFG-04 | `pages/configuracion/` (`AparienciaCard`); `utils/theme.js` | `layout/configuracion/` (apariencia) | — |
 | CU-40 | Retirar pago compartido | RF-PAG-09, RF-CMP-12 | `components/compartidos/`, `pages/detalle_gasto/` | `layout/compartidos/`, `layout/gasto_detalle/` | POST `/notificaciones/pendientes/pagos/:movementId/retirar`; POST `/gastos/:id/pagos/:movementId/revertir` |
 | CU-41 | Pedir reversión de un pago compartido | RF-PAG-09, RF-CMP-13 | `pages/detalle_gasto/` | `layout/gasto_detalle/` | POST `/gastos/:id/pagos/:movementId/revertir` |
@@ -289,6 +300,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-55 | Consultar términos y condiciones | RF-AUT-16, RF-CFG-11 | `/terminos` · `pages/terminos/` | `layout/terminos/` | — |
 | CU-56 | Pausar y reanudar gasto | RF-ENT-07, RF-GAS-19, RF-CTA-13, RF-CMP-18 | `pages/detalle_gasto/`; `pages/detalle_entidad/` (`PausedGastoRow`) | `layout/gasto_detalle/`, `layout/entidad_detalle/` | POST `/gastos/:id/pausar`, POST `/gastos/:id/reanudar` |
 | CU-57 | Retirar gasto compartido pendiente | RF-CMP-07, RF-CMP-21 | `pages/compartidos/` (`EmitidoCard`) | `layout/compartidos/` | POST `/notificaciones/pendientes/:id/retirar` |
+| CU-59 | Consultar plan | RF-PLN-01, RF-PLN-03, RF-PLN-06 | `pages/configuracion/` (`PlanCard`), `store/use-plan-store.js`, `hooks/use-plan.js` | `layout/configuracion/` (tarjeta del plan), `packages/em_services/lib/src/services/plan/` | GET `/user/plan` |
 
 ## 3. Casos de uso → pruebas
 
@@ -303,14 +315,14 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-07 | Registrar sueldo | `user.controller.test.js` | `salary.test.js`, `apply-salary-raise.test.js` | `configuracion_sueldo_test.dart`, `salary_income_test.dart`, `salary_raise_test.dart` |
 | CU-08 | Consultar dashboard | `dashboard.controller.test.js` | `dashboard-groups.test.js`, `stat-card-lines.test.js`, `chart-sessions.test.js`, `convert-currency.test.js`, `parse-exchange-rates.test.js`, `expense-filters.test.js`, `EntityPendingBar.test.jsx` | `dashboard_visibility_test.dart`, `dashboard_pending_test.dart`, `chart_data_test.dart`, `chart_history_cubit_test.dart`, `exchange_rates_test.dart`, `overall_balance_test.dart`, `expense_filters_test.dart` |
 | CU-09 | Listar y buscar entidades | `entidades-financieras.controller.test.js`, `integration/gastos.test.js` | `use-entities-store.test.js` | — |
-| CU-10 | Crear entidad | `entidades-financieras.service.test.js`, `integration/entidades.test.js` | `NewEntityModal.test.jsx` | `entidades_crear_test.dart`, `entity_link_error_text_test.dart` |
+| CU-10 | Crear entidad | `entidades-financieras.service.test.js`, `integration/entidades.test.js`, `integration/planes.test.js` | `NewEntityModal.test.jsx` | `entidades_crear_test.dart`, `entity_link_error_text_test.dart` |
 | CU-11 | Renombrar entidad | `entidades-financieras.operaciones.test.js` | — | — |
 | CU-12 | Eliminar entidad | `entidades-financieras.operaciones.test.js`, `integration/gastos.test.js`, `integration/compartidos.test.js` | — | — |
 | CU-13 | Marcar entidad como favorita | `entidades-financieras.controller.test.js` | — | — |
 | CU-14 | Ver detalle de entidad | `mercado-pago-alias.test.js`, `integration/paginacion.test.js` | `entity-expense-tabs.test.js`, `mercado-pago.test.js`, `paged-list.test.js` | `entidad_detalle_paging_test.dart`, `mercado_pago_alias_test.dart`, `entity_expense_placement_test.dart`, `entity_shared_pending_test.dart`, `paged_list_test.dart` |
-| CU-15 | Vincular / desvincular usuario | `entidades-financieras.service.test.js`, `integration/entidades.test.js`, `integration/compartidos.test.js` | — | `entity_link_error_text_test.dart` |
-| CU-16 | Ver gastos eliminados | `gastos.service.test.js`, `integration/paginacion.test.js` | `entity-expense-tabs.test.js` | — |
-| CU-17 | Crear gasto | `gastos.service.test.js`, `gastos.controller.test.js`, `integration/gastos.test.js` | `validate-expense.test.js`, `installment-amounts.test.js`, `amount-input.test.js` | `gasto_form_test.dart`, `expense_form_validation_test.dart`, `installment_amounts_test.dart`, `expense_form_error_text_test.dart` |
+| CU-15 | Vincular / desvincular usuario | `entidades-financieras.service.test.js`, `integration/entidades.test.js`, `integration/compartidos.test.js`, `integration/planes.test.js` | — | `entity_link_error_text_test.dart` |
+| CU-16 | Ver gastos eliminados | `gastos.service.test.js`, `integration/paginacion.test.js`, `integration/planes.test.js` | `entity-expense-tabs.test.js` | — |
+| CU-17 | Crear gasto | `gastos.service.test.js`, `gastos.controller.test.js`, `integration/gastos.test.js`, `integration/planes.test.js` | `validate-expense.test.js`, `installment-amounts.test.js`, `amount-input.test.js` | `gasto_form_test.dart`, `expense_form_validation_test.dart`, `installment_amounts_test.dart`, `expense_form_error_text_test.dart` |
 | CU-18 | Ver detalle de gasto | `gastos.controller.test.js`, `integration/paginacion.test.js` | `historial-eventos.test.js` | `movement_date_filter_test.dart` |
 | CU-19 | Editar gasto | `gastos.service.test.js` | `validate-expense.test.js`, `expense-transfer.test.js`, `session-notice.test.js` | `gasto_form_test.dart`, `session_notice_test.dart` |
 | CU-20 | Eliminar gasto | `gastos.service.test.js`, `integration/compartidos.test.js` | `delete-expense-notice.test.js` | `delete_expense_notice_test.dart` |
@@ -318,20 +330,20 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-22 | Revertir un pago | `gastos.service.test.js`, `integration/compartidos.test.js` | `session-notice.test.js` | `session_notice_test.dart` |
 | CU-23 | Postergar gasto | `gastos.service.test.js`, `settlement.service.test.js` | `use-settlement-store.test.js` | `settlement_cubit_test.dart` |
 | CU-24 | Marcar gasto como favorito | `gastos.controller.test.js` | — | — |
-| CU-25 | Gestionar categorías | `categorias.repository.test.js` | — | — |
+| CU-25 | Gestionar categorías | `categorias.repository.test.js`, `integration/planes.test.js` | — | — |
 | CU-26 | Iniciar sesión de pago | `settlement.service.test.js`, `integration/settlement.test.js` | `use-settlement-store.test.js`, `SettlementBar.test.jsx` | `settlement_cubit_test.dart` |
 | CU-27 | Marcar o desmarcar gastos | `settlement.service.test.js`, `integration/settlement.test.js` | `use-settlement-store.test.js`, `SplitButton.test.jsx`, `partial-payment.test.js`, `paid-amount.test.js` | `settlement_cubit_test.dart`, `partial_payment_test.dart`, `paid_amount_test.dart` |
 | CU-28 | Finalizar sesión de pago | `settlement.service.test.js`, `integration/settlement.test.js`, `integration/concurrency.test.js` | `use-settlement-store.test.js`, `e2e/settlement.spec.js` | `settlement_cubit_test.dart` |
 | CU-29 | Descartar sesión | `settlement.service.test.js`, `integration/settlement.test.js` | `e2e/settlement.spec.js` | `settlement_cubit_test.dart` |
-| CU-30 | Consultar historial de sesiones | `settlement.service.test.js`, `integration/paginacion.test.js` | `snapshot-totals.test.js`, `date-range.test.js` | — |
+| CU-30 | Consultar historial de sesiones | `settlement.service.test.js`, `integration/paginacion.test.js`, `integration/planes.test.js` | `snapshot-totals.test.js`, `date-range.test.js` | — |
 | CU-31 | Compartir resumen por WhatsApp | — | `copy-summary.test.js`, `build-whats-app-text.test.js`, `build-settlement-text.test.js`, `share-text.test.js` | `whatsapp_text_test.dart`, `settlement_text_test.dart` |
 | CU-32 | Ver compartidos | `compartidos.service.test.js`, `compartidos-emitidos.repository.test.js` | `group-by-entity.test.js`, `compartidos-pending.test.js`, `EmitidoCard.test.jsx`, `RecibidoCard.test.jsx` | `compartido_group_test.dart`, `compartidos_type_test.dart`, `expense_status_label_test.dart`, `compartidos_local_update_test.dart` |
-| CU-33 | Aprobar gasto compartido | `compartidos.service.test.js`, `integration/compartidos.test.js` | `AprobarModal.test.jsx`, `expense-approval.test.js`, `e2e/compartidos.spec.js` | `expense_approval_test.dart`, `integration_test/shared_flow_test.dart` |
+| CU-33 | Aprobar gasto compartido | `compartidos.service.test.js`, `integration/compartidos.test.js` | `AprobarModal.test.jsx`, `RecibidoCard.test.jsx`, `received-paid-quotas.test.js`, `expense-approval.test.js`, `e2e/compartidos.spec.js` | `expense_approval_test.dart`, `compartidos_type_test.dart`, `integration_test/shared_flow_test.dart` |
 | CU-34 | Rechazar gasto compartido | `compartidos.service.test.js` | `RecibidoCard.test.jsx`, `e2e/compartidos.spec.js` | — |
 | CU-35 | Reintentar gasto rechazado | `compartidos.service.test.js` | `EmitidoCard.test.jsx` | — |
 | CU-36 | Confirmar pago compartido | `pagos-compartidos.service.test.js`, `pagos-pendientes-aprobacion.repository.test.js`, `integration/compartidos.test.js` | `PagoCompartidoCard.test.jsx`, `e2e/compartidos.spec.js` | `integration_test/shared_flow_test.dart` |
 | CU-37 | Rechazar pago compartido | `pagos-compartidos.service.test.js` | `PagoCompartidoCard.test.jsx` | — |
-| CU-38 | Recibir notificaciones en tiempo real | `notificaciones.service.test.js`, `pusher.test.js`, `push-messages.test.js`, `user.realtime-auth.test.js`, `integration/notificaciones.test.js` | `notifications.test.js`, `realtime-channel.test.js`, `create-pusher-client.test.js` | `build_realtime_notification_test.dart`, `notification_target_test.dart`, `local_notification_policy_test.dart`, `notificaciones_rules_test.dart`, `delete_offer_test.dart`, `realtime_event_test.dart`, `user_realtime_channel_test.dart` |
+| CU-38 | Recibir notificaciones en tiempo real | `notificaciones.service.test.js`, `planes.service.test.js`, `integration/planes.test.js`, `pusher.test.js`, `push-messages.test.js`, `user.realtime-auth.test.js`, `integration/notificaciones.test.js` | `notifications.test.js`, `realtime-channel.test.js`, `create-pusher-client.test.js` | `build_realtime_notification_test.dart`, `notification_target_test.dart`, `local_notification_policy_test.dart`, `notificaciones_rules_test.dart`, `delete_offer_test.dart`, `realtime_event_test.dart`, `user_realtime_channel_test.dart` |
 | CU-39 | Elegir tema | — | — | — |
 | CU-40 | Retirar pago compartido | `pagos-compartidos.service.test.js` | `compartidos-actions.test.js` | — |
 | CU-41 | Pedir reversión de un pago compartido | `pagos-compartidos.service.test.js`, `integration/compartidos.test.js` | — | — |
@@ -351,6 +363,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-55 | Consultar términos y condiciones | — | `Terminos.test.jsx` | — |
 | CU-56 | Pausar y reanudar gasto | `integration/gastos.test.js`, `integration/compartidos.test.js` | `expense-pause.test.js` | `paused_expense_test.dart` |
 | CU-57 | Retirar gasto compartido pendiente | `integration/compartidos.test.js` | `unaccepted-shared.test.js` | — |
+| CU-59 | Consultar plan | `planes.service.test.js`, `settlement.service.test.js`, `integration/planes.test.js` | `plan.test.js` | `plan_cubit_test.dart` |
 
 ## 4. Requerimientos no funcionales → implementación y verificación
 
@@ -485,16 +498,17 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 
 | Indicador | Valor |
 | --- | --- |
-| Requerimientos funcionales | 131 (129 con caso de uso, 2 transversales) |
-| Casos de uso | 57, todos con al menos un `RF` |
-| Casos de uso con alguna prueba automatizada | 54 de 57 |
+| Requerimientos funcionales | 137 (135 con caso de uso, 2 transversales) |
+| Casos de uso | 58, todos con al menos un `RF` |
+| Casos de uso con alguna prueba automatizada | 55 de 58 |
 | Requerimientos no funcionales | 80 (60 con prueba o medición, 20 solo por revisión) |
 
 Huecos conocidos:
 
 - **Casos de uso sin prueba automatizada**: CU-05, CU-39, CU-44. Son pantallas de preferencias o de solo lectura, sin reglas de negocio en la API.
-- **Casos de uso probados solo en la API**: CU-11, CU-12, CU-13, CU-24, CU-25, CU-41. La regla la hace cumplir la API; los clientes no tienen pruebas propias de esa pantalla.
-- **Casos de uso sin prueba en la app Flutter**: 26 de 57. La app tiene un único flujo completo (inicio de sesión, aprobación de un gasto compartido y confirmación de su pago).
+- **Casos de uso probados solo en la API**: CU-11, CU-12, CU-13, CU-24, CU-25, CU-41.
+- **RF-PLN-05** (gráficos del plan Gratis) lo controlan solo los clientes y no tiene prueba automatizada: se verifica a mano. La regla la hace cumplir la API; los clientes no tienen pruebas propias de esa pantalla.
+- **Casos de uso sin prueba en la app Flutter**: 26 de 58. La app tiene un único flujo completo (inicio de sesión, aprobación de un gasto compartido y confirmación de su pago).
 - **Requerimientos no funcionales que no se pueden medir acá**: rendimiento y disponibilidad en producción, entrega real de eventos por Pusher y funcionamiento en iOS (ver [evidencias/](evidencias/README.md#qué-no-está-medido)).
 - **CU-54** existe solo en la web: es la página pública que figura como URL de eliminación de cuentas en la ficha de Google Play.
 

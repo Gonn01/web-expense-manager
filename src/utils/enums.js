@@ -71,6 +71,11 @@ export const ExpenseStatus = Object.freeze({
     REJECTED: 'REJECTED',
 });
 
+export const Plan = Object.freeze({
+    GRATIS: 'GRATIS',
+    PAGO: 'PAGO',
+});
+
 export const ThemeMode = Object.freeze({
     SYSTEM: 'system',
     LIGHT: 'light',

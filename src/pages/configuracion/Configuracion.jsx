@@ -4,6 +4,7 @@ import EliminarCuentaDialog from './components/EliminarCuentaDialog';
 import { IdiomaCard } from './components/IdiomaCard';
 import { PasswordCard } from './components/PasswordCard';
 import { PerfilCard } from './components/PerfilCard';
+import { PlanCard } from './components/PlanCard';
 import { PreferenciasCard } from './components/PreferenciasCard';
 import { PrivacidadCard } from './components/PrivacidadCard';
 import { SesionesCard } from './components/SesionesCard';
@@ -15,6 +16,7 @@ import { t } from '@/i18n';
 
 export default function Configuracion() {
     const {
+        plan,
         user,
         preview,
         nombreVisible,
@@ -65,6 +67,8 @@ export default function Configuracion() {
 
             <section className="grid gap-6 md:grid-cols-2">
                 <PerfilCard preview={preview} nombreVisible={nombreVisible} email={user?.email} />
+
+                <PlanCard isPaid={plan.isPaid} limits={plan.limits} usage={plan.usage} />
 
                 <PreferenciasCard
                     moneda={moneda}

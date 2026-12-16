@@ -344,6 +344,41 @@
           "response": []
         },
         {
+          "name": "Consultar plan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Devuelve el plan, sus límites y el uso', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json().data;",
+                  "    pm.expect(['GRATIS', 'PAGO']).to.include(data.plan);",
+                  "    pm.expect(data.usage).to.have.all.keys('entities', 'active_expenses', 'categories', 'linked_people');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/user/plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "plan"
+              ]
+            },
+            "description": "Responde { plan, limits, usage }. plan es GRATIS o PAGO; limits trae los máximos del plan Gratis (entities, active_expenses, categories, linked_people, history_months) y es null en Pago; usage cuenta entidades activas, gastos activos, categorías propias y personas vinculadas."
+          },
+          "response": []
+        },
+        {
           "name": "Definir o cambiar contraseña",
           "event": [
             {
@@ -1984,7 +2019,7 @@
                 }
               ]
             },
-            "description": "Devuelve items, unread_count y next_before. limit: 30 por defecto, 100 como máximo."
+            "description": "Devuelve items, unread_count y next_before. limit: 30 por defecto, 100 como máximo. Plan Gratis: responde 403 PLAN_NOTIFICATIONS_NOT_INCLUDED (no tiene notificaciones)."
           },
           "response": []
         },
@@ -2003,7 +2038,8 @@
                 "{{notificationId}}",
                 "leer"
               ]
-            }
+            },
+            "description": "Plan Gratis: responde 403 PLAN_NOTIFICATIONS_NOT_INCLUDED (no tiene notificaciones)."
           },
           "response": []
         },
@@ -2037,7 +2073,7 @@
                 "eliminar-gasto"
               ]
             },
-            "description": "Solo para una notificación con offerDelete: compartido.desvinculado (eliminar: true da de baja el gasto propio, ownGastoId) o entidad.eliminada (da de baja la entidad propia entityId con sus gastos, sin avisar a quien la eliminó primero). false conserva todo. Guarda deleteAnswer (DELETED o KEPT), la marca leída y devuelve { notification, unread_count }. Una ya respondida se devuelve sin cambios."
+            "description": "Solo para una notificación con offerDelete: compartido.desvinculado (eliminar: true da de baja el gasto propio, ownGastoId) o entidad.eliminada (da de baja la entidad propia entityId con sus gastos, sin avisar a quien la eliminó primero). false conserva todo. Guarda deleteAnswer (DELETED o KEPT), la marca leída y devuelve { notification, unread_count }. Una ya respondida se devuelve sin cambios. Plan Gratis: responde 403 PLAN_NOTIFICATIONS_NOT_INCLUDED (no tiene notificaciones)."
           },
           "response": []
         },
@@ -2055,7 +2091,8 @@
                 "notificaciones",
                 "leer-todas"
               ]
-            }
+            },
+            "description": "Plan Gratis: responde 403 PLAN_NOTIFICATIONS_NOT_INCLUDED (no tiene notificaciones)."
           },
           "response": []
         }

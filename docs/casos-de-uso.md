@@ -84,6 +84,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 | CU-56 | Pausar y reanudar gasto | Usuario, Contraparte | 03 |
 | CU-57 | Retirar gasto compartido pendiente | Usuario, Contraparte | 05 |
 | CU-58 | Ver recorrido guiado del dashboard | Usuario | 01 |
+| CU-59 | Consultar plan | Usuario | 01 |
 
 **Precondición común**: salvo CU-01, CU-02, CU-03, CU-50, CU-51, CU-52, CU-54 y CU-55, todos los casos de uso requieren que el actor tenga una sesión iniciada. No se repite en cada especificación.
 
@@ -347,7 +348,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-08 — Consultar dashboard
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-DSH-01 a RF-DSH-08, RF-DSH-10
+- **Requerimientos**: RF-DSH-01 a RF-DSH-08, RF-DSH-10, RF-PLN-04, RF-PLN-05
 - **Flujo principal**
     1. El usuario abre el dashboard.
     2. El sistema obtiene las entidades con sus gastos activos y las ordena (favoritas primero, luego por gasto más reciente).
@@ -360,9 +361,23 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 5e. Una entidad solo tiene gastos esperando respuesta: el sistema la muestra con una tarjeta que lo indica, sin balance ni acciones de pago.
     - 5f. La otra persona aprueba o rechaza un gasto compartido mientras el dashboard está abierto: el sistema actualiza el contador y, si lo aprobó, pide solo esa entidad para mostrar el gasto nuevo, sin recargar el dashboard (CU-38).
     - 5c. El usuario abre los gráficos: el sistema muestra cuotas, montos y la distribución por categoría de los egresos de la próxima sesión de pago, con el porcentaje del sueldo que representan si el usuario lo cargó. Con un único selector, el usuario puede avanzar a las sesiones siguientes con cuotas pendientes o retroceder a las sesiones pasadas del historial de sesiones, que se cargan a medida que las pide y muestran solo los pagos y cobros confirmados; los tres gráficos se mueven con el selector, y tocar un punto de los gráficos de evolución elige esa sesión.
+    - 5g. El usuario tiene el plan Gratis y abre los gráficos: el sistema muestra solo la distribución por categoría, con los gráficos de cuotas y de montos bloqueados, y el historial que recorre el selector llega solo hasta 3 meses atrás (RF-PLN-04, RF-PLN-05).
     - 5d. El usuario oculta o muestra la columna de balances: el cliente recuerda la preferencia (solo en la web).
     - 4a. No se pudo obtener la cotización: el dashboard se muestra sin equivalencias.
     - 2a. No tiene gastos activos: el sistema muestra un estado vacío que explica qué va a ver y un botón para crear un gasto (CU-17). Si tiene gastos pero ninguno coincide con los filtros, solo lo avisa.
+
+### CU-59 — Consultar plan
+
+- **Actor**: Usuario
+- **Requerimientos**: RF-PLN-01, RF-PLN-03, RF-PLN-06
+- **Flujo principal**
+    1. El usuario abre Configuración.
+    2. El sistema pide el plan del usuario y muestra la tarjeta «Tu plan»: el plan actual, el uso de cada límite sobre su máximo (entidades, gastos activos, categorías propias y personas con las que comparte), los meses de historial, los gráficos disponibles y si tiene notificaciones.
+- **Flujos alternativos**
+    - 2a. El usuario tiene el plan Pago: cada límite figura como «Ilimitado», el historial como «Todo» y las notificaciones como «Sí».
+    - 2b. El usuario tiene el plan Gratis: la tarjeta explica que para pasar a Pago hay que pedírselo al equipo, que lo activa en la cuenta.
+    - 2c. No se pudo obtener el plan: la tarjeta usa el plan que llegó al iniciar sesión, sin el uso actual.
+- **Postcondición**: ninguna; es una consulta.
 
 ---
 
@@ -387,7 +402,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-10 — Crear entidad
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-02, RF-ENT-03, RF-GAS-03
+- **Requerimientos**: RF-ENT-02, RF-ENT-03, RF-GAS-03, RF-PLN-02
 - **Flujo principal**
     1. El usuario elige "Nueva entidad" (desde Entidades, o desde el formulario de un gasto).
     2. Ingresa el nombre y, opcionalmente, el email de un usuario a vincular.
@@ -396,6 +411,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     5. En una sola operación, el sistema crea la entidad, registra su creación en el historial y, si se indicó un email, la vincula (CU-15).
 - **Flujos alternativos**
     - 3a. Ya existe una entidad con ese nombre: el sistema lo informa y no la crea.
+    - 3b. El usuario tiene el plan Gratis y ya tiene 10 entidades activas, o indicó un email y ya comparte con 2 personas: el sistema lo informa (`PLAN_ENTITY_LIMIT` o `PLAN_LINK_LIMIT`, RF-PLN-02) y no crea nada.
     - 4a. El vínculo no se puede hacer (no hay usuario con ese email, es la propia cuenta o ya hay otra entidad vinculada a ese usuario) o falla cualquier paso: el sistema no crea nada y explica el motivo sin cerrar el formulario. El usuario elige:
         - **Usar otro email**: corrige el email y vuelve al paso 3.
         - **Crear sin vincular**: el sistema crea la entidad sin email (pasos 3 y 5).
@@ -440,7 +456,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-14 — Ver detalle de entidad
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-07, RF-ENT-08, RF-ENT-14, RF-ENT-15, RF-CMP-20
+- **Requerimientos**: RF-ENT-07, RF-ENT-08, RF-ENT-14, RF-ENT-15, RF-CMP-20, RF-PLN-05
 - **Precondición**: la entidad pertenece al usuario.
 - **Flujo principal**
     1. El usuario abre una entidad.
@@ -454,12 +470,13 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2b. El usuario carga, cambia o quita el alias de Mercado Pago: el sistema valida el formato, lo guarda y registra el cambio en el historial. Si el formato es inválido, lo informa y no cambia nada.
     - 2d. La persona vinculada envió gastos pendientes: el usuario los aprueba (CU-33) o rechaza (CU-34) desde la pestaña Pendientes.
     - 2c. Con un alias cargado, el usuario elige **Transferir**: el sistema copia el alias y abre Mercado Pago, donde el usuario completa la transferencia. Si no puede copiarlo, lo informa y no abre Mercado Pago en la web. En la app, si no puede abrir Mercado Pago, avisa que el alias quedó copiado. La transferencia no registra un pago.
+    - 2g. El usuario abre los gráficos de la entidad: el sistema los muestra como en CU-08 (5c), y con el plan Gratis solo la distribución por categoría (RF-PLN-05).
     - 1a. La entidad no existe o no es suya: el sistema informa que no la encuentra.
 
 ### CU-15 — Vincular / desvincular usuario
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-09, RF-ENT-10, RF-ENT-03, RF-NOT-06
+- **Requerimientos**: RF-ENT-09, RF-ENT-10, RF-ENT-03, RF-NOT-06, RF-PLN-02
 - **Precondición**: la entidad pertenece al usuario.
 - **Flujo principal (vincular)**
     1. En el detalle de la entidad, el usuario elige "Vincular" e ingresa el email de la contraparte.
@@ -473,6 +490,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2a. No hay usuario con ese email: el sistema lo informa.
     - 2b. El email es el del propio usuario: el sistema lo impide.
     - 2c. Ese usuario ya está vinculado a otra entidad: el sistema informa a cuál.
+    - 2d. El usuario tiene el plan Gratis, ya comparte con 2 personas y la entidad no estaba vinculada: el sistema lo informa (`PLAN_LINK_LIMIT`, RF-PLN-02) y no la vincula. Cambiar la persona de una entidad ya vinculada sí se permite.
 - **Postcondición**: con la entidad vinculada, los gastos que se creen en ella serán compartidos (CU-17). Desvincular no modifica los gastos ya compartidos.
 
 ### CU-16 — Ver gastos eliminados
@@ -497,7 +515,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-17 — Crear gasto
 
 - **Actores**: Usuario; Contraparte (si la entidad está vinculada)
-- **Requerimientos**: RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01, RF-DSH-10
+- **Requerimientos**: RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01, RF-DSH-10, RF-PLN-02
 - **Flujo principal**
     1. El usuario elige "Crear gasto" (desde el dashboard o desde una entidad).
     2. Elige el tipo (egreso o ingreso), que no viene marcado de antemano, e indica el nombre, elige la modalidad (pago único, en cuotas o gasto fijo) antes de cargar el monto, y después indica monto, moneda (y, en cuotas, la cantidad de cuotas) y entidad.
@@ -510,6 +528,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 5a. *Pagar con otra entidad* («extend»): el usuario eligió otra entidad propia como medio de pago; si no existe todavía, la crea en el mismo formulario (CU-10) y queda elegida como entidad de pago. El sistema verifica esa entidad y crea además un gasto en ella, con el tipo opuesto y los mismos datos. Los dos gastos quedan independientes: no se enlazan.
     - 5b. *Compartir con la contraparte* («extend»): la entidad está vinculada. El gasto se crea pendiente de aprobación, el sistema genera una copia pendiente con el tipo opuesto para la contraparte y la notifica (CU-38). El gasto no aparece como activo hasta que sea aprobado (CU-33).
     - 4a. La entidad, o la entidad de pago, no existe o fue eliminada: el sistema lo informa y no crea nada.
+    - 4b. El usuario tiene el plan Gratis y ya tiene 50 gastos activos: el sistema lo informa (`PLAN_EXPENSE_LIMIT`, RF-PLN-02) y no crea nada.
     - 2b. Faltan datos obligatorios o son inválidos (RF-GAS-17): el sistema no crea el gasto, marca cada campo con error con un mensaje concreto, lleva la vista al primero y muestra un resumen de lo que falta, siempre visible. Los mensajes se actualizan a medida que el usuario corrige.
     - 2c. La API recibe un monto que no es mayor a 0 o, en un gasto no fijo, una cantidad de cuotas que no es un entero entre 1 y 360: responde 400 `VALIDATION_ERROR` con un mensaje claro y no crea nada.
     - 2d. *Monto por cuota* (modalidad en cuotas): el usuario carga el monto por cuota en lugar del total; el sistema completa el monto total multiplicándolo por la cantidad de cuotas. Si en cambio carga el total, el sistema completa el monto por cuota. Al cambiar la cantidad de cuotas se recalcula el campo calculado (RF-GAS-18).
@@ -672,13 +691,14 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-25 — Gestionar categorías
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-CAT-01, RF-CAT-02
+- **Requerimientos**: RF-CAT-01, RF-CAT-02, RF-PLN-02
 - **Flujo principal**
     1. Al crear o editar un gasto, el usuario abre el selector de categorías.
     2. El sistema muestra sus categorías.
     3. El usuario selecciona las que correspondan.
 - **Flujos alternativos**
     - 3a. La categoría no existe: el usuario indica nombre y color, el sistema la crea y queda seleccionada.
+    - 3b. El usuario tiene el plan Gratis y ya tiene 5 categorías propias: el sistema lo informa (`PLAN_CATEGORY_LIMIT`, RF-PLN-02) y no la crea.
 
 ---
 
@@ -761,7 +781,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-30 — Consultar historial de sesiones
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-CTA-09, RF-CTA-12, RF-CTA-14, RF-CTA-06
+- **Requerimientos**: RF-CTA-09, RF-CTA-12, RF-CTA-14, RF-CTA-06, RF-PLN-04
 - **Flujo principal**
     1. El usuario abre "Historial de sesiones".
     2. El sistema lista la primera página de sesiones finalizadas, de la más reciente a la más antigua, con su mes, fecha y totales por moneda.
@@ -773,6 +793,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2b. No hay sesiones finalizadas: el sistema muestra un estado vacío.
     - 2c. Un snapshot tiene pagos compartidos sin confirmar: el listado lo indica con la cantidad.
     - 3a. El snapshot no existe o no es del usuario: el sistema lo informa.
+    - 2e. El usuario tiene el plan Gratis: el sistema lista solo las sesiones finalizadas en los últimos 3 meses, lo avisa con una leyenda y rechaza abrir una más vieja (`PLAN_HISTORY_LIMIT`, RF-PLN-04).
     - 3b. La otra persona responde un pago mientras el detalle está abierto: el estado se actualiza sin recargar (CU-38).
     - 3c. La sesión tuvo pagos parciales: los totales de cada moneda muestran lo pagado neto del remanente y una fila con el remanente, y la entidad muestra la línea del pago parcial; el usuario puede abrir desde ahí el gasto remanente, cuyo detalle enlaza de vuelta a este snapshot.
 
@@ -820,6 +841,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2a. El receptor no tiene entidades: el sistema no muestra el selector y propone crear una entidad con el nombre del emisor (o su email si no tiene nombre), que el receptor puede editar. Continúa en 3a.
     - 3a. El receptor indica el nombre de una entidad nueva: el sistema la crea, la vincula al emisor y continúa en 4. El historial de la entidad muestra, en ese orden, la creación, la vinculación y el gasto aceptado.
     - 4a. La entidad existente elegida no está vinculada a nadie y el receptor no tiene otra entidad vinculada al emisor: el sistema la vincula al emisor y lo registra en su historial. Los demás gastos pendientes de ese emisor pasan a sugerir esta entidad.
+    - 4b. El emisor ya había registrado cuotas pagas (al crear el gasto o pagándolo mientras esperaba la aprobación): la tarjeta y la confirmación lo indican antes de aprobar, y en el paso 4 el sistema confirma esos pagos y los registra también en la copia, sin que el receptor tenga que confirmarlos aparte.
     - 3b. No elige entidad ni indica nombre: el sistema lo informa.
     - 3c. La entidad elegida no existe o no es suya: el sistema lo informa.
     - 1a. El actor no es el receptor: el sistema lo impide.
@@ -892,7 +914,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-38 — Recibir notificaciones en tiempo real
 
 - **Actores**: Usuario, Contraparte, Pusher
-- **Requerimientos**: RF-NOT-01, RF-NOT-02, RF-NOT-03, RF-NOT-04, RF-NOT-05, RF-NOT-06, RF-NOT-07
+- **Requerimientos**: RF-NOT-01, RF-NOT-02, RF-NOT-03, RF-NOT-04, RF-NOT-05, RF-NOT-06, RF-NOT-07, RF-PLN-03
 - **Precondición**: para el aviso inmediato, el cliente está abierto y suscrito al canal privado del usuario, con la suscripción autorizada por la API, o la app Android tiene una sesión iniciada y push activas. El historial de la campana no lo requiere.
 - **Flujo principal**
     1. Otro usuario realiza una acción que afecta al actor.
@@ -933,6 +955,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 
 - **Flujos alternativos**
     - 2a. Pusher no está disponible: la acción de origen igual se completa; el actor verá el cambio al recargar o navegar.
+    - 2b. El actor tiene el plan Gratis: el sistema no guarda la notificación ni manda push, y el cliente no muestra el aviso ni la campana (RF-PLN-03). Los pasos 3 y 4 siguen igual: las pantallas se actualizan y, si la acción pide una respuesta, aparece en Compartidos.
     - 5a. La app Android está en segundo plano o cerrada y tiene push activas: el aviso llega como notificación push. Al tocarla, la app abre Notificaciones.
     - 5b. La app Flutter está en primer plano, o en segundo plano sin push activas: el aviso es una notificación local del sistema. Al tocarla, la app abre Notificaciones.
     - 5c. La app no tiene push activas y el sistema la cerró o cortó su conexión: el aviso inmediato no llega; el actor ve la notificación en la campana al volver a abrirla.

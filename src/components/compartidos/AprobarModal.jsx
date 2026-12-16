@@ -7,6 +7,7 @@ import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { getIntlLocale } from '@/i18n';
 import { t } from '@/i18n';
 import BusyContent from '@/components/BusyContent';
+import { receivedPaidQuotas } from '@/utils/received-paid-quotas';
 
 export default function AprobarModal({ open, gasto, onClose, onConfirm, loading }) {
     const { token } = useAuth();
@@ -51,6 +52,8 @@ export default function AprobarModal({ open, gasto, onClose, onConfirm, loading 
 
     if (!open) return null;
 
+    const paidQuotas = receivedPaidQuotas(gasto);
+
     const canConfirm =
         !loading &&
         !checkingEntities &&
@@ -82,6 +85,12 @@ export default function AprobarModal({ open, gasto, onClose, onConfirm, loading 
                     {' · '}
                     {gasto?.currency_type} {Number(gasto?.amount).toLocaleString(getIntlLocale())}
                 </p>
+                {paidQuotas > 0 && (
+                    <p className="-mt-3 mb-5 flex items-start gap-1.5 text-sm text-sky-700 dark:text-sky-300">
+                        <Icon name="payments" className="text-base" />
+                        {t('compartidos.approveRecordsPaidQuotas', { count: paidQuotas })}
+                    </p>
+                )}
 
                 {hasEntities && (
                     <div className="flex gap-2 mb-4">

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { buttonNamed } from '@/test/ui-helpers';
+import { t } from '@/i18n';
 import RecibidoCard from './RecibidoCard';
 
 const ITEM = {
@@ -51,6 +52,20 @@ describe('RecibidoCard', () => {
         );
 
         for (const button of screen.getAllByRole('button')) expect(button).toBeDisabled();
+    });
+
+    it('avisa cuántas cuotas ya están pagas y se registran al aceptar', () => {
+        render(
+            <RecibidoCard
+                item={{ ...ITEM, payed_quotas: 1, pending_payments: 1 }}
+                onAprobar={vi.fn()}
+                onRechazar={vi.fn()}
+            />,
+        );
+
+        expect(
+            screen.getByText(t('compartidos.alreadyPaidQuotas', { count: 2 })),
+        ).toBeInTheDocument();
     });
 
     it.each(['ACTIVE', 'REJECTED'])('no ofrece acciones en estado %s', (status) => {

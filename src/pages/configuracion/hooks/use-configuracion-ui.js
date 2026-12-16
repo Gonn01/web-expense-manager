@@ -23,6 +23,7 @@ export function useConfiguracionUI() {
         cerrarTodasLasSesiones,
         googleReauthAvailable,
         eliminarCuenta,
+        plan,
     } = useConfiguracionData();
 
     const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
@@ -152,6 +153,7 @@ export function useConfiguracionUI() {
         });
 
     return {
+        plan,
         user,
         preview,
         nombreVisible,

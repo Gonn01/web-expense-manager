@@ -11,6 +11,7 @@ import { usePusherChannel } from '@/hooks/use-pusher-channel';
 import { userRealtimeChannel } from '@/utils/realtime-channel';
 import { useMediaQuery, DESKTOP_QUERY } from '@/hooks/use-media-query';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
+import { usePlan } from '@/hooks/use-plan';
 import UserAvatar from './UserAvatar';
 import ConfirmDeleteModal from './modals/ConfirmDeleteModal';
 import { t } from '@/i18n';
@@ -31,6 +32,7 @@ export default function Sidebar() {
     } = useCompartidosStore();
     const loadNotificaciones = useNotificacionesStore((s) => s.load);
     const resetNotificaciones = useNotificacionesStore((s) => s.reset);
+    const { isPaid } = usePlan();
     const isDesktop = useMediaQuery(DESKTOP_QUERY);
     const collapsedPreference = useUIStore((s) => s.sidebarCollapsed);
     const collapsed = collapsedPreference && isDesktop;
@@ -47,8 +49,8 @@ export default function Sidebar() {
 
     useEffect(() => {
         resetNotificaciones();
-        loadNotificaciones(token);
-    }, [token, resetNotificaciones, loadNotificaciones]);
+        if (isPaid) loadNotificaciones(token);
+    }, [token, isPaid, resetNotificaciones, loadNotificaciones]);
 
     useEffect(() => {
         if (isDesktop) closeMobile();

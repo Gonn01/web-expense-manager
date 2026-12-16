@@ -246,6 +246,42 @@ export const ERROR_PRESENTATION = Object.freeze({
         variant: 'snackbar',
         icon: 'playlist_add_check',
     },
+    [ErrorCode.PLAN_ENTITY_LIMIT]: {
+        messageKey: 'errors.codes.PLAN_ENTITY_LIMIT.message',
+        variant: 'dialog',
+        titleKey: 'errors.codes.PLAN_ENTITY_LIMIT.title',
+        tone: 'warning',
+    },
+    [ErrorCode.PLAN_EXPENSE_LIMIT]: {
+        messageKey: 'errors.codes.PLAN_EXPENSE_LIMIT.message',
+        variant: 'dialog',
+        titleKey: 'errors.codes.PLAN_EXPENSE_LIMIT.title',
+        tone: 'warning',
+    },
+    [ErrorCode.PLAN_CATEGORY_LIMIT]: {
+        messageKey: 'errors.codes.PLAN_CATEGORY_LIMIT.message',
+        variant: 'dialog',
+        titleKey: 'errors.codes.PLAN_CATEGORY_LIMIT.title',
+        tone: 'warning',
+    },
+    [ErrorCode.PLAN_LINK_LIMIT]: {
+        messageKey: 'errors.codes.PLAN_LINK_LIMIT.message',
+        variant: 'dialog',
+        titleKey: 'errors.codes.PLAN_LINK_LIMIT.title',
+        tone: 'warning',
+    },
+    [ErrorCode.PLAN_NOTIFICATIONS_NOT_INCLUDED]: {
+        messageKey: 'errors.codes.PLAN_NOTIFICATIONS_NOT_INCLUDED.message',
+        variant: 'dialog',
+        titleKey: 'errors.codes.PLAN_NOTIFICATIONS_NOT_INCLUDED.title',
+        tone: 'warning',
+    },
+    [ErrorCode.PLAN_HISTORY_LIMIT]: {
+        messageKey: 'errors.codes.PLAN_HISTORY_LIMIT.message',
+        variant: 'dialog',
+        titleKey: 'errors.codes.PLAN_HISTORY_LIMIT.title',
+        tone: 'warning',
+    },
     [ErrorCode.SNAPSHOT_NOT_FOUND]: {
         messageKey: 'errors.codes.SNAPSHOT_NOT_FOUND.message',
         variant: 'snackbar',
