@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import Icon from '@/components/Icon';
 import NotificationsList from './NotificationsList';
 import { useNotificacionesStore } from '@/store/use-notificaciones-store';
+import { usePlan } from '@/hooks/use-plan';
 import { t } from '@/i18n';
 
 const MAX_VISIBLE_COUNT = 99;
@@ -10,6 +11,7 @@ const MAX_VISIBLE_COUNT = 99;
 export default function NotificationsBell() {
     const unreadCount = useNotificacionesStore((s) => s.unreadCount);
     const [open, setOpen] = useState(false);
+    const { isPaid } = usePlan();
 
     useEffect(() => {
         if (!open) return;
@@ -17,6 +19,8 @@ export default function NotificationsBell() {
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);
     }, [open]);
+
+    if (!isPaid) return null;
 
     return (
         <>

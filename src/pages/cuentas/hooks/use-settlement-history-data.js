@@ -4,6 +4,8 @@ import { fetchSettlementSnapshots } from '@/services/api';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { rangeToInstants } from '@/utils/date-range';
 import { usePaymentStatusEvents } from './use-payment-status-events';
+import { usePlan } from '@/hooks/use-plan';
+import { LIMITES_GRATIS_HISTORY_MONTHS } from '@/utils/plan';
 
 const HISTORY_CACHE_KEY = 'settlementHistory';
 
@@ -29,5 +31,8 @@ export function useSettlementHistoryList(range) {
     const reloadSilently = useCallback(() => reload({ silent: true }), [reload]);
     usePaymentStatusEvents(user?.id, reloadSilently);
 
-    return { ...list, snapshots: list.items, rangeActive };
+    const { isPaid, limits } = usePlan();
+    const historyMonths = isPaid ? null : (limits?.history_months ?? LIMITES_GRATIS_HISTORY_MONTHS);
+
+    return { ...list, snapshots: list.items, rangeActive, historyMonths };
 }

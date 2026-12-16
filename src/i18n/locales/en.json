@@ -193,6 +193,30 @@
             },
             "PARTIAL_PAYMENT_SHARED": {
                 "message": "Partial payment is not available for a linked account or with marked shared expenses."
+            },
+            "PLAN_ENTITY_LIMIT": {
+                "title": "Free plan limit",
+                "message": "The Free plan allows up to 10 entities. Upgrade to the Paid plan to create more."
+            },
+            "PLAN_EXPENSE_LIMIT": {
+                "title": "Free plan limit",
+                "message": "The Free plan allows up to 50 active expenses. Finish or delete some, or upgrade to the Paid plan."
+            },
+            "PLAN_CATEGORY_LIMIT": {
+                "title": "Free plan limit",
+                "message": "The Free plan allows up to 5 custom categories. Upgrade to the Paid plan to create more."
+            },
+            "PLAN_LINK_LIMIT": {
+                "title": "Free plan limit",
+                "message": "The Free plan allows sharing with up to 2 people. Upgrade to the Paid plan to link more."
+            },
+            "PLAN_NOTIFICATIONS_NOT_INCLUDED": {
+                "title": "Paid plan feature",
+                "message": "Notifications are part of the Paid plan."
+            },
+            "PLAN_HISTORY_LIMIT": {
+                "title": "Paid plan feature",
+                "message": "The Free plan shows the closings of the last 3 months. Upgrade to the Paid plan to see the full history."
             }
         },
         "status": {
@@ -550,6 +574,10 @@
     },
     "compartidos": {
         "approve": "Approve",
+        "alreadyPaidQuotas_one": "{{count}} installment already paid: recorded when you accept",
+        "alreadyPaidQuotas_other": "{{count}} installments already paid: recorded when you accept",
+        "approveRecordsPaidQuotas_one": "Approving it records the installment already paid, with no separate confirmation.",
+        "approveRecordsPaidQuotas_other": "Approving it records the {{count}} installments already paid, with no separate confirmation.",
         "approveSharedExpense": "Approve shared expense",
         "assignedTo": "Assigned to:",
         "createNew": "Create new",
@@ -1152,8 +1180,8 @@
         "multiDescription_other": "You're going to {{verb}} the payment of {{count}} active expenses in {{entity}}. {{detail}}",
         "verbMark": "mark",
         "verbRecord": "record",
-        "awaitingApprovalWarning": "The other person hasn't accepted this expense yet. The payment will stay <strong>pending</strong> until they accept and confirm it.",
-        "sharedPaidQuotasStayPending": "This entity is linked to another person: the installments you mark as paid will stay pending until they accept the expense and confirm each payment.",
+        "awaitingApprovalWarning": "The other person hasn't accepted this expense yet. The payment will stay <strong>pending</strong> until they accept the expense, which confirms it.",
+        "sharedPaidQuotasStayPending": "This entity is linked to another person: the installments you mark as paid will stay pending until they accept the expense, which confirms them all at once.",
         "ofAmount": "of {{amount}}",
         "amountToPay": "Amount to pay ({{currency}})",
         "inCurrency": "In {{currency}}",
@@ -1503,7 +1531,7 @@
         "postponedPause": "Pausing it removes the postponement: when resumed it comes back without it.",
         "postponedDelete": "If you restore it, it comes back without the postponement.",
         "markedRevert": "Reverting this payment does not unmark it: when you finish the session, another installment is still paid.",
-        "markedShare": "It stays marked: when you finish the session, the payment stays pending until {{name}} accepts the expense and confirms it.",
+        "markedShare": "It stays marked: when you finish the session, the payment stays pending until {{name}} accepts the expense, which confirms it.",
         "markedTransfer": "It stays marked, and when you finish the session the payment is recorded in the new entity."
     },
     "partialPayment": {
@@ -1556,5 +1584,33 @@
         "navHistoryText": "The payment sessions you already closed, with their summary.",
         "navSharedText": "Expenses you shared or that were shared with you, to approve, reject or pay.",
         "navSettingsText": "Currency, theme, language, salary, and from here you can see this tour again."
+    },
+    "plan": {
+        "free": "Free",
+        "paid": "Paid",
+        "cardTitle": "Your plan",
+        "currentPlan": "Current plan: <strong>{{plan}}</strong>",
+        "freeHint": "The Free plan never expires. The Paid plan removes every limit.",
+        "paidHint": "You have every feature with no limits.",
+        "howToUpgrade": "To move to the Paid plan, ask the Expense Manager team: it is activated on your account.",
+        "usage": "{{used}} of {{limit}}",
+        "entities": "Financial entities",
+        "activeExpenses": "Active expenses",
+        "categories": "Custom categories",
+        "linkedPeople": "People you share with",
+        "history": "Settlement history",
+        "historyMonths_one": "Last month",
+        "historyMonths_other": "Last {{count}} months",
+        "historyAll": "Everything",
+        "charts": "Charts",
+        "chartsFree": "1 (by category)",
+        "chartsPaid": "All 3",
+        "notifications": "Notifications",
+        "yes": "Yes",
+        "no": "No",
+        "unlimited": "Unlimited",
+        "chartLocked": "This chart is part of the Paid plan.",
+        "historyNotice_one": "Free plan: you see the closings of the last month. The Paid plan shows the full history.",
+        "historyNotice_other": "Free plan: you see the closings of the last {{count}} months. The Paid plan shows the full history."
     }
 }

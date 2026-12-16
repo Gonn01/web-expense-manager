@@ -117,6 +117,13 @@ export const clearSueldo = async (token) => {
     return data.data;
 };
 
+export const fetchPlan = async (token) => {
+    const { data } = await api.get('/user/plan', {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    return data.data;
+};
+
 export const fetchPasswordStatus = async (token) => {
     const { data } = await api.get('/user/password-status', {
         headers: { Authorization: `Bearer ${token}` },
@@ -487,6 +494,7 @@ export const fetchNotificaciones = async ({ before } = {}, token) => {
     const { data } = await api.get('/notificaciones', {
         params: before ? { before } : undefined,
         headers: { Authorization: `Bearer ${token}` },
+        meta: { silentCodes: [ErrorCode.PLAN_NOTIFICATIONS_NOT_INCLUDED] },
     });
     return data.data;
 };

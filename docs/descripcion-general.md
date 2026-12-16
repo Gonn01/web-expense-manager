@@ -52,6 +52,7 @@ Brindar a cada persona una visión única, actualizada y confiable de lo que deb
 | OBJ-04 | Facilitar el cierre periódico de pagos, dejando registro inmutable de cada cierre y un resumen fácil de compartir. | [CTA](requerimientos-funcionales.md#cta--sesión-de-pago) |
 | OBJ-05 | Que dos usuarios que se deben dinero compartan una única versión de la deuda, con aprobación de gastos y confirmación de pagos por ambas partes. | [CMP](requerimientos-funcionales.md#cmp--gastos-compartidos), [NOT](requerimientos-funcionales.md#not--notificaciones-en-tiempo-real) |
 | OBJ-06 | Ofrecer la misma experiencia funcional en la web y en el celular, con los datos sincronizados entre dispositivos. | [AUT](requerimientos-funcionales.md#aut--autenticación), RNF-CON-01 |
+| OBJ-07 | Ofrecer un plan Gratis sin vencimiento que permita usar la app de punta a punta, y un plan Pago que quite sus límites. | [PLN](requerimientos-funcionales.md#pln--planes) |
 
 ## 3. Alcance
 
@@ -68,6 +69,7 @@ Brindar a cada persona una visión única, actualizada y confiable de lo que deb
 | CAT — Categorías | Categorías propias con nombre y color, asignables a los gastos. |
 | CTA — Sesión de pago | Sesión de cierre persistida en el servidor, marcado de gastos, finalización con registro de pagos y snapshot, descarte, historial de cierres con el estado actual de cada pago compartido, y resumen para WhatsApp. |
 | CMP — Compartidos | Gastos compartidos recibidos y emitidos: compartir un gasto existente de una entidad vinculada, aprobar, rechazar, reintentar y descartar; confirmar, rechazar o retirar pagos pendientes; pedir, responder o cancelar la reversión de un pago confirmado; pedir, aprobar o rechazar la edición, la pausa o la reanudación de un gasto compartido. |
+| PLN — Planes | Plan Gratis (sin vencimiento, con límites de entidades, gastos activos, categorías propias, personas vinculadas, meses de historial y gráficos, y sin notificaciones) y plan Pago sin límites; consulta del plan y su uso en Configuración. El plan se cambia a mano. |
 | NOT — Notificaciones | Campana con historial persistente de actividad (gastos, pagos, ediciones, vínculos y cambios de la otra persona), separada de las acciones pendientes de la sección Compartidos; avisos en tiempo real, actualización automática de las pantallas afectadas y push en la app Android. |
 
 **Plataformas**: navegadores modernos (web) y Android / iOS (app móvil). **Idiomas**: español rioplatense e inglés en ambos clientes, a elección del usuario o según el idioma del navegador o del dispositivo.
@@ -75,6 +77,7 @@ Brindar a cada persona una visión única, actualizada y confiable de lo que deb
 ### Fuera de alcance
 
 - **Mover dinero.** El sistema registra pagos y cobros, pero no los ejecuta: no se integra con bancos, billeteras ni medios de pago.
+- **Cobrar el plan Pago.** La app no tiene medios de pago ni suscripciones: el equipo cambia el plan a mano (RF-PLN-01).
 - **Importar movimientos.** Los gastos se cargan a mano; no se leen resúmenes de tarjeta ni extractos bancarios.
 - **Contabilidad o finanzas de empresas.** Es una herramienta personal: no hay organizaciones, roles, permisos compartidos ni facturación.
 - **Uso sin conexión.** Los clientes necesitan la API para operar.

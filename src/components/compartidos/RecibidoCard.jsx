@@ -5,11 +5,13 @@ import SharedCardButton from './SharedCardButton';
 import { getIntlLocale } from '@/i18n';
 import { t } from '@/i18n';
 import { ExpenseStatus } from '@/utils/enums';
+import { receivedPaidQuotas } from '@/utils/received-paid-quotas';
 
 export default function RecibidoCard({ item, onAprobar, onRechazar, loading }) {
     const isLoading = Boolean(loading);
     const loadingKind = loading?.kind ?? null;
     const isPending = item.status === ExpenseStatus.PENDING_APPROVAL;
+    const paidQuotas = receivedPaidQuotas(item);
 
     return (
         <SharedCard
@@ -51,6 +53,12 @@ export default function RecibidoCard({ item, onAprobar, onRechazar, loading }) {
                 )
             }
         >
+            {isPending && paidQuotas > 0 && (
+                <p className="flex items-center gap-1.5 text-xs text-sky-700 dark:text-sky-300">
+                    <Icon name="payments" className="text-sm" />
+                    {t('compartidos.alreadyPaidQuotas', { count: paidQuotas })}
+                </p>
+            )}
             {item.status === ExpenseStatus.ACTIVE && item.assigned_entity_name && (
                 <p className="flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400">
                     <Icon name="account_balance" className="text-sm" />

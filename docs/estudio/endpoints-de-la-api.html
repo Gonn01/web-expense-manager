@@ -228,6 +228,13 @@ tr { break-inside: avoid; }
 <div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
 </div>
 
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/user/plan</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Devolver el plan del usuario (<code>GRATIS</code> o <code>PAGO</code>), los límites del plan Gratis (<code>limits</code>, <code>null</code> en Pago) y el uso actual (<code>usage</code>: entidades activas, gastos activos, categorías propias y personas vinculadas).</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al abrir la app y al entrar a Configuración, para la tarjeta «Tu plan» y para saber qué bloquear (gráficos, campana de notificaciones, leyenda del historial).</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Solo el token.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Solo consulta. El plan se cambia a mano con <code>npm run plan:set</code>; no hay endpoint para cambiarlo.</div></div>
+</div>
+
 <div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/user/password-status</div>
 <div class="row"><div class="k">Para qué</div><div class="v">Indicar si la cuenta tiene contraseña (<code>has_password</code>), en la base o en Firebase.</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">Al abrir Configuración, para mostrar «Cambiar contraseña» o «Definir contraseña» (cuentas creadas solo con Google), y antes de eliminar la cuenta, para saber si pedir la contraseña o reautenticar con Google.</div></div>
@@ -344,7 +351,7 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <li>Que el usuario no tenga otra entidad con ese nombre (<code>400 ENTITY_ALREADY_EXISTS</code>).</li>
 <li>Con email: que exista un usuario con ese email (<code>404 USER_EMAIL_NOT_FOUND</code>), que no sea él mismo (<code>400 CANNOT_LINK_OWN_ACCOUNT</code>) y que no tenga ya otra entidad vinculada a ese usuario (<code>400 ENTITY_ALREADY_LINKED</code>, con el nombre de la entidad existente).</li>
 </ul></div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Corre en una transacción que bloquea los vínculos del usuario, así que dos pedidos simultáneos no pueden vincular dos entidades a la misma persona. Registra la creación y el vínculo en el historial y avisa en tiempo real al usuario vinculado.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Plan Gratis: hasta 10 entidades activas (<code>403 PLAN_ENTITY_LIMIT</code>) y, con email, hasta 2 personas vinculadas (<code>403 PLAN_LINK_LIMIT</code>). Corre en una transacción que bloquea los vínculos del usuario, así que dos pedidos simultáneos no pueden vincular dos entidades a la misma persona. Registra la creación y el vínculo en el historial y avisa en tiempo real al usuario vinculado.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/entidades-financieras/:id</div>
@@ -392,7 +399,7 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <div class="row"><div class="k">Para qué</div><div class="v">Vincular la entidad a otro usuario por su email. Body: <code>email</code>.</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">En el detalle de la entidad → «Vincular usuario».</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v">Que venga el email (<code>400</code>) y que la entidad sea del usuario (<code>404</code>). Después, las mismas reglas que al crear: el usuario existe, no es uno mismo y no hay otra entidad vinculada a esa persona.</div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Bloquea los vínculos del usuario durante la operación. Si la entidad ya estaba vinculada a otra persona, la reemplaza y avisa a la anterior que fue desvinculada. Avisa a la nueva persona.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Plan Gratis: vincular una entidad que no tenía vínculo cuando ya hay 2 personas vinculadas responde <code>403 PLAN_LINK_LIMIT</code>; cambiar la persona de una ya vinculada se permite. Bloquea los vínculos del usuario durante la operación. Si la entidad ya estaba vinculada a otra persona, la reemplaza y avisa a la anterior que fue desvinculada. Avisa a la nueva persona.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m DELETE">DELETE</span>/api/entidades-financieras/:id/vincular-usuario</div>
@@ -430,6 +437,7 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <li>Bloquea las entidades y confirma que la entidad sea del usuario (<code>404 FINANCIAL_ENTITY_NOT_FOUND</code>), igual que la entidad de pago si es otra (<code>404 PAYMENT_ENTITY_NOT_FOUND</code>).</li>
 </ul></div></div>
 <div class="row"><div class="k">Restricciones</div><div class="v"><ul>
+<li>Plan Gratis: con 50 gastos activos responde <code>403 PLAN_EXPENSE_LIMIT</code> antes de crear nada.</li>
 <li>Registra la creación, un pago por cada cuota ya paga y las categorías.</li>
 <li><strong>Entidad vinculada</strong>: el gasto queda <em>pendiente de aprobación</em>, se crea la copia de tipo opuesto para la otra persona y se le avisa. Las cuotas ya pagas quedan como pagos pendientes de confirmación.</li>
 <li><strong>Entidad de pago distinta</strong>: crea además un gasto espejo de tipo opuesto en esa entidad (por ejemplo, la compra en un comercio pagada con una tarjeta).</li>
@@ -598,32 +606,32 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <div class="row"><div class="k">Para qué</div><div class="v">Crear una categoría. Body: <code>name, color?</code>.</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">Desde el selector de categorías del formulario del gasto.</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v">Que venga <code>name</code> (<code>400</code>).</div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Sin color usa <code>#52b788</code>. No controla nombres repetidos.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Plan Gratis: hasta 5 categorías propias (<code>403 PLAN_CATEGORY_LIMIT</code>). Sin color usa <code>#52b788</code>. No controla nombres repetidos.</div></div>
 </div>
 
 <!-- ============================ NOTIFICACIONES ============================ -->
 <h2 style="margin-top:22px">9. Notificaciones</h2>
-<p class="lead">Cada aviso en tiempo real también se guarda como notificación, para verlo después.</p>
+<p class="lead">Cada aviso en tiempo real también se guarda como notificación, para verlo después. Las notificaciones son del plan Pago: a un usuario Gratis no se le guardan ni se le mandan push, y las cuatro rutas de esta sección le responden <code>403 PLAN_NOTIFICATIONS_NOT_INCLUDED</code>. Los eventos que actualizan pantallas y la bandeja «Compartidos» (sección 10) funcionan en los dos planes.</p>
 
 <div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/notificaciones?limit=&amp;before=</div>
 <div class="row"><div class="k">Para qué</div><div class="v">Listar las notificaciones del usuario, paginadas, con <code>unread_count</code>.</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">Al abrir el panel de notificaciones (y con «Cargar más»). También después de un evento en tiempo real, para construir el aviso visible.</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v">Que <code>before</code>, si viene, sea numérico (<code>400 VALIDATION_ERROR</code>). <code>limit</code> va de 30 por defecto a 100 como máximo.</div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Solo plan Pago (<code>403 PLAN_NOTIFICATIONS_NOT_INCLUDED</code>).</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/leer-todas</div>
 <div class="row"><div class="k">Para qué</div><div class="v">Marcar todas como leídas.</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">En «Marcar todas como leídas».</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v">Solo el token.</div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Devuelve <code>unread_count: 0</code>.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Solo plan Pago (<code>403 PLAN_NOTIFICATIONS_NOT_INCLUDED</code>). Devuelve <code>unread_count: 0</code>.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/:id/leer</div>
 <div class="row"><div class="k">Para qué</div><div class="v">Marcar una notificación como leída.</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">Al abrir o tocar una notificación.</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v">Que el id sea numérico (<code>400</code>).</div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Solo afecta notificaciones propias: si el id es de otra persona, no hace nada. Devuelve el nuevo <code>unread_count</code>.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Solo plan Pago (<code>403 PLAN_NOTIFICATIONS_NOT_INCLUDED</code>). Solo afecta notificaciones propias: si el id es de otra persona, no hace nada. Devuelve el nuevo <code>unread_count</code>.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/:id/eliminar-gasto</div>
@@ -634,7 +642,7 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <li>Bloquea la notificación y confirma que sea del usuario (<code>404 NOTIFICATION_NOT_FOUND</code>).</li>
 <li>Que la notificación realmente ofrezca eliminar algo (<code>409 NOTIFICATION_WITHOUT_ACTION</code>).</li>
 </ul></div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Es idempotente: si ya se respondió, devuelve la respuesta anterior. Con <code>true</code> elimina el gasto o la entidad propios con sus reglas normales; si ya no existían, sigue igual. Guarda la respuesta y marca la notificación como leída.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Solo plan Pago (<code>403 PLAN_NOTIFICATIONS_NOT_INCLUDED</code>). Es idempotente: si ya se respondió, devuelve la respuesta anterior. Con <code>true</code> elimina el gasto o la entidad propios con sus reglas normales; si ya no existían, sigue igual. Guarda la respuesta y marca la notificación como leída.</div></div>
 </div>
 </div>
 
@@ -646,7 +654,7 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/notificaciones/pendientes</div>
 <div class="row"><div class="k">Para qué</div><div class="v">Traer todo lo pendiente entre usuarios:
 <ul>
-<li><code>recibidos</code>: copias para aceptar;</li>
+<li><code>recibidos</code>: copias para aceptar, con <code>pending_payments</code>, los pagos del emisor que se confirman al aceptarla;</li>
 <li><code>emitidos</code>: gastos propios esperando respuesta o rechazados, con sus <code>edit_locks</code>;</li>
 <li><code>pagos</code>, <code>reversiones</code> y <code>ediciones</code>, cada uno separado en «por confirmar» (le toca al usuario) y «esperando» (le toca a la otra persona).</li>
 </ul></div></div>
@@ -665,7 +673,7 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <li>Que siga pendiente de aprobación (<code>400 EXPENSE_NOT_PENDING_APPROVAL</code>).</li>
 <li>Que venga una entidad o un nombre para crear una (<code>400 ENTITY_OR_NAME_REQUIRED</code>), y que la entidad sea del usuario (<code>400 ENTITY_NOT_FOUND_OR_NOT_OWNED</code>).</li>
 </ul></div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Si la entidad elegida no está vinculada y el usuario no tiene otra vinculada al emisor, <strong>la vincula al emisor</strong>. Activa la copia y el original, lo registra y avisa al emisor.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Si la entidad elegida no está vinculada y el usuario no tiene otra vinculada al emisor, <strong>la vincula al emisor</strong>. Activa la copia y el original, <strong>confirma los pagos que el emisor registró mientras esperaba</strong> (y los copia en la copia, sin avisar pago por pago), lo registra y avisa al emisor. Responde la copia con <code>confirmed_payments</code>.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/:id/rechazar<span class="tag">receptor</span></div>
@@ -861,21 +869,21 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <div class="row"><div class="k">Para qué</div><div class="v">Listar las sesiones terminadas, con sus totales, paginadas (<code>limit, before, from, to</code>).</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">En la pantalla Historial de sesiones de pago, con filtro de fechas y «Cargar más».</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v">Los parámetros de paginación (<code>400</code>). Filtra por el usuario.</div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">—</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Plan Gratis: solo las sesiones de los últimos 3 meses, aunque <code>from</code> sea anterior.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/settlement/chart-history</div>
 <div class="row"><div class="k">Para qué</div><div class="v">Devolver las últimas sesiones listas para graficar, con solo los ítems efectivamente pagados. Query: <code>limit, before, entity_id</code>.</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">En los gráficos de evolución del dashboard y del detalle de la entidad.</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v">Que <code>limit</code>, <code>before</code> y <code>entity_id</code> sean enteros positivos (<code>400</code>). <code>limit</code> va de 6 por defecto a 24 como máximo.</div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Excluye los pagos que después se rechazaron, retiraron o revirtieron. Si un ítem viejo no guardó sus categorías, usa las actuales del gasto.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Plan Gratis: solo las sesiones de los últimos 3 meses. Excluye los pagos que después se rechazaron, retiraron o revirtieron. Si un ítem viejo no guardó sus categorías, usa las actuales del gasto.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/settlement/snapshots/:id</div>
 <div class="row"><div class="k">Para qué</div><div class="v">Ver el detalle de una sesión terminada: cada ítem con su <strong>estado de pago actual</strong> (pagado, aprobado, pendiente, rechazado, retirado, revertido o con reversión pendiente), los totales confirmados y los pagos parciales con su remanente.</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">Al abrir una sesión del historial, y al terminar una sesión para mostrar el resumen.</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v">Que el snapshot exista y sea del usuario (<code>404 SNAPSHOT_NOT_FOUND</code>).</div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">El estado se calcula cada vez, así que refleja lo que pasó con los pagos después de cerrar la sesión.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Plan Gratis: una sesión de hace más de 3 meses responde <code>403 PLAN_HISTORY_LIMIT</code>. El estado se calcula cada vez, así que refleja lo que pasó con los pagos después de cerrar la sesión.</div></div>
 </div>
 </div>
 

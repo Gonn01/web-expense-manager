@@ -193,6 +193,30 @@
             },
             "PARTIAL_PAYMENT_SHARED": {
                 "message": "El pago parcial no está disponible en una entidad vinculada ni con gastos compartidos marcados."
+            },
+            "PLAN_ENTITY_LIMIT": {
+                "title": "Límite del plan Gratis",
+                "message": "El plan Gratis permite hasta 10 entidades. Pasate al plan Pago para crear más."
+            },
+            "PLAN_EXPENSE_LIMIT": {
+                "title": "Límite del plan Gratis",
+                "message": "El plan Gratis permite hasta 50 gastos activos. Finalizá o eliminá alguno, o pasate al plan Pago."
+            },
+            "PLAN_CATEGORY_LIMIT": {
+                "title": "Límite del plan Gratis",
+                "message": "El plan Gratis permite hasta 5 categorías propias. Pasate al plan Pago para crear más."
+            },
+            "PLAN_LINK_LIMIT": {
+                "title": "Límite del plan Gratis",
+                "message": "El plan Gratis permite compartir con hasta 2 personas. Pasate al plan Pago para vincular más."
+            },
+            "PLAN_NOTIFICATIONS_NOT_INCLUDED": {
+                "title": "Función del plan Pago",
+                "message": "Las notificaciones son parte del plan Pago."
+            },
+            "PLAN_HISTORY_LIMIT": {
+                "title": "Función del plan Pago",
+                "message": "El plan Gratis muestra los cierres de los últimos 3 meses. Pasate al plan Pago para ver todo el historial."
             }
         },
         "status": {
@@ -550,6 +574,10 @@
     },
     "compartidos": {
         "approve": "Aprobar",
+        "alreadyPaidQuotas_one": "Ya tiene {{count}} cuota paga: se registra al aceptar",
+        "alreadyPaidQuotas_other": "Ya tiene {{count}} cuotas pagas: se registran al aceptar",
+        "approveRecordsPaidQuotas_one": "Al aprobarlo se registra la cuota que ya está paga, sin confirmarla aparte.",
+        "approveRecordsPaidQuotas_other": "Al aprobarlo se registran las {{count}} cuotas que ya están pagas, sin confirmarlas aparte.",
         "approveSharedExpense": "Aprobar gasto compartido",
         "assignedTo": "Asignado a:",
         "createNew": "Crear nueva",
@@ -1152,8 +1180,8 @@
         "multiDescription_other": "Vas a {{verb}} el pago de {{count}} gastos activos de {{entity}}. {{detail}}",
         "verbMark": "marcar",
         "verbRecord": "registrar",
-        "awaitingApprovalWarning": "La otra persona todavía no aceptó este gasto. El pago va a quedar <strong>pendiente</strong> hasta que lo acepte y lo confirme.",
-        "sharedPaidQuotasStayPending": "Esta entidad está vinculada a otra persona: las cuotas que marques como pagadas van a quedar pendientes hasta que acepte el gasto y confirme cada pago.",
+        "awaitingApprovalWarning": "La otra persona todavía no aceptó este gasto. El pago va a quedar <strong>pendiente</strong> hasta que lo acepte: al aceptarlo, se confirma solo.",
+        "sharedPaidQuotasStayPending": "Esta entidad está vinculada a otra persona: las cuotas que marques como pagadas van a quedar pendientes hasta que acepte el gasto, y al aceptarlo se confirman todas juntas.",
         "ofAmount": "de {{amount}}",
         "amountToPay": "Monto a pagar ({{currency}})",
         "inCurrency": "En {{currency}}",
@@ -1503,7 +1531,7 @@
         "postponedPause": "Pausarlo le quita la postergación: al reanudarlo vuelve sin postergar.",
         "postponedDelete": "Si lo restaurás, vuelve sin postergar.",
         "markedRevert": "Revertir este pago no le quita la marca: al terminar la sesión de pago se registra igual el pago de otra cuota.",
-        "markedShare": "Va a seguir marcado: al terminar la sesión de pago, el pago va a quedar pendiente hasta que {{name}} acepte el gasto y lo confirme.",
+        "markedShare": "Va a seguir marcado: al terminar la sesión de pago, el pago va a quedar pendiente hasta que {{name}} acepte el gasto, que lo confirma solo.",
         "markedTransfer": "Va a seguir marcado, y al terminar la sesión de pago el pago se registra en la entidad nueva."
     },
     "partialPayment": {
@@ -1556,5 +1584,33 @@
         "navHistoryText": "Las sesiones de pago que ya cerraste, con su resumen.",
         "navSharedText": "Los gastos que compartiste o te compartieron, para aprobar, rechazar o pagar.",
         "navSettingsText": "Moneda, tema, idioma, sueldo, y desde acá podés volver a ver este recorrido."
+    },
+    "plan": {
+        "free": "Gratis",
+        "paid": "Pago",
+        "cardTitle": "Tu plan",
+        "currentPlan": "Plan actual: <strong>{{plan}}</strong>",
+        "freeHint": "El plan Gratis no vence. El plan Pago quita todos los límites.",
+        "paidHint": "Tenés todas las funciones sin límites.",
+        "howToUpgrade": "Para pasar al plan Pago, pedíselo al equipo de Expense Manager: se activa en tu cuenta.",
+        "usage": "{{used}} de {{limit}}",
+        "entities": "Entidades financieras",
+        "activeExpenses": "Gastos activos",
+        "categories": "Categorías propias",
+        "linkedPeople": "Personas con las que compartís",
+        "history": "Historial de cuentas",
+        "historyMonths_one": "Último mes",
+        "historyMonths_other": "Últimos {{count}} meses",
+        "historyAll": "Todo",
+        "charts": "Gráficos",
+        "chartsFree": "1 (por categoría)",
+        "chartsPaid": "Los 3",
+        "notifications": "Notificaciones",
+        "yes": "Sí",
+        "no": "No",
+        "unlimited": "Ilimitado",
+        "chartLocked": "Este gráfico es parte del plan Pago.",
+        "historyNotice_one": "Plan Gratis: ves los cierres del último mes. El plan Pago muestra todo el historial.",
+        "historyNotice_other": "Plan Gratis: ves los cierres de los últimos {{count}} meses. El plan Pago muestra todo el historial."
     }
 }

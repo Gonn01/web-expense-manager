@@ -198,6 +198,15 @@ RF-CFG-09, RF-ENT-05, RF-AUT-12 · Precondición: el usuario tiene sesión inici
 | CP-53-06 | Web sin Firebase, cuenta solo de Google | No deja confirmar y sugiere hacerlo desde la app | 3e | `EliminarCuentaDialog.test.jsx` |
 | CP-53-07 | Falla el borrado en Firebase | No se borra nada y se muestra el error | 4a | `user.delete-account.test.js` |
 
+### CU-59 — Consultar plan
+
+RF-PLN-01, RF-PLN-06 · Precondición: A tiene sesión iniciada.
+
+| ID | Escenario | Resultado esperado | Flujo | Automatización |
+| --- | --- | --- | --- | --- |
+| CP-59-01 | Con el plan Gratis, 1 entidad y 1 gasto, abrir Configuración | «Tu plan» muestra Gratis, 1 de 10 entidades, 1 de 50 gastos activos, 0 de 5 categorías, 0 de 2 personas, últimos 3 meses, 1 gráfico, notificaciones No y cómo pasar a Pago | FP, 2b | `integration/planes.test.js`, `planes.service.test.js`, `plan.test.js`, `plan_cubit_test.dart` |
+| CP-59-02 | Pasar a A a Pago con `npm run plan:set` y volver a abrir Configuración sin cerrar sesión | Muestra Pago con todo «Ilimitado», historial «Todo» y notificaciones Sí; los gráficos quedan disponibles y aparece la campana | 2a | `integration/planes.test.js`, `plan_cubit_test.dart` |
+
 ### CU-54 — Consultar cómo eliminar la cuenta
 
 RF-CFG-10 · Solo web. Precondición: ninguna.
@@ -229,6 +238,7 @@ RF-DSH-01 a RF-DSH-08, RF-DSH-10 · Precondición: A tiene sesión iniciada con 
 | CP-08-07 | Abrir los gráficos y moverse con el selector de sesiones | Cuotas, montos y categorías de la sesión elegida, con el porcentaje del sueldo | 5c | `chart-sessions.test.js`, `chart_data_test.dart`, `chart_history_cubit_test.dart` |
 | CP-08-08 | Sin acceso al servicio de cotizaciones | El dashboard se muestra sin equivalencias | 4a | `convert-currency.test.js`, `exchange_rates_cubit_test.dart` |
 | CP-08-09 | Con el dashboard abierto, B aprueba un gasto que A le envió | El contador se actualiza y aparece el gasto sin recargar el dashboard | 5f | `dashboard-groups.test.js`, `dashboard_after_compartidos_test.dart` |
+| CP-08-10 | Con el plan Gratis, abrir los gráficos | Solo se ve la distribución por categoría; los gráficos de cuotas y montos aparecen bloqueados | 5g | Manual |
 
 ## 2. Entidades financieras
 
@@ -241,6 +251,7 @@ RF-ENT-01, RF-ENT-13 · Precondición: A tiene sesión iniciada.
 | CP-09-01 | Abrir Entidades y buscar «ban» | Solo las propias y activas, con cantidad de gastos, pendientes y vínculo; el buscador deja «Banco» | FP | `integration/gastos.test.js` |
 | CP-09-02 | Usuario sin entidades | Estado vacío con la opción de crear una | 2a | Manual |
 | CP-09-03 | «Ver eliminadas», restaurar una y confirmar | Vuelve a las activas, sin vínculo, con la restauración en su historial | 2c | `integration/gastos.test.js`, `integration/compartidos.test.js` |
+| CP-09-04 | Con el plan Gratis, «Ver eliminadas», restaurar una y confirmar | Se restaura igual que en Pago: restaurar no depende del plan | 2c | `integration/planes.test.js` |
 
 ### CU-10 — Crear entidad
 
@@ -254,6 +265,7 @@ RF-ENT-02, RF-ENT-03, RF-GAS-03 · Precondición: A tiene sesión iniciada.
 | CP-10-04 | Crear con el email de B (ya vinculado a «Bruno»), con un email inexistente y con el propio | No crea nada, explica el motivo y el formulario sigue abierto | 4a | `integration/entidades.test.js`, `NewEntityModal.test.jsx` |
 | CP-10-05 | Después de CP-10-04, elegir «Crear sin vincular» y, en otro intento, «Usar otro email» | Crea sin vínculo, o vincula con el email nuevo | 4a | `integration/entidades.test.js`, `NewEntityModal.test.jsx` |
 | CP-10-06 | Después de CP-10-04, cerrar el formulario sin elegir | No se crea nada | 4a | `NewEntityModal.test.jsx` |
+| CP-10-07 | Con el plan Gratis y 10 entidades activas, crear otra | Diálogo «Límite del plan Gratis» (`PLAN_ENTITY_LIMIT`); no se crea nada | 3b | `integration/planes.test.js`, `planes.service.test.js` |
 
 ### CU-11 — Renombrar entidad
 
@@ -310,6 +322,7 @@ RF-ENT-09, RF-ENT-10, RF-ENT-03, RF-NOT-06 · Precondición: la entidad es de A.
 | CP-15-02 | Desvincular «Banco» y confirmar | Se quita el vínculo y queda en el historial; los gastos ya compartidos no cambian | FP | `entidades-financieras.operaciones.test.js` |
 | CP-15-03 | Vincular con un email inexistente, con el propio y con el de B | Rechazo en los tres casos; en el último indica que B ya está en «Bruno» | 2a, 2b, 2c | `entidades-financieras.operaciones.test.js` |
 | CP-15-04 | Vincular dos entidades con C al mismo tiempo | Solo una queda vinculada | 2c | `integration/concurrency.test.js` |
+| CP-15-05 | Con el plan Gratis y 2 entidades vinculadas, vincular una tercera; después cambiar la persona de una de las vinculadas | La tercera se rechaza (`PLAN_LINK_LIMIT`); el cambio de persona se hace | 2d | `integration/planes.test.js`, `planes.service.test.js` |
 
 ### CU-16 — Ver gastos eliminados
 
@@ -320,6 +333,7 @@ RF-ENT-11, RF-ENT-15, RF-GAS-10 · Precondición: la entidad es de A.
 | CP-16-01 | Abrir «Eliminados» de «Banco» | Primera página de eliminados, del más reciente al más antiguo | FP | `integration/paginacion.test.js` |
 | CP-16-02 | Restaurar un gasto que estaba postergado | Vuelve a activos sin postergar; la confirmación lo avisa | 2a | `integration/gastos.test.js` |
 | CP-16-03 | Intentar restaurar un gasto que fue compartido | Sin la opción en pantalla; la API responde `SHARED_EXPENSE_NOT_RESTORABLE` | 2b | `integration/compartidos.test.js`, `delete-expense-notice.test.js` |
+| CP-16-04 | Con el plan Gratis, abrir los eliminados y restaurar uno | Se restaura igual que en Pago: restaurar no depende del plan | 2a | `integration/planes.test.js` |
 
 ## 3. Gastos
 
@@ -340,6 +354,7 @@ RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01, RF
 | CP-17-09 | Cargar ARS 10.000 por cuota con 6 cuotas, y después cambiar a 4 cuotas | El total pasa a 60.000 y después a 40.000 | 2d | `installment-amounts.test.js`, `installment_amounts_test.dart` |
 | CP-17-10 | Crear un gasto fijo de monto variable | Se crea con el monto como estimado; la API rechaza el variable en un gasto no fijo o con cuotas pagas | 2e | `gastos.service.test.js` |
 | CP-17-11 | Crear postergado un pago único ya pagado | Opción de postergar deshabilitada; la API responde `PAID_EXPENSE_NOT_POSTPONABLE` | 3a | `gastos.service.test.js` |
+| CP-17-12 | Con el plan Gratis y 50 gastos activos, crear otro | Diálogo «Límite del plan Gratis» (`PLAN_EXPENSE_LIMIT`); no se crea nada | 4b | `integration/planes.test.js`, `planes.service.test.js` |
 
 ### CU-18 — Ver detalle de gasto
 
@@ -461,6 +476,7 @@ RF-CAT-01, RF-CAT-02 · Precondición: A está creando o editando un gasto.
 | --- | --- | --- | --- | --- |
 | CP-25-01 | Abrir el selector y elegir dos categorías | Quedan asignadas al gasto | FP | `categorias.repository.test.js` |
 | CP-25-02 | Crear la categoría «Hogar» con un color desde el selector | Se crea y queda seleccionada | 3a | Manual |
+| CP-25-03 | Con el plan Gratis y 5 categorías, crear otra | Diálogo «Límite del plan Gratis» (`PLAN_CATEGORY_LIMIT`); no se crea | 3b | `integration/planes.test.js`, `planes.service.test.js` |
 
 ## 4. Sesión de pago
 
@@ -530,6 +546,7 @@ RF-CTA-06, RF-CTA-09, RF-CTA-12, RF-CTA-14 · Precondición: A tiene sesiones fi
 | CP-30-04 | Pago compartido del snapshot rechazado, retirado o revertido después | Muestra su estado actual | 3 | `settlement.service.test.js` |
 | CP-30-05 | C abre un snapshot de A | Lo informa | 3a | `integration/settlement.test.js` |
 | CP-30-06 | Abrir el snapshot de CP-28-09 | Totales netos del remanente, fila del remanente y enlace a «Resto Banco» | 3c | `snapshot-totals.test.js` |
+| CP-30-07 | Con el plan Gratis, una sesión de hace 5 meses y otra de este mes, abrir el historial y pedir el detalle de la vieja | Lista solo la reciente con la leyenda del plan; el detalle de la vieja se rechaza (`PLAN_HISTORY_LIMIT`) | 2e | `integration/planes.test.js`, `settlement.service.test.js` |
 
 ### CU-31 — Compartir resumen por WhatsApp
 
@@ -566,6 +583,7 @@ RF-CMP-03, RF-CMP-04, RF-CMP-07, RF-CMP-20, RF-DSH-08 · Precondición: A envió
 | CP-33-06 | C intenta aprobarlo | Lo impide | 1a | `integration/compartidos.test.js` |
 | CP-33-07 | Dos aprobaciones simultáneas, o aprobar y rechazar a la vez | Un único resultado y una sola entidad creada | 1b | `integration/compartidos.test.js` |
 | CP-33-08 | B lo aprueba desde el dashboard o desde el detalle de «Ana» | Mismo resultado que CP-33-01 | FP 1 | `entity_shared_pending_test.dart`, `dashboard-groups.test.js` |
+| CP-33-09 | A crea el gasto con 2 cuotas pagas y B lo aprueba | Antes, la tarjeta dice que tiene 2 cuotas pagas y no hay pagos por confirmar; al aprobar, los dos gastos quedan con 2 cuotas pagas sin pendientes y la respuesta trae `confirmed_payments` = 2 | 4b | `integration/compartidos.test.js`, `compartidos.service.test.js`, `RecibidoCard.test.jsx`, `compartidos_type_test.dart` |
 
 ### CU-34 — Rechazar gasto compartido
 
@@ -622,6 +640,7 @@ RF-NOT-01 a RF-NOT-07 · Precondición: A y B con sesión iniciada en clientes d
 | CP-38-08 | A elimina «Cena»; B responde «Sí, eliminarlo» y, en otra prueba, «No, conservarlo» | Con sí se elimina el de B; con no queda como individual; no se puede responder dos veces | 5e | `integration/notificaciones.test.js`, `delete_offer_test.dart` |
 | CP-38-09 | A elimina «Bruno»; B responde «Sí, eliminarlo» | Se elimina «Ana» con sus gastos, sin avisar a A | 5f | `integration/notificaciones.test.js`, `notificaciones.service.test.js` |
 | CP-38-10 | A desvincula «Bruno» y B elige «Desvincular también» | «Ana» queda sin vínculo | 5d | Manual |
+| CP-38-11 | B tiene el plan Gratis; A le envía un gasto | B no recibe aviso ni push y no ve la campana; `GET /notificaciones` responde `PLAN_NOTIFICATIONS_NOT_INCLUDED`; el gasto aparece en Compartidos para aceptar | 2b | `integration/planes.test.js`, `notificaciones.service.test.js`, `planes.service.test.js` |
 
 ### CU-40 — Retirar pago compartido
 

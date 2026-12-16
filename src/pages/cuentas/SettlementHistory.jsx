@@ -11,7 +11,7 @@ import SnapshotCard from './components/SnapshotCard';
 export default function SettlementHistory() {
     const navigate = useNavigate();
     const history = useSettlementHistoryUI();
-    const { snapshots, rangeActive, range, setRange } = history;
+    const { snapshots, rangeActive, range, setRange, historyMonths } = history;
 
     if (history.loading && !rangeActive) return <Loader />;
 
@@ -24,6 +24,12 @@ export default function SettlementHistory() {
                 <p className="text-slate-500 dark:text-slate-400">
                     {t('cuentas.eachTimeYouFinishASettlementWe')}
                 </p>
+                {historyMonths !== null && (
+                    <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        <Icon name="lock" className="text-sm" />
+                        {t('plan.historyNotice', { count: historyMonths })}
+                    </p>
+                )}
             </div>
 
             {(snapshots.length > 0 || rangeActive) && (

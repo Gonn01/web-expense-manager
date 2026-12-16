@@ -9,6 +9,7 @@ import useAuth from '@/store/use-auth-store';
 import { useEntitiesStore } from '@/store/use-entities-store';
 import { useCategoriesStore } from '@/store/use-categories-store';
 import { useSettlementStore } from '@/store/use-settlement-store';
+import { usePlanStore } from '@/store/use-plan-store';
 import { Suspense, useEffect } from 'react';
 import Loader from '@/components/Loader';
 
@@ -17,6 +18,7 @@ export default function AppLayout() {
     const { loadEntities } = useEntitiesStore();
     const { loadCategories } = useCategoriesStore();
     const loadSettlementSession = useSettlementStore((s) => s.loadSession);
+    const loadPlan = usePlanStore((s) => s.loadPlan);
     const isDesktop = useMediaQuery(DESKTOP_QUERY);
 
     useOnboardingAutoOpen();
@@ -26,8 +28,9 @@ export default function AppLayout() {
             loadEntities(token);
             loadCategories(token);
             loadSettlementSession();
+            loadPlan(token);
         }
-    }, [loadEntities, loadCategories, loadSettlementSession, token]);
+    }, [loadEntities, loadCategories, loadSettlementSession, loadPlan, token]);
 
     return (
         <div className="font-display bg-background-light dark:bg-background-dark">

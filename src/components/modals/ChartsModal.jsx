@@ -14,7 +14,17 @@ import {
     sessionLabel,
 } from '@/utils/chart-sessions';
 import { useChartHistory } from '@/hooks/use-chart-history';
+import { usePlan } from '@/hooks/use-plan';
 import { t } from '@/i18n';
+
+function PlanLockedChart() {
+    return (
+        <div className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 dark:border-[#3d5245] p-4 text-center text-sm text-slate-500 dark:text-slate-400">
+            <Icon name="lock" className="text-2xl" />
+            {t('plan.chartLocked')}
+        </div>
+    );
+}
 
 export default function ChartsModal({
     gastos,
@@ -23,6 +33,7 @@ export default function ChartsModal({
     salary = null,
     onClose,
 }) {
+    const { isPaid } = usePlan();
     const hasActiveData = hasChartData(gastos, []);
     const { sessions, loading, loadingMore, hasMore, loadMore } = useChartHistory(entityId, {
         loadFirstPage: !hasActiveData,
@@ -93,15 +104,24 @@ export default function ChartsModal({
                             </p>
                         )}
                         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                            <div className="grid min-w-0 gap-4 lg:auto-rows-fr">
-                                <CuotasChart
-                                    {...chartProps}
-                                    emptyMessage={
-                                        entityId !== null ? t('charts.noEntityInstallments') : null
-                                    }
-                                />
-                                <MontoChart {...chartProps} />
-                            </div>
+                            {isPaid ? (
+                                <div className="grid min-w-0 gap-4 lg:auto-rows-fr">
+                                    <CuotasChart
+                                        {...chartProps}
+                                        emptyMessage={
+                                            entityId !== null
+                                                ? t('charts.noEntityInstallments')
+                                                : null
+                                        }
+                                    />
+                                    <MontoChart {...chartProps} />
+                                </div>
+                            ) : (
+                                <div className="grid min-w-0 gap-4 lg:auto-rows-fr">
+                                    <PlanLockedChart />
+                                    <PlanLockedChart />
+                                </div>
+                            )}
                             <div className="min-w-0">
                                 <CategoriaChart {...chartProps} />
                             </div>

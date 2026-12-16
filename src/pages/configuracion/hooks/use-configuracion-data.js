@@ -14,6 +14,8 @@ import {
 import { Currency } from '@/utils/enums';
 import { t } from '@/i18n';
 import { auth, googleProvider } from '@/lib/firebase';
+import { usePlanStore } from '@/store/use-plan-store';
+import { usePlan } from '@/hooks/use-plan';
 
 const CURRENCY_VALUES = Object.values(Currency);
 
@@ -33,6 +35,13 @@ export function useConfiguracionData() {
         setPreview(user.avatar || '');
         setNombreVisible(user.name || user.nombre || t('configuracion.user'));
     }, [user]);
+
+    const loadPlan = usePlanStore((s) => s.loadPlan);
+    const { isPaid, limits, usage } = usePlan();
+
+    useEffect(() => {
+        if (token) loadPlan(token);
+    }, [token, loadPlan]);
 
     const [hasPassword, setHasPassword] = useState(null);
 
@@ -129,5 +138,6 @@ export function useConfiguracionData() {
         cerrarTodasLasSesiones,
         googleReauthAvailable,
         eliminarCuenta,
+        plan: { isPaid, limits, usage },
     };
 }
