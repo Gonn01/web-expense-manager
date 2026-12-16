@@ -81,7 +81,7 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <tr><td>7. Sesión de pago</td><td><code>settlement_sessions</code>, <code>settlement_session_items</code>, <code>settlement_session_partials</code>, <code>settlement_snapshots</code></td><td>Sesión de pago</td></tr>
 <tr><td>8. Notificaciones</td><td><code>notifications</code></td><td>Notificaciones</td></tr>
 <tr><td>9. Conceptos que cruzan varias tablas</td><td>—</td><td>—</td></tr>
-<tr><td colspan="2"><strong>Total</strong></td><td><strong>14 tablas, 3 tipos enumerados</strong></td></tr>
+<tr><td colspan="2"><strong>Total</strong></td><td><strong>14 tablas, 4 tipos enumerados</strong></td></tr>
 </table>
 
 <!-- ============================ MAPA ============================ -->
@@ -115,6 +115,13 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <tr><th>Valor</th><th>Significado</th></tr>
 <tr><td><code>EGRESO</code></td><td>Dinero que el usuario paga o debe (una cuota de una tarjeta, un préstamo que devuelve, un servicio).</td></tr>
 <tr><td><code>INGRESO</code></td><td>Dinero que el usuario cobra o le deben. Al compartir un gasto, la copia del receptor lleva el tipo opuesto: lo que para uno es egreso, para el otro es ingreso.</td></tr>
+</table>
+
+<h3>Tipo <code>user_plan</code> (plan del usuario)</h3>
+<table>
+<tr><th>Valor</th><th>Significado</th></tr>
+<tr><td><code>PAGO</code></td><td>Sin límites y con notificaciones. Es el valor por defecto: toda cuenta nueva empieza en este plan.</td></tr>
+<tr><td><code>GRATIS</code></td><td>No vence. Limita entidades, gastos activos, categorías propias, personas vinculadas y meses de historial (<code>utils/planes.js</code> de la API), muestra un solo gráfico y no tiene notificaciones. Se asigna a mano con <code>npm run plan:set</code>.</td></tr>
 </table>
 
 <h3>Tipo <code>movement_type</code> (tipo de movimiento)</h3>
@@ -164,6 +171,7 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <tr><td class="f">sueldo</td><td class="t">numeric</td><td class="n">nulo</td><td>Sueldo mensual declarado en Configuración. Los gráficos del dashboard lo usan para mostrar qué parte del sueldo se lleva cada categoría o mes.</td></tr>
 <tr><td class="f">sueldo_currency</td><td class="t">currency</td><td class="n">nulo</td><td>Moneda del sueldo, para poder convertirlo a la moneda preferida.</td></tr>
 <tr><td class="f">push_language</td><td class="t">varchar(2)</td><td class="n">no nulo, 'es'</td><td>Idioma de las notificaciones push que manda la API (<code>es</code> o <code>en</code>, controlado por un <code>CHECK</code>). Los clientes lo actualizan con el idioma de la app.</td></tr>
+<tr><td class="f">plan</td><td class="t">user_plan</td><td class="n">no nulo, 'PAGO'</td><td>Plan del usuario (RF-PLN). <code>PlanesService</code> lo lee para aplicar los límites del plan Gratis y para decidir si se le guardan notificaciones y se le mandan push. No hay cobro integrado: se cambia a mano con <code>npm run plan:set -- &lt;email&gt; &lt;GRATIS|PAGO&gt;</code>.</td></tr>
 <tr><td class="f">token_version</td><td class="t">integer</td><td class="n">no nulo, 0</td><td>Versión de los tokens de sesión. Va dentro de cada JWT y el middleware la compara con este valor: cambiar la contraseña o cerrar todas las sesiones la incrementa y todos los tokens anteriores dejan de valer.</td></tr>
 </table>
 <h4>Reglas</h4>
@@ -452,7 +460,7 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 
 <div class="tbl">
 <div class="tbl-head">notifications <span class="tag">una fila por aviso</span></div>
-<p>Cada aviso queda guardado para que el usuario lo vea en la bandeja aunque no estuviera conectado cuando ocurrió. En tiempo real, Pusher solo manda el id del aviso y el cliente lo pide a la API.</p>
+<p>Cada aviso queda guardado para que el usuario lo vea en la bandeja aunque no estuviera conectado cuando ocurrió. Solo se guardan para usuarios con <code>users.plan = 'PAGO'</code>. En tiempo real, Pusher solo manda el id del aviso y el cliente lo pide a la API.</p>
 <table>
 <tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
 <tr><td class="f">id <span class="pk">PK</span></td><td class="t">bigint</td><td class="n">identidad</td><td>Identificador del aviso. Ordena la bandeja (más nuevos primero) y sirve de cursor de paginación.</td></tr>
