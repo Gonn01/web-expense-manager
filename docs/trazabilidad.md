@@ -73,6 +73,7 @@ La columna **CU** es la misma de [requerimientos-funcionales.md](requerimientos-
 | RF-CFG-09 | Eliminar la cuenta | CU-53 |
 | RF-CFG-10 | Página pública `/eliminar-cuenta` | CU-54 |
 | RF-CFG-11 | Términos y condiciones públicos | CU-55 |
+| RF-CFG-12 | Recorrido guiado del dashboard | CU-58 |
 
 ### DSH — Dashboard
 
@@ -108,6 +109,7 @@ La columna **CU** es la misma de [requerimientos-funcionales.md](requerimientos-
 | RF-ENT-13 | Ver y restaurar entidades eliminadas | CU-09 |
 | RF-ENT-14 | Alias de Mercado Pago | CU-14 |
 | RF-ENT-15 | Buscar gastos en el detalle de entidad | CU-14, CU-16 |
+| RF-ENT-16 | Ayuda «?» que explica qué es una entidad | CU-10, CU-17 |
 
 | RF transversal | Web | App | API | Pruebas |
 | --- | --- | --- | --- | --- |
@@ -252,14 +254,14 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-07 | Registrar sueldo | RF-CFG-03 | `pages/configuracion/` (`SueldoCard`) | `layout/configuracion/` (tarjeta de sueldo) | PUT, DELETE `/user/sueldo` |
 | CU-08 | Consultar dashboard | RF-DSH-01, RF-DSH-02, RF-DSH-03, RF-DSH-04, RF-DSH-05, RF-DSH-06, RF-DSH-07, RF-DSH-08, RF-DSH-10, RF-PLN-04, RF-PLN-05 | `/app/dashboard` · `pages/dashboard/` | `layout/dashboard/` | GET `/dashboard`, GET `/settlement/chart-history`; cotizaciones del BCRA (`services/api-bcra.js`) |
 | CU-09 | Listar y buscar entidades | RF-ENT-01, RF-ENT-13 | `/app/entidades` · `pages/entidades_financieras/` | `layout/entidades/` | GET `/entidades-financieras`, PUT `/entidades-financieras/:id/restaurar` |
-| CU-10 | Crear entidad | RF-ENT-02, RF-ENT-03, RF-GAS-03, RF-PLN-02 | `pages/entidades_financieras/` (`NewEntityModal`) | `layout/entidades/` | POST `/entidades-financieras` |
+| CU-10 | Crear entidad | RF-ENT-02, RF-ENT-03, RF-ENT-16, RF-GAS-03, RF-PLN-02 | `pages/entidades_financieras/` (`NewEntityModal`) | `layout/entidades/` | POST `/entidades-financieras` |
 | CU-11 | Renombrar entidad | RF-ENT-04 | `pages/detalle_entidad/` (`EditEntityModal`) | `layout/entidad_detalle/` | PUT `/entidades-financieras/:id` |
 | CU-12 | Eliminar entidad | RF-ENT-05 | `pages/detalle_entidad/` | `layout/entidad_detalle/` | DELETE `/entidades-financieras/:id` |
 | CU-13 | Marcar entidad como favorita | RF-DSH-10, RF-ENT-06 | `pages/entidades_financieras/`, `pages/dashboard/` | `layout/entidades/`, `layout/dashboard/` | PUT `/entidades-financieras/:id/favorito` |
 | CU-14 | Ver detalle de entidad | RF-ENT-07, RF-ENT-08, RF-ENT-14, RF-ENT-15, RF-CMP-20, RF-PLN-05 | `/app/entidades/:id` · `pages/detalle_entidad/` | `layout/entidad_detalle/` | GET `/entidades-financieras/:id`, `/:id/gastos`, `/:id/movements`; PUT `/:id/alias-mercado-pago`; GET `/dashboard?entity_id=` |
 | CU-15 | Vincular / desvincular usuario | RF-ENT-03, RF-ENT-09, RF-ENT-10, RF-NOT-06, RF-PLN-02 | `pages/detalle_entidad/` (`LinkUserDialog`) | `layout/entidad_detalle/` | PUT, DELETE `/entidades-financieras/:id/vincular-usuario` |
 | CU-16 | Ver gastos eliminados | RF-ENT-11, RF-ENT-15, RF-GAS-10 | `pages/detalle_entidad/` (`DeletedGastoRow`) | `layout/entidad_detalle/` | GET `/entidades-financieras/:id/gastos?estado=`, POST `/gastos/:id/restaurar` |
-| CU-17 | Crear gasto | RF-DSH-10, RF-GAS-01, RF-GAS-02, RF-GAS-03, RF-GAS-04, RF-GAS-05, RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01, RF-PLN-02 | `components/modals/Expenses/` | `widgets/new_expense_sheet.dart` | POST `/gastos` |
+| CU-17 | Crear gasto | RF-DSH-10, RF-GAS-01, RF-GAS-02, RF-GAS-03, RF-GAS-04, RF-GAS-05, RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01, RF-ENT-16, RF-PLN-02 | `components/modals/Expenses/` | `widgets/new_expense_sheet.dart` | POST `/gastos` |
 | CU-18 | Ver detalle de gasto | RF-GAS-07, RF-GAS-13 | `/app/gastos/:id` · `pages/detalle_gasto/` | `layout/gasto_detalle/` | GET `/gastos/:id`, GET `/gastos/:id/movements` |
 | CU-19 | Editar gasto | RF-GAS-08, RF-GAS-15, RF-GAS-16, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CTA-13, RF-CMP-22 | `components/modals/Expenses/`; `pages/detalle_gasto/` (`TransferExpenseModal`) | `widgets/new_expense_sheet_edit_expense_sheet.dart`, `widgets/new_expense_sheet_transfer_expense_sheet.dart` | PUT `/gastos/:id`, PUT `/gastos/:id/categorias` |
 | CU-20 | Eliminar gasto | RF-GAS-09, RF-CTA-13 | `pages/detalle_gasto/` (`DeleteExpenseModal`) | `layout/gasto_detalle/` | DELETE `/gastos/:id` |
@@ -300,6 +302,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-55 | Consultar términos y condiciones | RF-AUT-16, RF-CFG-11 | `/terminos` · `pages/terminos/` | `layout/terminos/` | — |
 | CU-56 | Pausar y reanudar gasto | RF-ENT-07, RF-GAS-19, RF-CTA-13, RF-CMP-18 | `pages/detalle_gasto/`; `pages/detalle_entidad/` (`PausedGastoRow`) | `layout/gasto_detalle/`, `layout/entidad_detalle/` | POST `/gastos/:id/pausar`, POST `/gastos/:id/reanudar` |
 | CU-57 | Retirar gasto compartido pendiente | RF-CMP-07, RF-CMP-21 | `pages/compartidos/` (`EmitidoCard`) | `layout/compartidos/` | POST `/notificaciones/pendientes/:id/retirar` |
+| CU-58 | Ver recorrido guiado del dashboard | RF-CFG-12 | `pages/dashboard/` (`use-dashboard-tour.js`, `dashboard-tour-steps.js`), `store/use-onboarding-store.js`; `pages/configuracion/` (`TutorialCard`) | `layout/dashboard/` (`dashboard_tour_starter.dart`), `widgets/dashboard_tour_target.dart`, `packages/em_services/lib/src/services/onboarding/` | — |
 | CU-59 | Consultar plan | RF-PLN-01, RF-PLN-03, RF-PLN-06 | `pages/configuracion/` (`PlanCard`), `store/use-plan-store.js`, `hooks/use-plan.js` | `layout/configuracion/` (tarjeta del plan), `packages/em_services/lib/src/services/plan/` | GET `/user/plan` |
 
 ## 3. Casos de uso → pruebas
@@ -363,6 +366,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-55 | Consultar términos y condiciones | — | `Terminos.test.jsx` | — |
 | CU-56 | Pausar y reanudar gasto | `integration/gastos.test.js`, `integration/compartidos.test.js` | `expense-pause.test.js` | `paused_expense_test.dart` |
 | CU-57 | Retirar gasto compartido pendiente | `integration/compartidos.test.js` | `unaccepted-shared.test.js` | — |
+| CU-58 | Ver recorrido guiado del dashboard | — | `dashboard-tour-steps.test.js` | `onboarding_tour_test.dart` |
 | CU-59 | Consultar plan | `planes.service.test.js`, `settlement.service.test.js`, `integration/planes.test.js` | `plan.test.js` | `plan_cubit_test.dart` |
 
 ## 4. Requerimientos no funcionales → implementación y verificación
@@ -498,17 +502,17 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 
 | Indicador | Valor |
 | --- | --- |
-| Requerimientos funcionales | 137 (135 con caso de uso, 2 transversales) |
-| Casos de uso | 58, todos con al menos un `RF` |
-| Casos de uso con alguna prueba automatizada | 55 de 58 |
+| Requerimientos funcionales | 139 (137 con caso de uso, 2 transversales) |
+| Casos de uso | 59, todos con al menos un `RF` |
+| Casos de uso con alguna prueba automatizada | 56 de 59 |
 | Requerimientos no funcionales | 80 (60 con prueba o medición, 20 solo por revisión) |
 
 Huecos conocidos:
 
 - **Casos de uso sin prueba automatizada**: CU-05, CU-39, CU-44. Son pantallas de preferencias o de solo lectura, sin reglas de negocio en la API.
-- **Casos de uso probados solo en la API**: CU-11, CU-12, CU-13, CU-24, CU-25, CU-41.
-- **RF-PLN-05** (gráficos del plan Gratis) lo controlan solo los clientes y no tiene prueba automatizada: se verifica a mano. La regla la hace cumplir la API; los clientes no tienen pruebas propias de esa pantalla.
-- **Casos de uso sin prueba en la app Flutter**: 26 de 58. La app tiene un único flujo completo (inicio de sesión, aprobación de un gasto compartido y confirmación de su pago).
+- **Casos de uso probados solo en la API**: CU-11, CU-12, CU-13, CU-24, CU-25, CU-41. La regla la hace cumplir la API; los clientes no tienen pruebas propias de esa pantalla.
+- **RF-PLN-05** (gráficos del plan Gratis) lo controlan solo los clientes y no tiene prueba automatizada: se verifica a mano.
+- **Casos de uso sin prueba en la app Flutter**: 26 de 59. La app tiene un único flujo completo (inicio de sesión, aprobación de un gasto compartido y confirmación de su pago).
 - **Requerimientos no funcionales que no se pueden medir acá**: rendimiento y disponibilidad en producción, entrega real de eventos por Pusher y funcionamiento en iOS (ver [evidencias/](evidencias/README.md#qué-no-está-medido)).
 - **CU-54** existe solo en la web: es la página pública que figura como URL de eliminación de cuentas en la ficha de Google Play.
 

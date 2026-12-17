@@ -402,7 +402,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-10 — Crear entidad
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-02, RF-ENT-03, RF-GAS-03, RF-PLN-02
+- **Requerimientos**: RF-ENT-02, RF-ENT-03, RF-ENT-16, RF-GAS-03, RF-PLN-02
 - **Flujo principal**
     1. El usuario elige "Nueva entidad" (desde Entidades, o desde el formulario de un gasto).
     2. Ingresa el nombre y, opcionalmente, el email de un usuario a vincular.
@@ -515,7 +515,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-17 — Crear gasto
 
 - **Actores**: Usuario; Contraparte (si la entidad está vinculada)
-- **Requerimientos**: RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01, RF-DSH-10, RF-PLN-02
+- **Requerimientos**: RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01, RF-DSH-10, RF-ENT-16, RF-PLN-02
 - **Flujo principal**
     1. El usuario elige "Crear gasto" (desde el dashboard o desde una entidad).
     2. Elige el tipo (egreso o ingreso), que no viene marcado de antemano, e indica el nombre, elige la modalidad (pago único, en cuotas o gasto fijo) antes de cargar el monto, y después indica monto, moneda (y, en cuotas, la cantidad de cuotas) y entidad.

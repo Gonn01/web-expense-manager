@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El problema que resuelve Expense Manager</title>
+<style>
+@page {
+  size: A4;
+  margin: 18mm 18mm 20mm 18mm;
+  @bottom-left { content: "Expense Manager — El problema que resuelve"; font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+  @bottom-right { content: "Página " counter(page); font: 8pt "Segoe UI", sans-serif; color: #64748b; }
+}
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.8pt; line-height: 1.45; color: #1e293b; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.15; margin: 0 0 6px; color: #0f172a; }
+.subtitle { font-size: 12pt; color: #64748b; margin: 0 0 16px; }
+h2 { font-size: 17pt; color: #0f766e; margin: 22px 0 6px; break-after: avoid; }
+h2.page { break-before: page; margin-top: 0; }
+h3 { font-size: 12pt; color: #0f172a; margin: 14px 0 4px; break-after: avoid; }
+p { margin: 4px 0 8px; }
+ul, ol { margin: 0 0 8px; padding-left: 18px; }
+li { margin: 2px 0; }
+li::marker { color: #0f766e; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; color: #0f766e; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9pt; }
+tr { break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: #ccfbf1; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.box { border-left: 4px solid #0f766e; background: #f0fdfa; padding: 8px 12px; margin: 8px 0 12px; border-radius: 0 6px 6px 0; break-inside: avoid; }
+.box.warn { border-color: #d97706; background: #fffbeb; }
+.box.say { border-color: #4f46e5; background: #eef2ff; }
+.box strong.label { display: block; margin-bottom: 2px; }
+.case { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; margin: 8px 0 12px; break-inside: avoid; }
+.case h3 { margin-top: 2px; }
+.case .row { display: grid; grid-template-columns: 110px 1fr; gap: 2px 10px; margin: 2px 0; }
+.case .k { color: #0f766e; font-weight: 600; }
+.flow { counter-reset: step; list-style: none; padding-left: 0; }
+.flow li { counter-increment: step; position: relative; padding-left: 26px; margin: 4px 0; break-inside: avoid; }
+.flow li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: #0f766e; color: white; font-size: 8pt; text-align: center; line-height: 18px; font-weight: 600; }
+.qa { break-inside: avoid; margin: 0 0 10px; }
+.qa .q { font-weight: 600; color: #0f172a; margin: 0 0 2px; }
+.qa .a { margin: 0; padding-left: 12px; border-left: 2px solid #cbd5e1; }
+.note { color: #64748b; font-size: 9pt; }
+.sources li { font-size: 8.8pt; }
+</style>
+</head>
+<body>
+<h1>El problema que resuelve Expense Manager</h1>
+<p class="subtitle">Guía para presentar en la defensa de dónde salió la idea, qué problema ataca, por qué importa en la Argentina y cómo lo resuelve cada parte del sistema.</p>
+
+<div class="box"><strong class="label">Cómo usar esta guía</strong>
+La presentación del problema tiene tres partes: la <strong>historia personal</strong> (sección 2), que hace que el problema sea concreto; el <strong>contexto del país</strong> (sección 4), que muestra que no es un caso aislado; y el <strong>puente a la solución</strong> (sección 5), que conecta cada dolor con una funcionalidad. Las cajas violetas son frases para decir en voz alta; no hace falta repetirlas textuales.</div>
+
+<h2>1. El problema en una frase</h2>
+<div class="box say"><strong class="label">Para decir</strong>
+«En la Argentina mucha gente vive en cuotas: tarjetas, préstamos, plata que le debe a un familiar o que le prestaron. Esas deudas están dispersas, en distintas monedas y en distintos lugares, y nadie lleva bien la cuenta. Al final del mes no sabés cuánto debés, cuánto te deben ni qué ya pagaste. Expense Manager junta todo eso en un solo lugar y, cuando la deuda es con otra persona, hace que los dos vean la misma cuenta.»</div>
+
+<h2>2. Cómo encontré el problema</h2>
+<p>La idea no salió de un análisis de mercado sino de ver, dentro de mi propia familia, cuatro formas distintas de llevar (o de no llevar) las deudas. Cada una tiene un problema diferente, y juntas forman el problema que ataca el sistema.</p>
+
+<div class="case">
+<h3>Mi papá: muchas tarjetas, ningún registro</h3>
+<div class="row"><span class="k">Qué hacía</span><span>Usaba mucho la tarjeta de crédito y no anotaba nada. Para saber cuánto debía esperaba al resumen de cada tarjeta, todos los meses.</span></div>
+<div class="row"><span class="k">El problema</span><span>En ningún momento sabía cuánto debía en total, ni a las tarjetas ni a ninguna otra entidad. La información existía, pero repartida en varios resúmenes, y llegaba tarde: recién cuando cerraba el mes.</span></div>
+<div class="row"><span class="k">Qué le falta</span><span><strong>Visibilidad</strong>: una vista única y actualizada de lo que debe, no una por banco y una vez por mes.</span></div>
+</div>
+
+<div class="case">
+<h3>Mi mamá: el cuaderno</h3>
+<div class="row"><span class="k">Qué hacía</span><span>Anotaba los gastos a mano en un cuaderno.</span></div>
+<div class="row"><span class="k">El problema</span><span>Todo se actualiza a mano: cada pago, cada cuota, cada suma. Eso lleva tiempo y es fácil equivocarse (una suma mal hecha, una cuota que no se tachó, una hoja perdida). Además el cuaderno está en un solo lugar: si no lo tenés encima, no sabés tu situación.</span></div>
+<div class="row"><span class="k">Qué le falta</span><span><strong>Automatización y confiabilidad</strong>: que las cuentas las haga el sistema, sin errores humanos, y que se puedan consultar desde cualquier dispositivo.</span></div>
+</div>
+
+<div class="case">
+<h3>Mi hermano: el bloc de notas del celular</h3>
+<div class="row"><span class="k">Qué hacía</span><span>Llevaba sus gastos en el bloc de notas del celular.</span></div>
+<div class="row"><span class="k">El problema</span><span>Un texto libre no entiende de cuotas. Cada mes tenía que editar uno por uno todos los gastos de la tarjeta para cambiar «cuota 3 de 12» por «cuota 4 de 12». Con muchas compras en cuotas a la vez, ese trabajo crece con cada compra nueva.</span></div>
+<div class="row"><span class="k">Qué le falta</span><span><strong>Un modelo de cuotas</strong>: que el sistema sepa cuántas cuotas tiene cada gasto, cuántas van pagas y cuánto falta, y que pagar el mes sea una sola acción.</span></div>
+</div>
+
+<div class="case">
+<h3>Yo: deberle a mi familia como si fuera un banco</h3>
+<div class="row"><span class="k">Qué pasó</span><span>En 2024 conseguí mi primer trabajo y empecé a comprarme cosas. Me convenía pagar con tarjeta de crédito, en cuotas, pero no tenía tarjeta propia, así que usaba las de mis padres.</span></div>
+<div class="row"><span class="k">El problema</span><span>Cada compra generaba una deuda doble: la de mis padres con el banco, y la mía con mis padres. Yo tenía que llevar el registro de lo que les debía como si ellos fueran la tarjeta. Y cuando la deuda es entre dos personas, cada una lleva su cuenta por su lado, y tarde o temprano las dos versiones dejan de coincidir.</span></div>
+<div class="row"><span class="k">Qué le falta</span><span><strong>Una deuda compartida</strong>: que una persona pueda ser una «entidad» igual que un banco, y que acreedor y deudor vean la misma deuda, con los pagos confirmados por los dos.</span></div>
+</div>
+
+<div class="box say"><strong class="label">Para decir</strong>
+«En mi casa había cuatro formas de llevar las cuentas y ninguna funcionaba: mi papá no llevaba registro y dependía del resumen de la tarjeta; mi mamá usaba un cuaderno, que hay que actualizar a mano y donde es fácil equivocarse; mi hermano usaba el bloc de notas y tenía que editar cada cuota a mano todos los meses. Y en 2024, cuando empecé a trabajar y a comprar con las tarjetas de mis padres, me pasó a mí: tenía que llevar lo que les debía como si fueran un banco. Ahí nació la idea.»</div>
+
+<h2>3. El problema, generalizado</h2>
+<p>Si se saca lo personal, las cuatro historias muestran cinco problemas que le pasan a cualquiera que vive con deudas:</p>
+<table>
+<tr><th>#</th><th>Problema</th><th>En la historia</th></tr>
+<tr><td>P1</td><td><strong>Dispersión.</strong> Las deudas están repartidas en varias tarjetas, bancos, personas y servicios, cada una con su propio resumen o sin ninguno.</td><td>Papá</td></tr>
+<tr><td>P2</td><td><strong>Falta de visión del total.</strong> No se sabe cuánto se debe hoy, cuánto hay que pagar este mes ni cuánto falta para terminar.</td><td>Papá</td></tr>
+<tr><td>P3</td><td><strong>Trabajo manual y errores.</strong> Llevar la cuenta a mano consume tiempo y produce errores de suma, olvidos y registros perdidos.</td><td>Mamá, hermano</td></tr>
+<tr><td>P4</td><td><strong>Las cuotas multiplican el trabajo.</strong> Una compra en 12 cuotas no es un gasto sino doce pagos que hay que seguir; con varias compras a la vez, el seguimiento crece rápido.</td><td>Hermano</td></tr>
+<tr><td>P5</td><td><strong>Deudas entre personas sin una única versión.</strong> Cuando se le debe a un familiar o amigo, cada uno lleva su cuenta y las dos divergen.</td><td>Yo</td></tr>
+</table>
+
+<h2 class="page">4. El contexto argentino: por qué no es un caso aislado</h2>
+<p>Lo que pasaba en mi casa pasa en millones de hogares, porque en la Argentina la tarjeta de crédito y las cuotas son parte de cómo se consume.</p>
+
+<h3>4.1 Cuánta gente usa tarjeta de crédito</h3>
+<p>Según los Informes de Inclusión Financiera del BCRA, la tarjeta de crédito es el instrumento de crédito con mayor alcance entre las personas:</p>
+<table>
+<tr><th>Fecha</th><th class="num">Personas con tarjeta de crédito</th><th>Comentario</th></tr>
+<tr><td>Junio 2024</td><td class="num">≈ 14,1 millones</td><td>≈ 39,4 % de la población adulta</td></tr>
+<tr><td>Diciembre 2024</td><td class="num">≈ 13,9 millones</td><td>≈ 37,4 % de la población adulta</td></tr>
+<tr><td>Junio 2025</td><td class="num">≈ 14,6 millones</td><td>sigue siendo el principal instrumento de crédito</td></tr>
+<tr><td>Diciembre 2025</td><td class="num">≈ 14,8 millones</td><td>el instrumento con mayor cobertura de la población</td></tr>
+</table>
+<p>Para dimensionarlo: <strong>más de uno de cada tres adultos</strong> tiene al menos una tarjeta de crédito. Y el dato cuenta personas, no tarjetas: muchas tienen más de una, que es justamente el caso de mi papá. Además, como en mi caso, hay gente que usa la tarjeta de otro (un padre, una pareja): esa deuda no figura a su nombre en ninguna estadística, pero existe y alguien tiene que llevarla.</p>
+
+<h3>4.2 La inflación empuja a comprar en cuotas</h3>
+<p>Datos del INDEC (variación del IPC de diciembre a diciembre):</p>
+<table>
+<tr><th>Año</th><th class="num">Inflación anual</th><th class="num">Inflación mensual promedio</th></tr>
+<tr><td>2023</td><td class="num">211,4 %</td><td class="num">≈ 9,9 %</td></tr>
+<tr><td>2024</td><td class="num">117,8 %</td><td class="num">≈ 6,7 %</td></tr>
+<tr><td>2025</td><td class="num">31,5 %</td><td class="num">≈ 2,3 %</td></tr>
+</table>
+<p class="note">El promedio mensual es el equivalente compuesto: (1 + anual)<sup>1/12</sup> − 1. 2023 fue la inflación anual más alta desde 1990; 2025, la más baja en ocho años.</p>
+
+<p><strong>Por qué con inflación conviene pagar en cuotas sin interés.</strong> Si el precio en cuotas es el mismo que de contado, cada cuota es un monto fijo en pesos, pero los pesos valen cada mes un poco menos (y los sueldos, en general, se ajustan). La cuota 12 se paga con pesos que valen bastante menos que los de hoy. En la práctica, las cuotas sin interés funcionan como un descuento.</p>
+<p>Ejemplo: un producto de <strong>$120.000</strong> en <strong>12 cuotas sin interés de $10.000</strong>, la primera al mes siguiente. Cuánto valen esas 12 cuotas en pesos de hoy, según la inflación mensual:</p>
+<table>
+<tr><th>Escenario</th><th class="num">Inflación mensual</th><th class="num">Valor de hoy de las 12 cuotas</th><th class="num">«Descuento» real</th></tr>
+<tr><td>Como en 2025</td><td class="num">2,3 %</td><td class="num">≈ $103.800</td><td class="num">≈ 14 %</td></tr>
+<tr><td>Como en 2024</td><td class="num">6,7 %</td><td class="num">≈ $80.700</td><td class="num">≈ 33 %</td></tr>
+<tr><td>Como en 2023</td><td class="num">9,9 %</td><td class="num">≈ $68.400</td><td class="num">≈ 43 %</td></tr>
+</table>
+<p class="note">Cálculo: valor presente de 12 pagos de $10.000 descontados a la inflación mensual, $10.000 × (1 − (1 + i)<sup>−12</sup>) / i. Vale solo si el precio en cuotas es igual al de contado y si se paga el total del resumen: pagar el mínimo genera intereses muy altos y el razonamiento se invierte.</p>
+
+<div class="box"><strong class="label">La idea clave para la defensa</strong>
+La inflación hace que <strong>comprar en cuotas sea la decisión racional</strong>. Pero cada compra en cuotas es una deuda que dura meses, y la gente acumula muchas al mismo tiempo, en varias tarjetas. Lo que conviene económicamente es lo que hace difícil llevar la cuenta. Ese es el hueco que llena el sistema.</div>
+
+<h3>4.3 Deuda creciente y mora</h3>
+<p>Con la baja de la inflación en 2024 y 2025 el crédito volvió a crecer, y con él la deuda de los hogares. Datos publicados en 2025 y principios de 2026 (de consultoras y medios, con metodologías distintas, así que se citan como orden de magnitud):</p>
+<ul>
+<li>La deuda con tarjetas creció alrededor de un <strong>55 %</strong> entre julio de 2024 y julio de 2025 (datos del BCRA citados en la prensa).</li>
+<li>La mora en tarjetas llegó a cerca del <strong>4,2 %</strong> a mediados de 2025, el doble que seis meses antes (consultora Empiria).</li>
+<li>Alrededor del <strong>19 % del ingreso familiar</strong> promedio se iría en pagos de tarjetas, cuotas, intereses y punitorios (Empiria).</li>
+<li>La mora de los préstamos a hogares de la banca privada pasó de 4,5 % (diciembre 2023) a 10,6 % (enero 2026) (Fundación Éforo).</li>
+</ul>
+<p>No todo ese atraso se explica por no tener registro, pero <strong>no saber cuánto se debe ni cuánto vence este mes</strong> hace más fácil comprometer más de lo que el sueldo permite.</p>
+
+<h3>4.4 Poca planificación financiera</h3>
+<p>La Encuesta de Medición de Capacidades Financieras del BCRA y CAF (2017, la última de ese tipo con amplia difusión) mostró que una parte grande de los hogares no hace un presupuesto (cerca del 43 % según las notas que la citan) y que, entre los que lo hacen, la mayoría lo hace de forma muy general. En el puntaje global de educación financiera la Argentina quedó entre los últimos de las economías comparadas. Es un dato viejo, así que conviene presentarlo como antecedente, no como foto actual.</p>
+
+<h3>4.5 Varias monedas</h3>
+<p>En la Argentina es habitual tener deudas o ahorros en dólares además de pesos: un consumo en el exterior con la tarjeta, un préstamo entre familiares pactado en dólares, una suscripción cobrada en moneda extranjera. Sumar pesos con dólares a mano, con una cotización que cambia, es otro lugar donde la cuenta se rompe.</p>
+
+<div class="box say"><strong class="label">Para decir</strong>
+«No es solo mi familia. Según el BCRA, casi 15 millones de personas tienen tarjeta de crédito en la Argentina, más de un tercio de los adultos. Con una inflación que en 2023 superó el 200 % anual, pagar en cuotas sin interés es lo más conveniente, porque la última cuota vale mucho menos que la primera. Pero eso significa que la gente tiene muchas deudas en cuotas al mismo tiempo, en varias tarjetas y a veces en varias monedas. Lo que conviene es justamente lo que hace difícil llevar la cuenta.»</div>
+
+<h2 class="page">5. Del problema a la solución</h2>
+<p>Cada problema de la sección 3 tiene una o más funcionalidades que lo resuelven. Es la tabla más importante para responder «¿y cómo lo resuelve el sistema?».</p>
+<table>
+<tr><th>Problema</th><th>Cómo lo resuelve Expense Manager</th><th>Dónde está</th></tr>
+<tr><td><strong>P1 Dispersión</strong> (papá)</td><td>Todo se registra en un solo lugar. Cada tarjeta, banco, persona o comercio es una <strong>entidad</strong>, y cada deuda o crédito es un <strong>gasto</strong> dentro de ella: egreso (lo que debo) o ingreso (lo que me deben).</td><td>ENT, GAS (RF-GAS-01)</td></tr>
+<tr><td><strong>P2 Falta de visión del total</strong> (papá)</td><td>El <strong>dashboard</strong> muestra en todo momento, por moneda, el saldo que falta pagar y lo que vence en el período, con los gastos agrupados por entidad. Cargando el sueldo, el «Balance general» muestra qué queda después de pagar y los gráficos muestran qué parte del sueldo se va en gastos.</td><td>DSH-01, DSH-04, DSH-07, CFG-03</td></tr>
+<tr><td><strong>P2</strong> El resumen mensual</td><td>La <strong>sesión de pago</strong> reemplaza al «mirar el resumen»: el usuario marca lo que paga este mes y al finalizar se registran todos los pagos juntos y queda un <strong>snapshot</strong> inmutable del cierre, con su historial y un resumen para copiar a WhatsApp.</td><td>CTA-01 a CTA-10</td></tr>
+<tr><td><strong>P3 Trabajo manual y errores</strong> (mamá)</td><td>Los totales, saldos y cuotas restantes los calcula el sistema. Los datos están en el servidor y se ven igual en la web y en el celular. Cada gasto guarda su historial de movimientos y un pago mal cargado se revierte sin borrar nada, así queda la traza del error.</td><td>GAS-07, GAS-13, PAG-09, RNF-CON-01</td></tr>
+<tr><td><strong>P4 Las cuotas multiplican el trabajo</strong> (hermano)</td><td>Un gasto <strong>en cuotas</strong> sabe cuántas tiene y cuántas van pagas. Al cargarlo se indica cuántas ya se pagaron; pagar el mes es una acción, no doce ediciones. También se pueden pagar varias cuotas juntas o todos los gastos de una entidad en lote.</td><td>GAS-01, GAS-02, PAG-10, PAG-12</td></tr>
+<tr><td><strong>P4</strong> Gastos que se repiten</td><td>Los gastos <strong>fijos</strong> (suscripciones, alquiler) se repiten cada período; los de <strong>monto variable</strong> (luz, gas, que con inflación cambian todos los meses) piden el monto real al pagarlos.</td><td>GAS-20, PAG-13</td></tr>
+<tr><td><strong>P5 Deudas entre personas</strong> (yo)</td><td>Una persona puede ser una entidad. Si esa persona también usa la app, la entidad se <strong>vincula</strong> con su cuenta: los gastos se comparten, la otra persona los aprueba o rechaza, y los pagos quedan pendientes hasta que ella los confirma. Los dos ven la misma deuda. Los cambios llegan como <strong>notificaciones en tiempo real</strong>.</td><td>ENT-09, CMP-01 a CMP-22, NOT</td></tr>
+<tr><td><strong>P5</strong> La deuda doble</td><td>«Pagar con otra entidad»: el padre carga la compra en la entidad de su tarjeta y, en el mismo paso, el crédito contra la entidad del hijo. Una carga, dos gastos: lo que él le debe al banco y lo que el hijo le debe a él.</td><td>GAS-04</td></tr>
+<tr><td><strong>P5</strong> Pagar menos de lo que se debía</td><td>El <strong>pago parcial</strong> de una entidad: si este mes le devolví a mi papá menos de lo marcado, lo que faltó queda como un gasto nuevo en esa entidad, sin perder la cuenta.</td><td>CTA-14</td></tr>
+<tr><td>Varias monedas</td><td>Cada gasto tiene su moneda (36 soportadas) y el sistema convierte los totales a la moneda preferida con la cotización oficial publicada por el <strong>BCRA</strong>.</td><td>DSH-06, CFG-02</td></tr>
+<tr><td>Contarle a la otra persona</td><td>El resumen de una entidad o de un cierre se copia con formato para WhatsApp, para mandárselo a quien no usa la app.</td><td>DSH-09, CTA-10</td></tr>
+</table>
+<p class="note">Las siglas son los módulos de <code>docs/requerimientos-funcionales.md</code>: ENT entidades, GAS gastos, PAG pagos, CTA sesión de pago, CMP compartidos, NOT notificaciones, DSH dashboard, CFG configuración.</p>
+
+<h3>Mi caso, recorrido en el sistema</h3>
+<ol class="flow">
+<li>Creo la entidad «Papá» y la vinculo con su email: queda conectada con su cuenta.</li>
+<li>Compro algo con su tarjeta en 6 cuotas y lo cargo como un gasto en cuotas, egreso, en «Papá». Como la entidad está vinculada, a mi papá le llega un gasto compartido para aprobar, y lo ve como un ingreso: lo que yo le debo.</li>
+<li>Mi papá, por su lado, tiene la deuda con el banco en su entidad «Visa», como cualquier otro gasto.</li>
+<li>Cada mes abro una sesión de pago, marco la cuota de «Papá» y la finalizo. El pago queda pendiente hasta que él lo confirma; recién ahí cuenta para los dos.</li>
+<li>En cualquier momento los dos vemos lo mismo: cuántas cuotas van, cuánto falta y el historial de cada pago.</li>
+</ol>
+
+<h2>6. ¿Por qué no alcanza con lo que ya existe?</h2>
+<table>
+<tr><th>Alternativa</th><th>Qué le falta</th></tr>
+<tr><td>Cuaderno o bloc de notas</td><td>Todo es manual: no calcula, no entiende de cuotas, no se sincroniza y no se puede compartir. (Mamá y hermano.)</td></tr>
+<tr><td>Planilla de cálculo</td><td>Calcula, pero hay que armarla y mantenerla; no modela cuotas ni pagos con historial, y compartirla no da una deuda con aprobación y confirmación de cada parte.</td></tr>
+<tr><td>App o home banking de cada banco</td><td>Muestra solo las tarjetas de ese banco. No incluye deudas con personas, ni con otros bancos, ni lo que te deben a vos. (Papá.)</td></tr>
+<tr><td>Apps para dividir gastos entre amigos</td><td>Pensadas para repartir un gasto puntual (una cena, un viaje), no para seguir una deuda en cuotas durante meses junto con las tarjetas y los gastos fijos.</td></tr>
+</table>
+<div class="box"><strong class="label">El diferencial en una línea</strong>
+Expense Manager junta en un solo lugar deudas con instituciones y con personas, entiende de cuotas, de gastos fijos y de varias monedas, y cuando la deuda es con otro usuario los dos ven la misma versión.</div>
+
+<h2>7. Preguntas que pueden hacer sobre el problema</h2>
+<div class="qa"><p class="q">¿Cómo identificaste el problema?</p><p class="a">Por observación directa en mi familia: cuatro formas de llevar las deudas (sin registro, cuaderno, bloc de notas y deuda con mis padres por usar su tarjeta), cada una con un problema distinto. Después comprobé con datos del BCRA y del INDEC que el contexto que lo genera (uso masivo de tarjeta, compras en cuotas, inflación) es general en el país.</p></div>
+<div class="qa"><p class="q">¿A quién está dirigido?</p><p class="a">A personas que quieren controlar sus finanzas personales y sus deudas con terceros, en especial quienes tienen varias compras en cuotas o deudas con familiares y amigos. No hay roles: todos los usuarios tienen las mismas capacidades (ver <code>docs/descripcion-general.md</code>).</p></div>
+<div class="qa"><p class="q">Si la inflación bajó, ¿el problema sigue existiendo?</p><p class="a">Sí. Con menos inflación el descuento implícito de las cuotas es menor, pero el crédito creció: en 2025 había más personas con tarjeta que en 2024 y la deuda con tarjetas aumentó. Y la necesidad de saber cuánto se debe no depende de la inflación; las deudas entre personas tampoco.</p></div>
+<div class="qa"><p class="q">¿Por qué el banco no alcanza, si ya te muestra el resumen?</p><p class="a">Porque cada banco muestra solo lo suyo y una vez por mes. No ve las otras tarjetas, ni la deuda con un familiar, ni lo que te deben. El sistema da la vista total y en cualquier momento.</p></div>
+<div class="qa"><p class="q">¿El sistema se conecta con los bancos para traer los consumos?</p><p class="a">No: los gastos se cargan a mano, una vez por compra, y desde ahí el sistema sigue las cuotas solo. La única fuente externa de datos financieros son las cotizaciones del BCRA. Importar movimientos de bancos está fuera del alcance (ver «Alcance» en <code>docs/descripcion-general.md</code>).</p></div>
+<div class="qa"><p class="q">¿Qué pasa si la otra persona no usa la app?</p><p class="a">Se la carga como una entidad sin vincular y se lleva la deuda igual, del lado propio. El resumen para WhatsApp sirve para mandarle el estado de la cuenta.</p></div>
+<div class="qa"><p class="q">¿Qué tan confiables son los datos que mostrás?</p><p class="a">Los de tarjetas son del BCRA y los de inflación del INDEC, que son fuentes oficiales. Los de deuda y mora vienen de consultoras citadas en la prensa, con metodologías distintas, así que los uso como orden de magnitud, no como cifras exactas.</p></div>
+
+<h2>8. Fuentes</h2>
+<ul class="sources">
+<li>BCRA, Informe de Inclusión Financiera, abril 2025 (datos a diciembre 2024): bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/Informe-inclusion-financiera-abril-25.pdf</li>
+<li>BCRA, Informe de Inclusión Financiera, octubre 2025 (datos a junio 2025): bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/Informe-inclusion-financiera-octubre-25.pdf</li>
+<li>BCRA, Informe de Inclusión Financiera, abril 2026 (datos a diciembre 2025): bcra.gob.ar/archivos/Pdfs/publicacionesestadisticas/informes/informe-inclusion-financiera-2026-04.pdf</li>
+<li>INDEC, Índice de precios al consumidor: inflación 2023 (211,4 %), 2024 (117,8 %) y 2025 (31,5 %), citados en Chequeado y Forbes Argentina.</li>
+<li>Empiria, mora en tarjetas y peso de las deudas sobre el ingreso familiar (2025), citado en la prensa (Enorsai, Política Argentina).</li>
+<li>Fundación Éforo, mora de préstamos a hogares (dic. 2023 – ene. 2026), citado en la prensa (El Auditor, Diario El Zonda).</li>
+<li>BCRA y CAF, Encuesta de Medición de Capacidades Financieras en Argentina (2017).</li>
+</ul>
+<p class="note">Antes de la defensa conviene volver a abrir los informes del BCRA e INDEC para confirmar las cifras y, si salió uno más nuevo, actualizarlas.</p>
+</body>
+</html>
