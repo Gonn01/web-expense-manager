@@ -10,20 +10,20 @@ import { LIMITES_GRATIS_HISTORY_MONTHS } from '@/utils/plan';
 const HISTORY_CACHE_KEY = 'settlementHistory';
 
 export function useSettlementHistoryList(range) {
-    const { token, user } = useAuth();
+    const { sessionId, user } = useAuth();
     const rangeActive = Boolean(range.from || range.to);
     const params = useMemo(() => rangeToInstants(range.from, range.to), [range.from, range.to]);
 
     const fetchPage = useCallback(
         async (before) => {
-            const page = await fetchSettlementSnapshots({ before, ...params }, token);
+            const page = await fetchSettlementSnapshots({ before, ...params }, sessionId);
             return { items: page.items, next: page.next_before };
         },
-        [token, params],
+        [sessionId, params],
     );
 
     const list = usePagedList(fetchPage, {
-        enabled: Boolean(token),
+        enabled: Boolean(sessionId),
         cacheKey: rangeActive ? null : HISTORY_CACHE_KEY,
     });
 

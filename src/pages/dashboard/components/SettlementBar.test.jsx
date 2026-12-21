@@ -100,9 +100,7 @@ describe('SettlementBar', () => {
         const [checked, postponed] = screen.getByTestId('settlement-progress').children;
         expect(checked).toHaveStyle({ width: '25%' });
         expect(postponed).toHaveStyle({ width: '25%' });
-        expect(
-            screen.getByText(t('dashboard.postponedCount', { count: 1 }), { exact: false }),
-        ).toBeInTheDocument();
+        expect(screen.getByText(`2 / 4 ${t('dashboard.decided')}`)).toBeInTheDocument();
     });
 
     it('descartar pide confirmación', async () => {

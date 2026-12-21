@@ -113,6 +113,17 @@ describe('compartidosCounters', () => {
     });
 });
 
+describe('bajas por responder', () => {
+    it('cuentan como pendientes hasta que se responden', () => {
+        const antes = { ...estado(), bajas: [{ id: '5' }, { id: '6' }] };
+        expect(compartidosCounters(antes).pagos).toBe(6);
+
+        const despues = applyCompartidoAction(antes, CompartidoAction.RESPONDER_BAJA, '5');
+        expect(despues.bajas).toEqual([{ id: '6' }]);
+        expect(compartidosCounters(despues).pagos).toBe(5);
+    });
+});
+
 describe('needsRevalidation', () => {
     const conPagos = () => ({
         ...estado(),

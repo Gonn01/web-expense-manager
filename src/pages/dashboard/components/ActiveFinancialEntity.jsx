@@ -12,7 +12,12 @@ import { useSettlementStore } from '@/store/use-settlement-store';
 import { ExpenseType } from '@/utils/enums';
 import EntityPendingBar, { PendingKind } from './EntityPendingBar';
 import EntityPendingModal from './EntityPendingModal';
-import { ENTITY_STARTS_COLLAPSED, allMarked, pendingCountOf } from '../utils/dashboard-groups';
+import {
+    ENTITY_STARTS_COLLAPSED,
+    allMarked,
+    entityDecisionOf,
+    pendingCountOf,
+} from '../utils/dashboard-groups';
 import { pendingApprovalLabel } from '../utils/pending-approval-text';
 import { filteredCopyWarning, hiddenSummaryCount } from '../utils/copy-summary';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
@@ -23,6 +28,18 @@ import EntityAvatar from './EntityAvatar';
 import PartialPaymentModal from './PartialPaymentModal';
 import SplitButton from './SplitButton';
 import { partialPaymentSummary, partialPaymentTotals } from '../utils/partial-payment';
+
+const CARD_TONES = {
+    marked: 'border-2 border-emerald-500/90 bg-emerald-500/4',
+    postponed: 'border-2 border-sky-500/90 bg-sky-500/4',
+    mixed: 'border-mixed-decision bg-white dark:bg-white/3',
+};
+
+const HEADER_TONES = {
+    marked: 'border-emerald-500/20 bg-emerald-500/6',
+    postponed: 'border-sky-500/20 bg-sky-500/6',
+    mixed: 'border-slate-200 dark:border-white/10 bg-linear-to-r from-emerald-500/8 to-sky-500/8',
+};
 
 function groupSettleLabel(items, settlementActive) {
     const hasEgreso = items.some((it) => it.type !== ExpenseType.INGRESO);
@@ -60,7 +77,9 @@ export default function ActiveFinancialEntity({
 
     const isPaidInSession = (it) => settlementActive && Boolean(checkedExpenses[String(it.id)]);
     const fullGroup = groups?.find((g) => g.id === group.id) ?? group;
-    const entityDone = settlementActive && allMarked(fullGroup.items, checkedExpenses);
+    const decision = settlementActive ? entityDecisionOf(fullGroup.items, checkedExpenses) : null;
+    const entityDone = decision === 'marked' || decision === 'mixed';
+    const postponedCount = fullGroup.items.filter((it) => it.is_postponed).length;
     const visibleDone = settlementActive && allMarked(group.items, checkedExpenses);
 
     const partials = useSettlementStore((s) => s.partials);
@@ -122,16 +141,14 @@ export default function ActiveFinancialEntity({
     return (
         <div
             className={`shrink-0 rounded-xl shadow-sm overflow-hidden transition-colors ${
-                entityDone
-                    ? 'border-2 border-emerald-500/90 bg-emerald-500/4'
-                    : 'border border-slate-200 dark:border-white/10 bg-white dark:bg-white/3'
+                CARD_TONES[decision] ??
+                'border border-slate-200 dark:border-white/10 bg-white dark:bg-white/3'
             }`}
         >
             <div
                 className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2.5 border-b ${
-                    entityDone
-                        ? 'border-emerald-500/20 bg-emerald-500/6'
-                        : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/4'
+                    HEADER_TONES[decision] ??
+                    'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/4'
                 }`}
             >
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -185,7 +202,7 @@ export default function ActiveFinancialEntity({
                         </button>
                     )}
 
-                    <EntityAvatar name={group.name} done={entityDone} />
+                    <EntityAvatar name={group.name} decision={decision} />
 
                     <div className="flex flex-col gap-0.5 min-w-0">
                         <button
@@ -232,6 +249,15 @@ export default function ActiveFinancialEntity({
                                     <span className="text-slate-300 dark:text-slate-600">·</span>
                                     <span className="font-semibold text-emerald-500">
                                         {t('dashboard.paidInThisSession')}
+                                    </span>
+                                </>
+                            )}
+                            {(decision === 'postponed' || decision === 'mixed') && (
+                                <>
+                                    <span className="text-slate-300 dark:text-slate-600">·</span>
+                                    <span className="flex items-center gap-1 font-semibold text-sky-700 dark:text-sky-400">
+                                        <Icon name="schedule" className="text-sm" />
+                                        {t('dashboard.postponedCount', { count: postponedCount })}
                                     </span>
                                 </>
                             )}

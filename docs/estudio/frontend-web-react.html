@@ -143,11 +143,11 @@ useSnackbarStore.getState().show(mensaje, 'error');            // fuera de React
 <li>Un store por dominio: auth, entidades, categorías, sesión de pago, compartidos, notificaciones, snackbar, diálogo, preferencias de UI.</li>
 <li>Solo va a un store lo que comparten varias pantallas; el resto vive en el hook de la pantalla.</li>
 <li><strong>¿Por qué zustand y no Redux o Context?</strong> Redux pide mucho código repetitivo; Context redibuja a todos los consumidores cuando cambia cualquier valor. zustand es mínimo, no necesita un Provider y se puede usar fuera de React (por ejemplo, desde el interceptor de axios).</li>
-<li>La sesión (<code>user</code>, <code>token</code>) se persiste en <code>localStorage</code> a mano, dentro de las acciones de <code>use-auth-store.js</code>.</li>
+<li>La sesión (<code>user</code>, <code>sessionId</code>) se persiste en <code>localStorage</code> a mano, dentro de las acciones de <code>use-auth-store.js</code>. El token no pasa por JavaScript: va en una cookie <code>HttpOnly</code>.</li>
 </ul>
 
 <h2 class="page">6. La capa de API y el interceptor</h2>
-<p>Todas las llamadas HTTP pasan por <code>services/api.js</code>, una única instancia de <strong>axios</strong>. Cada función recibe el token y devuelve el contenido ya desenvuelto (<code>data.data</code>).</p>
+<p>Todas las llamadas HTTP pasan por <code>services/api.js</code>, una única instancia de <strong>axios</strong>. Cada función recibe el identificador de sesión, que manda en <code>X-Session-Id</code>, y devuelve el contenido ya desenvuelto (<code>data.data</code>).</p>
 <p>Un <strong>interceptor</strong> es una función que axios ejecuta en cada respuesta antes de devolverla. El de respuesta, ante cualquier error:</p>
 <ol class="flow">
 <li><strong>Normaliza</strong> el error con <code>error-handler.js</code> y el catálogo <code>utils/error-catalog.js</code>: <code>{ code, status, message, tone… }</code> en el idioma del usuario.</li>
@@ -171,7 +171,7 @@ useSnackbarStore.getState().show(mensaje, 'error');            // fuera de React
 <p>Dashboard, entidades, compartidos e historial de sesiones guardan sus datos en <code>useCachedState</code> (<code>store/use-screen-cache-store.js</code>). La estrategia es <strong>stale-while-revalidate</strong>: al volver a una pantalla se muestra al instante lo que había (aunque pueda estar algo viejo) y se pide lo nuevo en segundo plano, sin el loader de pantalla completa.</p>
 <ul>
 <li><strong>Condición de carrera</strong>: si se piden datos dos veces y la respuesta vieja llega después que la nueva, pisaría los datos frescos. Cada carga llama a <code>beginScreenRequest(clave)</code> y descarta su respuesta si ya no es la última.</li>
-<li><strong>Privacidad</strong>: el caché vive solo en memoria, se vacía al cambiar el token y rechaza escrituras de un token anterior. Una cuenta nunca ve datos de otra.</li>
+<li><strong>Privacidad</strong>: el caché vive solo en memoria, se vacía al cambiar la sesión y rechaza escrituras de una sesión anterior. Una cuenta nunca ve datos de otra.</li>
 </ul>
 
 <h2>9. Listas paginadas</h2>

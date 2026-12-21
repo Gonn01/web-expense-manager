@@ -5,7 +5,7 @@ import { fetchChartHistory } from '@/services/api';
 const PAGE_SIZE = 1;
 
 export function useChartHistory(entityId = null, { loadFirstPage = false } = {}) {
-    const { token } = useAuth();
+    const { sessionId } = useAuth();
     const [sessions, setSessions] = useState([]);
     const [nextBefore, setNextBefore] = useState(null);
     const [loaded, setLoaded] = useState(false);
@@ -13,13 +13,13 @@ export function useChartHistory(entityId = null, { loadFirstPage = false } = {})
     const loadingRef = useRef(false);
 
     const loadMore = useCallback(async () => {
-        if (!token || loadingRef.current || (loaded && nextBefore == null)) return;
+        if (!sessionId || loadingRef.current || (loaded && nextBefore == null)) return;
         loadingRef.current = true;
         setLoadingMore(true);
         try {
             const page = await fetchChartHistory(
                 { limit: PAGE_SIZE, before: loaded ? nextBefore : null, entityId },
-                token,
+                sessionId,
             );
             setSessions((prev) => [...prev, ...(page?.sessions ?? [])]);
             setNextBefore(page?.next_before ?? null);
@@ -30,16 +30,16 @@ export function useChartHistory(entityId = null, { loadFirstPage = false } = {})
             loadingRef.current = false;
             setLoadingMore(false);
         }
-    }, [token, loaded, nextBefore, entityId]);
+    }, [sessionId, loaded, nextBefore, entityId]);
 
     const autoRequested = useRef(false);
     const [autoLoading, setAutoLoading] = useState(false);
     useEffect(() => {
-        if (!loadFirstPage || !token || autoRequested.current) return;
+        if (!loadFirstPage || !sessionId || autoRequested.current) return;
         autoRequested.current = true;
         setAutoLoading(true);
         loadMore().finally(() => setAutoLoading(false));
-    }, [loadFirstPage, token, loadMore]);
+    }, [loadFirstPage, sessionId, loadMore]);
 
     return {
         sessions,

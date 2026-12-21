@@ -268,3 +268,21 @@ textarea:focus-visible {
 .dark .driver-popover.em-tour .driver-popover-arrow-side-right {
     border-right-color: #1c2620;
 }
+
+@utility border-mixed-decision {
+    position: relative;
+    padding: 2px;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        padding: 2px;
+        border-radius: inherit;
+        background: linear-gradient(to right, var(--color-emerald-500), var(--color-sky-500));
+        mask:
+            linear-gradient(#000 0 0) content-box exclude,
+            linear-gradient(#000 0 0);
+        pointer-events: none;
+    }
+}

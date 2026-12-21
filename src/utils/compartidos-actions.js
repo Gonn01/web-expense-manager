@@ -16,6 +16,7 @@ export const CompartidoAction = Object.freeze({
     APROBAR_EDICION: 'aprobarEdicion',
     RECHAZAR_EDICION: 'rechazarEdicion',
     CANCELAR_EDICION: 'cancelarEdicion',
+    RESPONDER_BAJA: 'responderBaja',
 });
 
 const withoutId = (list = [], id, key = 'id') => list.filter((it) => it[key] !== id);
@@ -107,6 +108,8 @@ export function applyCompartidoAction(state, kind, id) {
             );
         case CompartidoAction.CANCELAR_EDICION:
             return updateList(state, 'ediciones', 'esperando', withoutId(ediciones.esperando, id));
+        case CompartidoAction.RESPONDER_BAJA:
+            return { ...state, bajas: withoutId(state.bajas, id) };
         default:
             return state;
     }
@@ -144,12 +147,13 @@ export function needsRevalidation(state, kind, id) {
     }
 }
 
-export function compartidosCounters({ compartidos, pagos, reversiones, ediciones }) {
+export function compartidosCounters({ compartidos, pagos, reversiones, ediciones, bajas }) {
     return {
         gastos: countGastosPorResolver(compartidos),
         pagos:
-            (pagos.porConfirmar?.length ?? 0) +
-            (reversiones.porConfirmar?.length ?? 0) +
-            (ediciones.porConfirmar?.length ?? 0),
+            (pagos?.porConfirmar?.length ?? 0) +
+            (reversiones?.porConfirmar?.length ?? 0) +
+            (ediciones?.porConfirmar?.length ?? 0) +
+            (bajas?.length ?? 0),
     };
 }

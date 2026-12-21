@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
     buildNotification,
-    deletedByAnswer,
     deleteOfferState,
     linkedEntityToUnlink,
     mergeFirstPage,
@@ -205,6 +204,17 @@ describe('takeAnnounceable', () => {
     });
 });
 
+describe('varios pagos en un solo aviso', () => {
+    it.each([
+        ['pago.pendiente', 'Ana registró 3 pagos. Confirmalos en Compartidos'],
+        ['pago.confirmado', 'Ana confirmó 3 de tus pagos'],
+    ])('%s dice cuántos son', (event, message) => {
+        expect(buildNotification(event, { actorName: 'Ana', paymentsCount: 3 }).message).toBe(
+            message,
+        );
+    });
+});
+
 describe('oferta de eliminar el gasto propio', () => {
     const oferta = {
         event: 'compartido.desvinculado',
@@ -236,8 +246,14 @@ describe('oferta de eliminar el gasto propio', () => {
         expect(deleteOfferState({ ...oferta, event: 'pago.confirmado' })).toBeNull();
     });
 
+    it('sin responder lleva a Compartidos y después al gasto que conservó', () => {
+        expect(notificationTarget(oferta, [])).toBe('/app/compartidos');
+        expect(
+            notificationTarget({ ...oferta, data: { ...oferta.data, deleteAnswer: 'KEPT' } }, []),
+        ).toBe('/app/gastos/8');
+    });
+
     it('no navega a un gasto que ya se eliminó', () => {
-        expect(notificationTarget(oferta, [])).toBe('/app/gastos/8');
         expect(
             notificationTarget(
                 { ...oferta, data: { ...oferta.data, deleteAnswer: 'DELETED' } },
@@ -266,12 +282,6 @@ describe('oferta al eliminar una entidad', () => {
             'Juan eliminó una entidad que tenía vinculada con vos.',
         );
         expect(deleteOfferState({ ...base, data })).toBeNull();
-    });
-
-    it('dice qué se eliminó al aceptar', () => {
-        const respondida = { ...base, data: { ...base.data, deleteAnswer: 'DELETED' } };
-        expect(deletedByAnswer(respondida)).toEqual({ entityId: 7, gastoIds: [] });
-        expect(deletedByAnswer(base)).toEqual({ entityId: null, gastoIds: [] });
     });
 
     it('también permite desvincular desde esta notificación', () => {

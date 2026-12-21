@@ -39,7 +39,7 @@ Dentro de su pantalla, los archivos se importan con ruta relativa; desde otra pa
 - La página compone: no pide datos ni tiene `useState` propio.
 - `use-<feature>-data.js` habla con la API, los stores y Pusher; `use-<feature>-ui.js` guarda el estado de la interfaz (modales, filtros, pestañas). Una pantalla lleva solo los que necesita: sin estado de interfaz no tiene `-ui`; con los datos en un hook compartido no tiene `-data`.
 - Los componentes no importan `axios` ni llaman a `services/api.js`: usan un hook o una acción de un store.
-- Toda función de `services/api.js` recibe el token por argumento y devuelve `data.data`.
+- Toda función de `services/api.js` recibe `sessionId` por argumento, lo manda con `sessionHeaders(sessionId)` y devuelve `data.data`.
 
 ## 4. Errores y feedback
 

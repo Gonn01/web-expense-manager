@@ -14,37 +14,37 @@ const store = () => useScreenCacheStore.getState();
 
 describe('useScreenCacheStore', () => {
     beforeEach(() => {
-        useAuth.setState({ token: 'token-a' });
+        useAuth.setState({ sessionId: 'sesion-a' });
         store().reset();
     });
 
     it('guarda un valor y lo marca como cacheado', () => {
         expect(hasScreenCache('pantalla')).toBe(false);
-        store().write('token-a', 'pantalla', [1], []);
+        store().write('sesion-a', 'pantalla', [1], []);
         expect(store().entries.pantalla).toEqual([1]);
         expect(hasScreenCache('pantalla')).toBe(true);
     });
 
     it('conserva un valor cacheado falsy', () => {
-        store().write('token-a', 'total', 0, 5);
-        store().write('token-a', 'total', (current) => current + 1, 5);
+        store().write('sesion-a', 'total', 0, 5);
+        store().write('sesion-a', 'total', (current) => current + 1, 5);
         expect(store().entries.total).toBe(1);
     });
 
     it('usa el valor inicial en la primera actualización funcional', () => {
-        store().write('token-a', 'lista', (current) => [...current, 1], []);
+        store().write('sesion-a', 'lista', (current) => [...current, 1], []);
         expect(store().entries.lista).toEqual([1]);
     });
 
-    it('vacía el cache cuando cambia el token', () => {
-        store().write('token-a', 'pantalla', [1], []);
-        useAuth.setState({ token: 'token-b' });
+    it('vacía el cache cuando cambia la sesión', () => {
+        store().write('sesion-a', 'pantalla', [1], []);
+        useAuth.setState({ sessionId: 'sesion-b' });
         expect(hasScreenCache('pantalla')).toBe(false);
     });
 
     it('descarta una respuesta tardía de la sesión anterior', () => {
-        useAuth.setState({ token: 'token-b' });
-        store().write('token-a', 'pantalla', ['datos de otra cuenta'], []);
+        useAuth.setState({ sessionId: 'sesion-b' });
+        store().write('sesion-a', 'pantalla', ['datos de otra cuenta'], []);
         expect(hasScreenCache('pantalla')).toBe(false);
     });
 

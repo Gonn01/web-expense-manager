@@ -21,6 +21,8 @@ export function SettlementBar({ totalItems = 0, postponedItems = 0 }) {
     if (!active) return null;
 
     const checkedPct = percentOf(checkedCount, totalItems);
+    const decidedCount =
+        totalItems > 0 ? Math.min(totalItems, checkedCount + postponedItems) : checkedCount;
     const postponedPct = Math.min(100 - checkedPct, percentOf(postponedItems, totalItems));
 
     const handleFinish = async () => {
@@ -90,14 +92,8 @@ export function SettlementBar({ totalItems = 0, postponedItems = 0 }) {
                         />
                     </div>
                     <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                        {checkedCount}
-                        {totalItems > 0 ? ` / ${totalItems}` : ''} {t('dashboard.marked')}
-                        {postponedItems > 0 && (
-                            <span className="text-sky-600 dark:text-sky-400">
-                                {' · '}
-                                {t('dashboard.postponedCount', { count: postponedItems })}
-                            </span>
-                        )}
+                        {decidedCount}
+                        {totalItems > 0 ? ` / ${totalItems}` : ''} {t('dashboard.decided')}
                     </span>
                 </div>
 

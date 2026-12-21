@@ -3,32 +3,32 @@ import { Plan } from './enums';
 import { isPaidPlan, planUsageRows, resolvePlan } from './plan';
 
 describe('resolvePlan', () => {
-    it('usa el plan cargado para el token actual', () => {
+    it('usa el plan cargado para la sesión actual', () => {
         expect(
             resolvePlan({
-                storeToken: 'a',
+                storeSessionId: 'a',
                 storePlan: Plan.PAGO,
-                token: 'a',
+                sessionId: 'a',
                 user: { plan: Plan.GRATIS },
             }),
         ).toBe(Plan.PAGO);
     });
 
-    it('ignora un plan cargado con otro token y usa el del usuario', () => {
+    it('ignora un plan cargado con otra sesión y usa el del usuario', () => {
         expect(
             resolvePlan({
-                storeToken: 'viejo',
+                storeSessionId: 'viejo',
                 storePlan: Plan.PAGO,
-                token: 'a',
+                sessionId: 'a',
                 user: { plan: Plan.GRATIS },
             }),
         ).toBe(Plan.GRATIS);
     });
 
     it('sin datos asume Gratis', () => {
-        expect(resolvePlan({ storeToken: null, storePlan: null, token: 'a', user: {} })).toBe(
-            Plan.GRATIS,
-        );
+        expect(
+            resolvePlan({ storeSessionId: null, storePlan: null, sessionId: 'a', user: {} }),
+        ).toBe(Plan.GRATIS);
     });
 });
 

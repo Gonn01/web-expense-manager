@@ -174,7 +174,7 @@ em_models lo usan todas las capas.</code></pre>
 
 <h2>9. Almacenamiento, tiempo real y push</h2>
 <ul>
-<li><strong>Token</strong>: en <code>flutter_secure_storage</code>, que usa el almacenamiento cifrado del sistema (Keystore en Android, Keychain en iOS). Más seguro que el <code>localStorage</code> de un navegador.</li>
+<li><strong>Token</strong>: en <code>flutter_secure_storage</code>, que usa el almacenamiento cifrado del sistema (Keystore en Android, Keychain en iOS). Es el equivalente a la cookie <code>HttpOnly</code> de la web.</li>
 <li><strong>Preferencias</strong> (tema, idioma): <code>shared_preferences</code>, leídas antes de arrancar para que la app abra con el tema correcto sin parpadeo.</li>
 <li><strong>Tiempo real</strong>: <code>PusherService</code> se suscribe al canal privado del usuario; con la app abierta, cada evento muestra una notificación local y actualiza las pantallas.</li>
 <li><strong>Push</strong>: con la app cerrada, en Android llegan por Pusher Beams sobre Firebase Cloud Messaging. iOS no recibe push (limitación conocida: requiere configurar APNs).</li>
@@ -197,7 +197,7 @@ em_models lo usan todas las capas.</code></pre>
 <tr><td>Cliente HTTP</td><td>axios</td><td>Dio</td></tr>
 <tr><td>Manejo central de errores</td><td>Interceptor de axios + <code>error-catalog.js</code></td><td>Interceptores de Dio + <code>AppException</code> + <code>ErrorCatalog</code></td></tr>
 <tr><td>401</td><td>Logout y <code>/login</code></td><td><code>expireSession()</code></td></tr>
-<tr><td>Token</td><td><code>localStorage</code></td><td>Almacenamiento seguro</td></tr>
+<tr><td>Token</td><td>Cookie <code>HttpOnly</code></td><td>Almacenamiento seguro</td></tr>
 <tr><td>Traducciones</td><td>i18next (<code>es.json</code>, <code>en.json</code>)</td><td>gen-l10n (<code>.arb</code>)</td></tr>
 <tr><td>Diseño</td><td>Tailwind</td><td>Design system <code>em_design</code></td></tr>
 <tr><td>Tiempo real</td><td>pusher-js con conteo de referencias</td><td><code>PusherService</code> + notificaciones locales</td></tr>

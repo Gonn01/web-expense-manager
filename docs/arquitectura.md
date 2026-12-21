@@ -35,7 +35,7 @@ Fuente: [diagramas/componentes.svg](diagramas/componentes.svg) ([PNG](diagramas/
 
 | Interfaz | La provee | La usan | Protocolo y contrato |
 | --- | --- | --- | --- |
-| API REST `/api` | API | Web, app | HTTPS y JSON. Éxito `{ data }`; error `{ error, code, details? }` con un `code` estable (RNF-CON-03, RNF-CON-05). Todo fuera de `/auth` y `/health` exige `Authorization: Bearer <JWT>` |
+| API REST `/api` | API | Web, app | HTTPS y JSON. Éxito `{ data }`; error `{ error, code, details? }` con un `code` estable (RNF-CON-03, RNF-CON-05). Todo fuera de `/auth` y `/health` exige el JWT: la app en `Authorization: Bearer <JWT>`, la web en una cookie `HttpOnly` con el encabezado `X-Session-Id`. La web llama a `/api` en su propio origen y el middleware de Vercel lo reenvía |
 | Canal `private-notificaciones-<userId>` | Pusher Channels | Web y app se suscriben; la API publica | WebSocket. La suscripción la firma `POST /user/realtime-auth`, solo para el canal del usuario de la sesión. Los eventos llevan identificadores |
 | Push | Pusher Beams + FCM | La API envía; la app Android recibe | La API emite el token de Beams del usuario autenticado (`GET /user/push-token`) |
 | Identidad | Firebase Authentication | Web y app (inicio con Google); API (verifica el ID token, contraseñas, verificación y recuperación) | SDK de Firebase en los clientes; firebase-admin e Identity Toolkit en la API |
@@ -56,7 +56,7 @@ Cada proyecto se organiza en capas con dependencias en un solo sentido:
 
 | Nodo | Qué corre | Dónde |
 | --- | --- | --- |
-| Hosting de la web | Archivos estáticos de la SPA; `vercel.json` reescribe todas las rutas a `index.html` | Vercel |
+| Hosting de la web | Archivos estáticos de la SPA; `vercel.json` reescribe todas las rutas a `index.html`, salvo `/api`, que `middleware.js` reenvía a la API | Vercel |
 | Hosting de la API | La API como funciones de Vercel | Vercel |
 | Base de datos | PostgreSQL | Supabase, por el pooler en modo transacción (puerto 6543) |
 | Dispositivo del usuario | Navegador con la web, o la app instalada | Android (Google Play) e iOS |
@@ -68,7 +68,7 @@ La configuración de cada entorno (URL de la API, credenciales de Firebase y Pus
 
 ### Petición autenticada
 
-1. El cliente envía la petición con el JWT de la sesión, guardado en `localStorage` en la web y en almacenamiento seguro en la app (RNF-SEG-07).
+1. El cliente envía la petición con el JWT de la sesión, que el navegador guarda en una cookie `HttpOnly` y la app en almacenamiento seguro (RNF-SEG-07). La web pasa por su middleware de Vercel (`middleware.js`), que reenvía `/api` a la API y le declara la IP real de quien se conecta (RNF-SEG-16).
 2. `verifyToken` valida la firma y la vigencia (7 días) y compara la versión de sesión del token con la de la base: cambiar la contraseña o cerrar todas las sesiones invalida los tokens anteriores (RNF-SEG-02, RNF-SEG-17).
 3. El controller toma el usuario de la sesión, nunca del body (RNF-SEG-04), valida la forma del pedido y delega en el service.
 4. El service comprueba que el recurso sea del usuario, aplica las reglas y, si escribe más de una fila, lo hace en una transacción (RNF-INT-06).
@@ -90,7 +90,7 @@ La configuración de cada entorno (URL de la API, credenciales de Firebase y Pus
 
 | Atributo | Cómo lo resuelve la arquitectura | RNF |
 | --- | --- | --- |
-| Seguridad | Reglas y autorización solo en la API; usuario tomado del token; SQL parametrizado; versión de sesión en el JWT; límites de intentos con contadores atómicos en PostgreSQL; canal privado firmado por la API | SEG-02 a SEG-19 |
+| Seguridad | Reglas y autorización solo en la API; usuario tomado del token; SQL parametrizado; versión de sesión en el JWT; token de la web en una cookie `HttpOnly`; límites de intentos con contadores atómicos en PostgreSQL; canal privado firmado por la API | SEG-02 a SEG-19 |
 | Consistencia entre clientes | Una sola API con un contrato estable y códigos de error compartidos; los dos clientes implementan las mismas funciones | CON-01 a CON-05 |
 | Integridad | Transacciones en toda escritura múltiple; bloqueos `FOR UPDATE` ante concurrencia; baja lógica; cuotas derivadas de los movimientos; snapshots inmutables | INT-01 a INT-06 |
 | Disponibilidad | Servicios externos opcionales; efectos externos después del COMMIT y sin propagar su error; `/health` informa si la base responde; la app reintenta ante cortes de conexión | DIS-01 a DIS-10 |

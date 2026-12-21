@@ -47,15 +47,15 @@ const BUILDERS = {
         message: t('realtime.unacceptedExpenseEdited', { who, expense: quoted(gastoName) }),
         icon: 'edit',
     }),
-    'pago.pendiente': ({ actorName, who }) => ({
+    'pago.pendiente': ({ actorName, who, paymentsCount = 1 }) => ({
         message: actorName
-            ? t('realtime.paymentPending', { who })
+            ? t('realtime.paymentPending', { who, count: paymentsCount })
             : t('common.youHaveAPaymentToConfirmIn'),
         icon: 'pending_actions',
         tone: 'success',
     }),
-    'pago.confirmado': ({ who }) => ({
-        message: t('realtime.paymentConfirmed', { who }),
+    'pago.confirmado': ({ who, paymentsCount = 1 }) => ({
+        message: t('realtime.paymentConfirmed', { who, count: paymentsCount }),
         icon: 'task_alt',
         tone: 'success',
     }),
@@ -199,13 +199,6 @@ export function deleteOfferState(notification) {
     return notification.data.deleteAnswer ?? 'PENDING';
 }
 
-export function deletedByAnswer(notification) {
-    const { event, data = {} } = notification;
-    if (data.deleteAnswer !== DeleteAnswer.DELETED) return { entityId: null, gastoIds: [] };
-    if (event === 'entidad.eliminada') return { entityId: data.entityId ?? null, gastoIds: [] };
-    return { entityId: null, gastoIds: data.ownGastoId != null ? [String(data.ownGastoId)] : [] };
-}
-
 function leftExpensePaused(event, data) {
     if (typeof data.paused !== 'boolean') return false;
     return event === 'edicion.aprobada' ? data.paused : !data.paused;
@@ -213,7 +206,9 @@ function leftExpensePaused(event, data) {
 
 export function notificationTarget(notification, entities) {
     const { event, data = {} } = notification;
-    if (ACTION_EVENTS.has(event)) return '/app/compartidos';
+    if (ACTION_EVENTS.has(event) || deleteOfferState(notification) === 'PENDING') {
+        return '/app/compartidos';
+    }
     if (data.deleteAnswer === DeleteAnswer.DELETED) return null;
     if (leftExpensePaused(event, data)) return null;
     if (data.ownGastoId != null) return `/app/gastos/${data.ownGastoId}`;

@@ -1,76 +1,75 @@
 import { create } from 'zustand';
-import { login, loginWithFirebase } from '../services/api';
+import { login, loginWithFirebase, logout as closeSession } from '../services/api';
+
+const USER_KEY = 'user';
+const SESSION_KEY = 'sessionId';
+const LEGACY_TOKEN_KEY = 'token';
 
 const getStoredAuthData = () => {
-    const storedUser = localStorage.getItem('user');
-    const storedToken = localStorage.getItem('token');
-    return {
-        user: storedUser ? JSON.parse(storedUser) : null,
-        token: storedToken || null,
-    };
+    localStorage.removeItem(LEGACY_TOKEN_KEY);
+    const storedUser = localStorage.getItem(USER_KEY);
+    const sessionId = localStorage.getItem(SESSION_KEY);
+    if (!storedUser || !sessionId) {
+        localStorage.removeItem(USER_KEY);
+        localStorage.removeItem(SESSION_KEY);
+        return { user: null, sessionId: null };
+    }
+    return { user: JSON.parse(storedUser), sessionId };
 };
 
-const useAuth = create((set) => ({
-    ...getStoredAuthData(),
-    loading: false,
-    error: null,
-
-    login: async (formData) => {
+const useAuth = create((set, get) => {
+    const signInWith = (request) => async (credentials) => {
         set({ loading: true, error: null });
         try {
-            const response = await login(formData);
+            const { user, session_id: sessionId } = await request(credentials);
 
-            const { user, token } = response;
+            set({ user, sessionId, loading: false });
 
-            set({ user, token, loading: false });
-
-            localStorage.setItem('user', JSON.stringify(user));
-            localStorage.setItem('token', token);
+            localStorage.setItem(USER_KEY, JSON.stringify(user));
+            localStorage.setItem(SESSION_KEY, sessionId);
 
             return user;
         } catch (error) {
             set({ error: error.message, loading: false });
             throw error;
         }
-    },
+    };
 
-    loginWithFirebase: async (firebaseData) => {
-        set({ loading: true, error: null });
-        try {
-            const response = await loginWithFirebase(firebaseData);
+    return {
+        ...getStoredAuthData(),
+        loading: false,
+        error: null,
 
-            const { user, token } = response;
+        login: signInWith(login),
 
-            set({ user, token, loading: false });
+        loginWithFirebase: signInWith(loginWithFirebase),
 
-            localStorage.setItem('user', JSON.stringify(user));
-            localStorage.setItem('token', token);
+        signOut: async () => {
+            await closeSession(get().sessionId);
+            get().logout();
+        },
 
-            return user;
-        } catch (error) {
-            set({ error: error.message, loading: false });
-            throw error;
-        }
-    },
+        logout: () => {
+            const ownsStoredSession = localStorage.getItem(SESSION_KEY) === get().sessionId;
+            set({ user: null, sessionId: null, error: null });
 
-    logout: () => {
-        set({ user: null, token: null, error: null });
+            if (!ownsStoredSession) return;
+            localStorage.removeItem(USER_KEY);
+            localStorage.removeItem(SESSION_KEY);
+        },
 
-        localStorage.removeItem('user');
-        localStorage.removeItem('token');
-    },
+        replaceSession: (sessionId) => {
+            localStorage.setItem(SESSION_KEY, sessionId);
+            set({ sessionId });
+        },
 
-    replaceToken: (token) => {
-        localStorage.setItem('token', token);
-        set({ token });
-    },
-
-    updateUser: (partial) =>
-        set((state) => {
-            const newUser = { ...(state.user || {}), ...partial };
-            localStorage.setItem('user', JSON.stringify(newUser));
-            return { user: newUser };
-        }),
-}));
+        updateUser: (partial) =>
+            set((state) => {
+                const newUser = { ...(state.user || {}), ...partial };
+                localStorage.setItem(USER_KEY, JSON.stringify(newUser));
+                return { user: newUser };
+            }),
+    };
+});
 
 export default useAuth;

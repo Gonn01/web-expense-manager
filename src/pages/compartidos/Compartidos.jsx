@@ -5,6 +5,7 @@ import EmitidoCard from './components/EmitidoCard';
 import PagoCompartidoCard from '@/components/compartidos/PagoCompartidoCard';
 import ReversionCard from '@/components/compartidos/ReversionCard';
 import EdicionCard from '@/components/compartidos/EdicionCard';
+import BajaCard from '@/components/compartidos/BajaCard';
 import AprobarModal from '@/components/compartidos/AprobarModal';
 import DescartarModal from './components/DescartarModal';
 import NewExpenseModal from '@/components/modals/Expenses/NewExpense/NewExpenseModal';
@@ -15,6 +16,7 @@ import InfoTooltip from '@/components/InfoTooltip';
 import useAuth from '@/store/use-auth-store';
 import { useEntitiesStore } from '@/store/use-entities-store';
 import {
+    bajaGroup,
     edicionGroup,
     emitidoGroup,
     onlyEntity,
@@ -34,6 +36,8 @@ export default function Compartidos() {
         pagos,
         reversiones,
         ediciones,
+        bajas,
+        responderBaja,
         aprobarEdicion,
         rechazarEdicion,
         cancelarEdicion,
@@ -126,6 +130,17 @@ export default function Compartidos() {
                     loading={actionFor(`edicion-${e.id}`)}
                     onAprobar={aprobarEdicion}
                     onRechazar={rechazarEdicion}
+                />
+            ),
+        })),
+        ...bajas.map((b) => ({
+            key: `baja-${b.id}`,
+            group: bajaGroup(b, entities),
+            element: (
+                <BajaCard
+                    baja={b}
+                    loading={actionFor(`baja-${b.id}`)}
+                    onResponder={responderBaja}
                 />
             ),
         })),

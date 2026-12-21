@@ -28,6 +28,12 @@ const KINDS = {
         text: 'text-amber-600 dark:text-amber-400',
         bg: 'bg-amber-500/15',
     },
+    baja: {
+        icon: 'delete',
+        label: () => t('compartidos.deletion'),
+        text: 'text-red-600 dark:text-red-400',
+        bg: 'bg-red-500/15',
+    },
 };
 
 const formatDate = (value) =>

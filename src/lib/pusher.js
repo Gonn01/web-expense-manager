@@ -7,5 +7,5 @@ export const pusherClient = createPusherClient(Pusher, {
     key: import.meta.env.VITE_PUSHER_KEY,
     cluster: import.meta.env.VITE_PUSHER_CLUSTER,
     authorize: (socketId, channelName) =>
-        authorizeRealtimeChannel(socketId, channelName, useAuth.getState().token),
+        authorizeRealtimeChannel(socketId, channelName, useAuth.getState().sessionId),
 });

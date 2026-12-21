@@ -20,12 +20,14 @@ import {
 import useAuth from '@/store/use-auth-store';
 import { useCompartidosStore } from '@/store/use-compartidos-store';
 import { useEntitiesStore } from '@/store/use-entities-store';
+import { useNotificacionesStore } from '@/store/use-notificaciones-store';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { beginScreenRequest, hasScreenCache, useCachedState } from '@/store/use-screen-cache-store';
 import { usePusherChannel } from '@/hooks/use-pusher-channel';
 import { userRealtimeChannel } from '@/utils/realtime-channel';
 import { isPauseRequest } from '@/utils/expense-pause';
+import { DeleteAnswer } from '@/utils/notifications';
 import {
     CompartidoAction,
     applyCompartidoAction,
@@ -41,14 +43,15 @@ const EMPTY_DATA = {
     pagos: EMPTY_GROUP,
     reversiones: EMPTY_GROUP,
     ediciones: EMPTY_GROUP,
+    bajas: [],
 };
 
 export function useCompartidos() {
-    const { token, user } = useAuth();
+    const { sessionId, user } = useAuth();
     const { setPendingCount, setPendingPaymentsCount } = useCompartidosStore();
 
     const [data, setData, cached] = useCachedState(CACHE_KEY, EMPTY_DATA);
-    const { compartidos, pagos, reversiones, ediciones } = data;
+    const { compartidos, pagos, reversiones, ediciones, bajas } = data;
     const [loading, setLoading] = useState(!cached);
     const [loadingActions, setLoadingActions] = useState([]);
 
@@ -69,11 +72,11 @@ export function useCompartidos() {
 
     const load = useCallback(
         async ({ silent = false } = {}) => {
-            if (!token) return;
+            if (!sessionId) return;
             const isLatest = beginScreenRequest(CACHE_KEY);
             try {
                 if (!silent && !hasScreenCache(CACHE_KEY)) setLoading(true);
-                const response = await fetchCompartidos(token);
+                const response = await fetchCompartidos(sessionId);
                 if (!isLatest()) return;
                 const next = {
                     compartidos: {
@@ -83,6 +86,7 @@ export function useCompartidos() {
                     pagos: response.pagos ?? EMPTY_GROUP,
                     reversiones: response.reversiones ?? EMPTY_GROUP,
                     ediciones: response.ediciones ?? EMPTY_GROUP,
+                    bajas: response.bajas ?? [],
                 };
                 setData(next);
                 publishCounters(next);
@@ -92,7 +96,7 @@ export function useCompartidos() {
                 if (isLatest()) setLoading(false);
             }
         },
-        [token, publishCounters, setData],
+        [sessionId, publishCounters, setData],
     );
 
     const applyLocal = useCallback(
@@ -151,7 +155,7 @@ export function useCompartidos() {
                         financial_entity_id: financialEntityId ?? null,
                         new_entity_name: newEntityName ?? null,
                     },
-                    token,
+                    sessionId,
                 );
                 const entityId = approved?.financial_entity_id;
                 const gasto = compartidos.recibidos.find((r) => r.id === gastoId);
@@ -187,40 +191,40 @@ export function useCompartidos() {
                 finishAction();
             }
         },
-        [token, startAction, applyLocal, compartidos.recibidos],
+        [sessionId, startAction, applyLocal, compartidos.recibidos],
     );
 
     const rechazar = useCallback(
         async (gastoId) => {
             const finishAction = startAction(`gasto-${gastoId}`, 'rechazar');
             try {
-                await rechazarCompartido(gastoId, token);
+                await rechazarCompartido(gastoId, sessionId);
                 applyLocal(CompartidoAction.RECHAZAR, gastoId);
             } finally {
                 finishAction();
             }
         },
-        [token, startAction, applyLocal],
+        [sessionId, startAction, applyLocal],
     );
 
     const reintentar = useCallback(
         async (gastoId) => {
             const finishAction = startAction(`gasto-${gastoId}`, 'reintentar');
             try {
-                await reintentarCompartido(gastoId, token);
+                await reintentarCompartido(gastoId, sessionId);
                 applyLocal(CompartidoAction.REINTENTAR, gastoId);
             } finally {
                 finishAction();
             }
         },
-        [token, startAction, applyLocal],
+        [sessionId, startAction, applyLocal],
     );
 
     const descartar = useCallback(
         async (gastoId) => {
             const finishAction = startAction(`gasto-${gastoId}`, 'descartar');
             try {
-                await descartarCompartido(gastoId, token);
+                await descartarCompartido(gastoId, sessionId);
                 useSnackbarStore.getState().show(t('compartidos.expenseDiscarded'), 'success');
                 applyLocal(CompartidoAction.DESCARTAR, gastoId);
                 return true;
@@ -231,14 +235,14 @@ export function useCompartidos() {
                 finishAction();
             }
         },
-        [token, startAction, applyLocal],
+        [sessionId, startAction, applyLocal],
     );
 
     const retirar = useCallback(
         async (gastoId) => {
             const finishAction = startAction(`gasto-${gastoId}`, 'retirar');
             try {
-                await retirarCompartido(gastoId, token);
+                await retirarCompartido(gastoId, sessionId);
                 useSettlementStore.getState().applyUnmarked([gastoId]);
                 useSnackbarStore.getState().show(t('compartidos.expenseWithdrawn'), 'success');
                 applyLocal(CompartidoAction.RETIRAR, gastoId);
@@ -248,14 +252,14 @@ export function useCompartidos() {
                 finishAction();
             }
         },
-        [token, startAction, applyLocal],
+        [sessionId, startAction, applyLocal],
     );
 
     const responderPago = useCallback(
         async (movementId, kind, action, apiCall, successMessage) => {
             const finishAction = startAction(`movement-${movementId}`, kind);
             try {
-                await apiCall(movementId, token);
+                await apiCall(movementId, sessionId);
                 applyLocal(action, movementId);
                 useSnackbarStore.getState().show(successMessage, 'success');
                 useSettlementStore.getState().loadSession();
@@ -265,7 +269,7 @@ export function useCompartidos() {
                 finishAction();
             }
         },
-        [token, startAction, applyLocal],
+        [sessionId, startAction, applyLocal],
     );
 
     const confirmarPago = useCallback(
@@ -296,7 +300,7 @@ export function useCompartidos() {
         async (movementId, kind, action, apiCall, successMessage) => {
             const finishAction = startAction(`movement-${movementId}`, kind);
             try {
-                await apiCall(movementId, token);
+                await apiCall(movementId, sessionId);
                 applyLocal(action, movementId);
                 useSnackbarStore.getState().show(successMessage, 'success');
             } catch (err) {
@@ -305,7 +309,7 @@ export function useCompartidos() {
                 finishAction();
             }
         },
-        [token, startAction, applyLocal],
+        [sessionId, startAction, applyLocal],
     );
 
     const retirarPago = useCallback(
@@ -356,11 +360,47 @@ export function useCompartidos() {
         [runPagoAction],
     );
 
+    const responderBaja = useCallback(
+        async (baja, eliminar) => {
+            const finishAction = startAction(
+                `baja-${baja.id}`,
+                eliminar ? 'eliminar' : 'conservar',
+            );
+            try {
+                const answered = await useNotificacionesStore
+                    .getState()
+                    .answerDeleteOffer(baja.id, eliminar, sessionId);
+                applyLocal(CompartidoAction.RESPONDER_BAJA, baja.id);
+                if (answered?.data?.deleteAnswer !== DeleteAnswer.DELETED) return;
+                const esEntidad = baja.event === 'entidad.eliminada';
+                if (esEntidad) useEntitiesStore.getState().loadEntities(sessionId);
+                const settlement = useSettlementStore.getState();
+                if (settlement.active) settlement.loadSession();
+                useSnackbarStore
+                    .getState()
+                    .show(
+                        t(
+                            esEntidad
+                                ? 'notifications.deleteEntityDone'
+                                : 'notifications.deleteTooDone',
+                        ),
+                        'success',
+                    );
+            } catch (err) {
+                console.error('Error respondiendo la baja', err);
+                load({ silent: true });
+            } finally {
+                finishAction();
+            }
+        },
+        [sessionId, startAction, applyLocal, load],
+    );
+
     const runEdicionAction = useCallback(
         async (editId, kind, action, apiCall, successMessage) => {
             const finishAction = startAction(`edicion-${editId}`, kind);
             try {
-                await apiCall(editId, token);
+                await apiCall(editId, sessionId);
                 applyLocal(action, editId);
                 useSnackbarStore.getState().show(successMessage, 'success');
                 return true;
@@ -371,7 +411,7 @@ export function useCompartidos() {
                 finishAction();
             }
         },
-        [token, startAction, applyLocal],
+        [sessionId, startAction, applyLocal],
     );
 
     const aprobarEdicion = useCallback(
@@ -421,10 +461,10 @@ export function useCompartidos() {
 
     const crearGasto = useCallback(
         async (payload) => {
-            await createGasto(payload, token);
+            await createGasto(payload, sessionId);
             await load({ silent: true });
         },
-        [token, load],
+        [sessionId, load],
     );
 
     return {
@@ -432,6 +472,8 @@ export function useCompartidos() {
         pagos,
         reversiones,
         ediciones,
+        bajas,
+        responderBaja,
         aprobarEdicion,
         rechazarEdicion,
         cancelarEdicion,

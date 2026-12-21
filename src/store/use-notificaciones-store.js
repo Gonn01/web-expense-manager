@@ -25,12 +25,12 @@ export const useNotificacionesStore = create((set, get) => ({
         set(INITIAL_STATE);
     },
 
-    load: async (token) => {
-        if (!token) return;
+    load: async (sessionId) => {
+        if (!sessionId) return;
         const request = ++latestRequest;
         set((state) => ({ loading: state.items.length === 0 }));
         try {
-            const page = await fetchNotificaciones({}, token);
+            const page = await fetchNotificaciones({}, sessionId);
             if (request !== latestRequest) return;
             const { items, nextBefore } = mergeFirstPage(get().items, get().nextBefore, page);
             set({ items, nextBefore, unreadCount: page.unread_count, loading: false });
@@ -40,13 +40,13 @@ export const useNotificacionesStore = create((set, get) => ({
         }
     },
 
-    loadMore: async (token) => {
+    loadMore: async (sessionId) => {
         const { nextBefore, loadingMore } = get();
-        if (!token || !nextBefore || loadingMore) return;
+        if (!sessionId || !nextBefore || loadingMore) return;
         const request = latestRequest;
         set({ loadingMore: true });
         try {
-            const page = await fetchNotificaciones({ before: nextBefore }, token);
+            const page = await fetchNotificaciones({ before: nextBefore }, sessionId);
             if (request !== latestRequest) return;
             set((state) => ({
                 items: [
@@ -65,10 +65,10 @@ export const useNotificacionesStore = create((set, get) => ({
         }
     },
 
-    markRead: async (id, token) => {
+    markRead: async (id, sessionId) => {
         const target = get().items.find((item) => item.id === id);
-        if (!token || !target || target.read_at) return;
-        const { unread_count: unreadCount } = await marcarNotificacionLeida(id, token);
+        if (!sessionId || !target || target.read_at) return;
+        const { unread_count: unreadCount } = await marcarNotificacionLeida(id, sessionId);
         const readAt = new Date().toISOString();
         set((state) => ({
             unreadCount,
@@ -78,12 +78,12 @@ export const useNotificacionesStore = create((set, get) => ({
         }));
     },
 
-    answerDeleteOffer: async (id, eliminar, token) => {
-        if (!token) return null;
+    answerDeleteOffer: async (id, eliminar, sessionId) => {
+        if (!sessionId) return null;
         const { notification, unread_count: unreadCount } = await responderEliminacionNotificacion(
             id,
             eliminar,
-            token,
+            sessionId,
         );
         set((state) => ({
             unreadCount,
@@ -94,9 +94,9 @@ export const useNotificacionesStore = create((set, get) => ({
         return notification;
     },
 
-    markAllRead: async (token) => {
-        if (!token) return;
-        await marcarNotificacionesLeidas(token);
+    markAllRead: async (sessionId) => {
+        if (!sessionId) return;
+        await marcarNotificacionesLeidas(sessionId);
         const readAt = new Date().toISOString();
         set((state) => ({
             unreadCount: 0,

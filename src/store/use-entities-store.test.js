@@ -50,7 +50,7 @@ describe('crear una entidad con vínculo', () => {
         });
 
         const error = await store()
-            .createEntity('Banco', 'token', 'beto@test.com')
+            .createEntity('Banco', 'sesion-1', 'beto@test.com')
             .catch((err) => err);
 
         expect(isEntityLinkError(error)).toBe(true);
@@ -75,7 +75,7 @@ describe('crear una entidad con vínculo', () => {
             body: { data: { id: 9, name: 'Banco', linked_user_id: null } },
         });
 
-        await store().createEntity('Banco', 'token');
+        await store().createEntity('Banco', 'sesion-1');
 
         expect(calls[0].body).toEqual({ name: 'Banco' });
         expect(store().entities.map((e) => e.id)).toEqual([9]);
@@ -91,9 +91,9 @@ describe('crear una entidad con vínculo', () => {
                 : linkedTo(body.email);
 
         await store()
-            .createEntity('Banco', 'token', 'nadie@test.com')
+            .createEntity('Banco', 'sesion-1', 'nadie@test.com')
             .catch(() => {});
-        const created = await store().createEntity('Banco', 'token', 'carla@test.com');
+        const created = await store().createEntity('Banco', 'sesion-1', 'carla@test.com');
 
         expect(created.linked_user_email).toBe('carla@test.com');
         expect(store().entities).toHaveLength(1);
@@ -103,7 +103,7 @@ describe('crear una entidad con vínculo', () => {
         reply = () => ({ status: 500, body: { error: 'Error en el servidor' } });
 
         const error = await store()
-            .createEntity('Banco', 'token', 'beto@test.com')
+            .createEntity('Banco', 'sesion-1', 'beto@test.com')
             .catch((err) => err);
 
         expect(isEntityLinkError(error)).toBe(false);

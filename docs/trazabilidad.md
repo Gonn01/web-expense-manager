@@ -226,7 +226,7 @@ La columna **CU** es la misma de [requerimientos-funcionales.md](requerimientos-
 | RF-NOT-04 | Notificaciones push en Android | CU-38 |
 | RF-NOT-05 | Campana e historial de notificaciones | CU-38 |
 | RF-NOT-06 | Aviso cuando se pierde el vínculo | CU-15, CU-38 |
-| RF-NOT-07 | Ofrecer eliminar el gasto que la otra parte eliminó | CU-38 |
+| RF-NOT-07 | Ofrecer eliminar el gasto que la otra parte eliminó | CU-32, CU-38 |
 
 ### PLN — Planes
 
@@ -248,7 +248,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-01 | Registrarse | RF-AUT-01, RF-AUT-02, RF-AUT-10, RF-AUT-12, RF-AUT-16 | `/register` · `pages/auth/Register/` | `layout/auth/register_page.dart` | POST `/auth/register` |
 | CU-02 | Iniciar sesión con email | RF-AUT-03, RF-AUT-06, RF-AUT-09, RF-AUT-10, RF-AUT-12, RF-AUT-15 | `/login` · `pages/auth/Login/` | `layout/auth/login_page.dart` | POST `/auth/login` |
 | CU-03 | Iniciar sesión con Google | RF-AUT-04, RF-AUT-05, RF-AUT-06, RF-AUT-10, RF-AUT-12, RF-AUT-16 | `/login` · `pages/auth/Login/`, `lib/firebase.js` | `layout/auth/login_page.dart`, `packages/em_firebase_providers/` | POST `/auth/firebase-login` |
-| CU-04 | Cerrar sesión | RF-AUT-08, RF-AUT-11 | `components/Sidebar.jsx`; `pages/configuracion/` (`SesionesCard`) | `layout/configuracion/` (cerrar sesión, cerrar todas) | POST `/user/sessions/revoke` (todas las sesiones) |
+| CU-04 | Cerrar sesión | RF-AUT-08, RF-AUT-11 | `components/Sidebar.jsx`; `pages/configuracion/` (`SesionesCard`) | `layout/configuracion/` (cerrar sesión, cerrar todas) | POST `/auth/logout` (web), POST `/user/sessions/revoke` (todas las sesiones) |
 | CU-05 | Ver perfil | RF-CFG-01 | `pages/configuracion/` (`PerfilCard`) | `layout/configuracion/` (tarjeta de perfil) | — (datos del inicio de sesión) |
 | CU-06 | Cambiar moneda preferida | RF-CFG-02 | `pages/configuracion/` (`PreferenciasCard`) | `layout/configuracion/` (tarjeta de moneda) | PUT `/user/preferred-currency` |
 | CU-07 | Registrar sueldo | RF-CFG-03 | `pages/configuracion/` (`SueldoCard`) | `layout/configuracion/` (tarjeta de sueldo) | PUT, DELETE `/user/sueldo` |
@@ -276,7 +276,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-29 | Descartar sesión | RF-CTA-08 | `pages/dashboard/` (`SettlementBar`) | `layout/dashboard/` | DELETE `/settlement/session` |
 | CU-30 | Consultar historial de sesiones | RF-CTA-06, RF-CTA-09, RF-CTA-12, RF-CTA-14, RF-PLN-04 | `/app/settlement`, `/app/settlement/:id` · `pages/cuentas/` | `layout/settlement_history/` | GET `/settlement/snapshots`, GET `/settlement/snapshots/:id` |
 | CU-31 | Compartir resumen por WhatsApp | RF-DSH-09, RF-CTA-10 | `pages/dashboard/` (copiar resumen); `pages/cuentas/` | `widgets/whatsapp_copy_button.dart` | GET `/dashboard?entity_id=` |
-| CU-32 | Ver compartidos | RF-DSH-08, RF-CMP-02, RF-CMP-11 | `/app/compartidos` · `pages/compartidos/` | `layout/compartidos/` | GET `/notificaciones/pendientes` |
+| CU-32 | Ver compartidos | RF-DSH-08, RF-CMP-02, RF-CMP-11, RF-NOT-07 | `/app/compartidos` · `pages/compartidos/` | `layout/compartidos/` | GET `/notificaciones/pendientes` |
 | CU-33 | Aprobar gasto compartido | RF-DSH-08, RF-CMP-03, RF-CMP-04, RF-CMP-07, RF-CMP-20 | `components/compartidos/` (`AprobarModal`) | `widgets/approve_shared_expense_dialog.dart` | POST `/notificaciones/pendientes/:id/aprobar` |
 | CU-34 | Rechazar gasto compartido | RF-DSH-08, RF-CMP-05, RF-CMP-07, RF-CMP-20 | `components/compartidos/` (`RecibidoCard`) | `widgets/reject_shared_expense_dialog.dart` | POST `/notificaciones/pendientes/:id/rechazar` |
 | CU-35 | Reintentar gasto rechazado | RF-CMP-06, RF-CMP-07 | `pages/compartidos/` (`EmitidoCard`) | `layout/compartidos/` | POST `/notificaciones/pendientes/:id/reintentar` |
@@ -312,12 +312,12 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-01 | Registrarse | `auth.service.test.js`, `auth.controller.test.js`, `integration/auth.test.js` | `RegisterForm.test.jsx` | `auth_form_error_text_test.dart` |
 | CU-02 | Iniciar sesión con email | `auth.service.test.js`, `auth.controller.test.js`, `integration/auth.test.js` | `LoginForm.test.jsx`, `e2e/auth.spec.js` | `auth_form_error_text_test.dart`, `integration_test/shared_flow_test.dart` |
 | CU-03 | Iniciar sesión con Google | `firebase-token.test.js`, `firebase-identity.test.js`, `auth.service.test.js` | `create-firebase-auth.test.js` | `auth_google_link_test.dart` |
-| CU-04 | Cerrar sesión | `verify-token.test.js`, `user.password.test.js` | `e2e/auth.spec.js` | `configuracion_sessions_test.dart` |
+| CU-04 | Cerrar sesión | `verify-token.test.js`, `web-session.test.js`, `user.password.test.js` | `e2e/auth.spec.js`, `use-auth-store.test.js` | `configuracion_sessions_test.dart` |
 | CU-05 | Ver perfil | — | — | — |
 | CU-06 | Cambiar moneda preferida | `user.controller.test.js` | — | `currency_type_test.dart` |
 | CU-07 | Registrar sueldo | `user.controller.test.js` | `salary.test.js`, `apply-salary-raise.test.js` | `configuracion_sueldo_test.dart`, `salary_income_test.dart`, `salary_raise_test.dart` |
-| CU-08 | Consultar dashboard | `dashboard.controller.test.js` | `dashboard-groups.test.js`, `stat-card-lines.test.js`, `chart-sessions.test.js`, `convert-currency.test.js`, `parse-exchange-rates.test.js`, `expense-filters.test.js`, `EntityPendingBar.test.jsx` | `dashboard_visibility_test.dart`, `dashboard_pending_test.dart`, `chart_data_test.dart`, `chart_history_cubit_test.dart`, `exchange_rates_test.dart`, `overall_balance_test.dart`, `expense_filters_test.dart` |
-| CU-09 | Listar y buscar entidades | `entidades-financieras.controller.test.js`, `integration/gastos.test.js` | `use-entities-store.test.js` | — |
+| CU-08 | Consultar dashboard | `dashboard.controller.test.js` | `dashboard-groups.test.js`, `stat-card-lines.test.js`, `chart-sessions.test.js`, `convert-currency.test.js`, `parse-exchange-rates.test.js`, `expense-filters.test.js`, `EntityPendingBar.test.jsx` | `dashboard_visibility_test.dart`, `dashboard_pending_test.dart`, `chart_data_test.dart`, `chart_history_cubit_test.dart`, `exchange_rates_test.dart`, `overall_balance_test.dart`, `expense_filters_test.dart`, `dashboard_page_test.dart` |
+| CU-09 | Listar y buscar entidades | `entidades-financieras.controller.test.js`, `integration/gastos.test.js`, `integration/entidades.test.js` | `use-entities-store.test.js` | — |
 | CU-10 | Crear entidad | `entidades-financieras.service.test.js`, `integration/entidades.test.js`, `integration/planes.test.js` | `NewEntityModal.test.jsx` | `entidades_crear_test.dart`, `entity_link_error_text_test.dart` |
 | CU-11 | Renombrar entidad | `entidades-financieras.operaciones.test.js` | — | — |
 | CU-12 | Eliminar entidad | `entidades-financieras.operaciones.test.js`, `integration/gastos.test.js`, `integration/compartidos.test.js` | — | — |
@@ -325,7 +325,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-14 | Ver detalle de entidad | `mercado-pago-alias.test.js`, `integration/paginacion.test.js` | `entity-expense-tabs.test.js`, `mercado-pago.test.js`, `paged-list.test.js` | `entidad_detalle_paging_test.dart`, `mercado_pago_alias_test.dart`, `entity_expense_placement_test.dart`, `entity_shared_pending_test.dart`, `paged_list_test.dart` |
 | CU-15 | Vincular / desvincular usuario | `entidades-financieras.service.test.js`, `integration/entidades.test.js`, `integration/compartidos.test.js`, `integration/planes.test.js` | — | `entity_link_error_text_test.dart` |
 | CU-16 | Ver gastos eliminados | `gastos.service.test.js`, `integration/paginacion.test.js`, `integration/planes.test.js` | `entity-expense-tabs.test.js` | — |
-| CU-17 | Crear gasto | `gastos.service.test.js`, `gastos.controller.test.js`, `integration/gastos.test.js`, `integration/planes.test.js` | `validate-expense.test.js`, `installment-amounts.test.js`, `amount-input.test.js` | `gasto_form_test.dart`, `expense_form_validation_test.dart`, `installment_amounts_test.dart`, `expense_form_error_text_test.dart` |
+| CU-17 | Crear gasto | `gastos.service.test.js`, `gastos.controller.test.js`, `integration/gastos.test.js`, `integration/planes.test.js` | `validate-expense.test.js`, `installment-amounts.test.js`, `amount-input.test.js`, `NewExpenseModal.test.jsx` | `gasto_form_test.dart`, `expense_form_validation_test.dart`, `installment_amounts_test.dart`, `expense_form_error_text_test.dart`, `new_expense_sheet_test.dart` |
 | CU-18 | Ver detalle de gasto | `gastos.controller.test.js`, `integration/paginacion.test.js` | `historial-eventos.test.js` | `movement_date_filter_test.dart` |
 | CU-19 | Editar gasto | `gastos.service.test.js` | `validate-expense.test.js`, `expense-transfer.test.js`, `session-notice.test.js` | `gasto_form_test.dart`, `session_notice_test.dart` |
 | CU-20 | Eliminar gasto | `gastos.service.test.js`, `integration/compartidos.test.js` | `delete-expense-notice.test.js` | `delete_expense_notice_test.dart` |
@@ -340,13 +340,13 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-29 | Descartar sesión | `settlement.service.test.js`, `integration/settlement.test.js` | `e2e/settlement.spec.js` | `settlement_cubit_test.dart` |
 | CU-30 | Consultar historial de sesiones | `settlement.service.test.js`, `integration/paginacion.test.js`, `integration/planes.test.js` | `snapshot-totals.test.js`, `date-range.test.js` | — |
 | CU-31 | Compartir resumen por WhatsApp | — | `copy-summary.test.js`, `build-whats-app-text.test.js`, `build-settlement-text.test.js`, `share-text.test.js` | `whatsapp_text_test.dart`, `settlement_text_test.dart` |
-| CU-32 | Ver compartidos | `compartidos.service.test.js`, `compartidos-emitidos.repository.test.js` | `group-by-entity.test.js`, `compartidos-pending.test.js`, `EmitidoCard.test.jsx`, `RecibidoCard.test.jsx` | `compartido_group_test.dart`, `compartidos_type_test.dart`, `expense_status_label_test.dart`, `compartidos_local_update_test.dart` |
-| CU-33 | Aprobar gasto compartido | `compartidos.service.test.js`, `integration/compartidos.test.js` | `AprobarModal.test.jsx`, `RecibidoCard.test.jsx`, `received-paid-quotas.test.js`, `expense-approval.test.js`, `e2e/compartidos.spec.js` | `expense_approval_test.dart`, `compartidos_type_test.dart`, `integration_test/shared_flow_test.dart` |
+| CU-32 | Ver compartidos | `compartidos.service.test.js`, `compartidos-emitidos.repository.test.js` | `group-by-entity.test.js`, `compartidos-pending.test.js`, `EmitidoCard.test.jsx`, `RecibidoCard.test.jsx`, `BajaCard.test.jsx`, `compartidos-actions.test.js` | `compartido_group_test.dart`, `compartidos_type_test.dart`, `expense_status_label_test.dart`, `compartidos_local_update_test.dart`, `compartidos_page_test.dart` |
+| CU-33 | Aprobar gasto compartido | `compartidos.service.test.js`, `integration/compartidos.test.js` | `AprobarModal.test.jsx`, `RecibidoCard.test.jsx`, `received-paid-quotas.test.js`, `expense-approval.test.js`, `e2e/compartidos.spec.js` | `expense_approval_test.dart`, `compartidos_type_test.dart`, `integration_test/shared_flow_test.dart`, `compartidos_page_test.dart` |
 | CU-34 | Rechazar gasto compartido | `compartidos.service.test.js` | `RecibidoCard.test.jsx`, `e2e/compartidos.spec.js` | — |
 | CU-35 | Reintentar gasto rechazado | `compartidos.service.test.js` | `EmitidoCard.test.jsx` | — |
 | CU-36 | Confirmar pago compartido | `pagos-compartidos.service.test.js`, `pagos-pendientes-aprobacion.repository.test.js`, `integration/compartidos.test.js` | `PagoCompartidoCard.test.jsx`, `e2e/compartidos.spec.js` | `integration_test/shared_flow_test.dart` |
 | CU-37 | Rechazar pago compartido | `pagos-compartidos.service.test.js` | `PagoCompartidoCard.test.jsx` | — |
-| CU-38 | Recibir notificaciones en tiempo real | `notificaciones.service.test.js`, `planes.service.test.js`, `integration/planes.test.js`, `pusher.test.js`, `push-messages.test.js`, `user.realtime-auth.test.js`, `integration/notificaciones.test.js` | `notifications.test.js`, `realtime-channel.test.js`, `create-pusher-client.test.js` | `build_realtime_notification_test.dart`, `notification_target_test.dart`, `local_notification_policy_test.dart`, `notificaciones_rules_test.dart`, `delete_offer_test.dart`, `realtime_event_test.dart`, `user_realtime_channel_test.dart` |
+| CU-38 | Recibir notificaciones en tiempo real | `notificaciones.service.test.js`, `planes.service.test.js`, `integration/planes.test.js`, `pusher.test.js`, `push-messages.test.js`, `user.realtime-auth.test.js`, `integration/notificaciones.test.js`, `avisos-de-pago.test.js` | `notifications.test.js`, `realtime-channel.test.js`, `create-pusher-client.test.js`, `BajaCard.test.jsx` | `build_realtime_notification_test.dart`, `notification_target_test.dart`, `local_notification_policy_test.dart`, `notificaciones_rules_test.dart`, `delete_offer_test.dart`, `realtime_event_test.dart`, `user_realtime_channel_test.dart` |
 | CU-39 | Elegir tema | — | — | — |
 | CU-40 | Retirar pago compartido | `pagos-compartidos.service.test.js` | `compartidos-actions.test.js` | — |
 | CU-41 | Pedir reversión de un pago compartido | `pagos-compartidos.service.test.js`, `integration/compartidos.test.js` | — | — |
@@ -383,16 +383,16 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | RNF-SEG-04 | API | API: controllers (`req.session.userId`), services y repositories | `routes.authorization.test.js`, `integration/gastos.test.js` («pertenencia») |
 | RNF-SEG-05 | API | API: `services/auth.service.js` | `auth.service.test.js`, `integration/auth.test.js` |
 | RNF-SEG-06 | Todos | API: `config/env.js`. Web: variables `VITE_*`. App: `app_core/env_config.dart` | `private-key.test.js` (clave de Firebase desde el entorno); el resto, revisión |
-| RNF-SEG-07 | App, Web | App: `packages/em_core/` (`storage`). Web: `store/use-auth-store.js` | Revisión |
+| RNF-SEG-07 | API, App, Web | API: `utils/web-session.js`, `middleware/verify-token.js`. App: `packages/em_core/` (`storage`). Web: `store/use-auth-store.js`, `services/session-headers.js`, `middleware.js` | `web-session.test.js`, `use-auth-store.test.js`, `middleware.test.js`, `e2e/auth.spec.js` |
 | RNF-SEG-08 | API | API: `repositories/` | Revisión |
 | RNF-SEG-09 | Todos | Configuración de los despliegues y de los clientes de Pusher | Revisión |
-| RNF-SEG-10 | API, Web | API: `cors` en `index.js` | Revisión |
+| RNF-SEG-10 | API, Web | API: `cors` en `index.js`. Web: `middleware.js` | Revisión |
 | RNF-SEG-11 | API | API: `index.js` | Revisión |
 | RNF-SEG-12 | API, App | API: `utils/push-notifications.js`, GET `/user/push-token` | `routes.authorization.test.js` (exige token en `/user/push-token`) |
 | RNF-SEG-13 | API, Web, App | API: `utils/firebase-token.js` | `firebase-token.test.js` |
 | RNF-SEG-14 | API, Web, App | API: `services/auth.service.js` | `auth.service.test.js`, `integration/auth.test.js` («una sola cuenta por email»), `auth_google_link_test.dart` |
 | RNF-SEG-15 | API, Web, App | API: `utils/pusher.js`, POST `/user/realtime-auth`. Web: `utils/realtime-channel.js` | `user.realtime-auth.test.js`, `realtime-channel.test.js`, `user_realtime_channel_test.dart` |
-| RNF-SEG-16 | API, Web, App | API: `services/auth-rate-limit.service.js`, `repositories/auth-rate-limit.repository.js`, `utils/auth-rate-limits.js` | `auth.service.test.js`, `integration/auth.test.js` («protección de la autenticación»), `e2e/auth.spec.js` |
+| RNF-SEG-16 | API, Web, App | API: `services/auth-rate-limit.service.js`, `repositories/auth-rate-limit.repository.js`, `utils/auth-rate-limits.js`, `utils/client-ip.js`. Web: `middleware.js` | `auth.service.test.js`, `client-ip.test.js`, `middleware.test.js`, `integration/auth.test.js` («protección de la autenticación»), `e2e/auth.spec.js` |
 | RNF-SEG-17 | API, Web, App | API: `utils/session-token.js`, `services/user.service.js` | `user.password.test.js`, `e2e/auth.spec.js`, `configuracion_sessions_test.dart` |
 | RNF-SEG-18 | API, Web, App | API: `services/auth.service.js` | `auth.service.test.js`, `VerificationNotice.test.jsx`, `auth_email_verification_test.dart` |
 | RNF-SEG-19 | API, Web, App | API: `utils/reauthentication.js` | `user.delete-account.test.js`, `integration/cuenta.test.js`, `EliminarCuentaDialog.test.jsx`, `configuracion_delete_account_test.dart` |

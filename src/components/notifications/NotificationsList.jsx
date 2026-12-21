@@ -1,23 +1,20 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Icon from '@/components/Icon';
 import Loader from '@/components/Loader';
 import useAuth from '@/store/use-auth-store';
 import { useDialogStore } from '@/store/use-dialog-store';
 import { useEntitiesStore } from '@/store/use-entities-store';
 import { useNotificacionesStore } from '@/store/use-notificaciones-store';
-import { useSettlementStore } from '@/store/use-settlement-store';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
 import {
     buildNotification,
     DeleteAnswer,
-    deletedByAnswer,
     deleteOfferState,
     linkedEntityToUnlink,
     notificationTarget,
 } from '@/utils/notifications';
 import { getIntlLocale, t } from '@/i18n';
-import BusyContent from '@/components/BusyContent';
 
 const TONE_CLASSES = {
     success: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
@@ -29,9 +26,8 @@ const formatDate = (value) =>
     new Date(value).toLocaleString(getIntlLocale(), { dateStyle: 'short', timeStyle: 'short' });
 
 export default function NotificationsList({ onNavigate }) {
-    const { token } = useAuth();
+    const { sessionId } = useAuth();
     const navigate = useNavigate();
-    const location = useLocation();
     const entities = useEntitiesStore((s) => s.entities);
     const {
         items,
@@ -42,16 +38,14 @@ export default function NotificationsList({ onNavigate }) {
         loadMore,
         markRead,
         markAllRead,
-        answerDeleteOffer,
     } = useNotificacionesStore();
     const [markingAll, setMarkingAll] = useState(false);
     const [markingIds, setMarkingIds] = useState(() => new Set());
-    const [answering, setAnswering] = useState(null);
 
     const handleMarkAll = async () => {
         setMarkingAll(true);
         try {
-            await markAllRead(token);
+            await markAllRead(sessionId);
         } catch (err) {
             console.error('Error marcando notificaciones', err);
         } finally {
@@ -62,7 +56,7 @@ export default function NotificationsList({ onNavigate }) {
     const handleMarkRead = async (id) => {
         setMarkingIds((prev) => new Set(prev).add(id));
         try {
-            await markRead(id, token);
+            await markRead(id, sessionId);
         } catch (err) {
             console.error('Error marcando notificación', err);
         } finally {
@@ -91,42 +85,11 @@ export default function NotificationsList({ onNavigate }) {
             tone: 'danger',
             confirmLabel: t('notifications.unlinkToo'),
             onConfirm: async () => {
-                await useEntitiesStore.getState().unlinkUser(entity.id, token);
+                await useEntitiesStore.getState().unlinkUser(entity.id, sessionId);
                 await handleMarkRead(notification.id);
                 useSnackbarStore.getState().show(t('notifications.unlinked'), 'success');
             },
         });
-
-    const handleDeleteOffer = async (item, eliminar) => {
-        setAnswering({ id: item.id, eliminar });
-        try {
-            const notification = await answerDeleteOffer(item.id, eliminar, token);
-            if (!eliminar || !notification) return;
-            const { entityId, gastoIds } = deletedByAnswer(notification);
-            if (entityId == null && !gastoIds.length) return;
-            const openGasto = gastoIds.some((id) => location.pathname === `/app/gastos/${id}`);
-            const openEntity =
-                entityId != null && location.pathname.startsWith(`/app/entidades/${entityId}`);
-            if (openGasto || openEntity) {
-                onNavigate?.();
-                navigate('/app');
-            }
-            if (entityId != null) useEntitiesStore.getState().loadEntities(token);
-            if (useSettlementStore.getState().active) useSettlementStore.getState().loadSession();
-            useSnackbarStore
-                .getState()
-                .show(
-                    item.event === 'entidad.eliminada'
-                        ? t('notifications.deleteEntityDone')
-                        : t('notifications.deleteTooDone'),
-                    'success',
-                );
-        } catch (err) {
-            console.error('Error respondiendo la notificación', err);
-        } finally {
-            setAnswering(null);
-        }
-    };
 
     if (loading) return <Loader />;
 
@@ -176,7 +139,6 @@ export default function NotificationsList({ onNavigate }) {
                     const target = notificationTarget(item, entities);
                     const marking = markingIds.has(item.id);
                     const entityOffer = item.event === 'entidad.eliminada';
-                    const answeringThis = answering?.id === item.id;
 
                     return (
                         <li
@@ -232,36 +194,6 @@ export default function NotificationsList({ onNavigate }) {
                                     {t('notifications.unlinkToo')}
                                 </button>
                             )}
-                            {deleteOffer === 'PENDING' && (
-                                <div className="mt-2 ml-12 flex flex-wrap gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => handleDeleteOffer(item, true)}
-                                        disabled={answeringThis}
-                                        aria-busy={answeringThis && answering.eliminar}
-                                        className="relative cursor-pointer inline-flex min-h-9 items-center rounded-lg bg-red-600 px-3 text-xs font-bold text-white hover:bg-red-700 disabled:cursor-wait disabled:opacity-70 dark:bg-red-500 dark:hover:bg-red-600"
-                                    >
-                                        <BusyContent
-                                            busy={answeringThis && answering.eliminar}
-                                            className="inline-flex items-center gap-1"
-                                        >
-                                            <Icon name="delete" className="text-base" />
-                                            {t('notifications.deleteTooYes')}
-                                        </BusyContent>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleDeleteOffer(item, false)}
-                                        disabled={answeringThis}
-                                        aria-busy={answeringThis && !answering.eliminar}
-                                        className="relative cursor-pointer inline-flex min-h-9 items-center rounded-lg border border-zinc-300 px-3 text-xs font-bold text-zinc-700 hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-70 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-white/5"
-                                    >
-                                        <BusyContent busy={answeringThis && !answering.eliminar}>
-                                            {t('notifications.deleteTooNo')}
-                                        </BusyContent>
-                                    </button>
-                                </div>
-                            )}
                             {(deleteOffer === DeleteAnswer.DELETED ||
                                 deleteOffer === DeleteAnswer.KEPT) && (
                                 <p className="mt-2 ml-12 text-xs text-zinc-500 dark:text-zinc-400">
@@ -282,7 +214,7 @@ export default function NotificationsList({ onNavigate }) {
             {nextBefore && (
                 <button
                     type="button"
-                    onClick={() => loadMore(token)}
+                    onClick={() => loadMore(sessionId)}
                     disabled={loadingMore}
                     aria-busy={loadingMore}
                     className="relative cursor-pointer self-center h-10 px-4 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-700 hover:bg-zinc-100 disabled:cursor-wait dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-white/5"

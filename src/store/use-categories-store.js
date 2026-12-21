@@ -5,10 +5,10 @@ export const useCategoriesStore = create((set) => ({
     categories: [],
     loading: false,
 
-    loadCategories: async (token) => {
+    loadCategories: async (sessionId) => {
         set({ loading: true });
         try {
-            const data = await fetchCategories(token);
+            const data = await fetchCategories(sessionId);
             set({ categories: data });
         } catch (err) {
             console.error('Error loading categories', err);
@@ -17,8 +17,8 @@ export const useCategoriesStore = create((set) => ({
         }
     },
 
-    createCategory: async (name, token) => {
-        const created = await apiCreateCategory({ name }, token);
+    createCategory: async (name, sessionId) => {
+        const created = await apiCreateCategory({ name }, sessionId);
         set((state) => ({ categories: [...state.categories, created] }));
         return created;
     },

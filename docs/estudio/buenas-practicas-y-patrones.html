@@ -97,6 +97,7 @@ th { background: #ccfbf1; }
 <li>Lista blanca de columnas (<code>USER_PUBLIC_COLUMNS</code>, nunca <code>SELECT *</code>); el hash de la contraseña nunca sale de la API.</li>
 <li><strong>Canal de tiempo real privado</strong>: la API firma solo el canal del propio usuario y los eventos llevan solo identificadores; los push no incluyen montos ni nombres de gastos.</li>
 <li><strong>CORS</strong> restringido a orígenes conocidos.</li>
+<li>Token de la web en una <strong>cookie <code>HttpOnly</code></strong> con <code>SameSite=Strict</code> y un identificador de sesión que se exige en cada pedido (defensa contra XSS y CSRF).</li>
 </ul>
 
 <h3>Buenas prácticas — concurrencia y rendimiento</h3>
@@ -190,7 +191,7 @@ th { background: #ccfbf1; }
 <li><strong>Protección contra perder cambios</strong> (<code>useDiscardGuard</code>).</li>
 <li><strong>Validación de formularios</strong> centralizada (<code>validate-expense.js</code>), con scroll al primer campo con error y resumen de errores.</li>
 <li><strong>Listas paginadas filtradas en el servidor</strong>: nunca se filtra en el cliente una lista paginada.</li>
-<li><strong>Privacidad entre cuentas</strong>: el cache de pantallas se vacía al cambiar el token y rechaza escrituras de un token anterior.</li>
+<li><strong>Privacidad entre cuentas</strong>: el cache de pantallas se vacía al cambiar la sesión y rechaza escrituras de una sesión anterior.</li>
 <li><strong>Tiempo real</strong>: los eventos solo traen identificadores; la pantalla se refresca ante acciones de otro usuario y los handlers van memoizados (<code>useMemo</code>/<code>useCallback</code>).</li>
 </ul>
 
@@ -218,7 +219,7 @@ th { background: #ccfbf1; }
 
 <h3>Conceptos de programación</h3>
 <ul>
-<li>Componentes funcionales, hooks (<code>useEffect</code>, <code>useMemo</code>…), estado local frente a global, inmutabilidad, programación asíncrona, ciclo de vida de componentes (suscribir/desuscribir), code splitting, OAuth con Google (Firebase), token Bearer, persistencia en <code>localStorage</code>/<code>sessionStorage</code>, internacionalización.</li>
+<li>Componentes funcionales, hooks (<code>useEffect</code>, <code>useMemo</code>…), estado local frente a global, inmutabilidad, programación asíncrona, ciclo de vida de componentes (suscribir/desuscribir), code splitting, OAuth con Google (Firebase), sesión con cookie <code>HttpOnly</code>, persistencia en <code>localStorage</code>/<code>sessionStorage</code>, internacionalización.</li>
 </ul>
 
 <h3>Pendiente</h3>

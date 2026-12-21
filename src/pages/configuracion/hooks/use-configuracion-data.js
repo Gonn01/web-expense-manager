@@ -25,7 +25,7 @@ const reauthenticateWithGoogle = async () => {
 };
 
 export function useConfiguracionData() {
-    const { user, token, updateUser, replaceToken, logout } = useAuth();
+    const { user, sessionId, updateUser, replaceSession, logout } = useAuth();
 
     const [preview, setPreview] = useState('');
     const [nombreVisible, setNombreVisible] = useState(t('configuracion.user'));
@@ -40,15 +40,15 @@ export function useConfiguracionData() {
     const { isPaid, limits, usage } = usePlan();
 
     useEffect(() => {
-        if (token) loadPlan(token);
-    }, [token, loadPlan]);
+        if (sessionId) loadPlan(sessionId);
+    }, [sessionId, loadPlan]);
 
     const [hasPassword, setHasPassword] = useState(null);
 
     useEffect(() => {
-        if (!token) return undefined;
+        if (!sessionId) return undefined;
         let active = true;
-        fetchPasswordStatus(token)
+        fetchPasswordStatus(sessionId)
             .then((status) => {
                 if (active) setHasPassword(status.has_password);
             })
@@ -56,21 +56,21 @@ export function useConfiguracionData() {
         return () => {
             active = false;
         };
-    }, [token]);
+    }, [sessionId]);
 
     const guardarPassword = useCallback(
         async (passwords) => {
-            const status = await updatePassword(passwords, token);
+            const status = await updatePassword(passwords, sessionId);
             setHasPassword(status.has_password);
-            replaceToken(status.token);
+            replaceSession(status.session_id);
         },
-        [token, replaceToken],
+        [sessionId, replaceSession],
     );
 
     const cerrarTodasLasSesiones = useCallback(async () => {
-        await revokeAllSessions(token);
+        await revokeAllSessions(sessionId);
         logout();
-    }, [token, logout]);
+    }, [sessionId, logout]);
 
     const googleReauthAvailable = Boolean(auth);
 
@@ -79,12 +79,12 @@ export function useConfiguracionData() {
             const credentials = hasPassword
                 ? { password }
                 : { idToken: await reauthenticateWithGoogle() };
-            await deleteAccount(credentials, token);
+            await deleteAccount(credentials, sessionId);
             if (auth) signOut(auth).catch(() => {});
             logout();
             useSnackbarStore.getState().show(t('configuracion.deleteAccountDone'));
         },
-        [hasPassword, token, logout],
+        [hasPassword, sessionId, logout],
     );
 
     const monedaActual = CURRENCY_VALUES.includes(user?.preferred_currency)
@@ -100,28 +100,28 @@ export function useConfiguracionData() {
         async (moneda) => {
             if (!user?.id) throw new Error(t('configuracion.userIdNotFound'));
 
-            const updated = await updatePreferredCurrency(moneda, token);
+            const updated = await updatePreferredCurrency(moneda, sessionId);
             updateUser({ ...updated, preferred_currency: moneda, monedaPreferida: moneda });
         },
-        [user, token, updateUser],
+        [user, sessionId, updateUser],
     );
 
     const guardarSueldo = useCallback(
         async (sueldoNumber, sueldoCurrency) => {
             if (!user?.id) throw new Error(t('configuracion.userIdNotFound'));
 
-            const updated = await updateSueldo(sueldoNumber, sueldoCurrency, token);
+            const updated = await updateSueldo(sueldoNumber, sueldoCurrency, sessionId);
             updateUser({ ...updated, sueldo: sueldoNumber, sueldo_currency: sueldoCurrency });
         },
-        [user, token, updateUser],
+        [user, sessionId, updateUser],
     );
 
     const borrarSueldo = useCallback(async () => {
         if (!user?.id) throw new Error(t('configuracion.userIdNotFound'));
 
-        const updated = await clearSueldo(token);
+        const updated = await clearSueldo(sessionId);
         updateUser({ ...updated, sueldo: null, sueldo_currency: null });
-    }, [user, token, updateUser]);
+    }, [user, sessionId, updateUser]);
 
     return {
         user,

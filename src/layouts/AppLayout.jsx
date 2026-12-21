@@ -14,7 +14,7 @@ import { Suspense, useEffect } from 'react';
 import Loader from '@/components/Loader';
 
 export default function AppLayout() {
-    const { token } = useAuth();
+    const { sessionId } = useAuth();
     const { loadEntities } = useEntitiesStore();
     const { loadCategories } = useCategoriesStore();
     const loadSettlementSession = useSettlementStore((s) => s.loadSession);
@@ -24,13 +24,13 @@ export default function AppLayout() {
     useOnboardingAutoOpen();
 
     useEffect(() => {
-        if (token) {
-            loadEntities(token);
-            loadCategories(token);
+        if (sessionId) {
+            loadEntities(sessionId);
+            loadCategories(sessionId);
             loadSettlementSession();
-            loadPlan(token);
+            loadPlan(sessionId);
         }
-    }, [loadEntities, loadCategories, loadSettlementSession, loadPlan, token]);
+    }, [loadEntities, loadCategories, loadSettlementSession, loadPlan, sessionId]);
 
     return (
         <div className="font-display bg-background-light dark:bg-background-dark">

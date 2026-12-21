@@ -1,4 +1,4 @@
-export const PRIVACY_POLICY_UPDATED_AT = new Date(2026, 10, 29);
+export const PRIVACY_POLICY_UPDATED_AT = new Date(2026, 11, 21);
 
 export const PRIVACY_SECTIONS = [
     { id: 'data', items: ['account', 'finances', 'preferences', 'notifications', 'password'] },

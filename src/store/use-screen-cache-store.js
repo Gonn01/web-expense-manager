@@ -11,7 +11,7 @@ export const useScreenCacheStore = create((set, get) => ({
     entries: {},
 
     write: (owner, key, value, fallback) => {
-        if (owner !== useAuth.getState().token) return;
+        if (owner !== useAuth.getState().sessionId) return;
         const { entries } = get();
         const current = hasEntry(entries, key) ? entries[key] : fallback;
         const next = typeof value === 'function' ? value(current) : value;
@@ -25,7 +25,7 @@ export const useScreenCacheStore = create((set, get) => ({
 }));
 
 useAuth.subscribe((state, previous) => {
-    if (state.token !== previous.token) useScreenCacheStore.getState().reset();
+    if (state.sessionId !== previous.sessionId) useScreenCacheStore.getState().reset();
 });
 
 export const hasScreenCache = (key) => hasEntry(useScreenCacheStore.getState().entries, key);
@@ -37,7 +37,7 @@ export function beginScreenRequest(key) {
 }
 
 export function useCachedState(key, initial) {
-    const owner = useAuth((s) => s.token);
+    const owner = useAuth((s) => s.sessionId);
     const [fallback] = useState(() => initial);
     const value = useScreenCacheStore((s) =>
         hasEntry(s.entries, key) ? s.entries[key] : fallback,

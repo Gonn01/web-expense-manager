@@ -16,7 +16,7 @@ const CACHE_KEY = 'entidades';
 const NO_ENTITIES = [];
 
 export function useEntidadesData() {
-    const { token } = useAuth();
+    const { sessionId } = useAuth();
     const [allEntities, setAllEntities, cached] = useCachedState(CACHE_KEY, NO_ENTITIES);
     const [loading, setLoading] = useState(!cached);
     const { addEntity, removeEntity } = useEntitiesStore();
@@ -29,7 +29,7 @@ export function useEntidadesData() {
         try {
             if (!hasScreenCache(CACHE_KEY)) setLoading(true);
 
-            const data = await fetchFinancialEntities(token);
+            const data = await fetchFinancialEntities(sessionId);
             if (!isLatest()) return;
 
             const normalized = data.map((e) => ({
@@ -45,21 +45,21 @@ export function useEntidadesData() {
         } finally {
             if (isLatest()) setLoading(false);
         }
-    }, [token, setAllEntities]);
+    }, [sessionId, setAllEntities]);
 
     useEffect(() => {
-        if (!token) return;
+        if (!sessionId) return;
         loadEntities();
-    }, [token, loadEntities]);
+    }, [sessionId, loadEntities]);
     async function crearEntidad({ name, email }) {
-        const created = await createEntity(email ? { name, email } : { name }, token);
+        const created = await createEntity(email ? { name, email } : { name }, sessionId);
         setAllEntities((prev) => [created, ...prev]);
         addEntity(created);
         return created;
     }
 
     async function eliminarEntidad(id) {
-        const deleted = await deleteFinancialEntity(id, token);
+        const deleted = await deleteFinancialEntity(id, sessionId);
         useSettlementStore.getState().applyUnmarked(deleted?.deleted_purchase_ids);
         setAllEntities((prev) =>
             prev.map((e) =>
@@ -79,7 +79,7 @@ export function useEntidadesData() {
 
     async function toggleFavorito(entity) {
         const favorite = !entity.is_favorite;
-        await favoritoEntidad(entity.id, favorite, token);
+        await favoritoEntidad(entity.id, favorite, sessionId);
         setAllEntities((prev) =>
             prev.map((e) => (e.id === entity.id ? { ...e, is_favorite: favorite } : e)),
         );
@@ -87,7 +87,7 @@ export function useEntidadesData() {
     }
 
     async function restaurarEntidad(id) {
-        await restoreEntity(id, token);
+        await restoreEntity(id, sessionId);
         const restored = allEntities.find((e) => e.id === id);
         setAllEntities((prev) => prev.map((e) => (e.id === id ? { ...e, deleted: false } : e)));
         if (restored) addEntity({ ...restored, deleted: false });

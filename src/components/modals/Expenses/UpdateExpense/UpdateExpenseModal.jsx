@@ -32,7 +32,7 @@ import { isUnacceptedSharedOriginal } from '@/utils/unaccepted-shared';
 import BusyContent from '@/components/BusyContent';
 
 export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
-    const { token } = useAuth();
+    const { sessionId } = useAuth();
     const { entities, createEntity } = useEntitiesStore();
 
     const containerRef = useRef(null);
@@ -112,7 +112,7 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
     };
 
     const handleCreateCategory = async (name) => {
-        const created = await createCategory(name, token);
+        const created = await createCategory(name, sessionId);
         setSelectedCategoryIds((prev) => [...prev, created.id]);
     };
 
@@ -155,7 +155,7 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
         if (!newEntityName.trim()) return;
 
         try {
-            const created = await createEntity(newEntityName.trim(), token);
+            const created = await createEntity(newEntityName.trim(), sessionId);
             setEntity(created.id);
             setShowNewEntity(false);
             setNewEntityName('');

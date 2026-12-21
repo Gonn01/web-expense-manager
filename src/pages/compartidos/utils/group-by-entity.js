@@ -57,6 +57,13 @@ export function edicionGroup(edicion, entities, userId) {
     return groupFor(entityLinkedTo(entities, otherUserId), otherName);
 }
 
+export function bajaGroup(baja, entities) {
+    return groupFor(entityById(entities, baja.entity_id), baja.actor_name, {
+        id: baja.entity_id,
+        name: baja.entity_name,
+    });
+}
+
 export const entityGroupKey = (entityId) => `entity-${entityId}`;
 
 export function onlyEntity(items, entityId) {

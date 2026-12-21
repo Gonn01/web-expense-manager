@@ -11,6 +11,7 @@ import { Currency, ExpenseType } from '@/utils/enums';
 import { useCategoriesStore } from '@/store/use-categories-store';
 import ExpenseTypeSelector from '../components/ExpenseTypeSelector';
 import EntitySelector from '../components/EntitySelector';
+import SharedExpenseNotice from '../components/SharedExpenseNotice';
 import ExpenseAmountSection from '../components/ExpenseAmountSection';
 import ExpenseInstallmentsSection from '../components/ExpenseInstallmentsSection';
 import CategorySelector from '../components/CategorySelector';
@@ -37,7 +38,7 @@ export default function NewExpenseModal({
     saving = false,
     defaultEntityId = null,
 }) {
-    const { token } = useAuth();
+    const { sessionId } = useAuth();
 
     const [type, setType] = useState(null);
     const [name, setName] = useState('');
@@ -96,7 +97,7 @@ export default function NewExpenseModal({
     };
 
     const handleCreateCategory = async (name) => {
-        const created = await createCategory(name, token);
+        const created = await createCategory(name, sessionId);
         setSelectedCategoryIds((prev) => [...prev, created.id]);
     };
 
@@ -145,7 +146,7 @@ export default function NewExpenseModal({
         setNewEntityLinkError(null);
         try {
             const email = withoutLinking ? '' : newEntityEmail.trim();
-            const created = await createEntity(newEntityName.trim(), token, email || undefined);
+            const created = await createEntity(newEntityName.trim(), sessionId, email || undefined);
             if (newEntityFor === 'payment') setPaymentEntity(created.id);
             else setEntity(created.id);
             setNewEntityFor(null);
@@ -347,6 +348,18 @@ export default function NewExpenseModal({
                         error={visibleErrors.entity}
                     />
 
+                    {selectedEntity?.linked_user_id != null && (
+                        <SharedExpenseNotice
+                            icon="group"
+                            text={t('payment.newExpenseSharedNotice', {
+                                name:
+                                    selectedEntity.linked_user_name ||
+                                    selectedEntity.linked_user_email ||
+                                    t('common.theOtherPerson'),
+                            })}
+                        />
+                    )}
+
                     <CategorySelector
                         categories={categories}
                         selectedIds={selectedCategoryIds}
@@ -373,10 +386,10 @@ export default function NewExpenseModal({
                     )}
 
                     {showSharedPaidNote && (
-                        <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
-                            <Icon name="hourglass_top" className="text-base shrink-0 mt-px" />
-                            <span>{t('payment.sharedPaidQuotasStayPending')}</span>
-                        </div>
+                        <SharedExpenseNotice
+                            icon="hourglass_top"
+                            text={t('payment.sharedPaidQuotasStayPending')}
+                        />
                     )}
 
                     <PaymentEntitySection

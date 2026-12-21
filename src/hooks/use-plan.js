@@ -4,10 +4,12 @@ import { usePlanStore } from '@/store/use-plan-store';
 import { isPaidPlan, resolvePlan } from '@/utils/plan';
 
 export function usePlan() {
-    const { token, user } = useAuth(useShallow((s) => ({ token: s.token, user: s.user })));
+    const { sessionId, user } = useAuth(
+        useShallow((s) => ({ sessionId: s.sessionId, user: s.user })),
+    );
     const store = usePlanStore(
         useShallow((s) => ({
-            storeToken: s.token,
+            storeSessionId: s.sessionId,
             storePlan: s.plan,
             limits: s.limits,
             usage: s.usage,
@@ -15,18 +17,18 @@ export function usePlan() {
         })),
     );
     const plan = resolvePlan({
-        storeToken: store.storeToken,
+        storeSessionId: store.storeSessionId,
         storePlan: store.storePlan,
-        token,
+        sessionId,
         user,
     });
-    const loaded = store.storeToken === token;
+    const loaded = store.storeSessionId === sessionId;
 
     return {
         plan,
         isPaid: isPaidPlan(plan),
         limits: loaded ? store.limits : null,
         usage: loaded ? store.usage : null,
-        reload: () => (token ? store.loadPlan(token) : undefined),
+        reload: () => (sessionId ? store.loadPlan(sessionId) : undefined),
     };
 }

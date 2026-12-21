@@ -51,7 +51,8 @@ VITE_PUSHER_CLUSTER=sa1
 
 | Variable | Para qué se usa |
 | --- | --- |
-| `VITE_API_BASE_URL` | URL base de la API, incluido el prefijo `/api`. En local: `http://localhost:3000/api`. |
+| `VITE_API_BASE_URL` | URL base de la API, incluido el prefijo `/api`. En local: `http://localhost:3000/api`. La web llama siempre a `/api` en su propio origen; el servidor de Vite y, en Vercel, `middleware.js` lo reenvían a esta dirección. |
+| `WEB_PROXY_SECRET` | Solo en Vercel. Secreto compartido con la API (el mismo valor en los dos proyectos) con el que el middleware le declara la IP real de quien se conecta, para los límites de intentos. Sin prefijo `VITE_`, así nunca llega al navegador. |
 | `VITE_FIREBASE_*` | Configuración web de Firebase (consola de Firebase → Configuración del proyecto → Tus apps). Se usa para el inicio de sesión con Google. Son opcionales: si falta `API_KEY`, `AUTH_DOMAIN`, `PROJECT_ID` o `APP_ID`, la web funciona con email y contraseña y el botón de Google queda deshabilitado. |
 | `VITE_PUSHER_KEY`, `VITE_PUSHER_CLUSTER` | Key pública y cluster de la app de Pusher Channels. Son opcionales: si falta alguna, la web funciona sin tiempo real, avisa en la consola del navegador y los datos se actualizan al recargar o navegar. |
 
@@ -59,7 +60,7 @@ Después de cambiar el `.env` hay que reiniciar el servidor de desarrollo.
 
 ## Correr el proyecto en local
 
-1. Tener la API disponible en la URL configurada en `VITE_API_BASE_URL`, con `http://localhost:5173` entre sus orígenes permitidos por CORS.
+1. Tener la API disponible en la URL configurada en `VITE_API_BASE_URL`.
 2. Levantar la web:
 
 ```bash
@@ -84,7 +85,7 @@ Las pruebas usan [Vitest](https://vitest.dev) y viven junto al archivo que prueb
 
 ### Despliegue
 
-La web se despliega en **Vercel**. [vercel.json](vercel.json) reescribe todas las rutas a `index.html` para que funcione el ruteo del lado del cliente. Las variables de entorno se cargan en el panel del proyecto en Vercel.
+La web se despliega en **Vercel**. [vercel.json](vercel.json) reescribe todas las rutas a `index.html` para que funcione el ruteo del lado del cliente, y [middleware.js](middleware.js) reenvía `/api` a la API para que la cookie de sesión (`HttpOnly`) sea del mismo sitio. Las variables de entorno se cargan en el panel del proyecto en Vercel.
 
 ## Arquitectura técnica
 

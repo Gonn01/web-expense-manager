@@ -37,9 +37,25 @@ describe('AprobarModal', () => {
         expect(screen.queryByText(t('compartidos.approveSharedExpense'))).not.toBeInTheDocument();
     });
 
-    it('aprueba en la entidad sugerida', async () => {
+    it.each([
+        ['la sugiere la API', {}, ENTITIES],
+        [
+            'está vinculada a quien envió',
+            { suggested_entity_id: null, sender_id: 3 },
+            [{ id: 7, name: 'Banco', linked_user_id: 3 }, ENTITIES[1]],
+        ],
+    ])('no deja elegir otra entidad cuando ya hay una: %s', async (_, datos, entities) => {
+        useEntitiesStore.setState({ entities });
         const user = userEvent.setup();
-        const onConfirm = renderModal();
+        const onConfirm = renderModal({ gasto: { ...GASTO, ...datos } });
+
+        expect(
+            screen.getByText(
+                t('compartidos.approveInLinkedEntity', { name: 'Ana', entity: 'Banco' }),
+            ),
+        ).toBeInTheDocument();
+        expect(screen.queryByText(t('compartidos.createNew'))).not.toBeInTheDocument();
+        expect(screen.queryByText(t('compartidos.existingEntity'))).not.toBeInTheDocument();
 
         await user.click(buttonNamed('compartidos.approve'));
 
@@ -48,7 +64,7 @@ describe('AprobarModal', () => {
 
     it('exige un nombre para crear una entidad nueva', async () => {
         const user = userEvent.setup();
-        const onConfirm = renderModal();
+        const onConfirm = renderModal({ gasto: { ...GASTO, suggested_entity_id: null } });
 
         await user.click(buttonNamed('compartidos.createNew'));
 

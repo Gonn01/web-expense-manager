@@ -3,6 +3,7 @@ import {
     ENTITY_STARTS_COLLAPSED,
     addCreatedToGroups,
     allMarked,
+    entityDecisionOf,
     buildDashboardGroups,
     changePendingCount,
     filterDashboardGroups,
@@ -196,6 +197,22 @@ describe('pendingApprovalLabel', () => {
 describe('estado inicial de las entidades del dashboard', () => {
     it('arrancan cerradas al entrar', () => {
         expect(ENTITY_STARTS_COLLAPSED).toBe(true);
+    });
+});
+
+describe('entityDecisionOf', () => {
+    const normal = gasto({ id: 1 });
+    const postponed = gasto({ id: 2, is_postponed: true });
+
+    it('sin gastos o con alguno sin decidir no hay decisión', () => {
+        expect(entityDecisionOf([], {})).toBeNull();
+        expect(entityDecisionOf([normal, postponed], {})).toBeNull();
+    });
+
+    it('distingue toda marcada, toda postergada y mixta', () => {
+        expect(entityDecisionOf([normal], { 1: {} })).toBe('marked');
+        expect(entityDecisionOf([postponed], {})).toBe('postponed');
+        expect(entityDecisionOf([normal, postponed], { 1: {} })).toBe('mixed');
     });
 });
 

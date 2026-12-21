@@ -6,24 +6,24 @@ import { sharedEditChanges } from '@/utils/shared-edit';
 import { t } from '@/i18n';
 
 export function useExpenseEdit() {
-    const { token } = useAuth();
+    const { sessionId } = useAuth();
 
     const saveEdit = useCallback(
         async (gasto, payload, { vigente: known } = {}) => {
-            const vigente = known ?? (await fetchGastoById(gasto.id, token));
+            const vigente = known ?? (await fetchGastoById(gasto.id, sessionId));
             const changes = vigente.shared_edit_locks ? sharedEditChanges(gasto, payload) : null;
-            if (!changes) return updateGasto(gasto.id, payload, token);
+            if (!changes) return updateGasto(gasto.id, payload, sessionId);
 
-            await solicitarEdicionCompartida(gasto.id, changes, token);
+            await solicitarEdicionCompartida(gasto.id, changes, sessionId);
             const { image_url, category_ids } = payload;
-            const updated = await updateGasto(gasto.id, { image_url, category_ids }, token);
+            const updated = await updateGasto(gasto.id, { image_url, category_ids }, sessionId);
             const otra = gasto.shared_counterparty?.name ?? t('people.otherPerson');
             useSnackbarStore
                 .getState()
                 .show(t('detail.editRequestSent', { name: otra }), 'success', 'pending_actions');
             return updated;
         },
-        [token],
+        [sessionId],
     );
 
     return { saveEdit };

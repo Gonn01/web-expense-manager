@@ -73,14 +73,20 @@ export async function shareExpense(owner, receiver, name) {
 }
 
 export async function signInBrowser(page, account) {
+    const response = await page.request.post('/api/auth/login', {
+        headers: { 'X-Web-Client': '1' },
+        data: { email: account.email, password: account.password },
+    });
+    if (!response.ok()) throw new Error(`El login de la web respondió ${response.status()}`);
+    const { data } = await response.json();
     await page.addInitScript(
-        ({ user, token }) => {
-            localStorage.setItem('token', token);
+        ({ user, sessionId }) => {
+            localStorage.setItem('sessionId', sessionId);
             localStorage.setItem('user', JSON.stringify(user));
             localStorage.setItem(`onboarding:seen:${user.id}`, '1');
             localStorage.setItem('ui:language', 'es');
         },
-        { user: account.user, token: account.token },
+        { user: data.user, sessionId: data.session_id },
     );
 }
 

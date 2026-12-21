@@ -80,10 +80,11 @@ RF-AUT-08, RF-AUT-11 · Precondición: A tiene sesión iniciada.
 
 | ID | Escenario | Resultado esperado | Flujo | Automatización |
 | --- | --- | --- | --- | --- |
-| CP-04-01 | Elegir «Cerrar sesión» y confirmar | Vuelve al inicio de sesión; el dispositivo no conserva token ni datos | FP | Manual |
+| CP-04-01 | Elegir «Cerrar sesión» y confirmar | Vuelve al inicio de sesión; el dispositivo no conserva token ni datos (en la web tampoco la cookie) | FP | Web: `e2e/auth.spec.js`, `use-auth-store.test.js`; app: Manual |
 | CP-04-02 | Elegir «Cerrar sesión» y cancelar | La sesión continúa | 3a | Manual |
 | CP-04-03 | Con una sesión de pago abierta, cerrar sesión y volver a entrar | La sesión de pago sigue abierta con sus marcas | Postcondición | Manual |
 | CP-04-04 | Con A abierto en dos dispositivos, elegir «Cerrar todas las sesiones» en uno | Los dos vuelven al inicio de sesión; el segundo en su próxima petición | 1a | `e2e/auth.spec.js`, `integration/auth.test.js`, `configuracion_sessions_test.dart` |
+| CP-04-05 | En la web, cerrar sesión con la API caída | Muestra el error y la sesión continúa | 4a | `use-auth-store.test.js` |
 
 ### CU-05 — Ver perfil
 
@@ -252,6 +253,7 @@ RF-ENT-01, RF-ENT-13 · Precondición: A tiene sesión iniciada.
 | CP-09-02 | Usuario sin entidades | Estado vacío con la opción de crear una | 2a | Manual |
 | CP-09-03 | «Ver eliminadas», restaurar una y confirmar | Vuelve a las activas, sin vínculo, con la restauración en su historial | 2c | `integration/gastos.test.js`, `integration/compartidos.test.js` |
 | CP-09-04 | Con el plan Gratis, «Ver eliminadas», restaurar una y confirmar | Se restaura igual que en Pago: restaurar no depende del plan | 2c | `integration/planes.test.js` |
+| CP-09-05 | Eliminar «Bruno», crear otra entidad vinculada a B y restaurar «Bruno» | Vuelve sin vínculo; la nueva sigue vinculada. Si la nueva también se llama «Bruno», responde `ENTITY_ALREADY_EXISTS` y no restaura | 2c | `integration/entidades.test.js` |
 
 ### CU-10 — Crear entidad
 
@@ -355,6 +357,7 @@ RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01, RF
 | CP-17-10 | Crear un gasto fijo de monto variable | Se crea con el monto como estimado; la API rechaza el variable en un gasto no fijo o con cuotas pagas | 2e | `gastos.service.test.js` |
 | CP-17-11 | Crear postergado un pago único ya pagado | Opción de postergar deshabilitada; la API responde `PAID_EXPENSE_NOT_POSTPONABLE` | 3a | `gastos.service.test.js` |
 | CP-17-12 | Con el plan Gratis y 50 gastos activos, crear otro | Diálogo «Límite del plan Gratis» (`PLAN_EXPENSE_LIMIT`); no se crea nada | 4b | `integration/planes.test.js`, `planes.service.test.js` |
+| CP-17-13 | Elegir en el formulario «Bruno» (vinculada, ya existente) y después «Banco» | Con «Bruno» avisa que se comparte y que B lo tiene que aprobar; con «Banco» no avisa | 2f | `NewExpenseModal.test.jsx`, `new_expense_sheet_test.dart` |
 
 ### CU-18 — Ver detalle de gasto
 
@@ -456,7 +459,7 @@ RF-DSH-04, RF-GAS-06, RF-GAS-11, RF-PAG-06, RF-DSH-10 · Precondición: el gasto
 | CP-23-02 | Postergar un gasto marcado en la sesión abierta | Pierde la marca en la misma operación | FP 3 | `gastos.service.test.js` |
 | CP-23-03 | Quitar la postergación | Se revierte y se registra; la marca no vuelve | 1a | `gastos.service.test.js` |
 | CP-23-04 | Postergar un gasto ya saldado | `PAID_EXPENSE_NOT_POSTPONABLE` | 2b | `gastos.service.test.js` |
-| CP-23-05 | Postergar «Cena» | B recibe `gasto.postergado` | FP | `integration/notificaciones.test.js` |
+| CP-23-05 | Postergar «Cena» y quitarle la postergación | B no recibe ningún aviso y su copia no cambia | FP 4 | `integration/notificaciones.test.js` |
 | CP-23-06 | Postergar mientras se paga la última cuota | Se paga una sola vez | FP | `integration/concurrency.test.js` |
 
 ### CU-24 — Marcar gasto como favorito
@@ -507,7 +510,7 @@ RF-CTA-03, RF-CTA-04, RF-CTA-14, RF-PAG-02, RF-PAG-06, RF-PAG-07, RF-PAG-08, RF-
 | CP-27-09 | Pago parcial de «Banco» de ARS 200.000 sobre un total de 300.000, con el nombre «Resto Banco» | Marca los egresos que faltaban y muestra pagado, total y remanente | 1i | `integration/settlement.test.js`, `partial-payment.test.js`, `partial_payment_test.dart` |
 | CP-27-10 | Pago parcial por el total o más, en una entidad sin egresos, o en «Bruno» | `PARTIAL_PAYMENT_NOT_LESS`, `PARTIAL_PAYMENT_NOTHING_TO_PAY` o `PARTIAL_PAYMENT_SHARED` | 1i | `integration/settlement.test.js`, `settlement.service.test.js` |
 | CP-27-11 | Elegir «Revertir» en la entidad con pago parcial | Desmarca sus gastos y quita el pago parcial | 1i | `integration/settlement.test.js`, `use-settlement-store.test.js` |
-| CP-27-12 | Los postergados en la barra de progreso | Cuentan como decididos, con su propio color | FP 4 | `SettlementBar.test.jsx` |
+| CP-27-12 | Los postergados en la barra de progreso | Cuentan como decididos, con su propio color, y el texto muestra la suma sobre el total | FP 4 | `SettlementBar.test.jsx` |
 
 ### CU-28 — Finalizar sesión de pago
 
@@ -575,7 +578,7 @@ RF-CMP-03, RF-CMP-04, RF-CMP-07, RF-CMP-20, RF-DSH-08 · Precondición: A envió
 
 | ID | Escenario | Resultado esperado | Flujo | Automatización |
 | --- | --- | --- | --- | --- |
-| CP-33-01 | B lo aprueba en «Ana» | Los dos gastos quedan activos y A recibe `compartido.aprobado` | FP | `integration/compartidos.test.js`, `e2e/compartidos.spec.js`, `integration_test/shared_flow_test.dart` |
+| CP-33-01 | B lo aprueba; como «Ana» ya está vinculada a A, no se le pide elegir entidad | Los dos gastos quedan activos y A recibe `compartido.aprobado` | FP | `integration/compartidos.test.js`, `e2e/compartidos.spec.js`, `integration_test/shared_flow_test.dart` |
 | CP-33-02 | B no tiene entidades | Propone crear una con el nombre de A | 2a | `AprobarModal.test.jsx` |
 | CP-33-03 | B lo aprueba en una entidad nueva | Se crea vinculada a A; el historial queda creación, vinculación y gasto | 3a | `integration/compartidos.test.js` |
 | CP-33-04 | B lo aprueba en una entidad sin vínculo y no tiene otra vinculada a A | La entidad queda vinculada a A | 4a | `compartidos.service.test.js` |
@@ -584,6 +587,7 @@ RF-CMP-03, RF-CMP-04, RF-CMP-07, RF-CMP-20, RF-DSH-08 · Precondición: A envió
 | CP-33-07 | Dos aprobaciones simultáneas, o aprobar y rechazar a la vez | Un único resultado y una sola entidad creada | 1b | `integration/compartidos.test.js` |
 | CP-33-08 | B lo aprueba desde el dashboard o desde el detalle de «Ana» | Mismo resultado que CP-33-01 | FP 1 | `entity_shared_pending_test.dart`, `dashboard-groups.test.js` |
 | CP-33-09 | A crea el gasto con 2 cuotas pagas y B lo aprueba | Antes, la tarjeta dice que tiene 2 cuotas pagas y no hay pagos por confirmar; al aprobar, los dos gastos quedan con 2 cuotas pagas sin pendientes y la respuesta trae `confirmed_payments` = 2 | 4b | `integration/compartidos.test.js`, `compartidos.service.test.js`, `RecibidoCard.test.jsx`, `compartidos_type_test.dart` |
+| CP-33-10 | B ya tiene una entidad vinculada a A y el pedido de aprobación indica otra | El gasto queda en la entidad vinculada; no se crea ninguna | 2b | `compartidos.service.test.js`, `AprobarModal.test.jsx`, `compartidos_page_test.dart` |
 
 ### CU-34 — Rechazar gasto compartido
 
@@ -641,6 +645,9 @@ RF-NOT-01 a RF-NOT-07 · Precondición: A y B con sesión iniciada en clientes d
 | CP-38-09 | A elimina «Bruno»; B responde «Sí, eliminarlo» | Se elimina «Ana» con sus gastos, sin avisar a A | 5f | `integration/notificaciones.test.js`, `notificaciones.service.test.js` |
 | CP-38-10 | A desvincula «Bruno» y B elige «Desvincular también» | «Ana» queda sin vínculo | 5d | Manual |
 | CP-38-11 | B tiene el plan Gratis; A le envía un gasto | B no recibe aviso ni push y no ve la campana; `GET /notificaciones` responde `PLAN_NOTIFICATIONS_NOT_INCLUDED`; el gasto aparece en Compartidos para aceptar | 2b | `integration/planes.test.js`, `notificaciones.service.test.js`, `planes.service.test.js` |
+| CP-38-12 | A paga 2 cuotas juntas de «Cena» y B confirma las 2 juntas | Un solo `pago.pendiente` para B y un solo `pago.confirmado` para A, que dicen que son 2 | 5g | `integration/notificaciones.test.js`, `avisos-de-pago.test.js`, `notifications.test.js`, `build_realtime_notification_test.dart` |
+| CP-38-13 | A elimina «Cena» y B abre Compartidos | La pregunta está en «Necesita tu acción» y suma al contador; al responder desaparece | 5e | `integration/notificaciones.test.js`, `BajaCard.test.jsx`, `compartidos-actions.test.js`, `compartidos_page_test.dart` |
+| CP-38-14 | Entrar en un Android recién instalado con una cuenta Gratis y después con una Pago | El permiso se pide recién con la cuenta Pago; si está bloqueado, Notificaciones ofrece «Activar» | 5h | Manual |
 
 ### CU-40 — Retirar pago compartido
 
@@ -747,6 +754,9 @@ RF-CMP-07, RF-CMP-21 · Precondición: A envió un gasto a B y B no respondió.
 | CP-RNF-19 | RNF-LOC-01, RNF-LOC-02 | Comparar los catálogos de idioma de la web | Las mismas claves, placeholders y etiquetas en español e inglés | `locale-catalog.test.js` |
 | CP-RNF-20 | RNF-LOC-04 | Escribir `1234567,5` en un campo de monto | Se muestra `1.234.567,5` mientras se escribe | `amount-input.test.js`, `amount_input_formatter_test.dart` |
 | CP-RNF-21 | RNF-POR-02 | Ejecutar la app en Android y en iOS | Funciona en las dos plataformas | `integration_test/shared_flow_test.dart` (Android); iOS: Manual |
+| CP-RNF-22 | RNF-SEG-07 | Iniciar sesión en la web y revisar `localStorage`, `document.cookie` y la cookie | El token no aparece en ningún lado accesible para la página; la cookie es `HttpOnly` y `SameSite=Strict` | `e2e/auth.spec.js`, `web-session.test.js` |
+| CP-RNF-23 | RNF-SEG-07 | Mandar la cookie sin `X-Session-Id`, o con el de otra sesión (otra pestaña inició sesión con otra cuenta) | 401; la pestaña vieja vuelve al inicio de sesión | `web-session.test.js`, `e2e/auth.spec.js` |
+| CP-RNF-24 | RNF-SEG-16 | Declarar una IP en `X-Web-Client-Ip` sin el secreto del proxy | Se ignora y se cuenta la IP de la conexión | `client-ip.test.js`, `middleware.test.js` |
 
 ## Registro de ejecución
 

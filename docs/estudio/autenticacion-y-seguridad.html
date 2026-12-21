@@ -105,7 +105,7 @@ La seguridad es uno de los temas que más se preguntan en una defensa. Cada secc
 <table>
 <tr><th>Parte</th><th>Contenido en el proyecto</th></tr>
 <tr><td>Header</td><td>Algoritmo: <code>HS256</code> (HMAC con SHA-256)</td></tr>
-<tr><td>Payload</td><td><code>{ userId, tokenVersion, iat, exp }</code>: quién es, la versión de sesión, cuándo se emitió y cuándo vence</td></tr>
+<tr><td>Payload</td><td><code>{ userId, tokenVersion, sid, iat, exp }</code>: quién es, la versión de sesión, el identificador de esta sesión, cuándo se emitió y cuándo vence</td></tr>
 <tr><td>Firma</td><td>HMAC del header y el payload con <code>JWT_SECRET</code>, que solo conoce la API</td></tr>
 </table>
 <div class="box warn"><strong class="label">Error típico: "el JWT está encriptado"</strong>
@@ -113,19 +113,24 @@ No lo está. El payload se puede leer decodificando Base64. Lo que lo hace segur
 
 <h3>Emisión</h3>
 <pre><code>// utils/session-token.js
-const SESSION_DURATION = "7d";
+export const SESSION_DURATION_SECONDS = 7 * 24 * 60 * 60;
 
 export const signSessionToken = (user) =&gt;
-    jwt.sign({ userId: user.id, tokenVersion: user.token_version ?? 0 }, JWT_SECRET, {
-        expiresIn: SESSION_DURATION,
-    });</code></pre>
+    jwt.sign(
+        { userId: user.id, tokenVersion: user.token_version ?? 0, sid: randomUUID() },
+        JWT_SECRET,
+        { expiresIn: SESSION_DURATION_SECONDS },
+    );</code></pre>
 
 <h3>Validación en cada pedido</h3>
 <pre><code>// middleware/verify-token.js (resumido)
-const token = req.headers.authorization?.split(" ")[1];
+const bearer = req.headers.authorization?.split(" ")[1];                 // app
+const token = bearer ?? readSessionCookie(req);                         // web
 if (!token) return rejectToken(res, "Token no proporcionado");          // 401
 
 decoded = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] });     // firma y vencimiento
+if (!bearer &amp;&amp; !matchesSessionId(req, decoded.sid))
+    return rejectToken(res, "Token inválido o vencido");               // cookie de otra sesión o de otro sitio
 
 const [user] = await userRepository.getTokenVersion(decoded.userId);
 if (!user || user.token_version !== decoded.tokenVersion)
@@ -139,7 +144,7 @@ return next();</code></pre>
 <p>Con sesiones clásicas el servidor guarda en memoria o en una tabla quién está logueado. Con JWT la información viaja en el token y el servidor solo verifica la firma: es <strong>stateless</strong>, algo necesario en funciones serverless que no guardan nada entre pedidos. La desventaja clásica del JWT es que no se puede "anular" antes de que venza; el proyecto la resuelve con la versión de token.</p>
 
 <h2>5. Revocar sesiones: <code>token_version</code></h2>
-<p>Cada usuario tiene un número <code>users.token_version</code>, y cada token lleva el número que tenía el usuario al emitirse. <code>verifyToken</code> los compara en cada pedido. Cambiar la contraseña o tocar «Cerrar todas las sesiones» (<code>POST /user/sessions/revoke</code>) incrementa ese número, y todos los tokens anteriores dejan de servir al instante en todos los dispositivos. El cambio de contraseña devuelve un token nuevo para que la sesión actual siga (en la web, <code>replaceToken</code>).</p>
+<p>Cada usuario tiene un número <code>users.token_version</code>, y cada token lleva el número que tenía el usuario al emitirse. <code>verifyToken</code> los compara en cada pedido. Cambiar la contraseña o tocar «Cerrar todas las sesiones» (<code>POST /user/sessions/revoke</code>) incrementa ese número, y todos los tokens anteriores dejan de servir al instante en todos los dispositivos. El cambio de contraseña devuelve un token nuevo para que la sesión actual siga (en la web, una cookie nueva y su identificador, que guarda <code>replaceSession</code>).</p>
 <p>Si la cuenta se elimina, la fila desaparece y todos sus tokens responden 401.</p>
 
 <h2>6. Inicio de sesión con Google</h2>
@@ -156,13 +161,23 @@ return next();</code></pre>
 <h2 class="page">7. El token en los clientes</h2>
 <table>
 <tr><th></th><th>Web</th><th>App</th></tr>
-<tr><td>Dónde se guarda</td><td><code>localStorage</code>, escrito a mano por <code>use-auth-store.js</code></td><td>Almacenamiento seguro del sistema (<code>flutter_secure_storage</code>: Keystore en Android, Keychain en iOS)</td></tr>
-<tr><td>Cómo se envía</td><td>Cada función de <code>services/api.js</code> recibe el token y arma <code>Authorization: Bearer &lt;token&gt;</code></td><td><code>AuthInterceptor</code> de Dio lo agrega</td></tr>
+<tr><td>Dónde se guarda</td><td>Cookie <code>HttpOnly</code> que pone la API; el código de la página no la puede leer. <code>localStorage</code> guarda solo los datos del usuario y el identificador de sesión</td><td>Almacenamiento seguro del sistema (<code>flutter_secure_storage</code>: Keystore en Android, Keychain en iOS)</td></tr>
+<tr><td>Cómo se envía</td><td>El navegador adjunta la cookie solo; cada función de <code>services/api.js</code> agrega <code>X-Session-Id</code></td><td><code>AuthInterceptor</code> de Dio lo agrega</td></tr>
 <tr><td>Ante un 401</td><td>El interceptor de axios cierra la sesión una sola vez (flag <code>sessionExpiredHandled</code>) y lleva a <code>/login</code> con el cartel «Tu sesión venció»</td><td><code>AuthenticationState.expireSession()</code>; el router redirige al login</td></tr>
 <tr><td>Rutas protegidas</td><td><code>ProtectedRoute</code> redirige a <code>/login</code> sin usuario</td><td><code>redirect</code> de go_router según <code>AuthenticationState</code></td></tr>
 </table>
-<div class="box warn"><strong class="label">Si te preguntan por localStorage</strong>
-<code>localStorage</code> es accesible desde JavaScript, así que un ataque XSS (inyectar código en la página) podría leer el token. La alternativa es una cookie <code>HttpOnly</code>, que JavaScript no puede leer, pero obliga a manejar CSRF y complica usar la misma API desde la app. Mitigaciones actuales: React escapa todo el texto que muestra por defecto (no se usa HTML sin escapar), el token vence a los 7 días y se puede revocar con <code>token_version</code>. Reconocerlo como un compromiso consciente suma más que negarlo.</div>
+<h3>Por qué una cookie <code>HttpOnly</code> en la web</h3>
+<p><code>localStorage</code> es accesible desde JavaScript: con un ataque <strong>XSS</strong> (inyectar código en la página), el atacante podría leer el token y usarlo desde su máquina. Una cookie <code>HttpOnly</code> la guarda y la manda el navegador, y ningún script puede leerla.</p>
+<table>
+<tr><th>Atributo</th><th>Qué evita</th></tr>
+<tr><td><code>HttpOnly</code></td><td>Que JavaScript lea el token</td></tr>
+<tr><td><code>Secure</code> y prefijo <code>__Host-</code></td><td>Que viaje sin HTTPS o que otro subdominio la reemplace</td></tr>
+<tr><td><code>SameSite=Strict</code></td><td>Que el navegador la mande en pedidos que nacen en otro sitio</td></tr>
+</table>
+<p>La cookie trae un riesgo nuevo, <strong>CSRF</strong>: como el navegador la adjunta solo, otro sitio podría provocar pedidos en nombre del usuario. Además de <code>SameSite</code>, la API exige el encabezado <code>X-Session-Id</code> con el <code>sid</code> que está dentro del token de la cookie. Otro sitio no conoce ese valor ni puede mandar ese encabezado. El mismo control resuelve otro caso: la cookie es una sola para todas las pestañas, así que si en una se entra con otra cuenta, la pestaña vieja recibe 401 en lugar de operar sobre la cuenta nueva.</p>
+<p>Para que la cookie sea del dominio de la web, la web llama a <code>/api</code> en su propio origen y <code>middleware.js</code>, en Vercel, lo reenvía a la API. La app no usa cookies: sigue con <code>Authorization: Bearer</code>.</p>
+<div class="box warn"><strong class="label">Qué no resuelve</strong>
+Un XSS ya no puede robar el token, pero mientras la página esté abierta podría hacer pedidos desde ella. La defensa contra el XSS sigue siendo que React escapa todo el texto que muestra.</div>
 <div class="box"><strong class="label">Las rutas protegidas del cliente no son seguridad</strong>
 <code>ProtectedRoute</code> solo evita mostrar pantallas sin sesión: es experiencia de usuario. La seguridad real está en la API, que valida el token en cada pedido.</div>
 
@@ -204,9 +219,10 @@ ON CONFLICT (key) DO UPDATE SET
   attempts = CASE WHEN ventana vencida THEN 1 ELSE attempts + 1 END, ...
 RETURNING attempts, retry_after_seconds</code></pre>
 <p>Atómica significa que dos intentos simultáneos no pueden leer el mismo valor y escribir los dos "4": la base los serializa. La clave se guarda hasheada con SHA-256, así la tabla no expone emails ni IP.</p>
+<p>Los pedidos de la web llegan a la API a través de Vercel, que taparía la IP real. El middleware de la web la declara en un encabezado junto con un secreto compartido (<code>WEB_PROXY_SECRET</code>); sin ese secreto la API ignora el encabezado, para que nadie invente una IP y esquive el límite.</p>
 
 <h2>11. CORS</h2>
-<p>Por defecto, un navegador no deja que una página de un dominio llame a una API de otro. <strong>CORS</strong> es el mecanismo por el que la API declara qué orígenes acepta. La API configura <code>cors({ origin: [...] })</code> con la lista de orígenes conocidos (el de la web en producción y los de desarrollo). Esto protege a los usuarios del navegador; no reemplaza la autenticación, porque CORS no aplica a pedidos hechos fuera de un navegador.</p>
+<p>Por defecto, un navegador no deja que una página de un dominio llame a una API de otro. <strong>CORS</strong> es el mecanismo por el que la API declara qué orígenes acepta. La API configura <code>cors({ origin: [...] })</code> con la lista de orígenes conocidos (el de la web en producción y los de desarrollo). Esto protege a los usuarios del navegador; no reemplaza la autenticación, porque CORS no aplica a pedidos hechos fuera de un navegador. La web ya no lo necesita, porque llama a <code>/api</code> en su propio origen, y la lista no habilita credenciales: la cookie de sesión no viaja entre orígenes.</p>
 
 <h2>12. Tiempo real y push</h2>
 <ul>

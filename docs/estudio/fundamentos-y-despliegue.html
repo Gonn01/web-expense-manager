@@ -184,8 +184,8 @@ repositories/gastos.repository.js  SQL, con parámetros $1, $2...</code></pre>
 <p>Ejemplo: el usuario paga una cuota desde el detalle de un gasto en la web.</p>
 <ol class="flow">
 <li><strong>Componente React</strong>: el usuario toca «Pagar» y confirma en el modal.</li>
-<li><strong>Hook de la pantalla</strong> (<code>use-...-data.js</code>): llama a la función de <code>services/api.js</code> pasándole el token.</li>
-<li><strong>axios</strong> manda <code>POST /api/gastos/15/settle-quota</code> con <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+<li><strong>Hook de la pantalla</strong> (<code>use-...-data.js</code>): llama a la función de <code>services/api.js</code> pasándole el identificador de sesión.</li>
+<li><strong>axios</strong> manda <code>POST /api/gastos/15/settle-quota</code> al mismo origen de la web, con <code>X-Session-Id</code>; el navegador agrega la cookie <code>HttpOnly</code> con el token. <code>middleware.js</code>, en Vercel, lo reenvía a la API.</li>
 <li><strong>Express</strong>: CORS, parseo del JSON, y la ruta pasa por <code>verifyToken</code>: firma, vencimiento y versión de sesión. Deja <code>req.session.userId</code>.</li>
 <li><strong>Controller</strong>: toma el <code>userId</code> del token (nunca del body), valida la forma del input y llama al service.</li>
 <li><strong>Service</strong>: abre una transacción, bloquea el gasto (<code>FOR UPDATE</code>), verifica que sea del usuario, que le queden cuotas, y registra el pago. Si el gasto es compartido, el pago queda pendiente de confirmación.</li>
@@ -200,7 +200,7 @@ Si te piden "explicá cómo funciona el sistema", contá este recorrido con un c
 <h2>7. Despliegue: dónde corre cada parte</h2>
 <table>
 <tr><th>Parte</th><th>Dónde</th><th>Cómo</th></tr>
-<tr><td>Web</td><td>Vercel</td><td>Archivos estáticos generados por <code>npm run build</code>. <code>vercel.json</code> reescribe todas las rutas a <code>index.html</code>, porque en una SPA las rutas las resuelve React, no el servidor</td></tr>
+<tr><td>Web</td><td>Vercel</td><td>Archivos estáticos generados por <code>npm run build</code>. <code>vercel.json</code> reescribe todas las rutas a <code>index.html</code> (salvo <code>/api</code>, que <code>middleware.js</code> reenvía a la API), porque en una SPA las rutas las resuelve React, no el servidor</td></tr>
 <tr><td>API</td><td>Vercel</td><td>Como <strong>funciones serverless</strong></td></tr>
 <tr><td>Base de datos</td><td>Supabase (PostgreSQL)</td><td>Por el <strong>pooler en modo transacción</strong> (puerto 6543)</td></tr>
 <tr><td>App</td><td>Dispositivo del usuario</td><td>Android (Google Play) e iOS</td></tr>
@@ -226,7 +226,7 @@ Si te piden "explicá cómo funciona el sistema", contá este recorrido con un c
 <table>
 <tr><th>Proyecto</th><th>Dónde se leen</th><th>Ejemplos</th></tr>
 <tr><td>API</td><td>Solo en <code>config/env.js</code>; ningún otro módulo lee <code>process.env</code></td><td><code>DATABASE_URL</code>, <code>JWT_SECRET</code>, credenciales de Firebase, Pusher y Beams</td></tr>
-<tr><td>Web</td><td><code>.env</code> con prefijo <code>VITE_</code> (Vite las incrusta en el build)</td><td><code>VITE_API_BASE_URL</code>, <code>VITE_FIREBASE_*</code>, <code>VITE_PUSHER_KEY</code></td></tr>
+<tr><td>Web</td><td><code>.env</code> con prefijo <code>VITE_</code> (Vite incrusta en el build las que usa el código); <code>VITE_API_BASE_URL</code> y <code>WEB_PROXY_SECRET</code> las leen el proxy local y el middleware de Vercel</td><td><code>VITE_API_BASE_URL</code>, <code>VITE_FIREBASE_*</code>, <code>VITE_PUSHER_KEY</code></td></tr>
 <tr><td>App</td><td><code>EnvConfig</code>, desde <code>--dart-define</code> o <code>.env</code></td><td>URL de la API, claves de Pusher</td></tr>
 </table>
 <div class="box"><strong class="label">Degradación elegante</strong>

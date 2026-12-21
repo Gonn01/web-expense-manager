@@ -34,8 +34,8 @@ const PENDING_CACHE_KEY = 'dashboard.pendingTotal';
 const NO_GROUPS = [];
 
 export function useDashboardData() {
-    const { token, user } = useAuth();
-    const { handleConfirm } = useSettlements(token);
+    const { sessionId, user } = useAuth();
+    const { handleConfirm } = useSettlements(sessionId);
 
     const [groups, setGroups, loaded] = useCachedState(GROUPS_CACHE_KEY, NO_GROUPS);
     const groupsRef = useRef(groups);
@@ -121,12 +121,12 @@ export function useDashboardData() {
 
     const loadDashboard = useCallback(
         async ({ silent = false } = {}) => {
-            if (!token) return;
+            if (!sessionId) return;
 
             const isLatest = beginScreenRequest(GROUPS_CACHE_KEY);
             try {
                 if (!silent && !hasScreenCache(GROUPS_CACHE_KEY)) setLoading(true);
-                const entities = await fetchDashboardData(token);
+                const entities = await fetchDashboardData(sessionId);
                 if (!isLatest()) return;
 
                 setPendingTotal(
@@ -140,7 +140,7 @@ export function useDashboardData() {
                 if (isLatest()) setLoading(false);
             }
         },
-        [token, setGroups, setPendingTotal],
+        [sessionId, setGroups, setPendingTotal],
     );
 
     const reloadSilently = useCallback(() => loadDashboard({ silent: true }), [loadDashboard]);
@@ -195,7 +195,7 @@ export function useDashboardData() {
 
     const crearGasto = useCallback(
         async (payload) => {
-            const created = await createGasto(payload, token);
+            const created = await createGasto(payload, sessionId);
             const { payment_expense: paymentExpense, ...gasto } = created;
 
             let next = addCreatedToGroups(groups, gasto, getEntityById);
@@ -210,41 +210,41 @@ export function useDashboardData() {
             if (gasto.status === ExpenseStatus.PENDING_APPROVAL) setPendingTotal((t) => t + 1);
             return created;
         },
-        [token, groups, loadDashboard, setGroups, setPendingTotal],
+        [sessionId, groups, loadDashboard, setGroups, setPendingTotal],
     );
 
     const postergarGasto = useCallback(
         (gastoId, postponed) =>
             runBusy(`postpone:${gastoId}`, async () => {
                 try {
-                    await postergarGastoApi(gastoId, postponed, token);
+                    await postergarGastoApi(gastoId, postponed, sessionId);
                     patchGasto(gastoId, { is_postponed: postponed });
                     if (postponed) useSettlementStore.getState().applyUnmarked([gastoId]);
                 } catch (err) {
                     console.error('Error postergando gasto:', err);
                 }
             }),
-        [token, runBusy, patchGasto],
+        [sessionId, runBusy, patchGasto],
     );
 
     const favoritoGasto = useCallback(
         (gastoId, favorite) =>
             runBusy(`favGasto:${gastoId}`, async () => {
                 try {
-                    await favoritoGastoApi(gastoId, favorite, token);
+                    await favoritoGastoApi(gastoId, favorite, sessionId);
                     patchGasto(gastoId, { is_favorite: favorite });
                 } catch (err) {
                     console.error('Error marcando favorito:', err);
                 }
             }),
-        [token, runBusy, patchGasto],
+        [sessionId, runBusy, patchGasto],
     );
 
     const favoritoEntidad = useCallback(
         (entidadId, favorite) =>
             runBusy(`favEntidad:${entidadId}`, async () => {
                 try {
-                    await favoritoEntidadApi(entidadId, favorite, token);
+                    await favoritoEntidadApi(entidadId, favorite, sessionId);
                     setGroups((prev) =>
                         prev.map((g) =>
                             String(g.id) === String(entidadId)
@@ -256,7 +256,7 @@ export function useDashboardData() {
                     console.error('Error marcando favorito de entidad:', err);
                 }
             }),
-        [token, runBusy, setGroups],
+        [sessionId, runBusy, setGroups],
     );
 
     useEffect(() => {
@@ -265,10 +265,10 @@ export function useDashboardData() {
 
     const reloadEntity = useCallback(
         async (entityId) => {
-            if (!token) return;
+            if (!sessionId) return;
             const isLatest = beginScreenRequest(`${GROUPS_CACHE_KEY}.${entityId}`);
             try {
-                const entities = await fetchDashboardData(token, { entityId });
+                const entities = await fetchDashboardData(sessionId, { entityId });
                 if (!isLatest()) return;
                 let next = null;
                 setGroups((prev) => (next = replaceDashboardGroup(prev, entityId, entities)));
@@ -277,7 +277,7 @@ export function useDashboardData() {
                 console.error('Error recargando entidad del dashboard:', err);
             }
         },
-        [token, setGroups, setPendingTotal],
+        [sessionId, setGroups, setPendingTotal],
     );
 
     const descontarPendiente = useCallback(

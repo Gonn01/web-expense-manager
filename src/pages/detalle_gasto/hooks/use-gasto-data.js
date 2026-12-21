@@ -27,7 +27,7 @@ import { ErrorCode } from '@/utils/error-codes';
 
 export function useGastoData({ historyRange }) {
     const { id } = useParams();
-    const { token, user } = useAuth();
+    const { sessionId, user } = useAuth();
     const { saveEdit } = useExpenseEdit();
     const navigate = useNavigate();
     const [gasto, setGasto] = useState(null);
@@ -48,7 +48,7 @@ export function useGastoData({ historyRange }) {
         async (silent = false) => {
             try {
                 if (!silent) setLoading(true);
-                const res = await fetchGastoById(id, token);
+                const res = await fetchGastoById(id, sessionId);
                 setGasto(res);
             } catch (err) {
                 if (err?.code === ErrorCode.EXPENSE_PAUSED) {
@@ -62,7 +62,7 @@ export function useGastoData({ historyRange }) {
                 if (!silent) setLoading(false);
             }
         },
-        [id, token, navigate],
+        [id, sessionId, navigate],
     );
 
     useEffect(() => {
@@ -76,13 +76,13 @@ export function useGastoData({ historyRange }) {
 
     const fetchHistoryPage = useCallback(
         async (before) => {
-            const page = await fetchGastoMovements(id, { before, ...historyParams }, token);
+            const page = await fetchGastoMovements(id, { before, ...historyParams }, sessionId);
             return { items: page.items, next: page.next_before };
         },
-        [id, token, historyParams],
+        [id, sessionId, historyParams],
     );
 
-    const history = usePagedList(fetchHistoryPage, { enabled: Boolean(token) });
+    const history = usePagedList(fetchHistoryPage, { enabled: Boolean(sessionId) });
     const reloadHistoryRef = useRef(history.reload);
     const loadedGasto = useRef(null);
 
@@ -100,7 +100,7 @@ export function useGastoData({ historyRange }) {
         const refreshIfShared = async () => {
             if (!sharedRef.current) return;
             try {
-                setGasto(await fetchGastoById(id, token));
+                setGasto(await fetchGastoById(id, sessionId));
             } catch (err) {
                 if (err?.code === ErrorCode.EXPENSE_PAUSED) leavePausedRef.current();
                 else console.error('Error actualizando gasto', err);
@@ -128,7 +128,7 @@ export function useGastoData({ historyRange }) {
             'edicion.rechazada': refreshIfShared,
             'edicion.cancelada': refreshIfShared,
         };
-    }, [id, token]);
+    }, [id, sessionId]);
 
     usePusherChannel(userRealtimeChannel(user?.id), pusherEvents);
 
@@ -152,7 +152,7 @@ export function useGastoData({ historyRange }) {
         const request = gasto?.pending_edit_request;
         if (!request) return;
         try {
-            await cancelarEdicionCompartida(request.id, token);
+            await cancelarEdicionCompartida(request.id, sessionId);
             await load(true);
             useSnackbarStore.getState().show(t('detalleGasto.editRequestCancelled'), 'success');
         } catch (err) {
@@ -162,7 +162,7 @@ export function useGastoData({ historyRange }) {
 
     async function transferir(entityId, entityName) {
         if (!gasto) return;
-        const updated = await updateGasto(gasto.id, { financial_entity_id: entityId }, token);
+        const updated = await updateGasto(gasto.id, { financial_entity_id: entityId }, sessionId);
         setGasto(updated);
         useSnackbarStore
             .getState()
@@ -172,7 +172,7 @@ export function useGastoData({ historyRange }) {
     async function compartir() {
         if (!gasto) return;
         try {
-            const updated = await compartirGasto(gasto.id, token);
+            const updated = await compartirGasto(gasto.id, sessionId);
             setGasto(updated);
             const destinatario = gasto.share_target_name ?? t('people.otherPerson');
             useSnackbarStore
@@ -186,7 +186,7 @@ export function useGastoData({ historyRange }) {
     async function settleQuota({ comment = null, quotas = 1, amount = null } = {}) {
         if (!gasto) return;
         try {
-            const updated = await settleQuotaApi(gasto.id, token, {
+            const updated = await settleQuotaApi(gasto.id, sessionId, {
                 direct: true,
                 comment,
                 quotas,
@@ -219,7 +219,7 @@ export function useGastoData({ historyRange }) {
             const { resultado, gasto: updated } = await revertirPagoApi(
                 gasto.id,
                 movement.id,
-                token,
+                sessionId,
             );
             setGasto(updated);
             useSnackbarStore.getState().show(mensajes[resultado], 'success', 'undo');
@@ -231,7 +231,7 @@ export function useGastoData({ historyRange }) {
     async function cancelarReversion(movement) {
         if (!gasto || !movement) return;
         try {
-            await cancelarReversionApi(movement.id, token);
+            await cancelarReversionApi(movement.id, sessionId);
             await load(true);
             useSnackbarStore.getState().show(t('detalleGasto.reversalRequestCancelled'), 'success');
         } catch (err) {
@@ -242,7 +242,7 @@ export function useGastoData({ historyRange }) {
     async function eliminar() {
         if (!gasto) return false;
         try {
-            await deleteGasto(gasto.id, token);
+            await deleteGasto(gasto.id, sessionId);
             useSettlementStore.getState().applyUnmarked([gasto.id]);
             return true;
         } catch {
@@ -253,7 +253,7 @@ export function useGastoData({ historyRange }) {
     async function pausar() {
         if (!gasto) return false;
         try {
-            const result = await pausarGasto(gasto.id, token);
+            const result = await pausarGasto(gasto.id, sessionId);
             if (result?.requested) {
                 await load(true);
                 const otra = gasto.shared_counterparty?.name ?? t('people.otherPerson');

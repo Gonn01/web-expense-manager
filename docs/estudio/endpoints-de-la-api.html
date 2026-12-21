@@ -79,10 +79,11 @@ tr { break-inside: avoid; }
 <h2>1. Reglas comunes a todos los endpoints</h2>
 
 <h3>Autenticación con token (middleware <code>verifyToken</code>)</h3>
-<p>Todas las rutas, salvo <code>/api/health</code> y <code>/api/auth/*</code>, pasan antes por el middleware <code>verifyToken</code>, que hace tres comprobaciones:</p>
+<p>Todas las rutas, salvo <code>/api/health</code> y <code>/api/auth/*</code>, pasan antes por el middleware <code>verifyToken</code>, que hace estas comprobaciones:</p>
 <ul>
-<li>Que llegue el encabezado <code>Authorization: Bearer &lt;token&gt;</code>. Si falta, responde <code>401</code> «Token no proporcionado».</li>
+<li>Que llegue el token: la app en <code>Authorization: Bearer &lt;token&gt;</code>, la web en la cookie <code>HttpOnly</code> de sesión. Si falta, responde <code>401</code> «Token no proporcionado».</li>
 <li>Que el JWT tenga firma válida (HS256) y no esté vencido. Si no, responde <code>401</code> «Token inválido o vencido».</li>
+<li>Si vino en la cookie, que <code>X-Session-Id</code> coincida con el <code>sid</code> del JWT (protege de CSRF y de una pestaña con otra cuenta). Si no, <code>401</code>.</li>
 <li>Que la <strong>versión de token</strong> (<code>token_version</code>) del JWT coincida con la del usuario en la base. Cambiar la contraseña o cerrar todas las sesiones incrementa esa versión, así que los tokens anteriores dan <code>401</code>. Si el usuario ya no existe, también da <code>401</code>.</li>
 </ul>
 <p>Si el token es válido, el <code>userId</code> sale del token y nunca del body. Con ese id, cada servicio verifica después que el recurso pedido sea del usuario.</p>
@@ -155,7 +156,7 @@ tr { break-inside: avoid; }
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/auth/login</div>
-<div class="row"><div class="k">Para qué</div><div class="v">Iniciar sesión con email y contraseña. Devuelve el usuario (sin hash ni versión de token) y el JWT de sesión.</div></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Iniciar sesión con email y contraseña. Devuelve el usuario (sin hash ni versión de token) y el JWT de sesión en <code>token</code>. Con el encabezado <code>X-Web-Client: 1</code>, el JWT va en la cookie <code>HttpOnly</code> y el cuerpo trae <code>session_id</code> en su lugar.</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">En la pantalla de login.</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
 <li>Que vengan <code>email</code> y <code>password</code> (<code>400</code>).</li>
@@ -199,6 +200,12 @@ tr { break-inside: avoid; }
 <li>El límite de intentos (<code>429</code>).</li>
 </ul></div></div>
 <div class="row"><div class="k">Restricciones</div><div class="v">Si la cuenta existe y todavía no estaba en Firebase (cuenta antigua con bcrypt), primero la pasa a Firebase. Responde siempre <code>{ sent: true }</code>, <strong>sin revelar si el email tiene cuenta</strong>.</div></div>
+</div>
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/auth/logout</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Borrar la cookie de sesión de la web, que JavaScript no puede borrar. La app no lo usa: elimina su token del almacenamiento seguro.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al confirmar «Cerrar sesión» en la web.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Nada: responde siempre <code>200</code>.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Solo borra la cookie si <code>X-Session-Id</code> es el de esa sesión, para que una pestaña vieja no cierre la de otra cuenta. No invalida el token en las demás sesiones: para eso está <code>POST /user/sessions/revoke</code>.</div></div>
 </div>
 </div>
 
@@ -249,7 +256,7 @@ tr { break-inside: avoid; }
 <li>Que <code>new_password</code> tenga al menos 6 caracteres (<code>400</code>).</li>
 <li>Si la cuenta ya tiene contraseña, el límite de intentos (<code>429</code>) y que <code>current_password</code> sea correcta (<code>400 INCORRECT_PASSWORD</code>). Si no tiene, no pide la actual.</li>
 </ul></div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Devuelve un <strong>token nuevo</strong>, que el cliente guarda: el cambio sube la versión del token, así que las demás sesiones abiertas dejan de valer.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Devuelve un <strong>token nuevo</strong> (en la web, una cookie nueva y su <code>session_id</code>), que el cliente guarda: el cambio sube la versión del token, así que las demás sesiones abiertas dejan de valer.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/user/sessions/revoke</div>
@@ -377,7 +384,7 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/entidades-financieras/:id/restaurar</div>
 <div class="row"><div class="k">Para qué</div><div class="v">Restaurar una entidad eliminada junto con sus gastos.</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">Desde la lista de entidades eliminadas.</div></div>
-<div class="row"><div class="k">Verifica antes</div><div class="v">Que la entidad sea del usuario (<code>404</code>).</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que la entidad sea del usuario y esté eliminada (<code>404</code>), y que no haya otra activa con el mismo nombre (<code>400 ENTITY_ALREADY_EXISTS</code>).</div></div>
 <div class="row"><div class="k">Restricciones</div><div class="v">Los gastos restaurados <strong>quedan sin compartir</strong>: se rompe su relación con las copias de la otra persona. También pierden la postergación, y todo queda en el historial.</div></div>
 </div>
 
@@ -498,7 +505,7 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <div class="row"><div class="k">Para qué</div><div class="v">Postergar un gasto para la próxima sesión de pago, o quitarle la postergación (<code>postponed</code>, por defecto <code>true</code>).</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">En el dashboard o en el detalle del gasto, cuando este mes no se va a pagar.</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v">Pertenencia, con bloqueo del gasto. No se puede postergar un gasto con todas sus cuotas pagas (<code>409 PAID_EXPENSE_NOT_POSTPONABLE</code>). Si ya estaba en ese estado, no hace nada.</div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Al postergar, le <strong>quita la marca</strong> en la sesión de pago abierta. Lo registra en el historial y avisa a la contraparte si es compartido. Las postergaciones se liberan solas al terminar una sesión de pago.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Al postergar, le <strong>quita la marca</strong> en la sesión de pago abierta. Lo registra en el historial. Si el gasto es compartido, no cambia el de la otra persona ni le avisa. Las postergaciones se liberan solas al terminar una sesión de pago.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/gastos/:id/favorito</div>
@@ -611,7 +618,7 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 
 <!-- ============================ NOTIFICACIONES ============================ -->
 <h2 style="margin-top:22px">9. Notificaciones</h2>
-<p class="lead">Cada aviso en tiempo real también se guarda como notificación, para verlo después. Las notificaciones son del plan Pago: a un usuario Gratis no se le guardan ni se le mandan push, y las cuatro rutas de esta sección le responden <code>403 PLAN_NOTIFICATIONS_NOT_INCLUDED</code>. Los eventos que actualizan pantallas y la bandeja «Compartidos» (sección 10) funcionan en los dos planes.</p>
+<p class="lead">Cada aviso en tiempo real también se guarda como notificación, para verlo después. Las notificaciones son del plan Pago: a un usuario Gratis no se le guardan ni se le mandan push, y las rutas de esta sección, salvo la de responder a una baja, le responden <code>403 PLAN_NOTIFICATIONS_NOT_INCLUDED</code>. Los eventos que actualizan pantallas y la bandeja «Compartidos» (sección 10) funcionan en los dos planes.</p>
 
 <div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/notificaciones?limit=&amp;before=</div>
 <div class="row"><div class="k">Para qué</div><div class="v">Listar las notificaciones del usuario, paginadas, con <code>unread_count</code>.</div></div>
@@ -636,27 +643,28 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 
 <div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/:id/eliminar-gasto</div>
 <div class="row"><div class="k">Para qué</div><div class="v">Responder a una notificación que ofrece borrar algo propio: «la otra persona eliminó el gasto compartido, ¿eliminás tu copia?» o «eliminó la entidad vinculada, ¿eliminás la tuya?». Body: <code>eliminar</code> (booleano).</div></div>
-<div class="row"><div class="k">Cuándo</div><div class="v">En los botones Eliminar / Conservar de esas notificaciones.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Necesita tu acción, con «Sí, eliminarlo» o «No, conservarlo». La notificación solo lleva ahí.</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
 <li>Que el id sea numérico y <code>eliminar</code> sea booleano (<code>400</code>).</li>
 <li>Bloquea la notificación y confirma que sea del usuario (<code>404 NOTIFICATION_NOT_FOUND</code>).</li>
 <li>Que la notificación realmente ofrezca eliminar algo (<code>409 NOTIFICATION_WITHOUT_ACTION</code>).</li>
 </ul></div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Solo plan Pago (<code>403 PLAN_NOTIFICATIONS_NOT_INCLUDED</code>). Es idempotente: si ya se respondió, devuelve la respuesta anterior. Con <code>true</code> elimina el gasto o la entidad propios con sus reglas normales; si ya no existían, sigue igual. Guarda la respuesta y marca la notificación como leída.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">No depende del plan: es una acción de Compartidos. Es idempotente: si ya se respondió, devuelve la respuesta anterior. Con <code>true</code> elimina el gasto o la entidad propios con sus reglas normales; si ya no existían, sigue igual. Guarda la respuesta y marca la notificación como leída.</div></div>
 </div>
 </div>
 
 <!-- ============================ COMPARTIDOS ============================ -->
 <div class="section">
 <h2>10. Gastos compartidos</h2>
-<p class="lead">Prefijo <code>/api/notificaciones/pendientes</code>. Es la bandeja «Compartidos»: gastos para aceptar, pagos para confirmar, reversiones y ediciones. El <strong>emisor</strong> es quien creó el gasto en su entidad vinculada; el <strong>receptor</strong> es quien recibe la copia. Todas las acciones bloquean el gasto y su copia antes de cambiarlos, y avisan en tiempo real a la otra persona.</p>
+<p class="lead">Prefijo <code>/api/notificaciones/pendientes</code>. Es la bandeja «Compartidos»: gastos para aceptar, pagos para confirmar, reversiones, ediciones y bajas por responder. El <strong>emisor</strong> es quien creó el gasto en su entidad vinculada; el <strong>receptor</strong> es quien recibe la copia. Todas las acciones bloquean el gasto y su copia antes de cambiarlos, y avisan en tiempo real a la otra persona.</p>
 
 <div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/notificaciones/pendientes</div>
 <div class="row"><div class="k">Para qué</div><div class="v">Traer todo lo pendiente entre usuarios:
 <ul>
 <li><code>recibidos</code>: copias para aceptar, con <code>pending_payments</code>, los pagos del emisor que se confirman al aceptarla;</li>
 <li><code>emitidos</code>: gastos propios esperando respuesta o rechazados, con sus <code>edit_locks</code>;</li>
-<li><code>pagos</code>, <code>reversiones</code> y <code>ediciones</code>, cada uno separado en «por confirmar» (le toca al usuario) y «esperando» (le toca a la otra persona).</li>
+<li><code>pagos</code>, <code>reversiones</code> y <code>ediciones</code>, cada uno separado en «por confirmar» (le toca al usuario) y «esperando» (le toca a la otra persona);</li>
+<li><code>bajas</code>: gastos o entidades que la otra persona eliminó y el usuario todavía no decidió si eliminar o conservar.</li>
 </ul></div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">Al abrir la pantalla Compartidos, y para el contador del menú lateral.</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v">Solo el token.</div></div>
@@ -666,12 +674,12 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <h3>Aceptación del gasto compartido</h3>
 
 <div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/notificaciones/pendientes/:id/aprobar<span class="tag">receptor</span></div>
-<div class="row"><div class="k">Para qué</div><div class="v">Aceptar una copia recibida y ubicarla en una entidad propia, existente o nueva. Body: <code>financial_entity_id</code> o <code>new_entity_name</code>.</div></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Aceptar una copia recibida y ubicarla en una entidad propia, existente o nueva. Body: <code>financial_entity_id</code> o <code>new_entity_name</code>. Si el receptor ya tiene una entidad vinculada al emisor, se usa esa y se ignora el body.</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">En Compartidos → Recibidos → Aceptar.</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
 <li>Que la copia exista (<code>404</code>) y que el usuario sea su receptor (<code>403</code>).</li>
 <li>Que siga pendiente de aprobación (<code>400 EXPENSE_NOT_PENDING_APPROVAL</code>).</li>
-<li>Que venga una entidad o un nombre para crear una (<code>400 ENTITY_OR_NAME_REQUIRED</code>), y que la entidad sea del usuario (<code>400 ENTITY_NOT_FOUND_OR_NOT_OWNED</code>).</li>
+<li>Si no tiene una entidad vinculada al emisor, que venga una entidad o un nombre para crear una (<code>400 ENTITY_OR_NAME_REQUIRED</code>), y que la entidad sea del usuario (<code>400 ENTITY_NOT_FOUND_OR_NOT_OWNED</code>).</li>
 </ul></div></div>
 <div class="row"><div class="k">Restricciones</div><div class="v">Si la entidad elegida no está vinculada y el usuario no tiene otra vinculada al emisor, <strong>la vincula al emisor</strong>. Activa la copia y el original, <strong>confirma los pagos que el emisor registró mientras esperaba</strong> (y los copia en la copia, sin avisar pago por pago), lo registra y avisa al emisor. Responde la copia con <code>confirmed_payments</code>.</div></div>
 </div>

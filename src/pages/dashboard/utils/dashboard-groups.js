@@ -172,5 +172,13 @@ export function allMarked(items = [], checkedExpenses = {}) {
     return markable.length > 0 && markable.every((it) => isMarked(it, checkedExpenses));
 }
 
+export function entityDecisionOf(items = [], checkedExpenses = {}) {
+    if (items.length === 0) return null;
+    const postponed = items.filter((it) => it.is_postponed).length;
+    if (postponed === items.length) return 'postponed';
+    if (!allMarked(items, checkedExpenses)) return null;
+    return postponed > 0 ? 'mixed' : 'marked';
+}
+
 export const unmarkedItems = (items = [], checkedExpenses = {}) =>
     items.filter((it) => !isMarked(it, checkedExpenses));

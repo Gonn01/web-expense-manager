@@ -10,7 +10,7 @@ import BusyContent from '@/components/BusyContent';
 import { receivedPaidQuotas } from '@/utils/received-paid-quotas';
 
 export default function AprobarModal({ open, gasto, onClose, onConfirm, loading }) {
-    const { token } = useAuth();
+    const { sessionId } = useAuth();
     const { entities, loading: loadingEntities, loadEntities } = useEntitiesStore();
 
     const [selectedMode, setSelectedMode] = useState('existing');
@@ -22,13 +22,18 @@ export default function AprobarModal({ open, gasto, onClose, onConfirm, loading 
         const suggestedId = gasto?.suggested_entity_id;
         const store = useEntitiesStore.getState();
         if (store.entities.length === 0 || (suggestedId && !store.getEntityById(suggestedId))) {
-            loadEntities(token);
+            loadEntities(sessionId);
         }
         setTypedEntityName(null);
         setSelectedEntityId(gasto?.suggested_entity_id?.toString() || '');
         setSelectedMode('existing');
-    }, [open, gasto?.id, gasto?.suggested_entity_id, loadEntities, token]);
+    }, [open, gasto?.id, gasto?.suggested_entity_id, loadEntities, sessionId]);
 
+    const linkedEntity = entities.find(
+        (e) =>
+            String(e.id) === String(gasto?.suggested_entity_id) ||
+            (gasto?.sender_id != null && String(e.linked_user_id) === String(gasto.sender_id)),
+    );
     const hasEntities = entities.length > 0;
     const checkingEntities = !hasEntities && loadingEntities;
     const mode = hasEntities ? selectedMode : 'new';
@@ -39,8 +44,9 @@ export default function AprobarModal({ open, gasto, onClose, onConfirm, loading 
 
     const initialEntityId = gasto?.suggested_entity_id?.toString() || '';
     const dirty =
-        newEntityName.trim() !== defaultEntityName ||
-        (hasEntities && selectedEntityId !== initialEntityId);
+        !linkedEntity &&
+        (newEntityName.trim() !== defaultEntityName ||
+            (hasEntities && selectedEntityId !== initialEntityId));
     const requestClose = useDiscardGuard(dirty, onClose, { busy: loading });
 
     useEffect(() => {
@@ -57,10 +63,13 @@ export default function AprobarModal({ open, gasto, onClose, onConfirm, loading 
     const canConfirm =
         !loading &&
         !checkingEntities &&
-        (mode === 'existing' ? !!selectedEntityId : newEntityName.trim().length > 0);
+        (Boolean(linkedEntity) ||
+            (mode === 'existing' ? !!selectedEntityId : newEntityName.trim().length > 0));
 
     const handleConfirm = () => {
-        if (mode === 'existing') {
+        if (linkedEntity) {
+            onConfirm(Number(linkedEntity.id), null);
+        } else if (mode === 'existing') {
             onConfirm(Number(selectedEntityId), null);
         } else {
             onConfirm(null, newEntityName.trim());
@@ -92,7 +101,22 @@ export default function AprobarModal({ open, gasto, onClose, onConfirm, loading 
                     </p>
                 )}
 
-                {hasEntities && (
+                {linkedEntity && (
+                    <p className="flex items-start gap-1.5 text-sm break-words text-zinc-700 dark:text-zinc-200">
+                        <Icon name="link" className="text-base shrink-0 mt-0.5" />
+                        <span className="min-w-0">
+                            {t('compartidos.approveInLinkedEntity', {
+                                name:
+                                    gasto?.sender_name ||
+                                    gasto?.sender_email ||
+                                    t('common.theOtherPerson'),
+                                entity: linkedEntity.name,
+                            })}
+                        </span>
+                    </p>
+                )}
+
+                {!linkedEntity && hasEntities && (
                     <div className="flex gap-2 mb-4">
                         <button
                             onClick={() => setSelectedMode('existing')}
@@ -117,7 +141,7 @@ export default function AprobarModal({ open, gasto, onClose, onConfirm, loading 
                     </div>
                 )}
 
-                {mode === 'existing' && (
+                {!linkedEntity && mode === 'existing' && (
                     <Select
                         value={selectedEntityId}
                         onChange={setSelectedEntityId}
@@ -128,7 +152,7 @@ export default function AprobarModal({ open, gasto, onClose, onConfirm, loading 
                     />
                 )}
 
-                {mode === 'new' && (
+                {!linkedEntity && mode === 'new' && (
                     <label className="block">
                         {!hasEntities && (
                             <span className="block text-sm font-medium mb-1 text-zinc-700 dark:text-zinc-200">

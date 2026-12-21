@@ -15,10 +15,10 @@ export const useEntitiesStore = create((set, get) => ({
     entities: [],
     loading: false,
 
-    loadEntities: async (token) => {
+    loadEntities: async (sessionId) => {
         set({ loading: true });
         try {
-            const data = await fetchFinancialEntities(token);
+            const data = await fetchFinancialEntities(sessionId);
             set({ entities: data.filter((e) => !e.deleted) });
         } catch (err) {
             console.error('Error loading entities', err);
@@ -27,8 +27,8 @@ export const useEntitiesStore = create((set, get) => ({
         }
     },
 
-    createEntity: async (name, token, email) => {
-        const created = await apiCreateEntity(email ? { name, email } : { name }, token);
+    createEntity: async (name, sessionId, email) => {
+        const created = await apiCreateEntity(email ? { name, email } : { name }, sessionId);
         set((state) => ({ entities: [...state.entities, created] }));
         return created;
     },
@@ -49,8 +49,8 @@ export const useEntitiesStore = create((set, get) => ({
         }));
     },
 
-    unlinkUser: async (id, token) => {
-        await desvincularUsuarioEntidad(id, token);
+    unlinkUser: async (id, sessionId) => {
+        await desvincularUsuarioEntidad(id, sessionId);
         get().updateEntity(id, UNLINKED_USER);
     },
 

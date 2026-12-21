@@ -22,7 +22,7 @@ axios.defaults.adapter = async (config) => {
     calls.push({
         key,
         body: config.data ? JSON.parse(config.data) : null,
-        authorization: config.headers.Authorization,
+        sessionId: config.headers['X-Session-Id'],
     });
     const route = routes.get(key);
     if (!route) throw new Error(`Ruta sin respuesta de test: ${key}`);
@@ -54,7 +54,7 @@ beforeEach(() => {
     routes.clear();
     calls.length = 0;
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    useAuth.setState({ token: 'token' });
+    useAuth.setState({ sessionId: 'sesion-1' });
     useCompartidosStore.setState({ pendingPaymentsCount: 0 });
     useSettlementStore.setState({
         active: false,
@@ -68,8 +68,8 @@ beforeEach(() => {
 });
 
 describe('loadSession', () => {
-    it('no llama a la API sin token', async () => {
-        useAuth.setState({ token: null });
+    it('no llama a la API sin sesión', async () => {
+        useAuth.setState({ sessionId: null });
 
         await store().loadSession();
 
@@ -84,7 +84,7 @@ describe('loadSession', () => {
 
         await store().loadSession();
 
-        expect(calls[0].authorization).toBe('Bearer token');
+        expect(calls[0].sessionId).toBe('sesion-1');
         expect(store()).toMatchObject({
             active: true,
             loaded: true,

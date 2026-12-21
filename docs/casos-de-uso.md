@@ -123,7 +123,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     1. El visitante ingresa email y contraseña.
     2. El sistema valida las credenciales contra Firebase y comprueba que el email esté verificado.
     3. El sistema emite un token de sesión y devuelve los datos del usuario.
-    4. El cliente guarda el token y los datos, y muestra el dashboard.
+    4. El cliente guarda el token (en la web, el navegador en una cookie `HttpOnly`) y los datos, y muestra el dashboard.
 - **Flujos alternativos**
     - 2a. El email no existe, la contraseña no coincide o la cuenta se creó con Google y no tiene contraseña: el sistema muestra "email o contraseña incorrectos" en el formulario, sin distinguir el motivo.
     - 2b. Se superó el límite de intentos: el sistema indica esperar unos minutos y no inicia sesión, aunque la contraseña sea correcta.
@@ -162,9 +162,10 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     1. El usuario elige "Cerrar sesión".
     2. El sistema pide confirmación.
     3. El usuario confirma.
-    4. El cliente elimina el token y los datos guardados y muestra el inicio de sesión.
+    4. El cliente elimina el token y los datos guardados y muestra el inicio de sesión. En la web, la API borra la cookie de sesión.
 - **Flujos alternativos**
     - 3a. El usuario cancela: la sesión continúa.
+    - 4a. En la web, la API no responde: se muestra el error y la sesión continúa.
     - 1a. *Cerrar todas las sesiones*: en Configuración, el usuario elige cerrar la sesión en todos sus dispositivos y confirma. La API invalida todos sus tokens y el cliente muestra el inicio de sesión. Los demás dispositivos vuelven al inicio de sesión en su próxima petición.
 - **Postcondición**: no queda sesión en el dispositivo. Una sesión de pago abierta **no** se pierde (está guardada en el servidor).
 
@@ -397,7 +398,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2a. No tiene entidades: el sistema muestra un estado vacío que explica qué es una entidad, con un botón para crear la primera.
     - 3a. Ninguna entidad coincide con la búsqueda: el sistema lo avisa con el texto buscado.
     - 2b. El usuario alterna entre vista de lista y de grilla (solo en la web).
-    - 2c. El usuario elige "Ver eliminadas": el sistema muestra las entidades eliminadas ya traídas en el paso 2, sin otra consulta. Al elegir restaurar una y confirmar, el sistema la reactiva, lo registra en su historial y la entidad vuelve al listado de activas, sin vínculo.
+    - 2c. El usuario elige "Ver eliminadas": el sistema muestra las entidades eliminadas ya traídas en el paso 2, sin otra consulta. Al elegir restaurar una y confirmar, el sistema la reactiva, lo registra en su historial y la entidad vuelve al listado de activas, sin vínculo, aunque ahora haya otra entidad vinculada a esa persona. Si hay una activa con el mismo nombre, no la restaura y lo informa (`ENTITY_ALREADY_EXISTS`).
 
 ### CU-10 — Crear entidad
 
@@ -525,6 +526,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     6. El sistema registra "gasto creado" en el historial de la entidad y muestra el gasto en pantalla.
 - **Flujos alternativos**
     - 2a. La entidad no existe todavía: el usuario la crea en el mismo formulario (CU-10).
+    - 2f. La entidad elegida está vinculada, sea nueva o existente: el formulario avisa con quién se comparte el gasto y que esa persona lo tiene que aprobar (RF-CMP-01).
     - 5a. *Pagar con otra entidad* («extend»): el usuario eligió otra entidad propia como medio de pago; si no existe todavía, la crea en el mismo formulario (CU-10) y queda elegida como entidad de pago. El sistema verifica esa entidad y crea además un gasto en ella, con el tipo opuesto y los mismos datos. Los dos gastos quedan independientes: no se enlazan.
     - 5b. *Compartir con la contraparte* («extend»): la entidad está vinculada. El gasto se crea pendiente de aprobación, el sistema genera una copia pendiente con el tipo opuesto para la contraparte y la notifica (CU-38). El gasto no aparece como activo hasta que sea aprobado (CU-33).
     - 4a. La entidad, o la entidad de pago, no existe o fue eliminada: el sistema lo informa y no crea nada.
@@ -671,6 +673,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     1. El usuario activa "postergar" en un gasto.
     2. El sistema marca el gasto como postergado y lo registra en el historial del gasto y de la entidad.
     3. Si el gasto estaba marcado en la sesión de pago, el sistema le quita la marca en la misma operación y el cliente deja de mostrarlo como marcado.
+    4. Si el gasto es compartido, el de la otra persona no cambia y no se le avisa.
 - **Flujos alternativos**
     - 1a. El usuario quita la postergación: el sistema la revierte y lo registra. La marca que se quitó al postergar no vuelve.
     - 2a. El sistema rechaza el cambio: el gasto no se posterga, la marca de la sesión se conserva y el cliente muestra el error.
@@ -820,10 +823,10 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-32 — Ver compartidos
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-CMP-02, RF-CMP-11, RF-DSH-08
+- **Requerimientos**: RF-CMP-02, RF-CMP-11, RF-DSH-08, RF-NOT-07
 - **Flujo principal**
     1. El usuario abre Compartidos.
-    2. El sistema muestra los gastos recibidos y los emitidos, con su estado, los pagos "por confirmar" y "esperando", y las solicitudes de reversión por responder y las propias, cada uno con su tipo (egreso o ingreso) visto desde el lado del usuario.
+    2. El sistema muestra los gastos recibidos y los emitidos, con su estado, los pagos "por confirmar" y "esperando", las solicitudes de reversión por responder y las propias, y las bajas por responder (CU-38, 5e y 5f), cada uno con su tipo (egreso o ingreso) visto desde el lado del usuario.
     3. El sistema actualiza los contadores de pendientes de la navegación.
 
 ### CU-33 — Aprobar gasto compartido
@@ -838,6 +841,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     4. El sistema asigna la copia a esa entidad y activa tanto la copia como el gasto original.
     5. El sistema registra el gasto en el historial de la entidad del receptor y notifica al emisor (CU-38).
 - **Flujos alternativos**
+    - 2b. El receptor ya tiene una entidad vinculada al emisor: el sistema no le pide elegir, muestra que el gasto se agrega a esa entidad y continúa en 4 cuando el receptor confirma.
     - 2a. El receptor no tiene entidades: el sistema no muestra el selector y propone crear una entidad con el nombre del emisor (o su email si no tiene nombre), que el receptor puede editar. Continúa en 3a.
     - 3a. El receptor indica el nombre de una entidad nueva: el sistema la crea, la vincula al emisor y continúa en 4. El historial de la entidad muestra, en ese orden, la creación, la vinculación y el gasto aceptado.
     - 4a. La entidad existente elegida no está vinculada a nadie y el receptor no tiene otra entidad vinculada al emisor: el sistema la vincula al emisor y lo registra en su historial. Los demás gastos pendientes de ese emisor pasan a sugerir esta entidad.
@@ -949,8 +953,6 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     | `edicion.rechazada` | CU-46, CU-56 | Quien pidió la edición |
     | `entidad.vinculada` | CU-15 | Usuario vinculado |
     | `entidad.desvinculada` | CU-15 | Usuario desvinculado |
-    | `gasto.postergado` | CU-23 | La otra parte |
-    | `gasto.postergacion_quitada` | CU-23 | La otra parte |
     | `notificacion.nueva` | Cualquiera de los anteriores, si se guardó | Destinatario (solo para refrescar la campana) |
 
 - **Flujos alternativos**
@@ -959,9 +961,11 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 5a. La app Android está en segundo plano o cerrada y tiene push activas: el aviso llega como notificación push. Al tocarla, la app abre Notificaciones.
     - 5b. La app Flutter está en primer plano, o en segundo plano sin push activas: el aviso es una notificación local del sistema. Al tocarla, la app abre Notificaciones.
     - 5c. La app no tiene push activas y el sistema la cerró o cortó su conexión: el aviso inmediato no llega; el actor ve la notificación en la campana al volver a abrirla.
+    - 5g. El aviso es por varios pagos registrados o confirmados juntos: llega uno solo y dice cuántos son.
+    - 5h. El teléfono tiene bloqueadas las notificaciones de la app: la pantalla Notificaciones lo indica y permite activarlas (RF-NOT-04).
     - 5d. La notificación es `entidad.desvinculada` y el actor sigue vinculado a esa persona: puede elegir "Desvincular también" y confirmar (RF-NOT-06).
-    - 5e. La notificación es `compartido.desvinculado` porque la otra persona eliminó el gasto compartido: el actor elige "Sí, eliminarlo", y el sistema da de baja su gasto y actualiza sus pantallas, o "No, conservarlo", y el gasto queda como individual. La notificación queda leída y muestra la respuesta (RF-NOT-07).
-    - 5f. La notificación es `entidad.eliminada` y el actor tiene una entidad vinculada a quien eliminó: con "Sí, eliminarlo" el sistema elimina esa entidad con todos sus gastos, sin avisarle a la otra persona, y actualiza sus pantallas; con "No, conservarlo" todo queda y los gastos pasan a ser individuales (RF-NOT-07).
+    - 5e. La notificación es `compartido.desvinculado` porque la otra persona eliminó el gasto compartido: la notificación lleva a Compartidos, donde el actor elige "Sí, eliminarlo", y el sistema da de baja su gasto y actualiza sus pantallas, o "No, conservarlo", y el gasto queda como individual. La notificación queda leída y muestra la respuesta (RF-NOT-07).
+    - 5f. La notificación es `entidad.eliminada` y el actor tiene una entidad vinculada a quien eliminó: también se responde en Compartidos. Con "Sí, eliminarlo" el sistema elimina esa entidad con todos sus gastos, sin avisarle a la otra persona, y actualiza sus pantallas; con "No, conservarlo" todo queda y los gastos pasan a ser individuales (RF-NOT-07).
 
 ### CU-40 — Retirar pago compartido
 

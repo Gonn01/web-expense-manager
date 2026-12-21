@@ -128,7 +128,7 @@
                 }
               }
             },
-            "description": "Devuelve user y un token JWT válido por 7 días, hasta que se revoque. Con Firebase configurado en la API valida la contraseña contra Firebase y responde 403 EMAIL_NOT_VERIFIED si el email no está verificado; una cuenta con la contraseña todavía en la base se pasa a Firebase. Responde 429 TOO_MANY_ATTEMPTS al superar el límite de intentos."
+            "description": "Devuelve user y un token JWT válido por 7 días, hasta que se revoque. Con Firebase configurado en la API valida la contraseña contra Firebase y responde 403 EMAIL_NOT_VERIFIED si el email no está verificado; una cuenta con la contraseña todavía en la base se pasa a Firebase. Responde 429 TOO_MANY_ATTEMPTS al superar el límite de intentos. Con el encabezado X-Web-Client: 1 (la web) el token va en una cookie HttpOnly y el cuerpo trae data.session_id en lugar de data.token."
           },
           "response": []
         },
@@ -250,7 +250,34 @@
                 }
               }
             },
-            "description": "Obligatorio: idToken, el ID token de Firebase de un login real con Google. La API lo verifica y toma de él la identidad. Opcionales para vincular una cuenta que ya tiene contraseña: password, o discardPassword: true para eliminarla. Sin ellos responde 409 LINK_REQUIRES_PASSWORD."
+            "description": "Obligatorio: idToken, el ID token de Firebase de un login real con Google. La API lo verifica y toma de él la identidad. Opcionales para vincular una cuenta que ya tiene contraseña: password, o discardPassword: true para eliminarla. Sin ellos responde 409 LINK_REQUIRES_PASSWORD. Con el encabezado X-Web-Client: 1 (la web) el token va en una cookie HttpOnly y el cuerpo trae data.session_id en lugar de data.token."
+          },
+          "response": []
+        },
+        {
+          "name": "Cerrar sesión (web)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Web-Client",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Borra la cookie HttpOnly de sesión de la web si el encabezado X-Session-Id es el de esa sesión (el session_id del login). Responde siempre 200 con data.closed. No invalida tokens Bearer: para eso está Usuario > Cerrar todas las sesiones."
           },
           "response": []
         }
@@ -1083,7 +1110,7 @@
                 "restaurar"
               ]
             },
-            "description": "Restaura solo los gastos dados de baja con la entidad que nunca fueron compartidos. No recupera el vínculo."
+            "description": "Restaura la entidad con los gastos dados de baja con ella; los que fueron compartidos vuelven como individuales. No recupera el vínculo. Si hay una entidad activa con el mismo nombre responde ENTITY_ALREADY_EXISTS."
           },
           "response": []
         }
@@ -1419,7 +1446,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Solo afecta a la sesión de pago del usuario: si el gasto es compartido, no cambia el de la otra persona ni le avisa."
           },
           "response": []
         },
@@ -2073,7 +2101,7 @@
                 "eliminar-gasto"
               ]
             },
-            "description": "Solo para una notificación con offerDelete: compartido.desvinculado (eliminar: true da de baja el gasto propio, ownGastoId) o entidad.eliminada (da de baja la entidad propia entityId con sus gastos, sin avisar a quien la eliminó primero). false conserva todo. Guarda deleteAnswer (DELETED o KEPT), la marca leída y devuelve { notification, unread_count }. Una ya respondida se devuelve sin cambios. Plan Gratis: responde 403 PLAN_NOTIFICATIONS_NOT_INCLUDED (no tiene notificaciones)."
+            "description": "Solo para una notificación con offerDelete: compartido.desvinculado (eliminar: true da de baja el gasto propio, ownGastoId) o entidad.eliminada (da de baja la entidad propia entityId con sus gastos, sin avisar a quien la eliminó primero). false conserva todo. Guarda deleteAnswer (DELETED o KEPT), la marca leída y devuelve { notification, unread_count }. Una ya respondida se devuelve sin cambios. Se responde desde Compartidos y no depende del plan."
           },
           "response": []
         },
@@ -2119,7 +2147,8 @@
                     "notificaciones",
                     "pendientes"
                   ]
-                }
+                },
+                "description": "Devuelve recibidos, emitidos, pagos, reversiones y ediciones (cada uno con porConfirmar y esperando) y bajas: gastos o entidades que la otra persona eliminó y falta decidir si eliminar o conservar. Cada baja trae id (el de la notificación, para «Responder: eliminar gasto propio»), event, actor_name, confirmed_payments, gasto_id, gasto_name, type, entity_id y entity_name."
               },
               "response": []
             },
@@ -2154,7 +2183,7 @@
                     }
                   }
                 },
-                "description": "Enviar financial_entity_id o new_entity_name."
+                "description": "Enviar financial_entity_id o new_entity_name. Si el usuario ya tiene una entidad vinculada al emisor, se usa esa y se ignora el body."
               },
               "response": []
             },

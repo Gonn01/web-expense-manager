@@ -21,7 +21,7 @@ export default function Sidebar() {
     const idle = 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5';
     const active = 'bg-primary/20 text-primary';
 
-    const { user, logout, token } = useAuth();
+    const { user, signOut, sessionId } = useAuth();
     const navigate = useNavigate();
     const {
         pendingCount,
@@ -42,15 +42,16 @@ export default function Sidebar() {
     const closeMobile = useCallback(() => setMobileOpen(false), [setMobileOpen]);
     const pendingNoticeIds = useRef(new Set());
     const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+    const [signingOut, setSigningOut] = useState(false);
 
     useEffect(() => {
-        loadPendingCount(token);
-    }, [token, loadPendingCount]);
+        loadPendingCount(sessionId);
+    }, [sessionId, loadPendingCount]);
 
     useEffect(() => {
         resetNotificaciones();
-        if (isPaid) loadNotificaciones(token);
-    }, [token, isPaid, resetNotificaciones, loadNotificaciones]);
+        if (isPaid) loadNotificaciones(sessionId);
+    }, [sessionId, isPaid, resetNotificaciones, loadNotificaciones]);
 
     useEffect(() => {
         if (isDesktop) closeMobile();
@@ -72,17 +73,22 @@ export default function Sidebar() {
     }, [setPendingPaymentsCount]);
 
     const reloadPendingCount = useCallback(() => {
-        loadPendingCount(token);
-    }, [loadPendingCount, token]);
+        loadPendingCount(sessionId);
+    }, [loadPendingCount, sessionId]);
 
     const reloadEntities = useCallback(() => {
-        useEntitiesStore.getState().loadEntities(token);
-    }, [token]);
+        useEntitiesStore.getState().loadEntities(sessionId);
+    }, [sessionId]);
+
+    const reloadEntitiesAndPending = useCallback(() => {
+        reloadEntities();
+        reloadPendingCount();
+    }, [reloadEntities, reloadPendingCount]);
 
     const handleNotificacionNueva = useCallback(
         async ({ id } = {}) => {
             if (id != null) pendingNoticeIds.current.add(String(id));
-            await loadNotificaciones(token);
+            await loadNotificaciones(sessionId);
             const { items } = useNotificacionesStore.getState();
             for (const item of takeAnnounceable(pendingNoticeIds.current, items)) {
                 const notice = buildNotification(item.event, item.data);
@@ -91,7 +97,7 @@ export default function Sidebar() {
                 }
             }
         },
-        [loadNotificaciones, token],
+        [loadNotificaciones, sessionId],
     );
 
     const pusherEvents = useMemo(
@@ -99,13 +105,13 @@ export default function Sidebar() {
             'notificacion.nueva': handleNotificacionNueva,
             'entidad.vinculada': reloadEntities,
             'entidad.desvinculada': reloadEntities,
-            'entidad.eliminada': reloadEntities,
+            'entidad.eliminada': reloadEntitiesAndPending,
             'compartido.nuevo': increasePendingCount,
             'compartido.rechazado': reloadPendingCount,
             'compartido.descartado': reloadPendingCount,
             'compartido.desvinculado': reloadPendingCount,
             'compartido.retirado': reloadPendingCount,
-            'pago.pendiente': increasePendingPayments,
+            'pago.pendiente': reloadPendingCount,
             'pago.retirado': reloadPendingCount,
             'pago.reversion_solicitada': increasePendingPayments,
             'pago.reversion_cancelada': reloadPendingCount,
@@ -115,6 +121,7 @@ export default function Sidebar() {
         [
             handleNotificacionNueva,
             reloadEntities,
+            reloadEntitiesAndPending,
             increasePendingCount,
             increasePendingPayments,
             reloadPendingCount,
@@ -123,14 +130,16 @@ export default function Sidebar() {
 
     usePusherChannel(userRealtimeChannel(user?.id), pusherEvents);
 
-    const handleLogout = () => {
-        logout();
-        navigate('/login', { replace: true });
-    };
-
-    const handleConfirmLogout = () => {
-        setConfirmLogoutOpen(false);
-        handleLogout();
+    const handleConfirmLogout = async () => {
+        setSigningOut(true);
+        try {
+            await signOut();
+            navigate('/login', { replace: true });
+        } catch {
+            setConfirmLogoutOpen(false);
+        } finally {
+            setSigningOut(false);
+        }
     };
 
     const avatar = user?.avatar;
@@ -274,6 +283,7 @@ export default function Sidebar() {
                 title={t('common.signOut2')}
                 message={t('common.youLlNeedToSignInAgain')}
                 confirmLabel={t('common.signOut')}
+                loading={signingOut}
                 cancelLabel={t('common.cancel')}
                 onConfirm={handleConfirmLogout}
                 onCancel={() => setConfirmLogoutOpen(false)}

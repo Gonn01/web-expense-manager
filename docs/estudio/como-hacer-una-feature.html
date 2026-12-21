@@ -317,12 +317,12 @@ npm run test:integration</pre>
 <p class="stack">web-plataformas-de-desarrollo · página → hooks <code>-data</code> / <code>-ui</code> → store → <code>services/</code></p>
 
 <h3><span class="step">1</span>La llamada HTTP en <code>services/api.js</code></h3>
-<p>Toda llamada a la API propia pasa por la instancia única de axios. Cada función recibe el token por argumento (no hay header por defecto) y devuelve <code>data.data</code> ya desenvuelto. El interceptor muestra el error: la función no lo maneja.</p>
-<pre><span class="file">src/services/api.js</span>export const updateEntityMercadoPagoAlias = async (id, alias, token) =&gt; {
+<p>Toda llamada a la API propia pasa por la instancia única de axios. Cada función recibe el identificador de sesión por argumento y lo manda con <code>sessionHeaders</code> (el token va en la cookie) y devuelve <code>data.data</code> ya desenvuelto. El interceptor muestra el error: la función no lo maneja.</p>
+<pre><span class="file">src/services/api.js</span>export const updateEntityMercadoPagoAlias = async (id, alias, sessionId) =&gt; {
     const { data } = await api.put(
         `/entidades-financieras/${id}/alias-mercado-pago`,
         { alias },
-        { headers: { Authorization: `Bearer ${token}` } },
+        { headers: sessionHeaders(sessionId) },
     );
     return data.data;
 };</pre>
@@ -358,13 +358,13 @@ describe('isValidMercadoPagoAlias', () =&gt; {
 <p><code>use-entidad-data.js</code> habla con la API. No hay actualización optimista: el estado cambia con lo que devuelve el servidor, y se aplica solo ese campo en lugar de volver a pedir toda la pantalla. Como el cambio deja una línea en el historial, lo recarga si esa pestaña está abierta.</p>
 <pre><span class="file">src/pages/detalle_entidad/hooks/use-entidad-data.js</span>    const actualizarAliasMercadoPago = useCallback(
         async (alias) =&gt; {
-            const data = await updateEntityMercadoPagoAlias(id, alias, token);
+            const data = await updateEntityMercadoPagoAlias(id, alias, sessionId);
             setEntity((prev) =&gt;
                 prev ? { ...prev, mercado_pago_alias: data.mercado_pago_alias ?? null } : prev,
             );
             reloadHistoryIfOpen();
         },
-        [id, token, reloadHistoryIfOpen],
+        [id, sessionId, reloadHistoryIfOpen],
     );</pre>
 
 <h3><span class="step">4</span>Hook de interfaz: modal abierto y «guardando»</h3>
@@ -780,7 +780,7 @@ melos run test</pre>
 <div>
 <h3>Web</h3>
 <ul class="check">
-<li>Función en <code>services/api.js</code> con el token por argumento</li>
+<li>Función en <code>services/api.js</code> con el identificador de sesión por argumento</li>
 <li>Regla pura en <code>utils/</code> de la carpeta que la usa, con su test</li>
 <li>Datos en <code>use-&lt;feature&gt;-data.js</code>; interfaz en <code>use-&lt;feature&gt;-ui.js</code></li>
 <li>Componente que no llama a la API; <code>useDiscardGuard</code>, <code>btn-save</code>, spinner sin cambiar el tamaño</li>
