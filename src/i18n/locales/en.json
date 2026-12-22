@@ -208,7 +208,7 @@
             },
             "PLAN_LINK_LIMIT": {
                 "title": "Free plan limit",
-                "message": "The Free plan allows sharing with up to 2 people. Upgrade to the Paid plan to link more."
+                "message": "The Free plan allows sharing with up to 6 people. Upgrade to the Paid plan to link more."
             },
             "PLAN_NOTIFICATIONS_NOT_INCLUDED": {
                 "title": "Paid plan feature",
@@ -1017,7 +1017,8 @@
         "entityDeletedOffer": "{{who}} deleted an entity shared with you. Do you want to delete your entity \"{{entity}}\" and its expenses too?",
         "expensePostponed": "{{who}} postponed {{expense}}",
         "expenseUnpostponed": "{{who}} removed the postponement of {{expense}}",
-        "invitationAccepted": "{{who}} accepted your invitation"
+        "invitationAccepted": "{{who}} accepted your invitation",
+        "planRewardEarned": "You earned a free month of the paid plan for inviting 3 people!"
     },
     "notifications": {
         "title": "Notifications",
@@ -1614,6 +1615,7 @@
     "plan": {
         "free": "Free",
         "paid": "Paid",
+        "paidByReferrals": "Paid (from invitations)",
         "cardTitle": "Your plan",
         "currentPlan": "Current plan: <strong>{{plan}}</strong>",
         "freeHint": "The Free plan never expires. The Paid plan removes every limit.",
@@ -1635,6 +1637,11 @@
         "yes": "Yes",
         "no": "No",
         "unlimited": "Unlimited",
+        "referralsTitle": "Invitation reward",
+        "referralsProgress": "{{done}} of {{total}} invited people for your next free month",
+        "bonusUntil": "Free paid plan until {{date}}",
+        "bankedMonths_one": "You have {{count}} free month saved for when you switch to the free plan",
+        "bankedMonths_other": "You have {{count}} free months saved for when you switch to the free plan",
         "chartLocked": "This chart is part of the Paid plan.",
         "historyNotice_one": "Free plan: you see the closings of the last month. The Paid plan shows the full history.",
         "historyNotice_other": "Free plan: you see the closings of the last {{count}} months. The Paid plan shows the full history."

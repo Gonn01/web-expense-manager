@@ -138,6 +138,11 @@ const BUILDERS = {
         icon: 'person_add',
         tone: 'success',
     }),
+    'plan.premio_ganado': () => ({
+        message: t('realtime.planRewardEarned'),
+        icon: 'redeem',
+        tone: 'success',
+    }),
     'entidad.desvinculada': ({ who }) => ({
         message: t('realtime.entityUnlinked', { who }),
         icon: 'link_off',
@@ -217,6 +222,7 @@ export function notificationTarget(notification, entities) {
     if (ACTION_EVENTS.has(event) || deleteOfferState(notification) === 'PENDING') {
         return '/app/compartidos';
     }
+    if (event === 'plan.premio_ganado') return '/app/configuracion';
     if (data.deleteAnswer === DeleteAnswer.DELETED) return null;
     if (leftExpensePaused(event, data)) return null;
     if (data.ownGastoId != null) return `/app/gastos/${data.ownGastoId}`;

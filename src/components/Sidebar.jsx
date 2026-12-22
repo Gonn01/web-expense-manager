@@ -32,7 +32,7 @@ export default function Sidebar() {
     } = useCompartidosStore();
     const loadNotificaciones = useNotificacionesStore((s) => s.load);
     const resetNotificaciones = useNotificacionesStore((s) => s.reset);
-    const { isPaid } = usePlan();
+    const { isPaid, reload: reloadPlan } = usePlan();
     const isDesktop = useMediaQuery(DESKTOP_QUERY);
     const collapsedPreference = useUIStore((s) => s.sidebarCollapsed);
     const collapsed = collapsedPreference && isDesktop;
@@ -105,6 +105,7 @@ export default function Sidebar() {
             'notificacion.nueva': handleNotificacionNueva,
             'entidad.vinculada': reloadEntities,
             'invitacion.aceptada': reloadEntities,
+            'plan.premio_ganado': reloadPlan,
             'entidad.desvinculada': reloadEntities,
             'entidad.eliminada': reloadEntitiesAndPending,
             'compartido.nuevo': increasePendingCount,
@@ -123,6 +124,7 @@ export default function Sidebar() {
             handleNotificacionNueva,
             reloadEntities,
             reloadEntitiesAndPending,
+            reloadPlan,
             increasePendingCount,
             increasePendingPayments,
             reloadPendingCount,

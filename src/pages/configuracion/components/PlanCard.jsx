@@ -1,10 +1,13 @@
 import { Trans } from 'react-i18next';
 import Icon from '@/components/Icon';
 import { t } from '@/i18n';
-import { planUsageRows } from '@/utils/plan';
+import { formatDateShort } from '@/utils/format-date';
+import { planUsageRows, referralProgress } from '@/utils/plan';
 
-export function PlanCard({ isPaid, limits, usage }) {
+export function PlanCard({ isPaid, bonus = false, limits, usage, referrals }) {
     const rows = planUsageRows(limits, usage);
+    const progress = referralProgress(referrals);
+    const planName = isPaid ? (bonus ? t('plan.paidByReferrals') : t('plan.paid')) : t('plan.free');
     const historyValue = limits
         ? t('plan.historyMonths', { count: limits.history_months })
         : t('plan.historyAll');
@@ -23,13 +26,13 @@ export function PlanCard({ isPaid, limits, usage }) {
                     }`}
                 >
                     <Icon name={isPaid ? 'workspace_premium' : 'redeem'} className="text-sm" />
-                    {isPaid ? t('plan.paid') : t('plan.free')}
+                    {planName}
                 </span>
             </div>
             <p className="text-sm text-slate-500 dark:text-slate-400 mb-3">
                 <Trans
                     i18nKey="plan.currentPlan"
-                    values={{ plan: isPaid ? t('plan.paid') : t('plan.free') }}
+                    values={{ plan: planName }}
                     components={{ strong: <strong className="text-slate-900 dark:text-white" /> }}
                 />{' '}
                 {isPaid ? t('plan.paidHint') : t('plan.freeHint')}
@@ -67,6 +70,53 @@ export function PlanCard({ isPaid, limits, usage }) {
                     </dd>
                 </div>
             </dl>
+
+            {progress && (
+                <section
+                    aria-label={t('plan.referralsTitle')}
+                    className="mt-4 border-t border-black/10 dark:border-white/10 pt-3 grid gap-2"
+                >
+                    <h3 className="flex items-center gap-1.5 text-sm font-medium text-slate-900 dark:text-white">
+                        <Icon
+                            name="group_add"
+                            className="text-base text-emerald-700 dark:text-primary"
+                        />
+                        {t('plan.referralsTitle')}
+                    </h3>
+                    <div
+                        role="progressbar"
+                        aria-valuemin={0}
+                        aria-valuemax={progress.total}
+                        aria-valuenow={progress.done}
+                        aria-label={t('plan.referralsProgress', {
+                            done: progress.done,
+                            total: progress.total,
+                        })}
+                        className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
+                    >
+                        <div
+                            className="h-full rounded-full bg-primary transition-all"
+                            style={{ width: `${progress.percent}%` }}
+                        />
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                        {t('plan.referralsProgress', {
+                            done: progress.done,
+                            total: progress.total,
+                        })}
+                    </p>
+                    {bonus && progress.bonusUntil && (
+                        <p className="text-xs font-semibold text-emerald-700 dark:text-primary">
+                            {t('plan.bonusUntil', { date: formatDateShort(progress.bonusUntil) })}
+                        </p>
+                    )}
+                    {progress.bankedMonths > 0 && (
+                        <p className="text-xs font-semibold text-emerald-700 dark:text-primary">
+                            {t('plan.bankedMonths', { count: progress.bankedMonths })}
+                        </p>
+                    )}
+                </section>
+            )}
 
             {!isPaid && (
                 <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">

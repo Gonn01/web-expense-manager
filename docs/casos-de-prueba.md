@@ -210,7 +210,7 @@ RF-PLN-01, RF-PLN-06 · Precondición: A tiene sesión iniciada.
 
 | ID | Escenario | Resultado esperado | Flujo | Automatización |
 | --- | --- | --- | --- | --- |
-| CP-59-01 | Con el plan Gratis, 1 entidad y 1 gasto, abrir Configuración | «Tu plan» muestra Gratis, 1 de 10 entidades, 1 de 50 gastos activos, 0 de 5 categorías, 0 de 2 personas, últimos 3 meses, 1 gráfico, notificaciones No y cómo pasar a Pago | FP, 2b | `integration/planes.test.js`, `planes.service.test.js`, `plan.test.js`, `plan_cubit_test.dart` |
+| CP-59-01 | Con el plan Gratis, 1 entidad y 1 gasto, abrir Configuración | «Tu plan» muestra Gratis, 1 de 10 entidades, 1 de 50 gastos activos, 0 de 5 categorías, 0 de 6 personas, últimos 3 meses, 1 gráfico, notificaciones No y cómo pasar a Pago | FP, 2b | `integration/planes.test.js`, `planes.service.test.js`, `plan.test.js`, `plan_cubit_test.dart` |
 | CP-59-02 | Pasar a A a Pago con `npm run plan:set` y volver a abrir Configuración sin cerrar sesión | Muestra Pago con todo «Ilimitado», historial «Todo» y notificaciones Sí; los gráficos quedan disponibles y aparece la campana | 2a | `integration/planes.test.js`, `plan_cubit_test.dart` |
 
 ### CU-54 — Consultar cómo eliminar la cuenta
@@ -334,7 +334,7 @@ RF-ENT-09, RF-ENT-10, RF-ENT-03, RF-ENT-17, RF-NOT-06 · Precondición: la entid
 | CP-15-02 | Desvincular «Banco» y confirmar | Se quita el vínculo y queda en el historial; los gastos ya compartidos no cambian | FP | `entidades-financieras.operaciones.test.js` |
 | CP-15-03 | Vincular con el propio email y con el de B | Rechazo en los dos casos; en el último indica que B ya está en «Bruno» | 2b, 2c | `entidades-financieras.operaciones.test.js` |
 | CP-15-04 | Vincular dos entidades con C al mismo tiempo | Solo una queda vinculada | 2c | `integration/concurrency.test.js` |
-| CP-15-05 | Con el plan Gratis y 2 entidades vinculadas, vincular una tercera; después cambiar la persona de una de las vinculadas | La tercera se rechaza (`PLAN_LINK_LIMIT`); el cambio de persona se hace | 2d | `integration/planes.test.js`, `planes.service.test.js` |
+| CP-15-05 | Con el plan Gratis y 6 entidades vinculadas, vincular una séptima; después cambiar la persona de una de las vinculadas | La séptima se rechaza (`PLAN_LINK_LIMIT`); el cambio de persona se hace | 2d | `integration/planes.test.js`, `planes.service.test.js` |
 | CP-15-06 | Vincular «Banco» con `dana@ejemplo.com`, que no tiene cuenta | No vincula y pregunta si quiere invitarla, con Invitar y Cancelar (sin Crear sin vincular); con Invitar, «Banco» queda con la invitación pendiente | 2a | `integration/invitaciones.test.js`, `entidad_detalle_invitacion_test.dart`, `use-entity-invitation.test.jsx` |
 | CP-15-07 | Vincular a C una entidad que tiene una invitación pendiente | Queda vinculada a C y la invitación se cancela | FP 3 | `entidades-financieras.invitaciones.test.js`, `entidad_detalle_invitacion_test.dart` |
 | CP-15-08 | Vincular «Banco» con `juan@gmail` | Rechazo `VALIDATION_ERROR` (400) sin buscar al usuario; no se pregunta si invitar y se avisa «Ingresá un email válido» | 2e | `entidades-financieras.controller.test.js`, `integration/invitaciones.test.js`, `LinkUserDialog.test.jsx`, `entidad_detalle_invitacion_test.dart` |
@@ -361,7 +361,7 @@ RF-ENT-17, RF-ENT-03, RF-ENT-09, RF-PLN-02, RF-NOT-01 · Precondición: A tiene 
 | CP-60-03 | Invitar a B (ya tiene cuenta) o al propio email | Rechazo `INVITED_EMAIL_REGISTERED` o `CANNOT_LINK_OWN_ACCOUNT`; no se invita | 2a | `invitaciones.service.test.js` |
 | CP-60-04 | Con Dana invitada en «Banco», invitarla también desde «Tarjeta Visa» | Rechazo `INVITATION_ALREADY_PENDING` | 2b | `invitaciones.service.test.js`, `integration/invitaciones.test.js` |
 | CP-60-05 | Invitar desde una entidad vinculada | Rechazo `ENTITY_ALREADY_HAS_LINK` | 2c | `invitaciones.service.test.js` |
-| CP-60-06 | Con el plan Gratis y 2 personas entre vínculos e invitaciones vigentes, invitar a una tercera | Diálogo «Límite del plan Gratis» (`PLAN_LINK_LIMIT`); no se invita. Las invitaciones vencidas o de entidades eliminadas no cuentan | 2d | `invitaciones.service.test.js`, `integration/invitaciones.test.js` |
+| CP-60-06 | Con el plan Gratis y 6 personas entre vínculos e invitaciones vigentes, invitar a una séptima | Diálogo «Límite del plan Gratis» (`PLAN_LINK_LIMIT`); no se invita. Las invitaciones vencidas o de entidades eliminadas no cuentan | 2d | `invitaciones.service.test.js`, `integration/invitaciones.test.js` |
 | CP-60-07 | Emitir la invitación número 21 del día | Rechazo `TOO_MANY_ATTEMPTS`; no se invita | 2e | `invitaciones.service.test.js` |
 | CP-60-08 | Reenviar la invitación | Link nuevo y 90 días más; el link anterior responde `INVITATION_NOT_FOUND` | 5a | `invitaciones.service.test.js`, `integration/invitaciones.test.js`, `use-entity-invitation.test.jsx`, `entidades_invitaciones_test.dart` |
 | CP-60-09 | Cambiar el email a `eva@ejemplo.com` | La invitación anterior queda cancelada y hay una nueva para Eva | 5b | `integration/invitaciones.test.js`, `use-entity-invitation.test.jsx`, `InvitationEmailDialog.test.jsx`, `entidades_invitaciones_test.dart` |
@@ -377,6 +377,27 @@ RF-ENT-17, RF-ENT-03, RF-ENT-09, RF-PLN-02, RF-NOT-01 · Precondición: A tiene 
 | CP-60-19 | Consultar `GET /invitaciones/:token` 31 veces en 15 minutos desde la misma IP | La consulta 31 responde 429 `TOO_MANY_ATTEMPTS` sin buscar la invitación | 6e | `invitaciones.service.test.js`, `invitaciones.controller.test.js`, `integration/invitaciones.test.js` |
 | CP-60-20 | Cambiar el email de la invitación por `juan@gmail`, o invitar con un email mal escrito desde la API | El cliente avisa «Ingresá un email válido» y no envía nada; la API responde `VALIDATION_ERROR` y no crea la invitación | 2f | `invitaciones.service.test.js`, `InvitationEmailDialog.test.jsx`, `invitation_flows_test.dart` |
 | CP-60-21 | Con la red lenta, tocar dos veces Reenviar, Cambiar email o Cancelar invitación en el detalle de la entidad en la app | Se hace un solo pedido: no se genera un segundo link ni se gasta otra de las 20 invitaciones del día, y cancelar no muestra `INVITATION_NOT_FOUND`; mientras espera, las acciones de esa entidad quedan deshabilitadas, como en la web | 5a, 5b, 5c | `entidad_detalle_invitacion_test.dart` |
+
+### CU-61 — Ganar meses de plan pago por invitaciones
+
+RF-PLN-07, RF-ENT-17, RF-NOT-01 · Precondición: A tiene sesión iniciada e invitó a personas sin cuenta (CU-60).
+
+| ID | Escenario | Resultado esperado | Flujo | Automatización |
+| --- | --- | --- | --- | --- |
+| CP-61-01 | Caro, invitada por A, se registra con el link e inicia sesión | Cuenta como invitación efectiva: el resumen del plan de A muestra 1, el próximo mes a las 3 y faltan 2 | FP 1-2 | `integration/premio-invitaciones.test.js`, `planes.service.test.js` |
+| CP-61-02 | La invitación se aceptó con una cuenta creada antes que la invitación | La invitación queda aceptada pero no suma | 2a | `integration/premio-invitaciones.test.js` |
+| CP-61-03 | La misma persona aceptó dos invitaciones de A | Suma una sola | 2a | `integration/premio-invitaciones.test.js` |
+| CP-61-04 | A tiene el plan Gratis y aceptan su tercera invitación efectiva | Gana 1 mes: `plan_bonus_until` a un mes, `GET /user/plan` responde Pago con `bonus: true` y sin límites, y recibe el aviso `plan.premio_ganado` | FP 3-5 | `integration/premio-invitaciones.test.js`, `planes.service.test.js`, `invitaciones.service.test.js`, `push-messages.test.js` |
+| CP-61-05 | Aceptan la sexta invitación efectiva | Suma 2 meses en total, uno por cada 3, con un aviso por cada mes | FP 3 | `integration/premio-invitaciones.test.js`, `planes.service.test.js` |
+| CP-61-06 | A tiene un premio vigente por 10 días y gana otro mes | La fecha se corre un mes desde el vencimiento; con un premio ya vencido, el mes corre desde ahora | FP 3 | `integration/premio-invitaciones.test.js` |
+| CP-61-07 | A tiene el plan Pago y llega a 3 invitaciones efectivas | El mes queda guardado (`banked_months` 1) sin fecha de premio | 3b | `integration/premio-invitaciones.test.js`, `planes.service.test.js` |
+| CP-61-08 | Pasar a A a Gratis con `npm run plan:set` con 2 meses guardados | Los meses se suman a la fecha del premio (desde su vencimiento si tenía uno vigente), quedan en 0 y A ve el plan Pago por invitaciones; sin meses guardados, el cambio no toca el premio | 3b | `integration/premio-invitaciones.test.js` |
+| CP-61-09 | A tiene 2 efectivas y dos invitadas inician sesión a la vez | Gana un solo mes y recibe un solo aviso | 3c | `integration/premio-invitaciones.test.js` |
+| CP-61-10 | Iniciar sesión con el plan Gratis y un premio vigente | El usuario llega con el plan Pago | FP 5 | `integration/premio-invitaciones.test.js` |
+| CP-61-11 | Con 2 invitaciones efectivas, abrir Configuración | «Tu plan» muestra la barra con «2 de 3 invitados para tu próximo mes gratis» | 3a | `PlanCard.test.jsx`, `plan.test.js`, `referral_progress_test.dart` |
+| CP-61-12 | Con un premio vigente hasta el 22/02/2027, abrir Configuración | El plan figura como «Pago (por invitaciones)», con «Plan pago gratis hasta el 22/02/2027» y sin el texto para pasar a Pago | FP 5 | `PlanCard.test.jsx` |
+| CP-61-13 | Con el plan Pago y 2 meses guardados, abrir Configuración | Muestra «Tenés 2 meses gratis guardados para cuando pases al plan gratis» (en singular con 1) | 3b | `PlanCard.test.jsx` |
+| CP-61-14 | Recibir `plan.premio_ganado` y tocarlo en la campana | Muestra «¡Ganaste un mes de plan pago gratis por invitar a 3 personas!», lleva a Configuración y el plan se vuelve a pedir | FP 4 | `notifications.test.js`, `build_realtime_notification_test.dart`, `notification_target_test.dart` |
 
 ## 3. Gastos
 

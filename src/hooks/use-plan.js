@@ -11,8 +11,10 @@ export function usePlan() {
         useShallow((s) => ({
             storeSessionId: s.sessionId,
             storePlan: s.plan,
+            bonus: s.bonus,
             limits: s.limits,
             usage: s.usage,
+            referrals: s.referrals,
             loadPlan: s.loadPlan,
         })),
     );
@@ -27,8 +29,10 @@ export function usePlan() {
     return {
         plan,
         isPaid: isPaidPlan(plan),
+        bonus: loaded && store.bonus,
         limits: loaded ? store.limits : null,
         usage: loaded ? store.usage : null,
+        referrals: loaded ? store.referrals : null,
         reload: () => (sessionId ? store.loadPlan(sessionId) : undefined),
     };
 }

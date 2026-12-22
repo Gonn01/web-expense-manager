@@ -167,7 +167,7 @@ tr { break-inside: avoid; }
 <li>Con Firebase, la contraseña contra Firebase y que el email esté <strong>verificado</strong> (<code>403 EMAIL_NOT_VERIFIED</code>). Si Firebase no reconoce la contraseña, prueba con el hash bcrypt anterior y, si coincide, migra la cuenta a Firebase sin que el usuario lo note.</li>
 <li>Credenciales incorrectas: <code>401 INVALID_CREDENTIALS</code>. Hace la comparación con bcrypt aunque el email no exista, para que el tiempo de respuesta no revele si la cuenta existe.</li>
 </ul></div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Un login correcto reinicia el contador de intentos del email. Primero elimina las invitaciones canceladas y vencidas (si falla, sigue). Si había invitaciones pendientes y vigentes para ese email, vincula las entidades que lo invitaban y avisa a quien invitó (<code>invitacion.aceptada</code>); si una falla, el login sigue igual.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Un login correcto reinicia el contador de intentos del email. Primero elimina las invitaciones canceladas y vencidas (si falla, sigue). Si había invitaciones pendientes y vigentes para ese email, vincula las entidades que lo invitaban y avisa a quien invitó (<code>invitacion.aceptada</code>); si con eso quien invitó llega a 3, 6, 9… invitaciones efectivas, le otorga meses de plan Pago en la misma transacción y lo avisa (<code>plan.premio_ganado</code>). Si una falla, el login sigue igual. El usuario devuelto trae el plan efectivo.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/auth/firebase-login</div>
@@ -239,10 +239,10 @@ tr { break-inside: avoid; }
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/user/plan</div>
-<div class="row"><div class="k">Para qué</div><div class="v">Devolver el plan del usuario (<code>GRATIS</code> o <code>PAGO</code>), los límites del plan Gratis (<code>limits</code>, <code>null</code> en Pago) y el uso actual (<code>usage</code>: entidades activas, gastos activos, categorías propias y personas vinculadas).</div></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Devolver el plan del usuario (<code>GRATIS</code> o <code>PAGO</code>), los límites del plan Gratis (<code>limits</code>, <code>null</code> en Pago) y el uso actual (<code>usage</code>: entidades activas, gastos activos, categorías propias y personas vinculadas). Con un premio por invitaciones vigente, un usuario Gratis figura como <code>PAGO</code> con <code>bonus: true</code>. También devuelve <code>referrals</code>: invitaciones efectivas (<code>effective</code>), cuántas hacen falta por mes (<code>per_reward</code>), en cuántas llega el próximo mes (<code>next_reward_at</code>) y cuántas faltan (<code>remaining</code>), hasta cuándo dura el premio (<code>bonus_until</code>) y los meses guardados (<code>banked_months</code>).</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">Al abrir la app y al entrar a Configuración, para la tarjeta «Tu plan» y para saber qué bloquear (gráficos, campana de notificaciones, leyenda del historial).</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v">Solo el token.</div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Solo consulta. El plan se cambia a mano con <code>npm run plan:set</code>; no hay endpoint para cambiarlo.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Solo consulta. El plan se cambia a mano con <code>npm run plan:set</code>, que al pasar a Gratis activa los meses guardados; no hay endpoint para cambiarlo.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/user/password-status</div>
@@ -362,7 +362,7 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <li>Que el usuario no tenga otra entidad con ese nombre (<code>400 ENTITY_ALREADY_EXISTS</code>).</li>
 <li>Con email: que exista un usuario con ese email (<code>404 USER_EMAIL_NOT_FOUND</code>, salvo con <code>invitar: true</code>, que en ese caso invita con las reglas de <code>POST /:id/invitacion</code>), que no sea él mismo (<code>400 CANNOT_LINK_OWN_ACCOUNT</code>) y que no tenga ya otra entidad vinculada a ese usuario (<code>400 ENTITY_ALREADY_LINKED</code>, con el nombre de la entidad existente).</li>
 </ul></div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Plan Gratis: hasta 10 entidades activas (<code>403 PLAN_ENTITY_LIMIT</code>) y, con email, hasta 2 personas vinculadas (<code>403 PLAN_LINK_LIMIT</code>). Corre en una transacción que bloquea los vínculos del usuario, así que dos pedidos simultáneos no pueden vincular dos entidades a la misma persona. Registra la creación y el vínculo en el historial y avisa en tiempo real al usuario vinculado.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Plan Gratis: hasta 10 entidades activas (<code>403 PLAN_ENTITY_LIMIT</code>) y, con email, hasta 6 personas vinculadas (<code>403 PLAN_LINK_LIMIT</code>). Corre en una transacción que bloquea los vínculos del usuario, así que dos pedidos simultáneos no pueden vincular dos entidades a la misma persona. Registra la creación y el vínculo en el historial y avisa en tiempo real al usuario vinculado.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/entidades-financieras/:id</div>
@@ -411,7 +411,7 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <div class="row"><div class="k">Para qué</div><div class="v">Vincular la entidad a otro usuario por su email. Body: <code>email</code>.</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">En el detalle de la entidad → «Vincular usuario».</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v">Que venga el email y tenga formato válido (<code>400 VALIDATION_ERROR</code>, con <code>details.field: "email"</code>, antes de buscar al usuario) y que la entidad sea del usuario (<code>404</code>). Después, las mismas reglas que al crear: el usuario existe, no es uno mismo y no hay otra entidad vinculada a esa persona.</div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Plan Gratis: vincular una entidad que no tenía vínculo cuando ya hay 2 personas vinculadas (contando las invitaciones vigentes) responde <code>403 PLAN_LINK_LIMIT</code>; cambiar la persona de una ya vinculada, o vincular una entidad que ya contaba por su invitación vigente, se permite. Si la entidad tenía una invitación pendiente, la cancela. Bloquea los vínculos del usuario durante la operación. Si la entidad ya estaba vinculada a otra persona, la reemplaza y avisa a la anterior que fue desvinculada. Avisa a la nueva persona.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Plan Gratis: vincular una entidad que no tenía vínculo cuando ya hay 6 personas vinculadas (contando las invitaciones vigentes) responde <code>403 PLAN_LINK_LIMIT</code>; cambiar la persona de una ya vinculada, o vincular una entidad que ya contaba por su invitación vigente, se permite. Si la entidad tenía una invitación pendiente, la cancela. Bloquea los vínculos del usuario durante la operación. Si la entidad ya estaba vinculada a otra persona, la reemplaza y avisa a la anterior que fue desvinculada. Avisa a la nueva persona.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m DELETE">DELETE</span>/api/entidades-financieras/:id/vincular-usuario</div>

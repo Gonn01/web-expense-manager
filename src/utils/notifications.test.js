@@ -128,6 +128,15 @@ describe('notificationTarget', () => {
         expect(notificationTarget(notification, [{ id: 7 }])).toBe('/app/entidades/7');
     });
 
+    it('avisa el premio por invitaciones y lleva a Configuración', () => {
+        const notification = { event: 'plan.premio_ganado', data: { months: 1 } };
+        expect(buildNotification(notification.event, notification.data)).toMatchObject({
+            message: '¡Ganaste un mes de plan pago gratis por invitar a 3 personas!',
+            tone: 'success',
+        });
+        expect(notificationTarget(notification, [])).toBe('/app/configuracion');
+    });
+
     it('no navega si una notificación vieja no tiene el gasto propio', () => {
         expect(notificationTarget({ event: 'pago.confirmado', data: {} }, [])).toBeNull();
     });

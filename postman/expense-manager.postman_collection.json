@@ -378,11 +378,13 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Devuelve el plan, sus límites y el uso', () => {",
+                  "pm.test('Devuelve el plan, sus límites, el uso y el premio por invitaciones', () => {",
                   "    pm.response.to.have.status(200);",
                   "    const data = pm.response.json().data;",
                   "    pm.expect(['GRATIS', 'PAGO']).to.include(data.plan);",
                   "    pm.expect(data.usage).to.have.all.keys('entities', 'active_expenses', 'categories', 'linked_people');",
+                  "    pm.expect(data.bonus).to.be.a('boolean');",
+                  "    pm.expect(data.referrals).to.have.all.keys('effective', 'per_reward', 'next_reward_at', 'remaining', 'bonus_until', 'banked_months');",
                   "});"
                 ]
               }
@@ -401,7 +403,7 @@
                 "plan"
               ]
             },
-            "description": "Responde { plan, limits, usage }. plan es GRATIS o PAGO; limits trae los máximos del plan Gratis (entities, active_expenses, categories, linked_people, history_months) y es null en Pago; usage cuenta entidades activas, gastos activos, categorías propias y personas vinculadas."
+            "description": "Responde { plan, limits, usage }. plan es GRATIS o PAGO; limits trae los máximos del plan Gratis (entities, active_expenses, categories, linked_people, history_months) y es null en Pago; usage cuenta entidades activas, gastos activos, categorías propias y personas vinculadas. bonus es true cuando un usuario GRATIS tiene PAGO por el premio por invitaciones. referrals trae las invitaciones efectivas (effective), cuántas hacen falta por mes (per_reward), en cuántas llega el próximo mes gratis (next_reward_at), cuántas faltan (remaining), hasta cuándo dura el premio (bonus_until, null si no tiene) y los meses guardados de un usuario PAGO (banked_months)."
           },
           "response": []
         },

@@ -68,7 +68,13 @@ export default function Configuracion() {
             <section className="grid gap-6 md:grid-cols-2">
                 <PerfilCard preview={preview} nombreVisible={nombreVisible} email={user?.email} />
 
-                <PlanCard isPaid={plan.isPaid} limits={plan.limits} usage={plan.usage} />
+                <PlanCard
+                    isPaid={plan.isPaid}
+                    bonus={plan.bonus}
+                    limits={plan.limits}
+                    usage={plan.usage}
+                    referrals={plan.referrals}
+                />
 
                 <PreferenciasCard
                     moneda={moneda}
