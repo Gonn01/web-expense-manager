@@ -7,10 +7,12 @@ import TextInput from '@/components/TextInput';
 import { useEntitiesStore } from '@/store/use-entities-store';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { entityLinkFailedMessage, isEntityLinkError } from '@/utils/entity-link';
+import { createEntityOrInvite } from '@/store/use-invitation-store';
 import { Currency, ExpenseType } from '@/utils/enums';
 import { useCategoriesStore } from '@/store/use-categories-store';
 import ExpenseTypeSelector from '../components/ExpenseTypeSelector';
 import EntitySelector from '../components/EntitySelector';
+import PendingInvitationExpenseNotice from '../components/PendingInvitationExpenseNotice';
 import SharedExpenseNotice from '../components/SharedExpenseNotice';
 import ExpenseAmountSection from '../components/ExpenseAmountSection';
 import ExpenseInstallmentsSection from '../components/ExpenseInstallmentsSection';
@@ -145,8 +147,13 @@ export default function NewExpenseModal({
         setLoadingNewEntity(true);
         setNewEntityLinkError(null);
         try {
-            const email = withoutLinking ? '' : newEntityEmail.trim();
-            const created = await createEntity(newEntityName.trim(), sessionId, email || undefined);
+            const created = await createEntityOrInvite({
+                name: newEntityName.trim(),
+                email: withoutLinking ? undefined : newEntityEmail.trim() || undefined,
+                create: ({ name, email, invitar }) =>
+                    createEntity(name, sessionId, email, { invitar }),
+            });
+            if (!created) return;
             if (newEntityFor === 'payment') setPaymentEntity(created.id);
             else setEntity(created.id);
             setNewEntityFor(null);
@@ -359,6 +366,8 @@ export default function NewExpenseModal({
                             })}
                         />
                     )}
+
+                    <PendingInvitationExpenseNotice entity={selectedEntity} />
 
                     <CategorySelector
                         categories={categories}

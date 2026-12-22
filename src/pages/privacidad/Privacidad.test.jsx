@@ -34,6 +34,20 @@ describe('Privacidad', () => {
         }
     });
 
+    it('explica el uso del email invitado y cómo pedir su eliminación sin cuenta', () => {
+        renderAt(['/privacidad'], 0);
+
+        expect(
+            screen.getByText(t('privacy.sections.retention.items.invitations')),
+        ).toHaveTextContent(/90 días/);
+        expect(screen.getByText(t('privacy.sections.rights.items.invited'))).toHaveTextContent(
+            /sin necesidad de registrarte/,
+        );
+        expect(screen.getByText(t('privacy.sections.rights.items.authority'))).toHaveTextContent(
+            /AAIP/,
+        );
+    });
+
     it('vuelve al login si se abrió directamente', async () => {
         const user = userEvent.setup();
         renderAt(['/privacidad'], 0);

@@ -12,7 +12,7 @@ const validar = ({ name, email, password }) => {
 
 export function useRegisterUI() {
     const nav = useNavigate();
-    const { registerUser } = useRegisterData();
+    const { registerUser, invitation } = useRegisterData();
 
     const [termsAccepted, setTermsAccepted] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -53,5 +53,6 @@ export function useRegisterUI() {
         error,
         clearError,
         handleRegister,
+        invitation,
     };
 }

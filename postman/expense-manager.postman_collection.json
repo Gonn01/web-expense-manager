@@ -723,7 +723,7 @@
                 }
               }
             },
-            "description": "Crea y vincula en una sola operación. Si el vínculo no se puede hacer (USER_EMAIL_NOT_FOUND, CANNOT_LINK_OWN_ACCOUNT o ENTITY_ALREADY_LINKED con details.entity_name) no se crea nada."
+            "description": "Crea y vincula en una sola operación. Si el vínculo no se puede hacer (USER_EMAIL_NOT_FOUND, CANNOT_LINK_OWN_ACCOUNT o ENTITY_ALREADY_LINKED con details.entity_name) no se crea nada. Para crear la entidad con una invitación cuando el email no tiene cuenta, ver \"Crear entidad con invitación\"."
           },
           "response": []
         },
@@ -1072,6 +1072,198 @@
                 "vincular-usuario"
               ]
             }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear entidad con invitación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"crea la entidad con la invitación pendiente\", () => {",
+                  "  pm.expect(pm.response.code).to.equal(201);",
+                  "  pm.expect(body.data.invitation_url).to.include(\"/invitacion/\");",
+                  "});",
+                  "pm.collectionVariables.set(\"entityId\", body.data.id);",
+                  "pm.collectionVariables.set(\"invitationToken\", body.data.invitation_url.split(\"/invitacion/\")[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Persona invitada\",\n  \"email\": \"{{invitedEmail}}\",\n  \"invitar\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Con invitar: true, si el email no tiene cuenta se crea la entidad y una invitación pendiente en la misma operación, y responde la entidad con pending_invitation ({ email, expires_at }) e invitation_url (WEB_APP_URL/invitacion/<token>). Sin invitar sigue respondiendo USER_EMAIL_NOT_FOUND y no crea nada. La invitación cuenta como persona vinculada en el plan Gratis (PLAN_LINK_LIMIT) y tiene un cupo de 20 por día (TOO_MANY_ATTEMPTS)."
+          },
+          "response": []
+        },
+        {
+          "name": "Invitar a una persona sin cuenta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"devuelve el link de la invitación\", () => {",
+                  "  pm.expect(body.data.invitation_url).to.include(\"/invitacion/\");",
+                  "  pm.expect(body.data.pending_invitation.email).to.be.a(\"string\");",
+                  "});",
+                  "pm.collectionVariables.set(\"invitationToken\", body.data.invitation_url.split(\"/invitacion/\")[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras/{{entityId}}/invitacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras",
+                "{{entityId}}",
+                "invitacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{invitedEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Invita desde una entidad existente sin vincular. Si ya tenía una invitación pendiente la cancela y crea otra (sirve para cambiar el email). Errores: ENTITY_NOT_FOUND, ENTITY_ALREADY_HAS_LINK, CANNOT_LINK_OWN_ACCOUNT, INVITED_EMAIL_REGISTERED, INVITATION_ALREADY_PENDING (mismo email en otra entidad), PLAN_LINK_LIMIT, TOO_MANY_ATTEMPTS."
+          },
+          "response": []
+        },
+        {
+          "name": "Reenviar invitación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"devuelve el link de la invitación\", () => {",
+                  "  pm.expect(body.data.invitation_url).to.include(\"/invitacion/\");",
+                  "  pm.expect(body.data.pending_invitation.email).to.be.a(\"string\");",
+                  "});",
+                  "pm.collectionVariables.set(\"invitationToken\", body.data.invitation_url.split(\"/invitacion/\")[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras/{{entityId}}/invitacion/reenviar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras",
+                "{{entityId}}",
+                "invitacion",
+                "reenviar"
+              ]
+            },
+            "description": "Genera un token nuevo (el link anterior deja de servir) y renueva el vencimiento a 90 días. INVITATION_NOT_FOUND si la entidad no tiene una invitación pendiente."
+          },
+          "response": []
+        },
+        {
+          "name": "Ver invitación por token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"responde la invitación o un error claro\", () => {",
+                  "  if (pm.response.code === 200) pm.expect(pm.response.json().data).to.have.keys(\"email\", \"inviter_name\", \"expires_at\");",
+                  "  else pm.expect([\"INVITATION_NOT_FOUND\", \"INVITATION_EXPIRED\"]).to.include(pm.response.json().code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/invitaciones/{{invitationToken}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "invitaciones",
+                "{{invitationToken}}"
+              ]
+            },
+            "description": "Pública, sin sesión. Devuelve el email para precargar el registro y el nombre de quien invita. 404 INVITATION_NOT_FOUND si no existe, fue cancelada o aceptada, o la entidad se eliminó; 410 INVITATION_EXPIRED si venció."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancelar invitación",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/entidades-financieras/{{entityId}}/invitacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "entidades-financieras",
+                "{{entityId}}",
+                "invitacion"
+              ]
+            },
+            "description": "Cancela la invitación pendiente de la entidad. INVITATION_NOT_FOUND si no había."
           },
           "response": []
         },
@@ -2608,6 +2800,16 @@
     },
     {
       "key": "notificationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invitedEmail",
+      "value": "persona.sin.cuenta@example.com",
+      "type": "string"
+    },
+    {
+      "key": "invitationToken",
       "value": "",
       "type": "string"
     }

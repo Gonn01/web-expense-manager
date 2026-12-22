@@ -217,6 +217,21 @@
             "PLAN_HISTORY_LIMIT": {
                 "title": "Paid plan feature",
                 "message": "The Free plan shows the closings of the last 3 months. Upgrade to the Paid plan to see the full history."
+            },
+            "INVITATION_NOT_FOUND": {
+                "message": "The invitation doesn't exist or is no longer available."
+            },
+            "INVITATION_EXPIRED": {
+                "message": "The invitation expired. Ask the person who invited you to send a new link."
+            },
+            "INVITATION_ALREADY_PENDING": {
+                "message": "You already have a pending invitation for that email in another entity."
+            },
+            "INVITED_EMAIL_REGISTERED": {
+                "message": "That email already has an account: link the entity directly."
+            },
+            "ENTITY_ALREADY_HAS_LINK": {
+                "message": "This entity is already linked to someone. Unlink it to invite someone else."
             }
         },
         "status": {
@@ -1001,7 +1016,8 @@
         "entityDeleted": "{{who}} deleted an entity that was linked to you.",
         "entityDeletedOffer": "{{who}} deleted an entity shared with you. Do you want to delete your entity \"{{entity}}\" and its expenses too?",
         "expensePostponed": "{{who}} postponed {{expense}}",
-        "expenseUnpostponed": "{{who}} removed the postponement of {{expense}}"
+        "expenseUnpostponed": "{{who}} removed the postponement of {{expense}}",
+        "invitationAccepted": "{{who}} accepted your invitation"
     },
     "notifications": {
         "title": "Notifications",
@@ -1186,6 +1202,7 @@
         "verbRecord": "record",
         "awaitingApprovalWarning": "The other person hasn't accepted this expense yet. The payment will stay <strong>pending</strong> until they accept the expense, which confirms it.",
         "newExpenseSharedNotice": "This entity is linked to {{name}}: the expense is shared and {{name}} has to approve it in Shared.",
+        "pendingInvitationExpenseNotice": "Once {{entity}} accepts the invitation, you'll be able to share this expense.",
         "sharedPaidQuotasStayPending": "This entity is linked to another person: the installments you mark as paid will stay pending until they accept the expense, which confirms them all at once.",
         "ofAmount": "of {{amount}}",
         "amountToPay": "Amount to pay ({{currency}})",
@@ -1297,7 +1314,8 @@
                     "finances": "What you enter: entities, expenses, installments, categories, payments (with any comment you add to them), payment sessions with their summaries, and the history of each entity and expense.",
                     "preferences": "Your preferred currency and, if you enter it, your salary and the currency you are paid in.",
                     "notifications": "The activity notifications you receive and how you answered them.",
-                    "password": "Your password is kept by Firebase Authentication (Google), not by our database. If an older account still has it in our database, it is only stored as a hash, never readable."
+                    "password": "Your password is kept by Firebase Authentication (Google), not by our database. If an older account still has it in our database, it is only stored as a hash, never readable.",
+                    "invitations": "If you invite someone who does not have an account yet, that person's email, which you enter, when the invitation expires and whether it was accepted."
                 }
             },
             "use": {
@@ -1344,7 +1362,8 @@
                 "items": {
                     "logical": "When you delete an entity or an expense it is not erased: it is kept so you can restore it. Payment history and payment session summaries are not erased either.",
                     "shared": "What you shared with another person stays in their copy even if you delete it from yours.",
-                    "account": "You can delete your account from Settings: your account and all your data are deleted right away, except what is kept in other people's accounts. The details are on the \"Delete your account\" page."
+                    "account": "You can delete your account from Settings: your account and all your data are deleted right away, except what is kept in other people's accounts. The details are on the \"Delete your account\" page.",
+                    "invitations": "You enter the email of an invited person, and we use it only to link the entity when that person signs up: we do not send them emails or any other communication, or use it for anything else. Whoever opens the link sees your name and that email. We delete it when the invitation is accepted, when it is cancelled (also when you change the email or delete the entity) or when it expires after 90 days, at the next automatic cleanup. Of an accepted invitation, only the record that it was accepted remains. When you delete your account, your invitations are deleted."
                 }
             },
             "rights": {
@@ -1353,7 +1372,8 @@
                     "access": "You can see your data in the app and change your preferred currency, your salary and your password from Settings.",
                     "request": "You can delete your account and your data from Settings, and ask us for access to, rectification, updating or deletion of your personal data by writing to gonzalomiguelrigoni@gmail.com.",
                     "law": "These rights are granted to you by Law 25,326 on the Protection of Personal Data. Access is free of charge if you request it at intervals of at least six months, unless you show a legitimate interest in doing so sooner.",
-                    "authority": "The Agency for Access to Public Information, the supervisory authority of Law 25,326, handles complaints and claims from anyone whose rights are affected by a breach of the personal data protection rules."
+                    "invited": "If someone invited you and you do not have an account, you can ask us to delete your email by writing to gonzalomiguelrigoni@gmail.com, without signing up.",
+                    "authority": "The Agency for Access to Public Information (AAIP), the supervisory authority of Law 25,326, handles complaints and claims from anyone whose rights are affected by a breach of the personal data protection rules."
                 }
             },
             "changes": {
@@ -1475,7 +1495,7 @@
                 "items": {
                     "account": "Your account: name, email, profile picture, preferred currency, salary and notification language.",
                     "login": "Your access in Firebase Authentication: your password and Google sign-in.",
-                    "finances": "All your entities, expenses, installments, payments, categories and payment sessions with their summaries, with their history, including the ones you had deleted and could still restore.",
+                    "finances": "All your entities, expenses, installments, payments, categories and payment sessions with their summaries, with their history, including the ones you had deleted and could still restore, and the invitations you sent, with the invited emails.",
                     "notifications": "Your notifications and the registration of your devices for push notifications.",
                     "links": "Your links with other people: their entities are no longer linked to you."
                 }
@@ -1617,5 +1637,34 @@
         "chartLocked": "This chart is part of the Paid plan.",
         "historyNotice_one": "Free plan: you see the closings of the last month. The Paid plan shows the full history.",
         "historyNotice_other": "Free plan: you see the closings of the last {{count}} months. The Paid plan shows the full history."
+    },
+    "invitation": {
+        "unknownEmailTitle": "Invite to Expense Manager",
+        "unknownEmailMessage": "{{email}} doesn't use Expense Manager yet. Do you want to invite them?",
+        "invite": "Invite",
+        "privacyNotice": "Only invite people you know. We use their email only to link the entity.",
+        "shareTitle": "Share the invitation",
+        "shareDescription": "Send this link to {{email}}. When they sign up with that email, the entity is linked automatically.",
+        "whatsApp": "Send on WhatsApp",
+        "copyLink": "Copy link",
+        "linkCopied": "Link copied",
+        "shareMessage": "Hi! I added you on Expense Manager so we can keep track of our shared expenses together. Sign up with this link and they'll show up right away: {{link}}",
+        "pending": "Pending invitation",
+        "pendingFor": "Pending invitation for {{email}}",
+        "expiresOn": "Expires on {{date}}",
+        "resend": "Resend",
+        "changeEmail": "Change email",
+        "cancel": "Cancel invitation",
+        "actions": "Invitation options",
+        "cancelConfirmTitle": "Cancel the invitation?",
+        "cancelConfirmMessage": "The link you sent to {{email}} will stop working.",
+        "keep": "No, keep it",
+        "cancelled": "Invitation cancelled",
+        "changeEmailTitle": "Change the invitation email",
+        "changeEmailDescription": "The previous link stops working and a new one is created for the email you enter.",
+        "emailLabel": "Invited person's email",
+        "invitedYou": "{{name}} invited you to Expense Manager",
+        "invitedYouHint": "Sign up with this email and your shared expenses will show up automatically.",
+        "invalidLink": "The invitation link expired or is no longer available. You can still sign up."
     }
 }

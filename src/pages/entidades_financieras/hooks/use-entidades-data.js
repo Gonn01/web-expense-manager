@@ -11,12 +11,15 @@ import { useEntitiesStore } from '@/store/use-entities-store';
 import { useSettlementStore } from '@/store/use-settlement-store';
 import { beginScreenRequest, hasScreenCache, useCachedState } from '@/store/use-screen-cache-store';
 import { Currency } from '@/utils/enums';
+import { withoutInvitationUrl } from '@/utils/entity-invitation';
+import { usePusherChannel } from '@/hooks/use-pusher-channel';
+import { userRealtimeChannel } from '@/utils/realtime-channel';
 
 const CACHE_KEY = 'entidades';
 const NO_ENTITIES = [];
 
 export function useEntidadesData() {
-    const { sessionId } = useAuth();
+    const { sessionId, user } = useAuth();
     const [allEntities, setAllEntities, cached] = useCachedState(CACHE_KEY, NO_ENTITIES);
     const [loading, setLoading] = useState(!cached);
     const { addEntity, removeEntity } = useEntitiesStore();
@@ -51,12 +54,27 @@ export function useEntidadesData() {
         if (!sessionId) return;
         loadEntities();
     }, [sessionId, loadEntities]);
-    async function crearEntidad({ name, email }) {
-        const created = await createEntity(email ? { name, email } : { name }, sessionId);
-        setAllEntities((prev) => [created, ...prev]);
-        addEntity(created);
+
+    const pusherEvents = useMemo(() => ({ 'invitacion.aceptada': loadEntities }), [loadEntities]);
+
+    usePusherChannel(userRealtimeChannel(user?.id), pusherEvents);
+    async function crearEntidad(payload) {
+        const created = await createEntity(payload, sessionId);
+        const entity = withoutInvitationUrl(created);
+        setAllEntities((prev) => [entity, ...prev]);
+        addEntity(entity);
         return created;
     }
+
+    const actualizarInvitacion = useCallback(
+        (id, pendingInvitation) =>
+            setAllEntities((prev) =>
+                prev.map((e) =>
+                    e.id === id ? { ...e, pending_invitation: pendingInvitation } : e,
+                ),
+            ),
+        [setAllEntities],
+    );
 
     async function eliminarEntidad(id) {
         const deleted = await deleteFinancialEntity(id, sessionId);
@@ -70,6 +88,7 @@ export function useEntidadesData() {
                           linked_user_id: null,
                           linked_user_name: null,
                           linked_user_email: null,
+                          pending_invitation: null,
                       }
                     : e,
             ),
@@ -98,6 +117,7 @@ export function useEntidadesData() {
         deletedEntities,
         loading,
         crearEntidad,
+        actualizarInvitacion,
         eliminarEntidad,
         restaurarEntidad,
         toggleFavorito,

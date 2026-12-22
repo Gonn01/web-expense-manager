@@ -29,6 +29,7 @@ const EVENTS = [
     'edicion.aprobada',
     'edicion.rechazada',
     'entidad.vinculada',
+    'invitacion.aceptada',
     'entidad.desvinculada',
     'entidad.eliminada',
     'gasto.postergado',
@@ -117,6 +118,14 @@ describe('notificationTarget', () => {
         const notification = { event: 'entidad.vinculada', data: { entityId: '7' } };
         expect(notificationTarget(notification, [{ id: 7 }])).toBe('/app/entidades/7');
         expect(notificationTarget(notification, [])).toBeNull();
+    });
+
+    it('lleva a la entidad cuando aceptan la invitación', () => {
+        const notification = { event: 'invitacion.aceptada', data: { entityId: '7' } };
+        expect(buildNotification(notification.event, { actorName: 'Ana' }).message).toBe(
+            'Ana aceptó tu invitación',
+        );
+        expect(notificationTarget(notification, [{ id: 7 }])).toBe('/app/entidades/7');
     });
 
     it('no navega si una notificación vieja no tiene el gasto propio', () => {

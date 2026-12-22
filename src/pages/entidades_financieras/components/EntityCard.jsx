@@ -1,5 +1,6 @@
 import EntityIcon from './EntityIcon';
 import Icon from '@/components/Icon';
+import PendingInvitationNotice from '@/components/invitations/PendingInvitationNotice';
 import { t } from '@/i18n';
 
 export default function EntityCard({
@@ -8,6 +9,7 @@ export default function EntityCard({
     onDelete,
     onToggleFavorite,
     favoriteBusy = false,
+    invitation,
 }) {
     return (
         <div
@@ -59,6 +61,17 @@ export default function EntityCard({
                             <span className="material-symbols-outlined text-sm">person</span>
                             {t('entidadesFinancieras.linkedTo')} {entity.linked_user_name}
                         </p>
+                    )}
+
+                    {!entity.linked_user_id && invitation && (
+                        <PendingInvitationNotice
+                            compact
+                            invitation={entity.pending_invitation}
+                            busy={invitation.busyId === entity.id}
+                            onResend={() => invitation.resend(entity)}
+                            onChangeEmail={() => invitation.changeEmail(entity)}
+                            onCancel={() => invitation.cancel(entity)}
+                        />
                     )}
                 </div>
             </div>

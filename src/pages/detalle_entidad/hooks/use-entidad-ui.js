@@ -2,6 +2,9 @@ import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { EMPTY_EXPENSE_FILTERS, countActiveExpenseFilters } from '@/utils/expense-filters';
 import { useDebouncedValue } from './use-debounced-value.js';
+import { useEntityInvitation } from '@/hooks/use-entity-invitation';
+import { useInvitationStore } from '@/store/use-invitation-store';
+import { InviteChoice, isUnknownEmailError } from '@/utils/entity-invitation';
 import { useEntidadData } from './use-entidad-data';
 
 const EMPTY_RANGE = { from: '', to: '' };
@@ -34,6 +37,7 @@ export function useEntidadUI() {
         eliminarEntidad,
         vincularUsuario,
         desvincularUsuario,
+        actualizarInvitacion,
         settleQuota,
         restaurarGasto,
         reanudarGasto,
@@ -42,6 +46,8 @@ export function useEntidadUI() {
         pendingResponses,
         reloadSilently,
     } = useEntidadData({ tab, filters, query: searchQuery, logRange });
+
+    const invitation = useEntityInvitation(actualizarInvitacion);
 
     const closeFilters = useCallback(() => setOpenFilters(false), []);
 
@@ -147,6 +153,13 @@ export function useEntidadUI() {
         setLoadingVincular(true);
         try {
             await vincularUsuario(email);
+            return null;
+        } catch (err) {
+            if (!isUnknownEmailError(err)) throw err;
+            const choice = await useInvitationStore.getState().ask({ email, allowCreate: false });
+            if (choice !== InviteChoice.INVITE) return { keepOpen: true };
+            const result = await invitation.invite(entity.id, email);
+            return result ? null : { keepOpen: true };
         } finally {
             setLoadingVincular(false);
         }
@@ -207,6 +220,7 @@ export function useEntidadUI() {
         onVincular,
         onDesvincular,
         loadingVincular,
+        invitation,
 
         onDeleteEntity,
 

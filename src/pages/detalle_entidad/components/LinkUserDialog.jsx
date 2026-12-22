@@ -44,8 +44,8 @@ export default function LinkUserDialog({
         if (!emailInput.trim() || isSelfEmail) return;
         setError('');
         try {
-            await onVincular(emailInput.trim());
-            closeDialog();
+            const result = await onVincular(emailInput.trim());
+            if (!result?.keepOpen) closeDialog();
         } catch (err) {
             setError(err?.response?.data?.error || t('detalleEntidad.errorLinkingUser'));
         }

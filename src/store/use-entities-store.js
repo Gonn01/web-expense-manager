@@ -4,6 +4,7 @@ import {
     createEntity as apiCreateEntity,
     desvincularUsuarioEntidad,
 } from '@/services/api';
+import { withoutInvitationUrl } from '@/utils/entity-invitation';
 
 export const UNLINKED_USER = {
     linked_user_id: null,
@@ -27,9 +28,10 @@ export const useEntitiesStore = create((set, get) => ({
         }
     },
 
-    createEntity: async (name, sessionId, email) => {
-        const created = await apiCreateEntity(email ? { name, email } : { name }, sessionId);
-        set((state) => ({ entities: [...state.entities, created] }));
+    createEntity: async (name, sessionId, email, { invitar = false } = {}) => {
+        const payload = email ? { name, email, ...(invitar ? { invitar: true } : {}) } : { name };
+        const created = await apiCreateEntity(payload, sessionId);
+        set((state) => ({ entities: [...state.entities, withoutInvitationUrl(created)] }));
         return created;
     },
 

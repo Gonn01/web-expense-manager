@@ -10,6 +10,7 @@ export default function EntitiesList({
     onDelete,
     onToggleFavorite,
     favoriteBusyIds,
+    invitation,
     showEmpty,
     viewMode,
 }) {
@@ -50,6 +51,7 @@ export default function EntitiesList({
                         onDelete={openDelete}
                         onToggleFavorite={onToggleFavorite}
                         favoriteBusy={Boolean(favoriteBusyIds?.has(e.id))}
+                        invitation={invitation}
                     />
                 ))}
 

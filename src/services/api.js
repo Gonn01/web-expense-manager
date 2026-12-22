@@ -220,7 +220,10 @@ export const fetchEntityMovements = async (entityId, { before, from, to } = {}, 
 export const createEntity = async (entityData, sessionId) => {
     const { data } = await api.post('/entidades-financieras', entityData, {
         headers: sessionHeaders(sessionId),
-        meta: entityData.email ? { silentCodes: ENTITY_LINK_ERROR_CODES } : undefined,
+        meta:
+            entityData.email && !entityData.invitar
+                ? { silentCodes: ENTITY_LINK_ERROR_CODES }
+                : undefined,
     });
     return data.data;
 };
@@ -263,8 +266,45 @@ export const vincularUsuarioEntidad = async (entityId, email, sessionId) => {
     const { data } = await api.put(
         `/entidades-financieras/${entityId}/vincular-usuario`,
         { email },
+        {
+            headers: sessionHeaders(sessionId),
+            meta: { silentCodes: [ErrorCode.USER_EMAIL_NOT_FOUND] },
+        },
+    );
+    return data.data;
+};
+
+export const inviteEntityUser = async (entityId, email, sessionId) => {
+    const { data } = await api.post(
+        `/entidades-financieras/${entityId}/invitacion`,
+        { email },
         { headers: sessionHeaders(sessionId) },
     );
+    return data.data;
+};
+
+export const resendEntityInvitation = async (entityId, sessionId) => {
+    const { data } = await api.post(
+        `/entidades-financieras/${entityId}/invitacion/reenviar`,
+        {},
+        { headers: sessionHeaders(sessionId) },
+    );
+    return data.data;
+};
+
+export const cancelEntityInvitation = async (entityId, sessionId) => {
+    const { data } = await api.delete(`/entidades-financieras/${entityId}/invitacion`, {
+        headers: sessionHeaders(sessionId),
+    });
+    return data.data;
+};
+
+export const fetchInvitation = async (token) => {
+    const { data } = await api.get(`/invitaciones/${encodeURIComponent(token)}`, {
+        meta: {
+            silentCodes: [ErrorCode.INVITATION_NOT_FOUND, ErrorCode.INVITATION_EXPIRED],
+        },
+    });
     return data.data;
 };
 

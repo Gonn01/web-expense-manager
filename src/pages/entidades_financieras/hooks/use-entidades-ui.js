@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useEntidadesData } from './use-entidades-data';
 import { useUIStore } from '@/store/use-ui-store';
 import { entityLinkFailedMessage, isEntityLinkError } from '@/utils/entity-link';
+import { createEntityOrInvite } from '@/store/use-invitation-store';
+import { useEntityInvitation } from '@/hooks/use-entity-invitation';
 
 export function useEntidadesUI() {
     const navigate = useNavigate();
@@ -11,11 +13,13 @@ export function useEntidadesUI() {
         deletedEntities,
         loading,
         crearEntidad,
+        actualizarInvitacion,
         eliminarEntidad,
         restaurarEntidad,
         toggleFavorito,
     } = useEntidadesData();
     const [favoriteBusyIds, setFavoriteBusyIds] = useState(() => new Set());
+    const invitation = useEntityInvitation(actualizarInvitacion);
 
     const [query, setQuery] = useState('');
     const [openNew, setOpenNew] = useState(false);
@@ -40,7 +44,8 @@ export function useEntidadesUI() {
 
     async function handleSaveNew({ name, email }) {
         try {
-            await crearEntidad({ name, email });
+            const created = await createEntityOrInvite({ name, email, create: crearEntidad });
+            if (!created) return { created: false };
             setOpenNew(false);
             navigate('/app/entidades');
             return { created: true };
@@ -93,6 +98,7 @@ export function useEntidadesUI() {
         handleSaveNew,
         handleDelete,
         restaurarEntidad,
+        invitation,
 
         navigate,
     };

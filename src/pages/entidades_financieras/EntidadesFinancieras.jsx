@@ -28,6 +28,7 @@ export default function EntidadesFinancieras() {
         handleToggleFavorite,
         favoriteBusyIds,
         restaurarEntidad,
+        invitation,
         navigate,
     } = useEntidadesUI();
 
@@ -53,6 +54,7 @@ export default function EntidadesFinancieras() {
                 onDelete={handleDelete}
                 onToggleFavorite={handleToggleFavorite}
                 favoriteBusyIds={favoriteBusyIds}
+                invitation={invitation}
                 showEmpty={showEmpty}
                 viewMode={viewMode}
             />

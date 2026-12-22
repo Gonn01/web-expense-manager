@@ -28,6 +28,24 @@ const renderForm = (onSubmit = vi.fn()) =>
     );
 
 describe('RegisterForm', () => {
+    it('precarga el email de la invitación', () => {
+        render(
+            <MemoryRouter>
+                <RegisterForm
+                    loading={false}
+                    error=""
+                    termsAccepted={false}
+                    onTermsChange={() => {}}
+                    onErrorClear={() => {}}
+                    onSubmit={vi.fn()}
+                    initialEmail="ana@mail.com"
+                />
+            </MemoryRouter>,
+        );
+
+        expect(screen.getByDisplayValue('ana@mail.com')).toBeInTheDocument();
+    });
+
     it('no deja registrarse sin aceptar los términos', () => {
         renderForm();
 

@@ -129,6 +129,26 @@ export const ERROR_PRESENTATION = Object.freeze({
         messageParams: (details) => (details?.entity_name ? { name: details.entity_name } : null),
         variant: 'snackbar',
     },
+    [ErrorCode.ENTITY_ALREADY_HAS_LINK]: {
+        messageKey: 'errors.codes.ENTITY_ALREADY_HAS_LINK.message',
+        variant: 'snackbar',
+    },
+    [ErrorCode.INVITATION_NOT_FOUND]: {
+        messageKey: 'errors.codes.INVITATION_NOT_FOUND.message',
+        variant: 'snackbar',
+    },
+    [ErrorCode.INVITATION_EXPIRED]: {
+        messageKey: 'errors.codes.INVITATION_EXPIRED.message',
+        variant: 'snackbar',
+    },
+    [ErrorCode.INVITATION_ALREADY_PENDING]: {
+        messageKey: 'errors.codes.INVITATION_ALREADY_PENDING.message',
+        variant: 'snackbar',
+    },
+    [ErrorCode.INVITED_EMAIL_REGISTERED]: {
+        messageKey: 'errors.codes.INVITED_EMAIL_REGISTERED.message',
+        variant: 'snackbar',
+    },
 
     [ErrorCode.USER_NOT_FOUND]: {
         messageKey: 'errors.codes.USER_NOT_FOUND.message',

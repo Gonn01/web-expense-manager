@@ -217,6 +217,21 @@
             "PLAN_HISTORY_LIMIT": {
                 "title": "Función del plan Pago",
                 "message": "El plan Gratis muestra los cierres de los últimos 3 meses. Pasate al plan Pago para ver todo el historial."
+            },
+            "INVITATION_NOT_FOUND": {
+                "message": "La invitación no existe o ya no está disponible."
+            },
+            "INVITATION_EXPIRED": {
+                "message": "La invitación venció. Pedile a quien te invitó que te mande un link nuevo."
+            },
+            "INVITATION_ALREADY_PENDING": {
+                "message": "Ya tenés una invitación pendiente para ese email en otra entidad."
+            },
+            "INVITED_EMAIL_REGISTERED": {
+                "message": "Ese email ya tiene una cuenta: vinculá la entidad directamente."
+            },
+            "ENTITY_ALREADY_HAS_LINK": {
+                "message": "Esta entidad ya está vinculada a una persona. Desvinculala para invitar a otra."
             }
         },
         "status": {
@@ -1001,7 +1016,8 @@
         "entityDeleted": "{{who}} eliminó una entidad que tenía vinculada con vos.",
         "entityDeletedOffer": "{{who}} eliminó una entidad compartida con vos. ¿Querés eliminar también tu entidad \"{{entity}}\" y sus gastos?",
         "expensePostponed": "{{who}} postergó {{expense}}",
-        "expenseUnpostponed": "{{who}} quitó la postergación de {{expense}}"
+        "expenseUnpostponed": "{{who}} quitó la postergación de {{expense}}",
+        "invitationAccepted": "{{who}} aceptó tu invitación"
     },
     "notifications": {
         "title": "Notificaciones",
@@ -1186,6 +1202,7 @@
         "verbRecord": "registrar",
         "awaitingApprovalWarning": "La otra persona todavía no aceptó este gasto. El pago va a quedar <strong>pendiente</strong> hasta que lo acepte: al aceptarlo, se confirma solo.",
         "newExpenseSharedNotice": "Esta entidad está vinculada a {{name}}: el gasto se comparte y {{name}} lo tiene que aprobar en Compartidos.",
+        "pendingInvitationExpenseNotice": "Cuando {{entity}} acepte la invitación vas a poder compartir este gasto.",
         "sharedPaidQuotasStayPending": "Esta entidad está vinculada a otra persona: las cuotas que marques como pagadas van a quedar pendientes hasta que acepte el gasto, y al aceptarlo se confirman todas juntas.",
         "ofAmount": "de {{amount}}",
         "amountToPay": "Monto a pagar ({{currency}})",
@@ -1297,7 +1314,8 @@
                     "finances": "Lo que cargás: entidades, gastos, cuotas, categorías, pagos (con el comentario que les agregues), sesiones de pago con sus resúmenes y el historial de cada entidad y gasto.",
                     "preferences": "Tu moneda preferida y, si lo cargás, tu sueldo y la moneda en la que lo cobrás.",
                     "notifications": "Las notificaciones de actividad que recibís y lo que respondiste en ellas.",
-                    "password": "Tu contraseña la guarda Firebase Authentication (Google), no nuestra base de datos. Si una cuenta anterior todavía la tiene en nuestra base, es solo como hash, nunca legible."
+                    "password": "Tu contraseña la guarda Firebase Authentication (Google), no nuestra base de datos. Si una cuenta anterior todavía la tiene en nuestra base, es solo como hash, nunca legible.",
+                    "invitations": "Si invitás a alguien que todavía no tiene cuenta, el email de esa persona, que cargás vos, cuándo vence la invitación y si se aceptó."
                 }
             },
             "use": {
@@ -1344,7 +1362,8 @@
                 "items": {
                     "logical": "Cuando eliminás una entidad o un gasto no se borra: queda guardado para que puedas restaurarlo. El historial de pagos y los resúmenes de las sesiones de pago tampoco se borran.",
                     "shared": "Lo que compartiste con otra persona sigue en su copia aunque lo elimines de la tuya.",
-                    "account": "Podés eliminar tu cuenta desde Configuración: en ese momento se borran tu cuenta y todos tus datos, salvo lo que se conserva en las cuentas de otras personas. El detalle está en la página «Eliminar tu cuenta»."
+                    "account": "Podés eliminar tu cuenta desde Configuración: en ese momento se borran tu cuenta y todos tus datos, salvo lo que se conserva en las cuentas de otras personas. El detalle está en la página «Eliminar tu cuenta».",
+                    "invitations": "El email de una persona invitada lo cargás vos y lo usamos solo para vincular la entidad cuando esa persona se registre: no le mandamos mails ni ninguna otra comunicación, ni lo usamos para otra cosa. Quien abre el link ve tu nombre y ese email. Lo borramos cuando la invitación se acepta, cuando se cancela (también al cambiar el email o eliminar la entidad) o cuando vence a los 90 días, en la siguiente limpieza automática. De una invitación aceptada solo queda el registro de que se aceptó. Al eliminar tu cuenta se borran tus invitaciones."
                 }
             },
             "rights": {
@@ -1353,7 +1372,8 @@
                     "access": "Podés ver tus datos en la aplicación y cambiar tu moneda preferida, tu sueldo y tu contraseña desde Configuración.",
                     "request": "Podés eliminar tu cuenta y tus datos desde Configuración, y pedirnos acceso, rectificación, actualización o supresión de tus datos personales escribiendo a gonzalomiguelrigoni@gmail.com.",
                     "law": "Estos derechos te corresponden según la Ley 25.326 de Protección de los Datos Personales. El acceso es gratuito si lo pedís con un intervalo de al menos seis meses, salvo que acredites un interés legítimo para hacerlo antes.",
-                    "authority": "La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias y reclamos de quienes vean afectados sus derechos por el incumplimiento de las normas de protección de datos personales."
+                    "invited": "Si alguien te invitó y no tenés cuenta, podés pedir que borremos tu email escribiendo a gonzalomiguelrigoni@gmail.com, sin necesidad de registrarte.",
+                    "authority": "La Agencia de Acceso a la Información Pública (AAIP), órgano de control de la Ley 25.326, atiende las denuncias y reclamos de quienes vean afectados sus derechos por el incumplimiento de las normas de protección de datos personales."
                 }
             },
             "changes": {
@@ -1475,7 +1495,7 @@
                 "items": {
                     "account": "Tu cuenta: nombre, email, foto de perfil, moneda preferida, sueldo e idioma de las notificaciones.",
                     "login": "Tu acceso en Firebase Authentication: la contraseña y el inicio de sesión con Google.",
-                    "finances": "Todas tus entidades, gastos, cuotas, pagos, categorías y sesiones de pago con sus resúmenes, con su historial, incluidos los que habías eliminado y se podían restaurar.",
+                    "finances": "Todas tus entidades, gastos, cuotas, pagos, categorías y sesiones de pago con sus resúmenes, con su historial, incluidos los que habías eliminado y se podían restaurar, y las invitaciones que enviaste, con los emails invitados.",
                     "notifications": "Tus notificaciones y el registro de tus dispositivos para las notificaciones push.",
                     "links": "Los vínculos con otras personas: sus entidades dejan de estar vinculadas a vos."
                 }
@@ -1617,5 +1637,34 @@
         "chartLocked": "Este gráfico es parte del plan Pago.",
         "historyNotice_one": "Plan Gratis: ves los cierres del último mes. El plan Pago muestra todo el historial.",
         "historyNotice_other": "Plan Gratis: ves los cierres de los últimos {{count}} meses. El plan Pago muestra todo el historial."
+    },
+    "invitation": {
+        "unknownEmailTitle": "Invitar a Expense Manager",
+        "unknownEmailMessage": "{{email}} todavía no usa Expense Manager. ¿Querés invitarlo?",
+        "invite": "Invitar",
+        "privacyNotice": "Invitá solo a personas que conozcas. Usamos su email solo para vincular la entidad.",
+        "shareTitle": "Compartí la invitación",
+        "shareDescription": "Mandale este link a {{email}}. Cuando se registre con ese email, la entidad queda vinculada sola.",
+        "whatsApp": "Enviar por WhatsApp",
+        "copyLink": "Copiar link",
+        "linkCopied": "Link copiado",
+        "shareMessage": "¡Hola! Te sumé en Expense Manager para que llevemos juntos los gastos que compartimos. Registrate con este link y ya te aparecen: {{link}}",
+        "pending": "Invitación pendiente",
+        "pendingFor": "Invitación pendiente para {{email}}",
+        "expiresOn": "Vence el {{date}}",
+        "resend": "Reenviar",
+        "changeEmail": "Cambiar email",
+        "cancel": "Cancelar invitación",
+        "actions": "Opciones de la invitación",
+        "cancelConfirmTitle": "¿Cancelar la invitación?",
+        "cancelConfirmMessage": "El link que le mandaste a {{email}} deja de funcionar.",
+        "keep": "No, mantener",
+        "cancelled": "Invitación cancelada",
+        "changeEmailTitle": "Cambiar el email de la invitación",
+        "changeEmailDescription": "El link anterior deja de funcionar y se arma uno nuevo para el email que escribas.",
+        "emailLabel": "Email de la persona invitada",
+        "invitedYou": "{{name}} te invitó a Expense Manager",
+        "invitedYouHint": "Registrate con este email y los gastos que comparten te aparecen solos.",
+        "invalidLink": "El link de la invitación venció o ya no está disponible. Podés registrarte igual."
     }
 }

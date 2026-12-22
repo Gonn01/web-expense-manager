@@ -132,20 +132,21 @@ Los clientes, al recibir un 401, cierran la sesión. Por eso la API devuelve 401
 <p><strong>REST</strong> es un estilo para diseñar APIs sobre HTTP: el sistema se modela como <em>recursos</em> (gastos, entidades, categorías) identificados por rutas, y se opera sobre ellos con los métodos HTTP. Es <em>sin estado</em> (stateless): cada pedido trae todo lo necesario, incluido el token, y el servidor no recuerda nada entre pedidos. Eso es lo que permite correr la API como funciones serverless.</p>
 
 <h3>Los grupos de rutas</h3>
-<p>Todo se monta bajo <code>/api</code>. Son públicos solo <code>/auth/*</code> y <code>/health</code>; el resto exige token.</p>
+<p>Todo se monta bajo <code>/api</code>. Son públicos solo <code>/auth/*</code>, <code>/health</code> y <code>GET /invitaciones/:token</code>; el resto exige token.</p>
 <table>
 <tr><th>Grupo</th><th>Para qué</th></tr>
 <tr><td><code>/health</code></td><td>Comprobar que la API y la base responden</td></tr>
 <tr><td><code>/auth</code></td><td>Registro, inicio de sesión, Google, verificación y recuperación</td></tr>
 <tr><td><code>/user</code></td><td>Perfil, contraseña, preferencias, cierre de sesiones, eliminación de la cuenta, firma del canal de tiempo real</td></tr>
-<tr><td><code>/entidades-financieras</code></td><td>Entidades, su detalle, sus gastos paginados, vínculo con otro usuario</td></tr>
+<tr><td><code>/entidades-financieras</code></td><td>Entidades, su detalle, sus gastos paginados, vínculo con otro usuario e invitaciones a personas sin cuenta</td></tr>
+<tr><td><code>/invitaciones</code></td><td>Datos públicos de una invitación, para el registro desde su link</td></tr>
 <tr><td><code>/dashboard</code></td><td>Todo lo que muestra la pantalla principal en una sola consulta</td></tr>
 <tr><td><code>/gastos</code></td><td>Gastos: alta, edición, pagos, reversión, postergar, pausar, compartir</td></tr>
 <tr><td><code>/categorias</code></td><td>Categorías propias</td></tr>
 <tr><td><code>/notificaciones</code></td><td>Campana de notificaciones y acciones de gastos compartidos</td></tr>
 <tr><td><code>/settlement</code></td><td>Sesión de pago y su historial</td></tr>
 </table>
-<p>El detalle de los 76 endpoints está en <code>docs/estudio/endpoints-de-la-api.pdf</code>.</p>
+<p>El detalle de los 80 endpoints está en <code>docs/estudio/endpoints-de-la-api.pdf</code>.</p>
 
 <h3>Formato de las respuestas</h3>
 <p>Todas las respuestas siguen un mismo contrato, así los dos clientes las procesan igual:</p>
@@ -225,7 +226,7 @@ Si te piden "explicá cómo funciona el sistema", contá este recorrido con un c
 <p>Lo que cambia entre entornos (URL de la API, credenciales de Firebase y Pusher, conexión a la base, secreto del JWT) no está en el código: se lee de <strong>variables de entorno</strong>. Así el mismo código corre en local, en CI y en producción, y los secretos no quedan en el repositorio (<code>.env</code> está en <code>.gitignore</code>).</p>
 <table>
 <tr><th>Proyecto</th><th>Dónde se leen</th><th>Ejemplos</th></tr>
-<tr><td>API</td><td>Solo en <code>config/env.js</code>; ningún otro módulo lee <code>process.env</code></td><td><code>DATABASE_URL</code>, <code>JWT_SECRET</code>, credenciales de Firebase, Pusher y Beams</td></tr>
+<tr><td>API</td><td>Solo en <code>config/env.js</code>; ningún otro módulo lee <code>process.env</code></td><td><code>DATABASE_URL</code>, <code>JWT_SECRET</code>, <code>WEB_APP_URL</code> (para armar el link de las invitaciones), credenciales de Firebase, Pusher y Beams</td></tr>
 <tr><td>Web</td><td><code>.env</code> con prefijo <code>VITE_</code> (Vite incrusta en el build las que usa el código); <code>VITE_API_BASE_URL</code> y <code>WEB_PROXY_SECRET</code> las leen el proxy local y el middleware de Vercel</td><td><code>VITE_API_BASE_URL</code>, <code>VITE_FIREBASE_*</code>, <code>VITE_PUSHER_KEY</code></td></tr>
 <tr><td>App</td><td><code>EnvConfig</code>, desde <code>--dart-define</code> o <code>.env</code></td><td>URL de la API, claves de Pusher</td></tr>
 </table>
