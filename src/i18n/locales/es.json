@@ -1656,7 +1656,6 @@
         "resend": "Reenviar",
         "changeEmail": "Cambiar email",
         "cancel": "Cancelar invitación",
-        "actions": "Opciones de la invitación",
         "cancelConfirmTitle": "¿Cancelar la invitación?",
         "cancelConfirmMessage": "El link que le mandaste a {{email}} deja de funcionar.",
         "keep": "No, mantener",

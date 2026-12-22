@@ -5,7 +5,6 @@ import { useUIStore } from '@/store/use-ui-store';
 import { entityLinkFailedMessage, isEntityLinkError } from '@/utils/entity-link';
 import { invalidEmailMessage, isInvalidEmailError } from '@/utils/email';
 import { createEntityOrInvite } from '@/store/use-invitation-store';
-import { useEntityInvitation } from '@/hooks/use-entity-invitation';
 
 export function useEntidadesUI() {
     const navigate = useNavigate();
@@ -14,13 +13,11 @@ export function useEntidadesUI() {
         deletedEntities,
         loading,
         crearEntidad,
-        actualizarInvitacion,
         eliminarEntidad,
         restaurarEntidad,
         toggleFavorito,
     } = useEntidadesData();
     const [favoriteBusyIds, setFavoriteBusyIds] = useState(() => new Set());
-    const invitation = useEntityInvitation(actualizarInvitacion);
 
     const [query, setQuery] = useState('');
     const [openNew, setOpenNew] = useState(false);
@@ -100,7 +97,6 @@ export function useEntidadesUI() {
         handleSaveNew,
         handleDelete,
         restaurarEntidad,
-        invitation,
 
         navigate,
     };

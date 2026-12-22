@@ -66,16 +66,6 @@ export function useEntidadesData() {
         return created;
     }
 
-    const actualizarInvitacion = useCallback(
-        (id, pendingInvitation) =>
-            setAllEntities((prev) =>
-                prev.map((e) =>
-                    e.id === id ? { ...e, pending_invitation: pendingInvitation } : e,
-                ),
-            ),
-        [setAllEntities],
-    );
-
     async function eliminarEntidad(id) {
         const deleted = await deleteFinancialEntity(id, sessionId);
         useSettlementStore.getState().applyUnmarked(deleted?.deleted_purchase_ids);
@@ -117,7 +107,6 @@ export function useEntidadesData() {
         deletedEntities,
         loading,
         crearEntidad,
-        actualizarInvitacion,
         eliminarEntidad,
         restaurarEntidad,
         toggleFavorito,

@@ -525,7 +525,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     2. El sistema verifica que el email no sea de un usuario registrado, que el usuario no tenga otra invitación pendiente a ese email en otra entidad, el límite del plan y el de 20 invitaciones por día.
     3. El sistema guarda la invitación pendiente de la entidad, con vencimiento a los 90 días, elimina las invitaciones canceladas y vencidas, y devuelve el link.
     4. El cliente abre el diálogo para compartir el link: en la web, **Enviar por WhatsApp** o **Copiar link**; en la app, el menú de compartir del sistema o **Copiar link**. El usuario lo manda por donde quiera; el sistema no envía mails.
-    5. La entidad muestra en el listado (CU-09) y en el detalle (CU-14) el email invitado y el vencimiento, con **Reenviar**, **Cambiar email** y **Cancelar invitación**.
+    5. La entidad muestra «Invitación pendiente» en el listado (CU-09), y en el detalle (CU-14) el email invitado y el vencimiento, con **Reenviar**, **Cambiar email** y **Cancelar invitación**.
     6. La persona invitada se registra (CU-01, 1a, o CU-03) e inicia sesión con ese email (CU-02 o CU-03). El sistema vincula la entidad como en CU-15, con el mismo historial; la persona recibe el aviso de entidad vinculada y el usuario el aviso `invitacion.aceptada` (CU-38). Los gastos cargados en la entidad mientras la invitación estaba pendiente siguen siendo individuales; los que se creen desde ahí nacen pendientes de aprobación de la persona (CU-17).
 - **Flujos alternativos**
     - 2a. El email ya es de un usuario registrado (`INVITED_EMAIL_REGISTERED`) o es el propio (`CANNOT_LINK_OWN_ACCOUNT`): el sistema lo informa y no invita.

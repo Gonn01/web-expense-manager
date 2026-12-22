@@ -1,4 +1,3 @@
-import ActionsMenu from '@/components/ActionsMenu';
 import Icon from '@/components/Icon';
 import { formatDateShort } from '@/utils/format-date';
 import { t } from '@/i18n';
@@ -12,48 +11,8 @@ export default function PendingInvitationNotice({
     onChangeEmail,
     onCancel,
     busy = false,
-    compact = false,
 }) {
     if (!invitation) return null;
-
-    if (compact) {
-        return (
-            <div
-                className="mt-1 flex items-center gap-1 text-xs text-sky-700 dark:text-sky-300"
-                onClick={(e) => e.stopPropagation()}
-            >
-                <Icon name="schedule_send" className="text-sm" />
-                <span className="truncate" title={invitation.email}>
-                    {t('invitation.pending')}
-                </span>
-                <ActionsMenu
-                    icon="more_horiz"
-                    label={t('invitation.actions')}
-                    items={[
-                        {
-                            label: t('invitation.resend'),
-                            icon: 'send',
-                            onClick: onResend,
-                            disabled: busy,
-                        },
-                        {
-                            label: t('invitation.changeEmail'),
-                            icon: 'alternate_email',
-                            onClick: onChangeEmail,
-                            disabled: busy,
-                        },
-                        {
-                            label: t('invitation.cancel'),
-                            icon: 'cancel',
-                            tone: 'danger',
-                            onClick: onCancel,
-                            disabled: busy,
-                        },
-                    ]}
-                />
-            </div>
-        );
-    }
 
     return (
         <div

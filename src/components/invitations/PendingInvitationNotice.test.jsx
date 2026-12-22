@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { t } from '@/i18n';
 import { buttonNamed } from '@/test/ui-helpers';
 import PendingInvitationNotice from './PendingInvitationNotice';
 
@@ -38,25 +37,5 @@ describe('PendingInvitationNotice', () => {
         render(<PendingInvitationNotice invitation={INVITATION} busy {...handlers()} />);
         expect(buttonNamed('invitation.resend')).toBeDisabled();
         expect(buttonNamed('invitation.cancel')).toBeDisabled();
-    });
-
-    it('en la tarjeta abre un menú sin propagar el clic', async () => {
-        const user = userEvent.setup();
-        const actions = handlers();
-        const onCardClick = vi.fn();
-        render(
-            <div onClick={onCardClick}>
-                <PendingInvitationNotice compact invitation={INVITATION} {...actions} />
-            </div>,
-        );
-
-        expect(screen.getByText(t('invitation.pending'))).toBeInTheDocument();
-        await user.click(screen.getByRole('button', { name: t('invitation.actions') }));
-        await user.click(
-            screen.getByRole('menuitem', { name: new RegExp(`${t('invitation.cancel')}$`) }),
-        );
-
-        expect(actions.onCancel).toHaveBeenCalledTimes(1);
-        expect(onCardClick).not.toHaveBeenCalled();
     });
 });

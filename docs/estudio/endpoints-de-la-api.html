@@ -436,7 +436,7 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 </div>
 <div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/entidades-financieras/:id/invitacion/reenviar</div>
 <div class="row"><div class="k">Para qué</div><div class="v">Renovar la invitación pendiente: genera un token nuevo y la extiende 90 días. Devuelve lo mismo que invitar.</div></div>
-<div class="row"><div class="k">Cuándo</div><div class="v">En «Reenviar», en el listado o en el detalle de una entidad con invitación pendiente.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En «Reenviar», en el detalle de una entidad con invitación pendiente.</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v">Bloquea los vínculos del usuario, confirma que la entidad sea suya (<code>404</code>) y que tenga una invitación pendiente (<code>404 INVITATION_NOT_FOUND</code>). Si estaba vencida, vuelve a controlar el límite del plan (<code>403 PLAN_LINK_LIMIT</code>). Cuenta para el cupo diario (<code>429</code>).</div></div>
 <div class="row"><div class="k">Restricciones</div><div class="v">El link anterior deja de funcionar. Después elimina las invitaciones canceladas y las vencidas de todos los usuarios (<code>purgeExpiredAndCancelled</code>), en la misma transacción.</div></div>
 </div>
