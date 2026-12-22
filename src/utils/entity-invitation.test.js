@@ -29,7 +29,7 @@ describe('entity-invitation', () => {
 
     it('arma el mensaje con el link sin escaparlo', () => {
         expect(invitationShareText(LINK)).toBe(
-            `¡Hola! Te sumé en Expense Manager para que llevemos juntos los gastos que compartimos. Registrate con este link y ya te aparecen: ${LINK}`,
+            `¡Hola! Te sumé en Expense Manager para que llevemos juntos los gastos que compartimos. Registrate con este link para empezar: ${LINK}`,
         );
     });
 

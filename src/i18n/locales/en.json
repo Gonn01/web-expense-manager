@@ -1649,7 +1649,7 @@
         "whatsApp": "Send on WhatsApp",
         "copyLink": "Copy link",
         "linkCopied": "Link copied",
-        "shareMessage": "Hi! I added you on Expense Manager so we can keep track of our shared expenses together. Sign up with this link and they'll show up right away: {{link}}",
+        "shareMessage": "Hi! I added you on Expense Manager so we can keep track of our shared expenses together. Sign up with this link to get started: {{link}}",
         "pending": "Pending invitation",
         "pendingFor": "Pending invitation for {{email}}",
         "expiresOn": "Expires on {{date}}",
@@ -1665,7 +1665,7 @@
         "changeEmailDescription": "The previous link stops working and a new one is created for the email you enter.",
         "emailLabel": "Invited person's email",
         "invitedYou": "{{name}} invited you to Expense Manager",
-        "invitedYouHint": "Sign up with this email and your shared expenses will show up automatically.",
+        "invitedYouHint": "Sign up with this email. Once you sign in you'll be linked and will receive the expenses shared with you from then on.",
         "invalidLink": "The invitation link expired or is no longer available. You can still sign up."
     }
 }

@@ -1649,7 +1649,7 @@
         "whatsApp": "Enviar por WhatsApp",
         "copyLink": "Copiar link",
         "linkCopied": "Link copiado",
-        "shareMessage": "¡Hola! Te sumé en Expense Manager para que llevemos juntos los gastos que compartimos. Registrate con este link y ya te aparecen: {{link}}",
+        "shareMessage": "¡Hola! Te sumé en Expense Manager para que llevemos juntos los gastos que compartimos. Registrate con este link para empezar: {{link}}",
         "pending": "Invitación pendiente",
         "pendingFor": "Invitación pendiente para {{email}}",
         "expiresOn": "Vence el {{date}}",
@@ -1665,7 +1665,7 @@
         "changeEmailDescription": "El link anterior deja de funcionar y se arma uno nuevo para el email que escribas.",
         "emailLabel": "Email de la persona invitada",
         "invitedYou": "{{name}} te invitó a Expense Manager",
-        "invitedYouHint": "Registrate con este email y los gastos que comparten te aparecen solos.",
+        "invitedYouHint": "Registrate con este email. Cuando inicies sesión vas a quedar vinculado y vas a recibir los gastos que te compartan desde ese momento.",
         "invalidLink": "El link de la invitación venció o ya no está disponible. Podés registrarte igual."
     }
 }

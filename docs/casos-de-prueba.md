@@ -376,6 +376,7 @@ RF-ENT-17, RF-ENT-03, RF-ENT-09, RF-PLN-02, RF-NOT-01 · Precondición: A tiene 
 | CP-60-18 | C tiene una invitación vencida y otra cancelada; A invita a Dana | Se eliminan la vencida y la cancelada, también las de otras personas, y queda la vigente; si la limpieza falla al iniciar sesión, las invitaciones pendientes se activan igual | FP 3, 6 | `invitaciones.service.test.js`, `integration/invitaciones.test.js` |
 | CP-60-19 | Consultar `GET /invitaciones/:token` 31 veces en 15 minutos desde la misma IP | La consulta 31 responde 429 `TOO_MANY_ATTEMPTS` sin buscar la invitación | 6e | `invitaciones.service.test.js`, `invitaciones.controller.test.js`, `integration/invitaciones.test.js` |
 | CP-60-20 | Cambiar el email de la invitación por `juan@gmail`, o invitar con un email mal escrito desde la API | El cliente avisa «Ingresá un email válido» y no envía nada; la API responde `VALIDATION_ERROR` y no crea la invitación | 2f | `invitaciones.service.test.js`, `InvitationEmailDialog.test.jsx`, `invitation_flows_test.dart` |
+| CP-60-21 | Con la red lenta, tocar dos veces Reenviar, Cambiar email o Cancelar invitación en la app, en el listado o en el detalle | Se hace un solo pedido: no se genera un segundo link ni se gasta otra de las 20 invitaciones del día, y cancelar no muestra `INVITATION_NOT_FOUND`; mientras espera, las acciones de esa entidad quedan deshabilitadas, como en la web | 5a, 5b, 5c | `entidades_invitaciones_test.dart`, `entidad_detalle_invitacion_test.dart` |
 
 ## 3. Gastos
 
