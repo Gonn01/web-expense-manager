@@ -64,14 +64,15 @@ tr { break-inside: avoid; }
 <tr><td>2. Salud</td><td><code>/api/health</code></td><td>1</td><td>No</td></tr>
 <tr><td>3. Autenticación</td><td><code>/api/auth</code></td><td>5</td><td>No</td></tr>
 <tr><td>4. Usuario y cuenta</td><td><code>/api/user</code></td><td>10</td><td>Sí</td></tr>
-<tr><td>5. Entidades financieras</td><td><code>/api/entidades-financieras</code></td><td>12</td><td>Sí</td></tr>
+<tr><td>5. Entidades financieras</td><td><code>/api/entidades-financieras</code></td><td>15</td><td>Sí</td></tr>
+<tr><td>5 bis. Invitaciones</td><td><code>/api/invitaciones</code></td><td>1</td><td>No</td></tr>
 <tr><td>6. Dashboard</td><td><code>/api/dashboard</code></td><td>1</td><td>Sí</td></tr>
 <tr><td>7. Gastos</td><td><code>/api/gastos</code></td><td>16</td><td>Sí</td></tr>
 <tr><td>8. Categorías</td><td><code>/api/categorias</code></td><td>2</td><td>Sí</td></tr>
 <tr><td>9. Notificaciones</td><td><code>/api/notificaciones</code></td><td>4</td><td>Sí</td></tr>
 <tr><td>10. Gastos compartidos</td><td><code>/api/notificaciones/pendientes</code></td><td>16</td><td>Sí</td></tr>
 <tr><td>11. Sesión de pago</td><td><code>/api/settlement</code></td><td>9</td><td>Sí</td></tr>
-<tr><td colspan="2"><strong>Total</strong></td><td><strong>76</strong></td><td></td></tr>
+<tr><td colspan="2"><strong>Total</strong></td><td><strong>80</strong></td><td></td></tr>
 </table>
 
 <!-- ============================ COMUNES ============================ -->
@@ -124,6 +125,8 @@ tr { break-inside: avoid; }
 <tr><td>Login con Google</td><td>30 cada 15 min por IP</td></tr>
 <tr><td>Comprobar la contraseña actual (vincular Google, cambiar contraseña, eliminar cuenta)</td><td>5 cada 15 min por usuario</td></tr>
 <tr><td>Reenviar verificación / Recuperar contraseña</td><td>3 cada 15 min por email, y 20 por hora por IP</td></tr>
+<tr><td>Invitar o reenviar una invitación</td><td>20 por día por usuario</td></tr>
+<tr><td>Ver una invitación por su link (<code>GET /api/invitaciones/:token</code>)</td><td>30 cada 15 min por IP</td></tr>
 </table>
 <p>Al pasarse responde <code>429 TOO_MANY_ATTEMPTS</code> con <code>details.retry_after_seconds</code>. Los contadores se guardan en la base, así que valen aunque haya varias instancias de la API.</p>
 </div>
@@ -164,7 +167,7 @@ tr { break-inside: avoid; }
 <li>Con Firebase, la contraseña contra Firebase y que el email esté <strong>verificado</strong> (<code>403 EMAIL_NOT_VERIFIED</code>). Si Firebase no reconoce la contraseña, prueba con el hash bcrypt anterior y, si coincide, migra la cuenta a Firebase sin que el usuario lo note.</li>
 <li>Credenciales incorrectas: <code>401 INVALID_CREDENTIALS</code>. Hace la comparación con bcrypt aunque el email no exista, para que el tiempo de respuesta no revele si la cuenta existe.</li>
 </ul></div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Un login correcto reinicia el contador de intentos del email.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Un login correcto reinicia el contador de intentos del email. Primero elimina las invitaciones canceladas y vencidas (si falla, sigue). Si había invitaciones pendientes y vigentes para ese email, vincula las entidades que lo invitaban y avisa a quien invitó (<code>invitacion.aceptada</code>); si una falla, el login sigue igual.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/auth/firebase-login</div>
@@ -176,7 +179,7 @@ tr { break-inside: avoid; }
 <li>La firma del token con Firebase Admin, y que la cuenta de Google tenga email verificado (<code>403 GOOGLE_EMAIL_NOT_VERIFIED</code>).</li>
 <li>Si ya existe una cuenta con contraseña y ese email, exige la contraseña para vincular Google (<code>409 LINK_REQUIRES_PASSWORD</code>). La compara con límite de intentos (<code>400 INCORRECT_PASSWORD</code>). Con <code>discardPassword: true</code>, en cambio, vincula Google y descarta la contraseña.</li>
 </ul></div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Hay una sola cuenta por email. Si no existe ninguna, la crea con el nombre y el avatar de Google. Si dos pedidos llegan a la vez, reintenta una vez ante el duplicado.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Hay una sola cuenta por email. Si no existe ninguna, la crea con el nombre y el avatar de Google. Si dos pedidos llegan a la vez, reintenta una vez ante el duplicado. Igual que el login con email, activa las invitaciones pendientes de ese email.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/auth/resend-verification</div>
@@ -351,12 +354,13 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/entidades-financieras</div>
-<div class="row"><div class="k">Para qué</div><div class="v">Crear una entidad y, opcionalmente, vincularla a otro usuario por email. Body: <code>name, email?</code>.</div></div>
+<div class="row"><div class="k">Para qué</div><div class="v">Crear una entidad y, opcionalmente, vincularla a otro usuario por email. Body: <code>name, email?, invitar?</code>. Con <code>invitar: true</code> y un email sin cuenta, crea la entidad con una invitación pendiente en la misma operación y devuelve también <code>pending_invitation</code> e <code>invitation_url</code> (RF-ENT-17).</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">En «Nueva entidad».</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
-<li>Que venga <code>name</code> y que <code>email</code>, si viene, sea texto (<code>400</code>).</li>
+<li>Que venga <code>name</code>, que <code>email</code>, si viene, sea texto, y que <code>invitar</code>, si viene, sea booleano (<code>400</code>).</li>
+<li>Que el email, si viene, tenga formato válido (<code>400 VALIDATION_ERROR</code>, con <code>details.field: "email"</code>), antes de buscar al usuario y también con <code>invitar: true</code>: un email mal escrito nunca llega a <code>USER_EMAIL_NOT_FOUND</code>.</li>
 <li>Que el usuario no tenga otra entidad con ese nombre (<code>400 ENTITY_ALREADY_EXISTS</code>).</li>
-<li>Con email: que exista un usuario con ese email (<code>404 USER_EMAIL_NOT_FOUND</code>), que no sea él mismo (<code>400 CANNOT_LINK_OWN_ACCOUNT</code>) y que no tenga ya otra entidad vinculada a ese usuario (<code>400 ENTITY_ALREADY_LINKED</code>, con el nombre de la entidad existente).</li>
+<li>Con email: que exista un usuario con ese email (<code>404 USER_EMAIL_NOT_FOUND</code>, salvo con <code>invitar: true</code>, que en ese caso invita con las reglas de <code>POST /:id/invitacion</code>), que no sea él mismo (<code>400 CANNOT_LINK_OWN_ACCOUNT</code>) y que no tenga ya otra entidad vinculada a ese usuario (<code>400 ENTITY_ALREADY_LINKED</code>, con el nombre de la entidad existente).</li>
 </ul></div></div>
 <div class="row"><div class="k">Restricciones</div><div class="v">Plan Gratis: hasta 10 entidades activas (<code>403 PLAN_ENTITY_LIMIT</code>) y, con email, hasta 2 personas vinculadas (<code>403 PLAN_LINK_LIMIT</code>). Corre en una transacción que bloquea los vínculos del usuario, así que dos pedidos simultáneos no pueden vincular dos entidades a la misma persona. Registra la creación y el vínculo en el historial y avisa en tiempo real al usuario vinculado.</div></div>
 </div>
@@ -377,7 +381,8 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <li><strong>cierra los gastos compartidos</strong>: confirma los pagos que la otra persona tenía pendientes, retira los propios, cancela las reversiones y las ediciones pendientes, y da de baja las copias que todavía no se habían aceptado;</li>
 <li>quita sus gastos de la sesión de pago abierta;</li>
 <li>registra la desvinculación y la baja;</li>
-<li>avisa a la persona vinculada y le ofrece eliminar su propia entidad espejo.</li>
+<li>avisa a la persona vinculada y le ofrece eliminar su propia entidad espejo;</li>
+<li>cancela la invitación pendiente de la entidad, si tenía una.</li>
 </ul></div></div>
 </div>
 
@@ -405,8 +410,8 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/entidades-financieras/:id/vincular-usuario</div>
 <div class="row"><div class="k">Para qué</div><div class="v">Vincular la entidad a otro usuario por su email. Body: <code>email</code>.</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">En el detalle de la entidad → «Vincular usuario».</div></div>
-<div class="row"><div class="k">Verifica antes</div><div class="v">Que venga el email (<code>400</code>) y que la entidad sea del usuario (<code>404</code>). Después, las mismas reglas que al crear: el usuario existe, no es uno mismo y no hay otra entidad vinculada a esa persona.</div></div>
-<div class="row"><div class="k">Restricciones</div><div class="v">Plan Gratis: vincular una entidad que no tenía vínculo cuando ya hay 2 personas vinculadas responde <code>403 PLAN_LINK_LIMIT</code>; cambiar la persona de una ya vinculada se permite. Bloquea los vínculos del usuario durante la operación. Si la entidad ya estaba vinculada a otra persona, la reemplaza y avisa a la anterior que fue desvinculada. Avisa a la nueva persona.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que venga el email y tenga formato válido (<code>400 VALIDATION_ERROR</code>, con <code>details.field: "email"</code>, antes de buscar al usuario) y que la entidad sea del usuario (<code>404</code>). Después, las mismas reglas que al crear: el usuario existe, no es uno mismo y no hay otra entidad vinculada a esa persona.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Plan Gratis: vincular una entidad que no tenía vínculo cuando ya hay 2 personas vinculadas (contando las invitaciones vigentes) responde <code>403 PLAN_LINK_LIMIT</code>; cambiar la persona de una ya vinculada, o vincular una entidad que ya contaba por su invitación vigente, se permite. Si la entidad tenía una invitación pendiente, la cancela. Bloquea los vínculos del usuario durante la operación. Si la entidad ya estaba vinculada a otra persona, la reemplaza y avisa a la anterior que fue desvinculada. Avisa a la nueva persona.</div></div>
 </div>
 
 <div class="ep"><div class="ep-head"><span class="m DELETE">DELETE</span>/api/entidades-financieras/:id/vincular-usuario</div>
@@ -415,7 +420,47 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v">Que la entidad sea del usuario (<code>404</code>).</div></div>
 <div class="row"><div class="k">Restricciones</div><div class="v">Si tenía vínculo, lo registra en el historial y avisa a la otra persona.</div></div>
 </div>
+
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/entidades-financieras/:id/invitacion</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Invitar a una persona que todavía no tiene cuenta para que la entidad quede vinculada a ella cuando inicie sesión (RF-ENT-17). Body: <code>email</code>. Devuelve <code>201</code> con <code>pending_invitation</code> (email y vencimiento) e <code>invitation_url</code>, el link para compartir.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Cuando «Vincular usuario» responde <code>USER_EMAIL_NOT_FOUND</code> y el usuario elige «Invitar», y en «Cambiar email» de una invitación pendiente.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
+<li>Que <code>email</code> sea un email válido (<code>400</code>).</li>
+<li>Bloquea los vínculos del usuario y confirma que la entidad sea suya (<code>404 ENTITY_NOT_FOUND</code>) y que no esté vinculada (<code>409 ENTITY_ALREADY_HAS_LINK</code>).</li>
+<li>Que el email no tenga cuenta (<code>409 INVITED_EMAIL_REGISTERED</code>, o <code>400 CANNOT_LINK_OWN_ACCOUNT</code> si es el propio).</li>
+<li>Que el usuario no tenga otra invitación pendiente a ese email en otra entidad (<code>409 INVITATION_ALREADY_PENDING</code>).</li>
+<li>Plan Gratis: las invitaciones vigentes cuentan como personas vinculadas (<code>403 PLAN_LINK_LIMIT</code>); reemplazar la invitación vigente de la misma entidad no suma una.</li>
+<li>Hasta 20 invitaciones por día por usuario, contando las reenviadas (<code>429 TOO_MANY_ATTEMPTS</code>).</li>
+</ul></div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">Si la entidad ya tenía una invitación pendiente, la cancela y crea la nueva: es el «Cambiar email». Guarda solo el hash del token y la invitación vence a los 90 días. No manda mails: el cliente comparte el link. Después elimina las invitaciones canceladas y las vencidas de todos los usuarios (<code>purgeExpiredAndCancelled</code>), en la misma transacción.</div></div>
 </div>
+<div class="ep"><div class="ep-head"><span class="m POST">POST</span>/api/entidades-financieras/:id/invitacion/reenviar</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Renovar la invitación pendiente: genera un token nuevo y la extiende 90 días. Devuelve lo mismo que invitar.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En «Reenviar», en el detalle de una entidad con invitación pendiente.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Bloquea los vínculos del usuario, confirma que la entidad sea suya (<code>404</code>) y que tenga una invitación pendiente (<code>404 INVITATION_NOT_FOUND</code>). Si estaba vencida, vuelve a controlar el límite del plan (<code>403 PLAN_LINK_LIMIT</code>). Cuenta para el cupo diario (<code>429</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">El link anterior deja de funcionar. Después elimina las invitaciones canceladas y las vencidas de todos los usuarios (<code>purgeExpiredAndCancelled</code>), en la misma transacción.</div></div>
+</div>
+<div class="ep"><div class="ep-head"><span class="m DELETE">DELETE</span>/api/entidades-financieras/:id/invitacion</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Cancelar la invitación pendiente de la entidad.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">En «Cancelar invitación», después de confirmar.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que la entidad sea del usuario (<code>404</code>) y que tenga una invitación pendiente (<code>404 INVITATION_NOT_FOUND</code>).</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">El link deja de funcionar y la entidad queda sin vínculo ni invitación. Borra el email invitado en el momento; la fila se elimina en la siguiente limpieza.</div></div>
+</div>
+</div>
+
+<!-- ============================ INVITACIONES ============================ -->
+<div class="section">
+<h2>5 bis. Invitaciones</h2>
+<p class="lead">Público, sin token: lo usa la pantalla de registro de la web antes de que la persona tenga cuenta.</p>
+
+<div class="ep"><div class="ep-head"><span class="m GET">GET</span>/api/invitaciones/:token</div>
+<div class="row"><div class="k">Para qué</div><div class="v">Ver los datos de una invitación a partir del token del link: <code>email</code>, <code>inviter_name</code> y <code>expires_at</code>.</div></div>
+<div class="row"><div class="k">Cuándo</div><div class="v">Al abrir el link <code>/invitacion/:token</code> de la web, para mostrar quién invita y precargar el email en el registro.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que el token tenga hasta 200 caracteres (<code>400</code>). Hasta 30 consultas cada 15 minutos por IP (<code>429 TOO_MANY_ATTEMPTS</code>), antes de buscar. Busca por el hash del token: si no existe, fue cancelada, aceptada o eliminada por la limpieza, o la entidad fue eliminada, <code>404 INVITATION_NOT_FOUND</code>; si venció y todavía no se eliminó, <code>410 INVITATION_EXPIRED</code>.</div></div>
+<div class="row"><div class="k">Restricciones</div><div class="v">No cambia nada. La vinculación no la hace este endpoint ni el registro: ocurre al iniciar sesión con ese email (<code>POST /api/auth/login</code> o <code>/api/auth/firebase-login</code>).</div></div>
+</div>
+</div>
+
 
 <!-- ============================ DASHBOARD ============================ -->
 <div class="section">

@@ -1,5 +1,6 @@
 import EntityIcon from './EntityIcon';
 import Icon from '@/components/Icon';
+import { hasPendingInvitation } from '@/utils/entity-invitation';
 import { t } from '@/i18n';
 
 export default function EntityCard({
@@ -58,6 +59,13 @@ export default function EntityCard({
                         <p className="mt-1 flex items-center gap-1 text-slate-500 dark:text-slate-400 text-xs font-normal leading-normal">
                             <span className="material-symbols-outlined text-sm">person</span>
                             {t('entidadesFinancieras.linkedTo')} {entity.linked_user_name}
+                        </p>
+                    )}
+
+                    {hasPendingInvitation(entity) && (
+                        <p className="mt-1 flex items-center gap-1 text-xs text-sky-700 dark:text-sky-300">
+                            <Icon name="schedule_send" className="text-sm" />
+                            {t('invitation.pending')}
                         </p>
                     )}
                 </div>

@@ -11,6 +11,7 @@ export default function NewEntityModal({ open, onClose, onSave }) {
     const [email, setEmail] = useState('');
     const [saving, setSaving] = useState(false);
     const [linkError, setLinkError] = useState(null);
+    const [emailError, setEmailError] = useState(null);
     const emailRef = useRef(null);
 
     useEffect(() => {
@@ -27,6 +28,7 @@ export default function NewEntityModal({ open, onClose, onSave }) {
         setName('');
         setEmail('');
         setLinkError(null);
+        setEmailError(null);
         onClose?.();
     }, [onClose]);
     const requestClose = useDiscardGuard(dirty, discardAndClose, { busy: saving });
@@ -44,11 +46,17 @@ export default function NewEntityModal({ open, onClose, onSave }) {
         if (!canSave || saving) return;
         setSaving(true);
         setLinkError(null);
+        setEmailError(null);
         try {
             const result = await onSave?.({
                 name: name.trim(),
                 email: withoutLinking ? undefined : email.trim() || undefined,
             });
+            if (result?.emailError) {
+                setEmailError(result.emailError);
+                emailRef.current?.focus();
+                return;
+            }
             if (result?.linkError) {
                 setLinkError(result.linkError);
                 return;
@@ -130,15 +138,28 @@ export default function NewEntityModal({ open, onClose, onSave }) {
                                 <input
                                     ref={emailRef}
                                     type="email"
-                                    aria-invalid={linkError ? true : undefined}
+                                    aria-invalid={linkError || emailError ? true : undefined}
+                                    aria-describedby={
+                                        emailError ? 'new-entity-email-error' : undefined
+                                    }
                                     className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-slate-900 dark:text-white border border-slate-300 dark:border-[#3d5245] bg-slate-50 dark:bg-[#1c2620] h-12 placeholder:text-slate-400 dark:placeholder:text-[#9eb7a8] px-4 py-3 text-base font-normal"
                                     placeholder={t('common.eGJohnEmailCom')}
                                     value={email}
                                     onChange={(e) => {
                                         setEmail(e.target.value);
                                         setLinkError(null);
+                                        setEmailError(null);
                                     }}
                                 />
+                                {emailError && (
+                                    <p
+                                        id="new-entity-email-error"
+                                        role="alert"
+                                        className="text-xs text-red-500 mt-2"
+                                    >
+                                        {emailError}
+                                    </p>
+                                )}
                             </label>
 
                             {linkError && (

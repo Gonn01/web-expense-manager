@@ -133,6 +133,11 @@ const BUILDERS = {
         message: t('realtime.entityLinked', { who }),
         icon: 'link',
     }),
+    'invitacion.aceptada': ({ who }) => ({
+        message: t('realtime.invitationAccepted', { who }),
+        icon: 'person_add',
+        tone: 'success',
+    }),
     'entidad.desvinculada': ({ who }) => ({
         message: t('realtime.entityUnlinked', { who }),
         icon: 'link_off',
@@ -204,6 +209,9 @@ function leftExpensePaused(event, data) {
     return event === 'edicion.aprobada' ? data.paused : !data.paused;
 }
 
+const isEntityTargetEvent = (event) =>
+    event.startsWith('entidad.') || event === 'invitacion.aceptada';
+
 export function notificationTarget(notification, entities) {
     const { event, data = {} } = notification;
     if (ACTION_EVENTS.has(event) || deleteOfferState(notification) === 'PENDING') {
@@ -212,7 +220,7 @@ export function notificationTarget(notification, entities) {
     if (data.deleteAnswer === DeleteAnswer.DELETED) return null;
     if (leftExpensePaused(event, data)) return null;
     if (data.ownGastoId != null) return `/app/gastos/${data.ownGastoId}`;
-    if (!event.startsWith('entidad.') || data.entityId == null) return null;
+    if (!isEntityTargetEvent(event) || data.entityId == null) return null;
     const exists = entities.some((entity) => String(entity.id) === String(data.entityId));
     return exists ? `/app/entidades/${data.entityId}` : null;
 }

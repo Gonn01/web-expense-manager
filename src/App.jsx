@@ -35,6 +35,7 @@ export default function App() {
 
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
+                    <Route path="/invitacion/:token" element={<Register />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/privacidad" element={<Privacidad />} />
                     <Route path="/eliminar-cuenta" element={<EliminarCuenta />} />

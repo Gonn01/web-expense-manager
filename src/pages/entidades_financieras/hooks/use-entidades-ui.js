@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useEntidadesData } from './use-entidades-data';
 import { useUIStore } from '@/store/use-ui-store';
 import { entityLinkFailedMessage, isEntityLinkError } from '@/utils/entity-link';
+import { invalidEmailMessage, isInvalidEmailError } from '@/utils/email';
+import { createEntityOrInvite } from '@/store/use-invitation-store';
 
 export function useEntidadesUI() {
     const navigate = useNavigate();
@@ -40,11 +42,13 @@ export function useEntidadesUI() {
 
     async function handleSaveNew({ name, email }) {
         try {
-            await crearEntidad({ name, email });
+            const created = await createEntityOrInvite({ name, email, create: crearEntidad });
+            if (!created) return { created: false };
             setOpenNew(false);
             navigate('/app/entidades');
             return { created: true };
         } catch (err) {
+            if (isInvalidEmailError(err)) return { emailError: invalidEmailMessage() };
             if (isEntityLinkError(err)) return { linkError: entityLinkFailedMessage(err) };
             console.error('Error creating entity:', err);
             return { created: false };

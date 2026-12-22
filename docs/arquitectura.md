@@ -35,7 +35,7 @@ Fuente: [diagramas/componentes.svg](diagramas/componentes.svg) ([PNG](diagramas/
 
 | Interfaz | La provee | La usan | Protocolo y contrato |
 | --- | --- | --- | --- |
-| API REST `/api` | API | Web, app | HTTPS y JSON. Éxito `{ data }`; error `{ error, code, details? }` con un `code` estable (RNF-CON-03, RNF-CON-05). Todo fuera de `/auth` y `/health` exige el JWT: la app en `Authorization: Bearer <JWT>`, la web en una cookie `HttpOnly` con el encabezado `X-Session-Id`. La web llama a `/api` en su propio origen y el middleware de Vercel lo reenvía |
+| API REST `/api` | API | Web, app | HTTPS y JSON. Éxito `{ data }`; error `{ error, code, details? }` con un `code` estable (RNF-CON-03, RNF-CON-05). Todo fuera de `/auth`, `/health` y `GET /invitaciones/:token` exige el JWT: la app en `Authorization: Bearer <JWT>`, la web en una cookie `HttpOnly` con el encabezado `X-Session-Id`. La web llama a `/api` en su propio origen y el middleware de Vercel lo reenvía |
 | Canal `private-notificaciones-<userId>` | Pusher Channels | Web y app se suscriben; la API publica | WebSocket. La suscripción la firma `POST /user/realtime-auth`, solo para el canal del usuario de la sesión. Los eventos llevan identificadores |
 | Push | Pusher Beams + FCM | La API envía; la app Android recibe | La API emite el token de Beams del usuario autenticado (`GET /user/push-token`) |
 | Identidad | Firebase Authentication | Web y app (inicio con Google); API (verifica el ID token, contraseñas, verificación y recuperación) | SDK de Firebase en los clientes; firebase-admin e Identity Toolkit en la API |

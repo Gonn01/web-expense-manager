@@ -18,6 +18,7 @@ export default function NewEntityInlineForm({
 }) {
     const emailRef = useRef(null);
     const linkError = link?.linkError ?? null;
+    const emailError = link?.emailError ?? null;
     const onEnter = (e) => e.key === 'Enter' && !linkError && onCreate();
 
     const focusAnotherEmail = () => {
@@ -42,7 +43,8 @@ export default function NewEntityInlineForm({
                 <input
                     ref={emailRef}
                     type="email"
-                    aria-invalid={linkError ? true : undefined}
+                    aria-invalid={linkError || emailError ? true : undefined}
+                    aria-describedby={emailError ? 'new-entity-inline-email-error' : undefined}
                     disabled={loading}
                     className={inputClass}
                     placeholder={t('modals.eGJohnEmailComOptional')}
@@ -50,6 +52,12 @@ export default function NewEntityInlineForm({
                     onChange={(e) => setEmail(e.target.value)}
                     onKeyDown={onEnter}
                 />
+            )}
+
+            {emailError && (
+                <p id="new-entity-inline-email-error" role="alert" className="text-xs text-red-500">
+                    {emailError}
+                </p>
             )}
 
             {linkError && (

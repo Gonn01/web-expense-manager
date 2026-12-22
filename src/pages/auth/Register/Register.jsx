@@ -3,13 +3,21 @@ import GoogleButton from '../components/GoogleButton';
 import GoogleLinkDialog from '../components/GoogleLinkDialog';
 import LegalLinks from '../components/LegalLinks';
 import RegisterForm from './components/RegisterForm';
+import InvitationBanner from './components/InvitationBanner';
 import { useRegisterUI } from './hooks/use-register-ui';
 import { useGoogleAuth } from '../hooks/use-google-auth';
 import { t } from '@/i18n';
 
 export default function Register() {
-    const { termsAccepted, setTermsAccepted, loading, error, clearError, handleRegister } =
-        useRegisterUI();
+    const {
+        termsAccepted,
+        setTermsAccepted,
+        loading,
+        error,
+        clearError,
+        handleRegister,
+        invitation,
+    } = useRegisterUI();
     const { loginGoogle, loading: loadingGoogle, googleAvailable, linkDialog } = useGoogleAuth();
 
     return (
@@ -18,7 +26,10 @@ export default function Register() {
                 <BrandHeader title="Expense Manager" subtitle={t('auth.createYourNewAccount')} />
 
                 <div className="rounded-xl border border-slate-200 dark:border-gray-700/50 bg-white dark:bg-black/20 p-6 sm:p-8">
+                    <InvitationBanner invitation={invitation} />
                     <RegisterForm
+                        key={invitation?.email ?? ''}
+                        initialEmail={invitation?.email ?? ''}
                         loading={loading}
                         error={error}
                         termsAccepted={termsAccepted}

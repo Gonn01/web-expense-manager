@@ -8,6 +8,7 @@ import ExpenseTypeSelector from '@/components/modals/Expenses/components/Expense
 import EntitySelector from '@/components/modals/Expenses/components/EntitySelector.jsx';
 import ExpenseAmountSection from '@/components/modals/Expenses/components/ExpenseAmountSection.jsx';
 import ExpenseInstallmentsSection from '@/components/modals/Expenses/components/ExpenseInstallmentsSection.jsx';
+import PendingInvitationExpenseNotice from '@/components/modals/Expenses/components/PendingInvitationExpenseNotice.jsx';
 import CategorySelector from '@/components/modals/Expenses/components/CategorySelector.jsx';
 import ExpenseModeSelector from '@/components/modals/Expenses/components/ExpenseModeSelector.jsx';
 import VariableAmountToggle from '@/components/modals/Expenses/components/VariableAmountToggle.jsx';
@@ -377,6 +378,10 @@ export default function UpdateExpenseModal({ gasto, onClose, onSave }) {
                             error={visibleErrors.entity}
                         />
                     </LockedField>
+
+                    <PendingInvitationExpenseNotice
+                        entity={entityOptions.find((e) => String(e.id) === String(entity))}
+                    />
 
                     <CategorySelector
                         categories={categories}

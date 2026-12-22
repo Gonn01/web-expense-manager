@@ -204,6 +204,7 @@ export function useEntidadData({ tab, filters, query, logRange }) {
             'compartido.desvinculado': reloadSilently,
             'compartido.retirado': reloadSilently,
             'entidad.eliminada': reloadSilently,
+            'invitacion.aceptada': reloadSilently,
             'pago.pendiente': reloadSilently,
             'pago.confirmado': reloadSilently,
             'pago.rechazado': reloadSilently,
@@ -388,12 +389,23 @@ export function useEntidadData({ tab, filters, query, logRange }) {
                 linked_user_id: updated.linked_user_id,
                 linked_user_name: updated.linked_user_name,
                 linked_user_email: updated.linked_user_email,
+                pending_invitation: null,
             };
             useEntitiesStore.getState().updateEntity(id, link);
             setEntity((prev) => ({ ...prev, ...link }));
             reloadHistoryIfOpen();
         },
         [id, sessionId, reloadHistoryIfOpen],
+    );
+
+    const actualizarInvitacion = useCallback(
+        (entityId, pendingInvitation) =>
+            setEntity((prev) =>
+                prev && String(prev.id) === String(entityId)
+                    ? { ...prev, pending_invitation: pendingInvitation }
+                    : prev,
+            ),
+        [],
     );
 
     const desvincularUsuario = useCallback(async () => {
@@ -445,6 +457,7 @@ export function useEntidadData({ tab, filters, query, logRange }) {
         eliminarEntidad,
         vincularUsuario,
         desvincularUsuario,
+        actualizarInvitacion,
         settleQuota,
         restaurarGasto,
         reanudarGasto,

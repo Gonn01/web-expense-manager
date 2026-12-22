@@ -35,7 +35,7 @@ Casos mínimos para verificar una versión antes de publicarla, en este orden: C
 
 ### CU-01 — Registrarse
 
-RF-AUT-01, RF-AUT-02, RF-AUT-10, RF-AUT-12, RF-AUT-16 · Precondición: el visitante no tiene sesión.
+RF-AUT-01, RF-AUT-02, RF-AUT-10, RF-AUT-12, RF-AUT-16, RF-ENT-17 · Precondición: el visitante no tiene sesión.
 
 | ID | Escenario | Resultado esperado | Flujo | Automatización |
 | --- | --- | --- | --- | --- |
@@ -46,10 +46,12 @@ RF-AUT-01, RF-AUT-02, RF-AUT-10, RF-AUT-12, RF-AUT-16 · Precondición: el visit
 | CP-01-05 | Registrarse con el email de una cuenta que solo entra con Google | No se agrega la contraseña; indica entrar con Google y definirla en Configuración | 3b | `auth.service.test.js` |
 | CP-01-06 | Superar el límite de registros desde la misma IP | Rechazo `TOO_MANY_ATTEMPTS` con aviso de esperar; no se crea la cuenta | 3c | Manual |
 | CP-01-07 | **[sin Firebase]** Registrarse con datos válidos | Se crea la cuenta sin mail de verificación y se puede iniciar sesión enseguida | 4a | `auth.service.test.js` |
+| CP-01-08 | Abrir el link de una invitación vigente de A para `dana@ejemplo.com` (solo web) | La pantalla de registro dice que A lo invitó y trae el email precargado, que se puede cambiar | 1a | `use-register-data.test.jsx`, `InvitationBanner.test.jsx`, `RegisterForm.test.jsx`, `integration/invitaciones.test.js` |
+| CP-01-09 | Abrir el link de una invitación vencida o cancelada | Avisa que la invitación no está disponible y deja registrarse igual, sin email precargado | 1a | `use-register-data.test.jsx`, `InvitationBanner.test.jsx`, `integration/invitaciones.test.js` |
 
 ### CU-02 — Iniciar sesión con email
 
-RF-AUT-03, RF-AUT-06, RF-AUT-09, RF-AUT-10, RF-AUT-12, RF-AUT-15 · Precondición: el visitante no tiene sesión.
+RF-AUT-03, RF-AUT-06, RF-AUT-09, RF-AUT-10, RF-AUT-12, RF-AUT-15, RF-ENT-17 · Precondición: el visitante no tiene sesión.
 
 | ID | Escenario | Resultado esperado | Flujo | Automatización |
 | --- | --- | --- | --- | --- |
@@ -59,6 +61,7 @@ RF-AUT-03, RF-AUT-06, RF-AUT-09, RF-AUT-10, RF-AUT-12, RF-AUT-15 · Precondició
 | CP-02-04 | **[Firebase]** Iniciar sesión con una cuenta sin verificar | No entra; muestra «Verificá tu email» con «Reenviar mail» | 2c | `auth.service.test.js`, `VerificationNotice.test.jsx` |
 | CP-02-05 | **[Firebase]** Cuenta anterior a Firebase con la contraseña todavía en la base | Entra; la contraseña pasa a Firebase y se borra de la base | 2d | `auth.service.test.js` |
 | CP-02-06 | Con sesión iniciada, provocar un 401 (token vencido o revocado) | El cliente cierra la sesión y muestra el inicio de sesión con «Tu sesión venció» | 1a | `verify-token.test.js` (API); cliente: Manual |
+| CP-02-07 | Dana, invitada por A en «Mamá», se registra con ese email e inicia sesión | «Mamá» queda vinculada a Dana con el vínculo en su historial; A recibe `invitacion.aceptada` | FP 3 | `auth.service.test.js`, `invitaciones.service.test.js`, `integration/invitaciones.test.js` |
 
 ### CU-03 — Iniciar sesión con Google
 
@@ -184,10 +187,11 @@ RF-CFG-08 · Precondición: ninguna.
 | CP-52-01 | Abrir la política desde el inicio de sesión | Se muestra en el idioma de la interfaz con su fecha de actualización | FP | `Privacidad.test.jsx` |
 | CP-52-02 | Abrir `/privacidad` sin sesión en la web y elegir «Volver» | Se muestra sin pedir sesión y «Volver» lleva al inicio de sesión | 1a | `Privacidad.test.jsx` |
 | CP-52-03 | En la app con sesión, elegir «Eliminar tu cuenta en Configuración» | Abre Configuración con la tarjeta «Eliminar cuenta»; sin sesión la opción no aparece | 3c | Manual |
+| CP-52-04 | Leer las secciones de conservación y derechos | Explican que el email invitado lo carga el usuario, se usa solo para vincular la entidad, no recibe comunicaciones y se borra al aceptarse, cancelarse o vencer (90 días); que la persona invitada puede pedir su eliminación sin cuenta, y nombran a la AAIP como órgano de control | FP 2 | `Privacidad.test.jsx` |
 
 ### CU-53 — Eliminar cuenta
 
-RF-CFG-09, RF-ENT-05, RF-AUT-12 · Precondición: el usuario tiene sesión iniciada.
+RF-CFG-09, RF-ENT-05, RF-ENT-17, RF-AUT-12 · Precondición: el usuario tiene sesión iniciada.
 
 | ID | Escenario | Resultado esperado | Flujo | Automatización |
 | --- | --- | --- | --- | --- |
@@ -198,6 +202,7 @@ RF-CFG-09, RF-ENT-05, RF-AUT-12 · Precondición: el usuario tiene sesión inici
 | CP-53-05 | Cuenta solo de Google: confirmar con un inicio de sesión de Google de otra cuenta o de más de 5 minutos | Pide volver a iniciar sesión con Google; no borra nada | 3d | `user.delete-account.test.js` |
 | CP-53-06 | Web sin Firebase, cuenta solo de Google | No deja confirmar y sugiere hacerlo desde la app | 3e | `EliminarCuentaDialog.test.jsx` |
 | CP-53-07 | Falla el borrado en Firebase | No se borra nada y se muestra el error | 4a | `user.delete-account.test.js` |
+| CP-53-08 | A tiene una invitación pendiente para `dana@ejemplo.com` y elimina su cuenta | Se borran sus invitaciones con los emails invitados; el link deja de funcionar | FP 4 | Manual |
 
 ### CU-59 — Consultar plan
 
@@ -257,17 +262,21 @@ RF-ENT-01, RF-ENT-13 · Precondición: A tiene sesión iniciada.
 
 ### CU-10 — Crear entidad
 
-RF-ENT-02, RF-ENT-03, RF-GAS-03 · Precondición: A tiene sesión iniciada.
+RF-ENT-02, RF-ENT-03, RF-ENT-17, RF-GAS-03 · Precondición: A tiene sesión iniciada.
 
 | ID | Escenario | Resultado esperado | Flujo | Automatización |
 | --- | --- | --- | --- | --- |
 | CP-10-01 | Crear «Supermercado» | Se crea con su creación en el historial | FP | `entidades-financieras.operaciones.test.js` |
 | CP-10-02 | Crear una entidad con el email de C | Se crea ya vinculada a C en una sola operación | FP 5 | `integration/entidades.test.js` |
 | CP-10-03 | Crear otra «Banco» | Informa el nombre repetido y no la crea | 3a | `entidades-financieras.operaciones.test.js` |
-| CP-10-04 | Crear con el email de B (ya vinculado a «Bruno»), con un email inexistente y con el propio | No crea nada, explica el motivo y el formulario sigue abierto | 4a | `integration/entidades.test.js`, `NewEntityModal.test.jsx` |
-| CP-10-05 | Después de CP-10-04, elegir «Crear sin vincular» y, en otro intento, «Usar otro email» | Crea sin vínculo, o vincula con el email nuevo | 4a | `integration/entidades.test.js`, `NewEntityModal.test.jsx` |
-| CP-10-06 | Después de CP-10-04, cerrar el formulario sin elegir | No se crea nada | 4a | `NewEntityModal.test.jsx` |
+| CP-10-04 | Crear con el email de B (ya vinculado a «Bruno») y con el propio | No crea nada, explica el motivo y el formulario sigue abierto | 4b | `integration/entidades.test.js`, `NewEntityModal.test.jsx` |
+| CP-10-05 | Después de CP-10-04, elegir «Crear sin vincular» y, en otro intento, «Usar otro email» | Crea sin vínculo, o vincula con el email nuevo | 4b | `integration/entidades.test.js`, `NewEntityModal.test.jsx` |
+| CP-10-06 | Después de CP-10-04, cerrar el formulario sin elegir | No se crea nada | 4b | `NewEntityModal.test.jsx` |
 | CP-10-07 | Con el plan Gratis y 10 entidades activas, crear otra | Diálogo «Límite del plan Gratis» (`PLAN_ENTITY_LIMIT`); no se crea nada | 3b | `integration/planes.test.js`, `planes.service.test.js` |
+| CP-10-08 | Crear «Mamá» con `dana@ejemplo.com`, que no tiene cuenta | No crea nada y pregunta si quiere invitarla, con Invitar, Crear sin vincular y Cancelar | 4a | `integration/invitaciones.test.js`, `use-invitation-store.test.js`, `InviteUnknownEmailDialog.test.jsx`, `invite_unknown_email_dialog_test.dart` |
+| CP-10-09 | Después de CP-10-08, elegir «Invitar» | Crea «Mamá» con una invitación pendiente para ese email en la misma operación y abre el diálogo para compartir el link | 4a | `entidades-financieras.invitaciones.test.js`, `integration/invitaciones.test.js`, `use-invitation-store.test.js`, `entidades_invitaciones_test.dart`, `share_invitation_dialog_test.dart` |
+| CP-10-10 | Después de CP-10-08, elegir «Crear sin vincular» y, en otro intento, «Cancelar» | Crea «Mamá» sin vínculo ni invitación; con Cancelar no crea nada y el formulario sigue abierto | 4a | `use-invitation-store.test.js` |
+| CP-10-11 | Crear «Juan» con `juan` o `juan@gmail`, también con `invitar: true` | Rechazo `VALIDATION_ERROR` (400) antes de buscar al usuario: no se crea la entidad ni la invitación, no se pregunta si invitar y el campo muestra «Ingresá un email válido» | 4c | `entidades-financieras.controller.test.js`, `integration/invitaciones.test.js`, `use-invitation-store.test.js`, `NewEntityModal.test.jsx`, `email.test.js`, `new_expense_sheet_test.dart`, `email_validation_test.dart` |
 
 ### CU-11 — Renombrar entidad
 
@@ -280,7 +289,7 @@ RF-ENT-04 · Precondición: la entidad es de A.
 
 ### CU-12 — Eliminar entidad
 
-RF-ENT-05 · Precondición: la entidad es de A.
+RF-ENT-05, RF-ENT-17 · Precondición: la entidad es de A.
 
 | ID | Escenario | Resultado esperado | Flujo | Automatización |
 | --- | --- | --- | --- | --- |
@@ -289,6 +298,7 @@ RF-ENT-05 · Precondición: la entidad es de A.
 | CP-12-03 | Eliminar «Bruno» con un pago pendiente de B en «Cena» | Confirma el pago de B, desvincula la entidad y B recibe un solo aviso que pregunta si elimina la suya | FP 3 | `integration/compartidos.test.js`, `integration/notificaciones.test.js` |
 | CP-12-04 | Restaurar «Bruno» | Vuelve sin vínculo y «Cena» queda como gasto individual en las dos partes | Postcondición | `integration/compartidos.test.js` |
 | CP-12-05 | Eliminar una entidad con un gasto marcado en la sesión abierta | El gasto sale de la sesión | FP 3 | `integration/gastos.test.js` |
+| CP-12-06 | Eliminar una entidad con una invitación pendiente | La invitación queda cancelada y su link deja de funcionar | FP 3 | `integration/invitaciones.test.js` |
 
 ### CU-13 — Marcar entidad como favorita
 
@@ -316,15 +326,18 @@ RF-ENT-07, RF-ENT-08, RF-ENT-14, RF-ENT-15, RF-CMP-20 · Precondición: la entid
 
 ### CU-15 — Vincular / desvincular usuario
 
-RF-ENT-09, RF-ENT-10, RF-ENT-03, RF-NOT-06 · Precondición: la entidad es de A.
+RF-ENT-09, RF-ENT-10, RF-ENT-03, RF-ENT-17, RF-NOT-06 · Precondición: la entidad es de A.
 
 | ID | Escenario | Resultado esperado | Flujo | Automatización |
 | --- | --- | --- | --- | --- |
 | CP-15-01 | Vincular «Banco» con el email de C | Queda vinculada y el historial dice con quién; C recibe `entidad.vinculada` | FP | `entidades-financieras.operaciones.test.js` |
 | CP-15-02 | Desvincular «Banco» y confirmar | Se quita el vínculo y queda en el historial; los gastos ya compartidos no cambian | FP | `entidades-financieras.operaciones.test.js` |
-| CP-15-03 | Vincular con un email inexistente, con el propio y con el de B | Rechazo en los tres casos; en el último indica que B ya está en «Bruno» | 2a, 2b, 2c | `entidades-financieras.operaciones.test.js` |
+| CP-15-03 | Vincular con el propio email y con el de B | Rechazo en los dos casos; en el último indica que B ya está en «Bruno» | 2b, 2c | `entidades-financieras.operaciones.test.js` |
 | CP-15-04 | Vincular dos entidades con C al mismo tiempo | Solo una queda vinculada | 2c | `integration/concurrency.test.js` |
 | CP-15-05 | Con el plan Gratis y 2 entidades vinculadas, vincular una tercera; después cambiar la persona de una de las vinculadas | La tercera se rechaza (`PLAN_LINK_LIMIT`); el cambio de persona se hace | 2d | `integration/planes.test.js`, `planes.service.test.js` |
+| CP-15-06 | Vincular «Banco» con `dana@ejemplo.com`, que no tiene cuenta | No vincula y pregunta si quiere invitarla, con Invitar y Cancelar (sin Crear sin vincular); con Invitar, «Banco» queda con la invitación pendiente | 2a | `integration/invitaciones.test.js`, `entidad_detalle_invitacion_test.dart`, `use-entity-invitation.test.jsx` |
+| CP-15-07 | Vincular a C una entidad que tiene una invitación pendiente | Queda vinculada a C y la invitación se cancela | FP 3 | `entidades-financieras.invitaciones.test.js`, `entidad_detalle_invitacion_test.dart` |
+| CP-15-08 | Vincular «Banco» con `juan@gmail` | Rechazo `VALIDATION_ERROR` (400) sin buscar al usuario; no se pregunta si invitar y se avisa «Ingresá un email válido» | 2e | `entidades-financieras.controller.test.js`, `integration/invitaciones.test.js`, `LinkUserDialog.test.jsx`, `entidad_detalle_invitacion_test.dart` |
 
 ### CU-16 — Ver gastos eliminados
 
@@ -337,11 +350,39 @@ RF-ENT-11, RF-ENT-15, RF-GAS-10 · Precondición: la entidad es de A.
 | CP-16-03 | Intentar restaurar un gasto que fue compartido | Sin la opción en pantalla; la API responde `SHARED_EXPENSE_NOT_RESTORABLE` | 2b | `integration/compartidos.test.js`, `delete-expense-notice.test.js` |
 | CP-16-04 | Con el plan Gratis, abrir los eliminados y restaurar uno | Se restaura igual que en Pago: restaurar no depende del plan | 2a | `integration/planes.test.js` |
 
+### CU-60 — Invitar a una persona sin cuenta
+
+RF-ENT-17, RF-ENT-03, RF-ENT-09, RF-PLN-02, RF-NOT-01 · Precondición: A tiene sesión iniciada; `dana@ejemplo.com` no tiene cuenta.
+
+| ID | Escenario | Resultado esperado | Flujo | Automatización |
+| --- | --- | --- | --- | --- |
+| CP-60-01 | Invitar a Dana desde «Banco» y compartir el link | La invitación queda pendiente por 90 días; la web ofrece WhatsApp y Copiar link, y la app el menú de compartir y Copiar link. La base guarda solo el hash del token | FP | `invitaciones.service.test.js`, `integration/invitaciones.test.js`, `use-entity-invitation.test.jsx`, `ShareInvitationModal.test.jsx`, `share_invitation_dialog_test.dart` |
+| CP-60-02 | Ver «Banco» en el listado y en el detalle | El listado solo muestra «Invitación pendiente», sin acciones; el detalle muestra el email invitado y el vencimiento, con Reenviar, Cambiar email y Cancelar invitación | FP 5 | `EntityCard.test.jsx`, `PendingInvitationNotice.test.jsx`, `pending_invitation_notice_test.dart` |
+| CP-60-03 | Invitar a B (ya tiene cuenta) o al propio email | Rechazo `INVITED_EMAIL_REGISTERED` o `CANNOT_LINK_OWN_ACCOUNT`; no se invita | 2a | `invitaciones.service.test.js` |
+| CP-60-04 | Con Dana invitada en «Banco», invitarla también desde «Tarjeta Visa» | Rechazo `INVITATION_ALREADY_PENDING` | 2b | `invitaciones.service.test.js`, `integration/invitaciones.test.js` |
+| CP-60-05 | Invitar desde una entidad vinculada | Rechazo `ENTITY_ALREADY_HAS_LINK` | 2c | `invitaciones.service.test.js` |
+| CP-60-06 | Con el plan Gratis y 2 personas entre vínculos e invitaciones vigentes, invitar a una tercera | Diálogo «Límite del plan Gratis» (`PLAN_LINK_LIMIT`); no se invita. Las invitaciones vencidas o de entidades eliminadas no cuentan | 2d | `invitaciones.service.test.js`, `integration/invitaciones.test.js` |
+| CP-60-07 | Emitir la invitación número 21 del día | Rechazo `TOO_MANY_ATTEMPTS`; no se invita | 2e | `invitaciones.service.test.js` |
+| CP-60-08 | Reenviar la invitación | Link nuevo y 90 días más; el link anterior responde `INVITATION_NOT_FOUND` | 5a | `invitaciones.service.test.js`, `integration/invitaciones.test.js`, `use-entity-invitation.test.jsx`, `entidades_invitaciones_test.dart` |
+| CP-60-09 | Cambiar el email a `eva@ejemplo.com` | La invitación anterior queda cancelada y hay una nueva para Eva | 5b | `integration/invitaciones.test.js`, `use-entity-invitation.test.jsx`, `InvitationEmailDialog.test.jsx`, `entidades_invitaciones_test.dart` |
+| CP-60-10 | Cancelar la invitación y confirmar | La entidad queda sin vínculo ni invitación y el link deja de funcionar | 5c | `integration/invitaciones.test.js`, `use-entity-invitation.test.jsx`, `entidades_invitaciones_test.dart`, `entidad_detalle_invitacion_test.dart` |
+| CP-60-11 | Reenviar o cancelar cuando la invitación ya no está pendiente | Rechazo `INVITATION_NOT_FOUND`; el cliente no cambia la entidad y lo avisa | 5d | `invitaciones.service.test.js`, `use-entity-invitation.test.jsx`, `entidades_invitaciones_test.dart` |
+| CP-60-12 | Dana abre el link después de 90 días | `INVITATION_EXPIRED`: el registro avisa que no está disponible; al iniciar sesión no se vincula nada | 6a | `invitaciones.service.test.js`, `integration/invitaciones.test.js` |
+| CP-60-13 | A y C invitan a Dana desde una entidad cada uno; Dana inicia sesión | Se vinculan las dos entidades, cada una con su aviso `invitacion.aceptada` | 6d | `invitaciones.service.test.js`, `integration/invitaciones.test.js` |
+| CP-60-14 | Dana se registra y, antes de que inicie sesión, A la vincula en otra entidad, o la entidad invitada ya está vinculada o eliminada | Al iniciar sesión no se vincula la entidad invitada y la invitación queda cancelada | 6c | `invitaciones.service.test.js` |
+| CP-60-15 | Abrir el diálogo de invitar y el de cambiar el email | Los dos muestran «Invitá solo a personas que conozcas. Usamos su email solo para vincular la entidad.» | FP 1, 5b | `InviteUnknownEmailDialog.test.jsx`, `InvitationEmailDialog.test.jsx`, `invite_unknown_email_dialog_test.dart`, `invitation_flows_test.dart` |
+| CP-60-16 | Dana inicia sesión y acepta la invitación de «Banco» | La invitación queda `ACCEPTED` sin el email de Dana | FP 6 | `integration/invitaciones.test.js` |
+| CP-60-17 | Cancelar la invitación de «Banco», o cambiar su email | La invitación cancelada pierde el email en el momento y se elimina en la siguiente limpieza (al invitar, reenviar o iniciar sesión) | 5b, 5c | `integration/invitaciones.test.js` |
+| CP-60-18 | C tiene una invitación vencida y otra cancelada; A invita a Dana | Se eliminan la vencida y la cancelada, también las de otras personas, y queda la vigente; si la limpieza falla al iniciar sesión, las invitaciones pendientes se activan igual | FP 3, 6 | `invitaciones.service.test.js`, `integration/invitaciones.test.js` |
+| CP-60-19 | Consultar `GET /invitaciones/:token` 31 veces en 15 minutos desde la misma IP | La consulta 31 responde 429 `TOO_MANY_ATTEMPTS` sin buscar la invitación | 6e | `invitaciones.service.test.js`, `invitaciones.controller.test.js`, `integration/invitaciones.test.js` |
+| CP-60-20 | Cambiar el email de la invitación por `juan@gmail`, o invitar con un email mal escrito desde la API | El cliente avisa «Ingresá un email válido» y no envía nada; la API responde `VALIDATION_ERROR` y no crea la invitación | 2f | `invitaciones.service.test.js`, `InvitationEmailDialog.test.jsx`, `invitation_flows_test.dart` |
+| CP-60-21 | Con la red lenta, tocar dos veces Reenviar, Cambiar email o Cancelar invitación en el detalle de la entidad en la app | Se hace un solo pedido: no se genera un segundo link ni se gasta otra de las 20 invitaciones del día, y cancelar no muestra `INVITATION_NOT_FOUND`; mientras espera, las acciones de esa entidad quedan deshabilitadas, como en la web | 5a, 5b, 5c | `entidad_detalle_invitacion_test.dart` |
+
 ## 3. Gastos
 
 ### CU-17 — Crear gasto
 
-RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01, RF-DSH-10 · Precondición: A tiene sesión iniciada.
+RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01, RF-DSH-10, RF-ENT-17 · Precondición: A tiene sesión iniciada.
 
 | ID | Escenario | Resultado esperado | Flujo | Automatización |
 | --- | --- | --- | --- | --- |
@@ -358,6 +399,8 @@ RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01, RF
 | CP-17-11 | Crear postergado un pago único ya pagado | Opción de postergar deshabilitada; la API responde `PAID_EXPENSE_NOT_POSTPONABLE` | 3a | `gastos.service.test.js` |
 | CP-17-12 | Con el plan Gratis y 50 gastos activos, crear otro | Diálogo «Límite del plan Gratis» (`PLAN_EXPENSE_LIMIT`); no se crea nada | 4b | `integration/planes.test.js`, `planes.service.test.js` |
 | CP-17-13 | Elegir en el formulario «Bruno» (vinculada, ya existente) y después «Banco» | Con «Bruno» avisa que se comparte y que B lo tiene que aprobar; con «Banco» no avisa | 2f | `NewExpenseModal.test.jsx`, `new_expense_sheet_test.dart` |
+| CP-17-14 | Crear un gasto en «Banco» con una invitación pendiente para Dana | Debajo del campo Entidad: «Cuando Banco acepte la invitación vas a poder compartir este gasto.»; el gasto se crea activo, como individual | 2g | `PendingInvitationExpenseNotice.test.jsx`, `NewExpenseModal.test.jsx`, `entity-invitation.test.js`, `pending_invitation_expense_notice_test.dart`, `new_expense_sheet_test.dart` |
+| CP-17-15 | Elegir una entidad vinculada o una sin invitación | No aparece el aviso de invitación pendiente | 2g | `PendingInvitationExpenseNotice.test.jsx`, `entity-invitation.test.js`, `pending_invitation_expense_notice_test.dart` |
 
 ### CU-18 — Ver detalle de gasto
 
@@ -372,7 +415,7 @@ RF-GAS-07, RF-GAS-13 · Precondición: el gasto es de A.
 
 ### CU-19 — Editar gasto
 
-RF-GAS-08, RF-GAS-15 a RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CTA-13, RF-CMP-22 · Precondición: el gasto es de A.
+RF-GAS-08, RF-GAS-15 a RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CTA-13, RF-CMP-22, RF-ENT-17 · Precondición: el gasto es de A.
 
 | ID | Escenario | Resultado esperado | Flujo | Automatización |
 | --- | --- | --- | --- | --- |
@@ -384,6 +427,7 @@ RF-GAS-08, RF-GAS-15 a RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CTA-13, RF-CMP-22 · 
 | CP-19-06 | Editar un gasto marcado en la sesión abierta | Avisa que se paga con los datos nuevos y deja guardar; la marca no cambia | 2c | `session-notice.test.js`, `session_notice_test.dart` |
 | CP-19-07 | A edita un gasto que envió a B y B todavía no aceptó | Solo bloquea la entidad; el cambio llega a la copia de B, con el tipo opuesto, y B recibe `compartido.editado` | 1b | `integration/compartidos.test.js`, `gastos.service.test.js` |
 | CP-19-08 | Marcar «Monto variable» en «Alquiler», que tiene pagos | Se guarda y queda en el historial | 2d | `gastos.service.test.js` |
+| CP-19-09 | Editar un gasto de «Banco», que tiene una invitación pendiente | El formulario muestra el mismo aviso que CP-17-14 y guarda el gasto como individual | 2e | `PendingInvitationExpenseNotice.test.jsx`, `pending_invitation_expense_notice_test.dart`; formulario de edición: Manual |
 
 ### CU-20 — Eliminar gasto
 
@@ -630,7 +674,7 @@ RF-CMP-09, RF-CMP-10, RF-CMP-20 · Precondición: igual que CU-36.
 
 ### CU-38 — Recibir notificaciones en tiempo real
 
-RF-NOT-01 a RF-NOT-07 · Precondición: A y B con sesión iniciada en clientes distintos, con Pusher configurado.
+RF-NOT-01 a RF-NOT-07, RF-ENT-17 · Precondición: A y B con sesión iniciada en clientes distintos, con Pusher configurado.
 
 | ID | Escenario | Resultado esperado | Flujo | Automatización |
 | --- | --- | --- | --- | --- |
@@ -648,6 +692,7 @@ RF-NOT-01 a RF-NOT-07 · Precondición: A y B con sesión iniciada en clientes d
 | CP-38-12 | A paga 2 cuotas juntas de «Cena» y B confirma las 2 juntas | Un solo `pago.pendiente` para B y un solo `pago.confirmado` para A, que dicen que son 2 | 5g | `integration/notificaciones.test.js`, `avisos-de-pago.test.js`, `notifications.test.js`, `build_realtime_notification_test.dart` |
 | CP-38-13 | A elimina «Cena» y B abre Compartidos | La pregunta está en «Necesita tu acción» y suma al contador; al responder desaparece | 5e | `integration/notificaciones.test.js`, `BajaCard.test.jsx`, `compartidos-actions.test.js`, `compartidos_page_test.dart` |
 | CP-38-14 | Entrar en un Android recién instalado con una cuenta Gratis y después con una Pago | El permiso se pide recién con la cuenta Pago; si está bloqueado, Notificaciones ofrece «Activar» | 5h | Manual |
+| CP-38-15 | Dana, invitada por A, inicia sesión por primera vez | A recibe el aviso `invitacion.aceptada` con el nombre de Dana; tocarlo abre la entidad vinculada | Eventos | `invitaciones.service.test.js`, `notifications.test.js`, `build_realtime_notification_test.dart`, `notification_target_test.dart` |
 
 ### CU-40 — Retirar pago compartido
 
@@ -733,7 +778,7 @@ RF-CMP-07, RF-CMP-21 · Precondición: A envió un gasto a B y B no respondió.
 
 | ID | RNF | Escenario | Resultado esperado | Automatización |
 | --- | --- | --- | --- | --- |
-| CP-RNF-01 | RNF-SEG-03 | Llamar a cualquier ruta fuera de `/auth` y `/health` sin token, con un token vencido o firmado con otro secreto | 401 en todos los casos | `routes.authorization.test.js`, `verify-token.test.js` |
+| CP-RNF-01 | RNF-SEG-03 | Llamar a cualquier ruta fuera de `/auth`, `/health` y `/invitaciones/:token` sin token, con un token vencido o firmado con otro secreto | 401 en todos los casos | `routes.authorization.test.js`, `verify-token.test.js` |
 | CP-RNF-02 | RNF-SEG-04 | C lee, paga, edita y borra gastos y entidades de A usando sus IDs | Rechazo en todas las operaciones | `integration/gastos.test.js` |
 | CP-RNF-03 | RNF-SEG-05 | Comparar la respuesta con un email inexistente y con una contraseña incorrecta | Misma respuesta | `auth.service.test.js` |
 | CP-RNF-04 | RNF-SEG-16 | Intentos simultáneos y desde otra IP; revisar la tabla de contadores | No superan el límite; el bloqueo es por IP; no hay emails ni IPs en texto plano | `integration/auth.test.js` |

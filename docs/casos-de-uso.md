@@ -12,7 +12,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 
 | Actor | Tipo | Descripción |
 | --- | --- | --- |
-| **Visitante** | Primario | Persona sin sesión iniciada. Solo puede registrarse, iniciar sesión, recuperar su contraseña, o leer los términos y condiciones, la política de privacidad y cómo eliminar la cuenta. |
+| **Visitante** | Primario | Persona sin sesión iniciada. Solo puede registrarse (también desde el link de una invitación), iniciar sesión, recuperar su contraseña, o leer los términos y condiciones, la política de privacidad y cómo eliminar la cuenta. |
 | **Usuario** | Primario | Persona con sesión iniciada. Gestiona sus entidades, gastos, pagos y sesiones de pago. |
 | **Contraparte** | Primario | Otro usuario de la plataforma vinculado a una entidad del Usuario. Aprueba o rechaza los gastos que le comparten y confirma o rechaza los pagos. Es un Usuario visto desde el otro lado de la relación. |
 | **Firebase** | Sistema externo | Autentica la identidad de Google del visitante y confirma la del usuario que elimina su cuenta; guarda las contraseñas y borra la cuenta eliminada. |
@@ -85,8 +85,9 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 | CU-57 | Retirar gasto compartido pendiente | Usuario, Contraparte | 05 |
 | CU-58 | Ver recorrido guiado del dashboard | Usuario | 01 |
 | CU-59 | Consultar plan | Usuario | 01 |
+| CU-60 | Invitar a una persona sin cuenta | Usuario, Visitante | 02 |
 
-**Precondición común**: salvo CU-01, CU-02, CU-03, CU-50, CU-51, CU-52, CU-54 y CU-55, todos los casos de uso requieren que el actor tenga una sesión iniciada. No se repite en cada especificación.
+**Precondición común**: salvo CU-01, CU-02, CU-03, CU-50, CU-51, CU-52, CU-54 y CU-55, y el paso 6 de CU-60 (que hace la persona invitada), todos los casos de uso requieren que el actor tenga una sesión iniciada. No se repite en cada especificación.
 
 ---
 
@@ -97,7 +98,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-01 — Registrarse
 
 - **Actores**: Visitante, Firebase
-- **Requerimientos**: RF-AUT-01, RF-AUT-02, RF-AUT-10, RF-AUT-12, RF-AUT-16
+- **Requerimientos**: RF-AUT-01, RF-AUT-02, RF-AUT-10, RF-AUT-12, RF-AUT-16, RF-ENT-17
 - **Precondición**: el visitante no tiene sesión iniciada.
 - **Flujo principal**
     1. El visitante abre la pantalla de registro.
@@ -106,6 +107,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     4. El sistema crea la cuenta en Firebase, que guarda la contraseña, y Firebase manda un mail para verificar el email.
     5. El sistema lleva al visitante al inicio de sesión y le indica que abra el enlace del mail antes de entrar (CU-50).
 - **Flujos alternativos**
+    - 1a. *Registrarse desde una invitación* («extend»): el visitante abre el link de una invitación (`/invitacion/:token`, solo en la web). El sistema muestra quién lo invitó, avisa que va a quedar vinculado cuando inicie sesión y recibirá los gastos que le compartan desde ese momento, y deja precargado el email invitado, que el visitante puede cambiar. Si el link venció, fue cancelado o la entidad ya no existe, avisa que la invitación no está disponible y deja registrarse igual. Registrarse no vincula nada: la entidad se vincula cuando inicia sesión con ese email (CU-60).
     - 2a. El nombre tiene menos de 2 caracteres, el email no es válido o la contraseña tiene menos de 6 caracteres: el cliente muestra el error en el formulario y no envía nada.
     - 2b. El visitante no marcó la casilla: los botones de registrarse y de continuar con Google están deshabilitados. Puede abrir los términos y condiciones (CU-55) o la política de privacidad (CU-52) desde los enlaces de la casilla.
     - 2c. Con la casilla marcada, el visitante elige "Continuar con Google": sigue CU-03.
@@ -118,11 +120,11 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-02 — Iniciar sesión con email
 
 - **Actores**: Visitante, Firebase
-- **Requerimientos**: RF-AUT-03, RF-AUT-06, RF-AUT-09, RF-AUT-10, RF-AUT-12, RF-AUT-15
+- **Requerimientos**: RF-AUT-03, RF-AUT-06, RF-AUT-09, RF-AUT-10, RF-AUT-12, RF-AUT-15, RF-ENT-17
 - **Flujo principal**
     1. El visitante ingresa email y contraseña.
     2. El sistema valida las credenciales contra Firebase y comprueba que el email esté verificado.
-    3. El sistema emite un token de sesión y devuelve los datos del usuario.
+    3. El sistema emite un token de sesión y devuelve los datos del usuario. Si había invitaciones pendientes para ese email, vincula las entidades que lo invitaban (CU-60, 6).
     4. El cliente guarda el token (en la web, el navegador en una cookie `HttpOnly`) y los datos, y muestra el dashboard.
 - **Flujos alternativos**
     - 2a. El email no existe, la contraseña no coincide o la cuenta se creó con Google y no tiene contraseña: el sistema muestra "email o contraseña incorrectos" en el formulario, sin distinguir el motivo.
@@ -136,12 +138,12 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-03 — Iniciar sesión con Google
 
 - **Actores**: Visitante, Firebase
-- **Requerimientos**: RF-AUT-04, RF-AUT-05, RF-AUT-06, RF-AUT-10, RF-AUT-12, RF-AUT-16
+- **Requerimientos**: RF-AUT-04, RF-AUT-05, RF-AUT-06, RF-AUT-10, RF-AUT-12, RF-AUT-16, RF-ENT-17
 - **Flujo principal**
     1. El visitante elige "Continuar con Google". En el inicio de sesión, un aviso debajo del botón indica que entrar por primera vez crea la cuenta y acepta los términos y condiciones y la política de privacidad; en el registro, el botón requiere la casilla de CU-01.
     2. Firebase autentica al visitante y entrega un ID token, que el cliente envía a la API.
     3. La API verifica el token, toma de él la identidad, y encuentra la cuenta asociada a esa identidad de Google.
-    4. El sistema emite el token y devuelve los datos del usuario, incluida su foto; el cliente los guarda y muestra el dashboard.
+    4. El sistema emite el token y devuelve los datos del usuario, incluida su foto; el cliente los guarda y muestra el dashboard. Si había invitaciones pendientes para ese email, vincula las entidades que lo invitaban (CU-60, 6).
 - **Flujos alternativos**
     - 1a. Firebase no está configurado en el cliente: "Continuar con Google" aparece deshabilitado y el visitante puede usar email y contraseña.
     - 2a. El visitante cancela o Firebase falla: no se inicia sesión.
@@ -305,12 +307,12 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-53 — Eliminar cuenta
 
 - **Actores**: Usuario, Firebase
-- **Requerimientos**: RF-CFG-09, RF-ENT-05, RF-AUT-12
+- **Requerimientos**: RF-CFG-09, RF-ENT-05, RF-ENT-17, RF-AUT-12
 - **Flujo principal**
     1. El usuario abre Configuración y elige "Eliminar mi cuenta" en la tarjeta "Eliminar cuenta".
     2. El cliente explica que se borran para siempre sus entidades, gastos, pagos, categorías, sesiones de pago y notificaciones, y que las personas con las que compartió gastos conservan su copia.
     3. El usuario confirma su identidad: ingresa su contraseña o, si su cuenta solo entra con Google, vuelve a iniciar sesión con Google.
-    4. El sistema verifica la identidad, elimina sus entidades activas cerrando los compartidos, desvincula los gastos y entidades de otras personas, borra todos sus datos y su cuenta de Firebase, y deja sin efecto sus tokens y sus dispositivos de notificaciones push.
+    4. El sistema verifica la identidad, elimina sus entidades activas cerrando los compartidos, desvincula los gastos y entidades de otras personas, borra todos sus datos (incluidas las invitaciones que envió, con los emails invitados) y su cuenta de Firebase, y deja sin efecto sus tokens y sus dispositivos de notificaciones push.
     5. El cliente cierra la sesión, vuelve al inicio de sesión e informa que la cuenta se eliminó.
 - **Flujos alternativos**
     - 2a. El usuario cancela: no cambia nada.
@@ -389,10 +391,10 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-09 — Listar y buscar entidades
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-01, RF-ENT-13
+- **Requerimientos**: RF-ENT-01, RF-ENT-13, RF-ENT-17
 - **Flujo principal**
     1. El usuario abre Entidades.
-    2. El sistema trae sus entidades en una sola consulta (activas y eliminadas) y muestra las activas con la cantidad de gastos, los pendientes y a quién está vinculada cada una.
+    2. El sistema trae sus entidades en una sola consulta (activas y eliminadas) y muestra las activas con la cantidad de gastos, los pendientes y a quién está vinculada cada una o, si tiene una invitación pendiente, el email invitado y su vencimiento, con las acciones de CU-60.
     3. El usuario escribe en el buscador; el sistema filtra por nombre.
 - **Flujos alternativos**
     - 2a. No tiene entidades: el sistema muestra un estado vacío que explica qué es una entidad, con un botón para crear la primera.
@@ -403,7 +405,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-10 — Crear entidad
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-02, RF-ENT-03, RF-ENT-16, RF-GAS-03, RF-PLN-02
+- **Requerimientos**: RF-ENT-02, RF-ENT-03, RF-ENT-16, RF-ENT-17, RF-GAS-03, RF-PLN-02
 - **Flujo principal**
     1. El usuario elige "Nueva entidad" (desde Entidades, o desde el formulario de un gasto).
     2. Ingresa el nombre y, opcionalmente, el email de un usuario a vincular.
@@ -413,11 +415,16 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 3a. Ya existe una entidad con ese nombre: el sistema lo informa y no la crea.
     - 3b. El usuario tiene el plan Gratis y ya tiene 10 entidades activas, o indicó un email y ya comparte con 2 personas: el sistema lo informa (`PLAN_ENTITY_LIMIT` o `PLAN_LINK_LIMIT`, RF-PLN-02) y no crea nada.
-    - 4a. El vínculo no se puede hacer (no hay usuario con ese email, es la propia cuenta o ya hay otra entidad vinculada a ese usuario) o falla cualquier paso: el sistema no crea nada y explica el motivo sin cerrar el formulario. El usuario elige:
+    - 4a. *Invitar a una persona sin cuenta* («extend»): no hay usuario con ese email. El sistema no crea nada y pregunta si quiere invitar a esa persona. El usuario elige:
+        - **Invitar**: el sistema crea la entidad (pasos 3 y 5, sin vínculo) con una invitación pendiente para ese email y el cliente abre el diálogo para compartir el link (CU-60).
+        - **Crear sin vincular**: el sistema crea la entidad sin vínculo ni invitación (pasos 3 y 5).
+        - **Cancelar**: no se crea nada y el formulario sigue abierto, con los datos cargados.
+    - 4b. El vínculo no se puede hacer por otro motivo (es la propia cuenta o ya hay otra entidad vinculada a ese usuario) o falla cualquier paso: el sistema no crea nada y explica el motivo sin cerrar el formulario. El usuario elige:
         - **Usar otro email**: corrige el email y vuelve al paso 3.
         - **Crear sin vincular**: el sistema crea la entidad sin email (pasos 3 y 5).
         - Si cierra el formulario sin elegir, no se crea nada.
-- **Postcondición**: la entidad existe y está disponible para asignarle gastos; si se pidió un vínculo, quedó vinculada o no se creó.
+    - 4c. El email no tiene formato válido: el sistema no crea nada, no pregunta si invitar y avisa «Ingresá un email válido» en el campo.
+- **Postcondición**: la entidad existe y está disponible para asignarle gastos; si se pidió un vínculo, quedó vinculada, quedó con una invitación pendiente (si el usuario eligió invitar), quedó sin vínculo (si eligió crear sin vincular) o no se creó.
 
 ### CU-11 — Renombrar entidad
 
@@ -434,12 +441,12 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-12 — Eliminar entidad
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-05
+- **Requerimientos**: RF-ENT-05, RF-ENT-17
 - **Precondición**: la entidad pertenece al usuario.
 - **Flujo principal**
     1. En el detalle de la entidad, el usuario elige "Eliminar entidad".
     2. El sistema pide confirmación y avisa que también se eliminan sus gastos y, si la entidad está vinculada, que se desvincula, que los compartidos dejan de estar vinculados con los de la otra persona y que, si la restaura, vuelven como gastos individuales.
-    3. El usuario confirma; el sistema da de baja la entidad y sus gastos, la desvincula y lo registra en su historial, cierra los compartidos con las reglas de CU-20 y los quita de la sesión de pago abierta. Registra la eliminación en el historial de la entidad y envía a la persona vinculada un solo aviso que le pregunta si quiere eliminar también su entidad vinculada, con sus gastos (CU-38).
+    3. El usuario confirma; el sistema da de baja la entidad y sus gastos, la desvincula y lo registra en su historial, cancela su invitación pendiente si tenía una (el link deja de funcionar), cierra los compartidos con las reglas de CU-20 y los quita de la sesión de pago abierta. Registra la eliminación en el historial de la entidad y envía a la persona vinculada un solo aviso que le pregunta si quiere eliminar también su entidad vinculada, con sus gastos (CU-38).
     4. El sistema vuelve al listado de entidades.
 - **Postcondición**: la entidad y sus gastos dejan de mostrarse. Los datos se conservan; al restaurar la entidad vuelve sin vínculo, con la restauración registrada en su historial y con todos los gastos que se eliminaron con ella. Los que fueron compartidos vuelven como gastos individuales: activos, sin relación con el de la otra persona, cuyo gasto también pasa a ser individual.
 
@@ -457,11 +464,11 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-14 — Ver detalle de entidad
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-07, RF-ENT-08, RF-ENT-14, RF-ENT-15, RF-CMP-20, RF-PLN-05
+- **Requerimientos**: RF-ENT-07, RF-ENT-08, RF-ENT-14, RF-ENT-15, RF-ENT-17, RF-CMP-20, RF-PLN-05
 - **Precondición**: la entidad pertenece al usuario.
 - **Flujo principal**
     1. El usuario abre una entidad.
-    2. El sistema muestra sus totales, a quién está vinculada y sus gastos separados en activos, finalizados, pendientes de aprobación, pausados y eliminados. Carga a la vez la primera página de cada pestaña.
+    2. El sistema muestra sus totales, a quién está vinculada (o, si tiene una invitación pendiente, el email invitado y su vencimiento, con las acciones de CU-60) y sus gastos separados en activos, finalizados, pendientes de aprobación, pausados y eliminados. Carga a la vez la primera página de cada pestaña.
     3. El usuario abre el historial; el sistema muestra la primera página de movimientos de la entidad.
 - **Flujos alternativos**
     - 2f. *Cargar más* («extend»): hay más gastos en la pestaña o más movimientos en el historial; el usuario elige «Cargar más» y el sistema agrega al final la página siguiente solo de esa pestaña (o del historial), sin repetir ni saltear elementos.
@@ -477,21 +484,22 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-15 — Vincular / desvincular usuario
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-09, RF-ENT-10, RF-ENT-03, RF-NOT-06, RF-PLN-02
+- **Requerimientos**: RF-ENT-09, RF-ENT-10, RF-ENT-03, RF-ENT-17, RF-NOT-06, RF-PLN-02
 - **Precondición**: la entidad pertenece al usuario.
 - **Flujo principal (vincular)**
     1. En el detalle de la entidad, el usuario elige "Vincular" e ingresa el email de la contraparte.
     2. El sistema verifica que el email sea de un usuario registrado, que no sea el propio y que ese usuario no esté ya vinculado a otra de sus entidades.
-    3. El sistema vincula la entidad y lo registra en el historial indicando con quién.
+    3. El sistema vincula la entidad, cancela su invitación pendiente si tenía una y lo registra en el historial indicando con quién.
 - **Flujo principal (desvincular)**
     1. El usuario elige "Desvincular".
     2. El sistema advierte y pide confirmación.
     3. El usuario confirma; el sistema quita el vínculo y lo registra en el historial.
 - **Flujos alternativos**
-    - 2a. No hay usuario con ese email: el sistema lo informa.
+    - 2a. *Invitar a una persona sin cuenta* («extend»): no hay usuario con ese email. El sistema no vincula y pregunta si quiere invitar a esa persona, con **Invitar** o **Cancelar** (no se ofrece crear sin vincular, porque la entidad ya existe). Con **Invitar**, la entidad queda con una invitación pendiente para ese email y el cliente abre el diálogo para compartir el link (CU-60).
     - 2b. El email es el del propio usuario: el sistema lo impide.
     - 2c. Ese usuario ya está vinculado a otra entidad: el sistema informa a cuál.
     - 2d. El usuario tiene el plan Gratis, ya comparte con 2 personas y la entidad no estaba vinculada: el sistema lo informa (`PLAN_LINK_LIMIT`, RF-PLN-02) y no la vincula. Cambiar la persona de una entidad ya vinculada sí se permite.
+    - 2e. El email no tiene formato válido: el sistema no vincula, no pregunta si invitar y avisa «Ingresá un email válido».
 - **Postcondición**: con la entidad vinculada, los gastos que se creen en ella serán compartidos (CU-17). Desvincular no modifica los gastos ya compartidos.
 
 ### CU-16 — Ver gastos eliminados
@@ -507,6 +515,38 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2b. El gasto es o fue compartido: se muestra sin la opción de restaurar y el sistema rechaza el intento (`SHARED_EXPENSE_NOT_RESTORABLE`).
     - 2c. El usuario busca o filtra los eliminados con la búsqueda y los filtros del detalle (CU-14, 2e): el sistema muestra solo los que coinciden.
 
+### CU-60 — Invitar a una persona sin cuenta
+
+- **Actores**: Usuario; Visitante (la persona invitada)
+- **Requerimientos**: RF-ENT-17, RF-ENT-03, RF-ENT-09, RF-PLN-02, RF-NOT-01
+- **Precondición**: la entidad pertenece al usuario y no está vinculada. Se llega desde CU-10 (4a) o desde CU-15 (2a), con un email que no corresponde a ningún usuario.
+- **Flujo principal**
+    1. El usuario elige **Invitar**. El diálogo avisa «Invitá solo a personas que conozcas. Usamos su email solo para vincular la entidad.».
+    2. El sistema verifica que el email no sea de un usuario registrado, que el usuario no tenga otra invitación pendiente a ese email en otra entidad, el límite del plan y el de 20 invitaciones por día.
+    3. El sistema guarda la invitación pendiente de la entidad, con vencimiento a los 90 días, elimina las invitaciones canceladas y vencidas, y devuelve el link.
+    4. El cliente abre el diálogo para compartir el link: en la web, **Enviar por WhatsApp** o **Copiar link**; en la app, el menú de compartir del sistema o **Copiar link**. El usuario lo manda por donde quiera; el sistema no envía mails.
+    5. La entidad muestra «Invitación pendiente» en el listado (CU-09), y en el detalle (CU-14) el email invitado y el vencimiento, con **Reenviar**, **Cambiar email** y **Cancelar invitación**.
+    6. La persona invitada se registra (CU-01, 1a, o CU-03) e inicia sesión con ese email (CU-02 o CU-03). El sistema vincula la entidad como en CU-15, con el mismo historial; la persona recibe el aviso de entidad vinculada y el usuario el aviso `invitacion.aceptada` (CU-38). Los gastos cargados en la entidad mientras la invitación estaba pendiente siguen siendo individuales; los que se creen desde ahí nacen pendientes de aprobación de la persona (CU-17).
+- **Flujos alternativos**
+    - 2a. El email ya es de un usuario registrado (`INVITED_EMAIL_REGISTERED`) o es el propio (`CANNOT_LINK_OWN_ACCOUNT`): el sistema lo informa y no invita.
+    - 2b. El usuario ya tiene una invitación pendiente a ese email en otra entidad: el sistema lo informa (`INVITATION_ALREADY_PENDING`) y no invita.
+    - 2c. La entidad ya está vinculada: el sistema lo informa (`ENTITY_ALREADY_HAS_LINK`) y no invita.
+    - 2d. El usuario tiene el plan Gratis y ya comparte con 2 personas, contando las invitaciones vigentes: el sistema lo informa (`PLAN_LINK_LIMIT`, RF-PLN-02) y no invita.
+    - 2e. El usuario ya emitió 20 invitaciones en el día: el sistema indica esperar (`TOO_MANY_ATTEMPTS`) y no invita.
+    - 2f. El email no tiene formato válido, por ejemplo al cambiarlo (5b): el sistema avisa «Ingresá un email válido» (`VALIDATION_ERROR`) y no invita.
+    - 4a. El usuario cierra el diálogo sin compartir: la invitación queda pendiente y puede compartirla después con **Reenviar**.
+    - 5a. *Reenviar* («extend»): el sistema genera un link nuevo, renueva los 90 días y el cliente vuelve a abrir el diálogo de compartir (4). El link anterior deja de funcionar. Si la invitación estaba vencida, se vuelve a controlar el límite del plan.
+    - 5b. *Cambiar email* («extend»): el usuario escribe otro email; el sistema reemplaza la invitación por una nueva para ese email, con las verificaciones del paso 2, y el cliente abre el diálogo de compartir (4). El link anterior deja de funcionar.
+    - 5c. *Cancelar invitación* («extend»): el sistema pide confirmación y la cancela; el link deja de funcionar y la entidad queda sin vínculo ni invitación.
+    - 5d. La invitación ya no está pendiente (la cancelaron o se aceptó en otro dispositivo): el sistema lo informa (`INVITATION_NOT_FOUND`) y el cliente actualiza la entidad.
+    - 5e. El usuario vincula la entidad a un usuario registrado (CU-15) o la elimina (CU-12): la invitación queda cancelada.
+    - 6a. La persona abre el link después de los 90 días o de que se canceló: la pantalla de registro avisa que la invitación no está disponible y deja registrarse igual, sin vínculo.
+    - 6e. Alguien consulta links de invitación más de 30 veces en 15 minutos desde la misma IP: el sistema indica esperar (`TOO_MANY_ATTEMPTS`).
+    - 6b. La persona se registra con otro email: no se vincula nada.
+    - 6c. Al iniciar sesión, la entidad ya está vinculada o eliminada, o el usuario ya tiene otra entidad vinculada a esa persona: el sistema no la vincula y cancela la invitación.
+    - 6d. Varios usuarios invitaron a la misma persona: al iniciar sesión se vinculan todas las entidades que la invitaban, cada una con su aviso.
+- **Postcondición**: la entidad tiene una invitación pendiente, o quedó vinculada a la persona invitada, o la invitación quedó cancelada o vencida y la entidad sigue sin vínculo.
+
 ---
 
 ## 3. Gastos
@@ -516,7 +556,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-17 — Crear gasto
 
 - **Actores**: Usuario; Contraparte (si la entidad está vinculada)
-- **Requerimientos**: RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01, RF-DSH-10, RF-ENT-16, RF-PLN-02
+- **Requerimientos**: RF-GAS-01 a RF-GAS-06, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CMP-01, RF-DSH-10, RF-ENT-16, RF-ENT-17, RF-PLN-02
 - **Flujo principal**
     1. El usuario elige "Crear gasto" (desde el dashboard o desde una entidad).
     2. Elige el tipo (egreso o ingreso), que no viene marcado de antemano, e indica el nombre, elige la modalidad (pago único, en cuotas o gasto fijo) antes de cargar el monto, y después indica monto, moneda (y, en cuotas, la cantidad de cuotas) y entidad.
@@ -527,6 +567,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Flujos alternativos**
     - 2a. La entidad no existe todavía: el usuario la crea en el mismo formulario (CU-10).
     - 2f. La entidad elegida está vinculada, sea nueva o existente: el formulario avisa con quién se comparte el gasto y que esa persona lo tiene que aprobar (RF-CMP-01).
+    - 2g. La entidad elegida, sea nueva o existente, tiene una invitación pendiente (CU-60): debajo del campo Entidad el formulario avisa «Cuando {entidad} acepte la invitación vas a poder compartir este gasto.». El gasto se crea como individual (activo), igual que en cualquier entidad sin vínculo.
     - 5a. *Pagar con otra entidad* («extend»): el usuario eligió otra entidad propia como medio de pago; si no existe todavía, la crea en el mismo formulario (CU-10) y queda elegida como entidad de pago. El sistema verifica esa entidad y crea además un gasto en ella, con el tipo opuesto y los mismos datos. Los dos gastos quedan independientes: no se enlazan.
     - 5b. *Compartir con la contraparte* («extend»): la entidad está vinculada. El gasto se crea pendiente de aprobación, el sistema genera una copia pendiente con el tipo opuesto para la contraparte y la notifica (CU-38). El gasto no aparece como activo hasta que sea aprobado (CU-33).
     - 4a. La entidad, o la entidad de pago, no existe o fue eliminada: el sistema lo informa y no crea nada.
@@ -556,7 +597,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-19 — Editar gasto
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-GAS-08, RF-GAS-15, RF-GAS-16, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CTA-13, RF-CMP-22
+- **Requerimientos**: RF-GAS-08, RF-GAS-15, RF-GAS-16, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CTA-13, RF-CMP-22, RF-ENT-17
 - **Flujo principal**
     1. En el detalle del gasto, el usuario elige editar.
     2. Modifica nombre, monto, moneda, tipo, modalidad, cuotas, entidad y/o categorías. Los campos bloqueados se ven deshabilitados, con el motivo.
@@ -566,6 +607,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2a. Faltan datos obligatorios o son inválidos (RF-GAS-17): el sistema no guarda e indica qué falta, igual que en CU-17 (2b).
     - 2b. *Monto por cuota* (modalidad en cuotas): el usuario cambia el monto por cuota o el total y el sistema completa el otro, igual que en CU-17 (2d) (RF-GAS-18).
     - 2c. El gasto está marcado en la sesión de pago abierta: el sistema avisa que, si cambia el monto, la moneda o el tipo, al terminar la sesión de pago el pago se registra con los datos nuevos, y deja editarlo. Si está postergado, avisa que editarlo no le quita la postergación (RF-CTA-13).
+    - 2e. La entidad del gasto, o la que elige al editarlo, tiene una invitación pendiente (CU-60): el formulario muestra debajo del campo Entidad el mismo aviso que CU-17 (2g). El gasto se guarda como individual.
     - 2d. El gasto es fijo y el usuario marca o desmarca «Monto variable». El sistema guarda el cambio aunque el gasto tenga pagos y lo registra en el historial del gasto. En un gasto compartido, el cambio se pide con una solicitud de edición (CU-46) (RF-GAS-20).
     - 1b. El gasto es compartido y la contraparte todavía no lo aceptó o lo rechazó (el usuario lo envió): el usuario también puede llegar desde Compartidos con «Editar». El formulario avisa que el cambio le llega a la contraparte sin pedirle aprobación y solo bloquea la entidad (más los bloqueos por pagos o finalización). Al guardar, el sistema aplica el cambio también a la copia de la contraparte, con el tipo opuesto, lo registra en el historial de los dos gastos y le avisa (CU-38) (RF-CMP-22).
     - 3a. El gasto se creó junto con otro mediante "pagar con otra entidad": el sistema cambia solo este; el otro no se toca.
@@ -918,7 +960,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-38 — Recibir notificaciones en tiempo real
 
 - **Actores**: Usuario, Contraparte, Pusher
-- **Requerimientos**: RF-NOT-01, RF-NOT-02, RF-NOT-03, RF-NOT-04, RF-NOT-05, RF-NOT-06, RF-NOT-07, RF-PLN-03
+- **Requerimientos**: RF-NOT-01, RF-NOT-02, RF-NOT-03, RF-NOT-04, RF-NOT-05, RF-NOT-06, RF-NOT-07, RF-ENT-17, RF-PLN-03
 - **Precondición**: para el aviso inmediato, el cliente está abierto y suscrito al canal privado del usuario, con la suscripción autorizada por la API, o la app Android tiene una sesión iniciada y push activas. El historial de la campana no lo requiere.
 - **Flujo principal**
     1. Otro usuario realiza una acción que afecta al actor.
@@ -953,6 +995,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     | `edicion.rechazada` | CU-46, CU-56 | Quien pidió la edición |
     | `entidad.vinculada` | CU-15 | Usuario vinculado |
     | `entidad.desvinculada` | CU-15 | Usuario desvinculado |
+    | `invitacion.aceptada` | CU-60 (al iniciar sesión la persona invitada) | Quien invitó |
     | `notificacion.nueva` | Cualquiera de los anteriores, si se guardó | Destinatario (solo para refrescar la campana) |
 
 - **Flujos alternativos**
@@ -1110,7 +1153,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 
 ## Diagramas de comportamiento
 
-Complementan a los diagramas de casos de uso mostrando los estados y el orden de las interacciones en los dos flujos menos evidentes.
+Complementan a los diagramas de casos de uso mostrando los estados y el orden de las interacciones en los flujos menos evidentes.
 
 ### Estados de un gasto compartido
 
@@ -1200,3 +1243,19 @@ sequenceDiagram
     X->>A: confirmar pago (CU-36)
     A-)C: pago.confirmado (CU-38)
 ```
+
+### Estados de una invitación
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING: CU-60 invitar (desde CU-10 o CU-15)
+    PENDING --> PENDING: reenviar, link nuevo y 90 días más
+    PENDING --> CANCELLED: cancelar, cambiar email, vincular la entidad (CU-15) o eliminarla (CU-12)
+    PENDING --> ACCEPTED: la persona inicia sesión con ese email y la entidad queda vinculada
+    PENDING --> CANCELLED: al iniciar sesión la entidad ya no se puede vincular
+    PENDING --> [*]: vencida, se elimina en la siguiente limpieza
+    CANCELLED --> [*]: se elimina en la siguiente limpieza
+    ACCEPTED --> [*]
+```
+
+Una invitación `PENDING` con más de 90 días está vencida: su link responde `INVITATION_EXPIRED`, no se activa al iniciar sesión y deja de contar para el límite del plan Gratis; reenviarla antes de la siguiente limpieza la vuelve a dejar vigente. Solo las `PENDING` guardan el email invitado: al pasar a `CANCELLED` o `ACCEPTED` se borra, y la limpieza (al crear o reenviar una invitación, al iniciar sesión o con `npm run invitations:purge` en la API) elimina las `CANCELLED` y las vencidas; de una `ACCEPTED` queda solo el registro de que se aceptó. Cambiar el email cancela la invitación anterior y crea una nueva `PENDING`. Cada entidad tiene como máximo una invitación `PENDING`.

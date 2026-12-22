@@ -19,6 +19,7 @@ import LinkUserDialog from './components/LinkUserDialog';
 import { MERCADO_PAGO_URL } from './utils/mercado-pago';
 import MercadoPagoAliasModal from './components/MercadoPagoAliasModal';
 import ActionsMenu from '@/components/ActionsMenu';
+import PendingInvitationNotice from '@/components/invitations/PendingInvitationNotice';
 import { useSnackbarStore } from '@/store/use-snackbar-store';
 
 import { useEntidadUI } from './hooks/use-entidad-ui';
@@ -65,6 +66,7 @@ export default function EntidadDetalle() {
         onVincular,
         onDesvincular,
         loadingVincular,
+        invitation,
         navigate,
         onDeleteEntity,
         settleModalOpen,
@@ -305,6 +307,16 @@ export default function EntidadDetalle() {
                     onClose={() => setOpenMercadoPagoAlias(false)}
                     onSave={onSaveMercadoPagoAlias}
                     saving={savingMercadoPagoAlias}
+                />
+            )}
+
+            {!isLinked && (
+                <PendingInvitationNotice
+                    invitation={entity.pending_invitation}
+                    busy={invitation.busyId === entity.id}
+                    onResend={() => invitation.resend(entity)}
+                    onChangeEmail={() => invitation.changeEmail(entity)}
+                    onCancel={() => invitation.cancel(entity)}
                 />
             )}
 

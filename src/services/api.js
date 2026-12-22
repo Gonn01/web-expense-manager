@@ -5,6 +5,7 @@ import { useDialogStore } from '@/store/use-dialog-store';
 import useAuth from '@/store/use-auth-store';
 import { markSessionExpired } from '@/utils/session-expired';
 import { ENTITY_LINK_ERROR_CODES } from '@/utils/entity-link';
+import { isInvalidEmailError } from '@/utils/email';
 import { getActiveLanguage } from '@/i18n';
 import { ErrorCode } from '@/utils/error-codes';
 
@@ -33,6 +34,7 @@ api.interceptors.response.use(
         const silent =
             error.config?.meta?.silent ||
             error.config?.meta?.silentCodes?.includes(normalized.code) ||
+            error.config?.meta?.silentWhen?.(normalized) ||
             SILENT_PATHS.some((p) => url.startsWith(p));
 
         if (normalized.status === 401 && !silent) {
@@ -220,7 +222,12 @@ export const fetchEntityMovements = async (entityId, { before, from, to } = {}, 
 export const createEntity = async (entityData, sessionId) => {
     const { data } = await api.post('/entidades-financieras', entityData, {
         headers: sessionHeaders(sessionId),
-        meta: entityData.email ? { silentCodes: ENTITY_LINK_ERROR_CODES } : undefined,
+        meta: entityData.email
+            ? {
+                  silentCodes: entityData.invitar ? [] : ENTITY_LINK_ERROR_CODES,
+                  silentWhen: isInvalidEmailError,
+              }
+            : undefined,
     });
     return data.data;
 };
@@ -263,8 +270,48 @@ export const vincularUsuarioEntidad = async (entityId, email, sessionId) => {
     const { data } = await api.put(
         `/entidades-financieras/${entityId}/vincular-usuario`,
         { email },
+        {
+            headers: sessionHeaders(sessionId),
+            meta: {
+                silentCodes: [ErrorCode.USER_EMAIL_NOT_FOUND],
+                silentWhen: isInvalidEmailError,
+            },
+        },
+    );
+    return data.data;
+};
+
+export const inviteEntityUser = async (entityId, email, sessionId) => {
+    const { data } = await api.post(
+        `/entidades-financieras/${entityId}/invitacion`,
+        { email },
         { headers: sessionHeaders(sessionId) },
     );
+    return data.data;
+};
+
+export const resendEntityInvitation = async (entityId, sessionId) => {
+    const { data } = await api.post(
+        `/entidades-financieras/${entityId}/invitacion/reenviar`,
+        {},
+        { headers: sessionHeaders(sessionId) },
+    );
+    return data.data;
+};
+
+export const cancelEntityInvitation = async (entityId, sessionId) => {
+    const { data } = await api.delete(`/entidades-financieras/${entityId}/invitacion`, {
+        headers: sessionHeaders(sessionId),
+    });
+    return data.data;
+};
+
+export const fetchInvitation = async (token) => {
+    const { data } = await api.get(`/invitaciones/${encodeURIComponent(token)}`, {
+        meta: {
+            silentCodes: [ErrorCode.INVITATION_NOT_FOUND, ErrorCode.INVITATION_EXPIRED],
+        },
+    });
     return data.data;
 };
 
