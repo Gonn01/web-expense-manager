@@ -358,6 +358,7 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">En «Nueva entidad».</div></div>
 <div class="row"><div class="k">Verifica antes</div><div class="v"><ul>
 <li>Que venga <code>name</code>, que <code>email</code>, si viene, sea texto, y que <code>invitar</code>, si viene, sea booleano (<code>400</code>).</li>
+<li>Que el email, si viene, tenga formato válido (<code>400 VALIDATION_ERROR</code>, con <code>details.field: "email"</code>), antes de buscar al usuario y también con <code>invitar: true</code>: un email mal escrito nunca llega a <code>USER_EMAIL_NOT_FOUND</code>.</li>
 <li>Que el usuario no tenga otra entidad con ese nombre (<code>400 ENTITY_ALREADY_EXISTS</code>).</li>
 <li>Con email: que exista un usuario con ese email (<code>404 USER_EMAIL_NOT_FOUND</code>, salvo con <code>invitar: true</code>, que en ese caso invita con las reglas de <code>POST /:id/invitacion</code>), que no sea él mismo (<code>400 CANNOT_LINK_OWN_ACCOUNT</code>) y que no tenga ya otra entidad vinculada a ese usuario (<code>400 ENTITY_ALREADY_LINKED</code>, con el nombre de la entidad existente).</li>
 </ul></div></div>
@@ -409,7 +410,7 @@ Después de confirmar, borra su registro de notificaciones push.</div></div>
 <div class="ep"><div class="ep-head"><span class="m PUT">PUT</span>/api/entidades-financieras/:id/vincular-usuario</div>
 <div class="row"><div class="k">Para qué</div><div class="v">Vincular la entidad a otro usuario por su email. Body: <code>email</code>.</div></div>
 <div class="row"><div class="k">Cuándo</div><div class="v">En el detalle de la entidad → «Vincular usuario».</div></div>
-<div class="row"><div class="k">Verifica antes</div><div class="v">Que venga el email (<code>400</code>) y que la entidad sea del usuario (<code>404</code>). Después, las mismas reglas que al crear: el usuario existe, no es uno mismo y no hay otra entidad vinculada a esa persona.</div></div>
+<div class="row"><div class="k">Verifica antes</div><div class="v">Que venga el email y tenga formato válido (<code>400 VALIDATION_ERROR</code>, con <code>details.field: "email"</code>, antes de buscar al usuario) y que la entidad sea del usuario (<code>404</code>). Después, las mismas reglas que al crear: el usuario existe, no es uno mismo y no hay otra entidad vinculada a esa persona.</div></div>
 <div class="row"><div class="k">Restricciones</div><div class="v">Plan Gratis: vincular una entidad que no tenía vínculo cuando ya hay 2 personas vinculadas (contando las invitaciones vigentes) responde <code>403 PLAN_LINK_LIMIT</code>; cambiar la persona de una ya vinculada, o vincular una entidad que ya contaba por su invitación vigente, se permite. Si la entidad tenía una invitación pendiente, la cancela. Bloquea los vínculos del usuario durante la operación. Si la entidad ya estaba vinculada a otra persona, la reemplaza y avisa a la anterior que fue desvinculada. Avisa a la nueva persona.</div></div>
 </div>
 

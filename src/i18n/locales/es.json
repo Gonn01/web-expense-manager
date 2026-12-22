@@ -1114,6 +1114,7 @@
         "confirmRestore": "¿Seguro que querés restaurar \"{{name}}\"?",
         "activeExpenses_one": "{{count}} gasto activo",
         "activeExpenses_other": "{{count}} gastos activos",
+        "invalidEmail": "Ingresá un email válido",
         "linkFailedNotCreated": "No se creó la entidad: {{reason}}. Podés vincularla con otro usuario o crearla sin vincular.",
         "useAnotherEmail": "Usar otro email",
         "createWithoutLinking": "Crear sin vincular",

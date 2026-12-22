@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ErrorCode } from '@/utils/error-codes';
 import { InviteChoice } from '@/utils/entity-invitation';
+import { isInvalidEmailError } from '@/utils/email';
 import { createEntityOrInvite, useInvitationStore } from './use-invitation-store';
 
 const store = () => useInvitationStore.getState();
@@ -43,6 +44,39 @@ describe('useInvitationStore', () => {
 });
 
 describe('createEntityOrInvite', () => {
+    it('con un email mal escrito no llama a la API ni pregunta si invitar', async () => {
+        const create = vi.fn();
+
+        const error = await createEntityOrInvite({
+            name: 'Juan',
+            email: 'juan@gmail',
+            create,
+        }).catch((err) => err);
+
+        expect(isInvalidEmailError(error)).toBe(true);
+        expect(create).not.toHaveBeenCalled();
+        expect(store().prompt).toBeNull();
+    });
+
+    it('si la API responde VALIDATION_ERROR del email no pregunta si invitar', async () => {
+        const create = vi.fn().mockRejectedValue(
+            Object.assign(new Error('Datos inválidos'), {
+                code: ErrorCode.VALIDATION_ERROR,
+                details: { field: 'email' },
+            }),
+        );
+
+        const error = await createEntityOrInvite({
+            name: 'Ana',
+            email: 'ana@mail.com',
+            create,
+        }).catch((err) => err);
+
+        expect(isInvalidEmailError(error)).toBe(true);
+        expect(create).toHaveBeenCalledTimes(1);
+        expect(store().prompt).toBeNull();
+    });
+
     it('crea directo si el email tiene cuenta', async () => {
         const create = vi.fn().mockResolvedValue({ id: 1 });
 

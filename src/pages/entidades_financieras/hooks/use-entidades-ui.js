@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useEntidadesData } from './use-entidades-data';
 import { useUIStore } from '@/store/use-ui-store';
 import { entityLinkFailedMessage, isEntityLinkError } from '@/utils/entity-link';
+import { invalidEmailMessage, isInvalidEmailError } from '@/utils/email';
 import { createEntityOrInvite } from '@/store/use-invitation-store';
 import { useEntityInvitation } from '@/hooks/use-entity-invitation';
 
@@ -50,6 +51,7 @@ export function useEntidadesUI() {
             navigate('/app/entidades');
             return { created: true };
         } catch (err) {
+            if (isInvalidEmailError(err)) return { emailError: invalidEmailMessage() };
             if (isEntityLinkError(err)) return { linkError: entityLinkFailedMessage(err) };
             console.error('Error creating entity:', err);
             return { created: false };

@@ -423,6 +423,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
         - **Usar otro email**: corrige el email y vuelve al paso 3.
         - **Crear sin vincular**: el sistema crea la entidad sin email (pasos 3 y 5).
         - Si cierra el formulario sin elegir, no se crea nada.
+    - 4c. El email no tiene formato válido: el sistema no crea nada, no pregunta si invitar y avisa «Ingresá un email válido» en el campo.
 - **Postcondición**: la entidad existe y está disponible para asignarle gastos; si se pidió un vínculo, quedó vinculada, quedó con una invitación pendiente (si el usuario eligió invitar), quedó sin vínculo (si eligió crear sin vincular) o no se creó.
 
 ### CU-11 — Renombrar entidad
@@ -498,6 +499,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2b. El email es el del propio usuario: el sistema lo impide.
     - 2c. Ese usuario ya está vinculado a otra entidad: el sistema informa a cuál.
     - 2d. El usuario tiene el plan Gratis, ya comparte con 2 personas y la entidad no estaba vinculada: el sistema lo informa (`PLAN_LINK_LIMIT`, RF-PLN-02) y no la vincula. Cambiar la persona de una entidad ya vinculada sí se permite.
+    - 2e. El email no tiene formato válido: el sistema no vincula, no pregunta si invitar y avisa «Ingresá un email válido».
 - **Postcondición**: con la entidad vinculada, los gastos que se creen en ella serán compartidos (CU-17). Desvincular no modifica los gastos ya compartidos.
 
 ### CU-16 — Ver gastos eliminados
@@ -531,6 +533,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2c. La entidad ya está vinculada: el sistema lo informa (`ENTITY_ALREADY_HAS_LINK`) y no invita.
     - 2d. El usuario tiene el plan Gratis y ya comparte con 2 personas, contando las invitaciones vigentes: el sistema lo informa (`PLAN_LINK_LIMIT`, RF-PLN-02) y no invita.
     - 2e. El usuario ya emitió 20 invitaciones en el día: el sistema indica esperar (`TOO_MANY_ATTEMPTS`) y no invita.
+    - 2f. El email no tiene formato válido, por ejemplo al cambiarlo (5b): el sistema avisa «Ingresá un email válido» (`VALIDATION_ERROR`) y no invita.
     - 4a. El usuario cierra el diálogo sin compartir: la invitación queda pendiente y puede compartirla después con **Reenviar**.
     - 5a. *Reenviar* («extend»): el sistema genera un link nuevo, renueva los 90 días y el cliente vuelve a abrir el diálogo de compartir (4). El link anterior deja de funcionar. Si la invitación estaba vencida, se vuelve a controlar el límite del plan.
     - 5b. *Cambiar email* («extend»): el usuario escribe otro email; el sistema reemplaza la invitación por una nueva para ese email, con las verificaciones del paso 2, y el cliente abre el diálogo de compartir (4). El link anterior deja de funcionar.

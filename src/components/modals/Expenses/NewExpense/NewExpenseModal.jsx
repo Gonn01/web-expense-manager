@@ -7,6 +7,7 @@ import TextInput from '@/components/TextInput';
 import { useEntitiesStore } from '@/store/use-entities-store';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { entityLinkFailedMessage, isEntityLinkError } from '@/utils/entity-link';
+import { invalidEmailMessage, isInvalidEmailError } from '@/utils/email';
 import { createEntityOrInvite } from '@/store/use-invitation-store';
 import { Currency, ExpenseType } from '@/utils/enums';
 import { useCategoriesStore } from '@/store/use-categories-store';
@@ -78,6 +79,7 @@ export default function NewExpenseModal({
     const [newEntityName, setNewEntityName] = useState('');
     const [newEntityEmail, setNewEntityEmail] = useState('');
     const [newEntityLinkError, setNewEntityLinkError] = useState(null);
+    const [newEntityEmailError, setNewEntityEmailError] = useState(null);
     const [isFixed, setIsFixed] = useState(false);
     const [isVariableAmount, setIsVariableAmount] = useState(false);
     const [isInstallment, setIsInstallment] = useState(false);
@@ -146,6 +148,7 @@ export default function NewExpenseModal({
         if (!newEntityName.trim()) return;
         setLoadingNewEntity(true);
         setNewEntityLinkError(null);
+        setNewEntityEmailError(null);
         try {
             const created = await createEntityOrInvite({
                 name: newEntityName.trim(),
@@ -160,7 +163,8 @@ export default function NewExpenseModal({
             setNewEntityName('');
             setNewEntityEmail('');
         } catch (err) {
-            if (isEntityLinkError(err)) setNewEntityLinkError(entityLinkFailedMessage(err));
+            if (isInvalidEmailError(err)) setNewEntityEmailError(invalidEmailMessage());
+            else if (isEntityLinkError(err)) setNewEntityLinkError(entityLinkFailedMessage(err));
             else console.error('Error creando entidad', err);
         } finally {
             setLoadingNewEntity(false);
@@ -170,15 +174,18 @@ export default function NewExpenseModal({
     const changeNewEntityEmail = (value) => {
         setNewEntityEmail(value);
         setNewEntityLinkError(null);
+        setNewEntityEmailError(null);
     };
 
     const changeNewEntityFor = (target) => {
         setNewEntityFor(target);
         setNewEntityLinkError(null);
+        setNewEntityEmailError(null);
     };
 
     const newEntityLinkProps = {
         linkError: newEntityLinkError,
+        emailError: newEntityEmailError,
         onUseAnotherEmail: () => setNewEntityLinkError(null),
         onCreateWithoutLinking: () => handleCreateEntity({ withoutLinking: true }),
     };

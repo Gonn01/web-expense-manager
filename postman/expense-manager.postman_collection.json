@@ -723,7 +723,7 @@
                 }
               }
             },
-            "description": "Crea y vincula en una sola operación. Si el vínculo no se puede hacer (USER_EMAIL_NOT_FOUND, CANNOT_LINK_OWN_ACCOUNT o ENTITY_ALREADY_LINKED con details.entity_name) no se crea nada. Para crear la entidad con una invitación cuando el email no tiene cuenta, ver \"Crear entidad con invitación\"."
+            "description": "Crea y vincula en una sola operación. VALIDATION_ERROR (400, details.field = \"email\") si el email no tiene formato válido, antes de buscar al usuario. Si el vínculo no se puede hacer (USER_EMAIL_NOT_FOUND, CANNOT_LINK_OWN_ACCOUNT o ENTITY_ALREADY_LINKED con details.entity_name) no se crea nada. Para crear la entidad con una invitación cuando el email no tiene cuenta, ver \"Crear entidad con invitación\"."
           },
           "response": []
         },
@@ -1027,6 +1027,7 @@
           "name": "Vincular usuario",
           "request": {
             "method": "PUT",
+            "description": "Vincula la entidad a un usuario registrado por su email. VALIDATION_ERROR (400, details.field = \"email\") si el email no tiene formato válido, antes de buscar al usuario. Errores: USER_EMAIL_NOT_FOUND (los clientes ofrecen invitar), CANNOT_LINK_OWN_ACCOUNT, ENTITY_ALREADY_LINKED, PLAN_LINK_LIMIT.",
             "header": [
               {
                 "key": "Content-Type",
@@ -1120,7 +1121,7 @@
                 }
               }
             },
-            "description": "Con invitar: true, si el email no tiene cuenta se crea la entidad y una invitación pendiente en la misma operación, y responde la entidad con pending_invitation ({ email, expires_at }) e invitation_url (WEB_APP_URL/invitacion/<token>). Sin invitar sigue respondiendo USER_EMAIL_NOT_FOUND y no crea nada. La invitación cuenta como persona vinculada en el plan Gratis (PLAN_LINK_LIMIT) y tiene un cupo de 20 por día (TOO_MANY_ATTEMPTS)."
+            "description": "Con invitar: true, el email también tiene que tener formato válido: si no, VALIDATION_ERROR (400, details.field = \"email\"), antes de buscar al usuario. Si el email no tiene cuenta se crea la entidad y una invitación pendiente en la misma operación, y responde la entidad con pending_invitation ({ email, expires_at }) e invitation_url (WEB_APP_URL/invitacion/<token>). Sin invitar sigue respondiendo USER_EMAIL_NOT_FOUND y no crea nada. La invitación cuenta como persona vinculada en el plan Gratis (PLAN_LINK_LIMIT) y tiene un cupo de 20 por día (TOO_MANY_ATTEMPTS)."
           },
           "response": []
         },
@@ -1170,7 +1171,7 @@
                 }
               }
             },
-            "description": "Invita desde una entidad existente sin vincular. Si ya tenía una invitación pendiente la cancela y crea otra (sirve para cambiar el email). Errores: ENTITY_NOT_FOUND, ENTITY_ALREADY_HAS_LINK, CANNOT_LINK_OWN_ACCOUNT, INVITED_EMAIL_REGISTERED, INVITATION_ALREADY_PENDING (mismo email en otra entidad), PLAN_LINK_LIMIT, TOO_MANY_ATTEMPTS."
+            "description": "Invita desde una entidad existente sin vincular. VALIDATION_ERROR (400, details.field = \"email\") si el email no tiene formato válido, antes de buscar al usuario. Si ya tenía una invitación pendiente la cancela y crea otra (sirve para cambiar el email). Errores: ENTITY_NOT_FOUND, ENTITY_ALREADY_HAS_LINK, CANNOT_LINK_OWN_ACCOUNT, INVITED_EMAIL_REGISTERED, INVITATION_ALREADY_PENDING (mismo email en otra entidad), PLAN_LINK_LIMIT, TOO_MANY_ATTEMPTS."
           },
           "response": []
         },
@@ -1243,7 +1244,7 @@
                 "{{invitationToken}}"
               ]
             },
-            "description": "Pública, sin sesión. Devuelve el email para precargar el registro y el nombre de quien invita. 404 INVITATION_NOT_FOUND si no existe, fue cancelada o aceptada, o la entidad se eliminó; 410 INVITATION_EXPIRED si venció."
+            "description": "Pública, sin sesión. Devuelve el email para precargar el registro y el nombre de quien invita. 404 INVITATION_NOT_FOUND si no existe, fue cancelada o aceptada, o la entidad se eliminó; 410 INVITATION_EXPIRED si venció y todavía no se eliminó. Hasta 30 consultas cada 15 minutos por IP (429 TOO_MANY_ATTEMPTS)."
           },
           "response": []
         },

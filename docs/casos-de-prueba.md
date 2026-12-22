@@ -276,6 +276,7 @@ RF-ENT-02, RF-ENT-03, RF-ENT-17, RF-GAS-03 · Precondición: A tiene sesión ini
 | CP-10-08 | Crear «Mamá» con `dana@ejemplo.com`, que no tiene cuenta | No crea nada y pregunta si quiere invitarla, con Invitar, Crear sin vincular y Cancelar | 4a | `integration/invitaciones.test.js`, `use-invitation-store.test.js`, `InviteUnknownEmailDialog.test.jsx`, `invite_unknown_email_dialog_test.dart` |
 | CP-10-09 | Después de CP-10-08, elegir «Invitar» | Crea «Mamá» con una invitación pendiente para ese email en la misma operación y abre el diálogo para compartir el link | 4a | `entidades-financieras.invitaciones.test.js`, `integration/invitaciones.test.js`, `use-invitation-store.test.js`, `entidades_invitaciones_test.dart`, `share_invitation_dialog_test.dart` |
 | CP-10-10 | Después de CP-10-08, elegir «Crear sin vincular» y, en otro intento, «Cancelar» | Crea «Mamá» sin vínculo ni invitación; con Cancelar no crea nada y el formulario sigue abierto | 4a | `use-invitation-store.test.js` |
+| CP-10-11 | Crear «Juan» con `juan` o `juan@gmail`, también con `invitar: true` | Rechazo `VALIDATION_ERROR` (400) antes de buscar al usuario: no se crea la entidad ni la invitación, no se pregunta si invitar y el campo muestra «Ingresá un email válido» | 4c | `entidades-financieras.controller.test.js`, `integration/invitaciones.test.js`, `use-invitation-store.test.js`, `NewEntityModal.test.jsx`, `email.test.js`, `new_expense_sheet_test.dart`, `email_validation_test.dart` |
 
 ### CU-11 — Renombrar entidad
 
@@ -336,6 +337,7 @@ RF-ENT-09, RF-ENT-10, RF-ENT-03, RF-ENT-17, RF-NOT-06 · Precondición: la entid
 | CP-15-05 | Con el plan Gratis y 2 entidades vinculadas, vincular una tercera; después cambiar la persona de una de las vinculadas | La tercera se rechaza (`PLAN_LINK_LIMIT`); el cambio de persona se hace | 2d | `integration/planes.test.js`, `planes.service.test.js` |
 | CP-15-06 | Vincular «Banco» con `dana@ejemplo.com`, que no tiene cuenta | No vincula y pregunta si quiere invitarla, con Invitar y Cancelar (sin Crear sin vincular); con Invitar, «Banco» queda con la invitación pendiente | 2a | `integration/invitaciones.test.js`, `entidad_detalle_invitacion_test.dart`, `use-entity-invitation.test.jsx` |
 | CP-15-07 | Vincular a C una entidad que tiene una invitación pendiente | Queda vinculada a C y la invitación se cancela | FP 3 | `entidades-financieras.invitaciones.test.js`, `entidad_detalle_invitacion_test.dart` |
+| CP-15-08 | Vincular «Banco» con `juan@gmail` | Rechazo `VALIDATION_ERROR` (400) sin buscar al usuario; no se pregunta si invitar y se avisa «Ingresá un email válido» | 2e | `entidades-financieras.controller.test.js`, `integration/invitaciones.test.js`, `LinkUserDialog.test.jsx`, `entidad_detalle_invitacion_test.dart` |
 
 ### CU-16 — Ver gastos eliminados
 
@@ -373,6 +375,7 @@ RF-ENT-17, RF-ENT-03, RF-ENT-09, RF-PLN-02, RF-NOT-01 · Precondición: A tiene 
 | CP-60-17 | Cancelar la invitación de «Banco», o cambiar su email | La invitación cancelada pierde el email en el momento y se elimina en la siguiente limpieza (al invitar, reenviar o iniciar sesión) | 5b, 5c | `integration/invitaciones.test.js` |
 | CP-60-18 | C tiene una invitación vencida y otra cancelada; A invita a Dana | Se eliminan la vencida y la cancelada, también las de otras personas, y queda la vigente; si la limpieza falla al iniciar sesión, las invitaciones pendientes se activan igual | FP 3, 6 | `invitaciones.service.test.js`, `integration/invitaciones.test.js` |
 | CP-60-19 | Consultar `GET /invitaciones/:token` 31 veces en 15 minutos desde la misma IP | La consulta 31 responde 429 `TOO_MANY_ATTEMPTS` sin buscar la invitación | 6e | `invitaciones.service.test.js`, `invitaciones.controller.test.js`, `integration/invitaciones.test.js` |
+| CP-60-20 | Cambiar el email de la invitación por `juan@gmail`, o invitar con un email mal escrito desde la API | El cliente avisa «Ingresá un email válido» y no envía nada; la API responde `VALIDATION_ERROR` y no crea la invitación | 2f | `invitaciones.service.test.js`, `InvitationEmailDialog.test.jsx`, `invitation_flows_test.dart` |
 
 ## 3. Gastos
 

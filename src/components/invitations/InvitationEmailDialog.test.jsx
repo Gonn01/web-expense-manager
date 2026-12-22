@@ -29,6 +29,19 @@ describe('InvitationEmailDialog', () => {
         expect(screen.queryByRole('dialog')).toBeNull();
     });
 
+    it('no acepta un email mal escrito', async () => {
+        const user = userEvent.setup();
+        render(<InvitationEmailDialog />);
+        useInvitationStore.getState().askEmail({ initialEmail: 'ana@mail.com' });
+
+        const input = await screen.findByLabelText(t('invitation.emailLabel'));
+        await user.clear(input);
+        await user.type(input, 'juan@gmail{Enter}');
+
+        expect(screen.getByRole('alert')).toHaveTextContent('Ingresá un email válido');
+        expect(useInvitationStore.getState().emailPrompt).not.toBeNull();
+    });
+
     it('Cancelar resuelve null', async () => {
         render(<InvitationEmailDialog />);
         const answer = useInvitationStore.getState().askEmail({ initialEmail: 'ana@mail.com' });

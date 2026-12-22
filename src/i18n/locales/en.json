@@ -1114,6 +1114,7 @@
         "confirmRestore": "Are you sure you want to restore \"{{name}}\"?",
         "activeExpenses_one": "{{count}} active expense",
         "activeExpenses_other": "{{count}} active expenses",
+        "invalidEmail": "Enter a valid email",
         "linkFailedNotCreated": "The entity wasn't created: {{reason}}. You can link it to another user or create it without linking.",
         "useAnotherEmail": "Use another email",
         "createWithoutLinking": "Create without linking",

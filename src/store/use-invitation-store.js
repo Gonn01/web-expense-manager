@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { InviteChoice, isUnknownEmailError } from '@/utils/entity-invitation';
+import { invalidEmailError, isValidEmail } from '@/utils/email';
 
 export const useInvitationStore = create((set, get) => ({
     prompt: null,
@@ -38,6 +39,7 @@ export const useInvitationStore = create((set, get) => ({
 }));
 
 export async function createEntityOrInvite({ name, email, create }) {
+    if (email && !isValidEmail(email)) throw invalidEmailError();
     try {
         return await create(email ? { name, email } : { name });
     } catch (err) {

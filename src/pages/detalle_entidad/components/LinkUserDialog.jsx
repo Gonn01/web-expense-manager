@@ -6,6 +6,7 @@ import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { t } from '@/i18n';
 import { Trans } from 'react-i18next';
 import BusyContent from '@/components/BusyContent';
+import { invalidEmailMessage, isInvalidEmailError, isValidEmail } from '@/utils/email';
 
 export default function LinkUserDialog({
     entity,
@@ -42,12 +43,20 @@ export default function LinkUserDialog({
 
     const handleVincular = async () => {
         if (!emailInput.trim() || isSelfEmail) return;
+        if (!isValidEmail(emailInput)) {
+            setError(invalidEmailMessage());
+            return;
+        }
         setError('');
         try {
             const result = await onVincular(emailInput.trim());
             if (!result?.keepOpen) closeDialog();
         } catch (err) {
-            setError(err?.response?.data?.error || t('detalleEntidad.errorLinkingUser'));
+            setError(
+                isInvalidEmailError(err)
+                    ? invalidEmailMessage()
+                    : err?.response?.data?.error || t('detalleEntidad.errorLinkingUser'),
+            );
         }
     };
 
@@ -123,7 +132,11 @@ export default function LinkUserDialog({
                                 </>
                             )}
 
-                            {error && <p className="text-xs text-red-500 mt-2">{error}</p>}
+                            {error && (
+                                <p role="alert" className="text-xs text-red-500 mt-2">
+                                    {error}
+                                </p>
+                            )}
 
                             <div className="flex justify-end gap-3 mt-6">
                                 <button

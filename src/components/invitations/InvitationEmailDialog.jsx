@@ -2,6 +2,7 @@ import { useState } from 'react';
 import InvitationDialogFrame from './InvitationDialogFrame';
 import { useInvitationStore } from '@/store/use-invitation-store';
 import { t } from '@/i18n';
+import { invalidEmailMessage, isValidEmail } from '@/utils/email';
 
 export default function InvitationEmailDialog() {
     const emailPrompt = useInvitationStore((s) => s.emailPrompt);
@@ -17,12 +18,18 @@ export default function InvitationEmailDialog() {
 function InvitationEmailForm({ initialEmail }) {
     const answerEmail = useInvitationStore((s) => s.answerEmail);
     const [email, setEmail] = useState(initialEmail);
+    const [error, setError] = useState(null);
     const trimmed = email.trim();
     const canSave = trimmed !== '' && trimmed.toLowerCase() !== initialEmail.trim().toLowerCase();
 
     const submit = (e) => {
         e.preventDefault();
-        if (canSave) answerEmail(trimmed);
+        if (!canSave) return;
+        if (!isValidEmail(trimmed)) {
+            setError(invalidEmailMessage());
+            return;
+        }
+        answerEmail(trimmed);
     };
 
     return (
@@ -41,10 +48,24 @@ function InvitationEmailForm({ initialEmail }) {
                     type="email"
                     data-autofocus
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? 'invitation-email-error' : undefined}
+                    onChange={(e) => {
+                        setEmail(e.target.value);
+                        setError(null);
+                    }}
                     placeholder={t('common.eGJohnEmailCom')}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-zinc-700 bg-transparent text-slate-900 dark:text-white text-sm"
                 />
+                {error && (
+                    <p
+                        id="invitation-email-error"
+                        role="alert"
+                        className="text-xs text-red-500 mt-2"
+                    >
+                        {error}
+                    </p>
+                )}
                 <p className="text-xs text-slate-500 dark:text-[#9eb7a8] mt-3">
                     {t('invitation.privacyNotice')}
                 </p>
