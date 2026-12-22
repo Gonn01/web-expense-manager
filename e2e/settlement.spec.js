@@ -11,9 +11,9 @@ test('marca un gasto, termina la sesión de pago y registra el pago', async ({ p
     await page.goto('/app/dashboard');
     await expect(page.getByText('Alquiler del mes').first()).toBeVisible();
     await page.getByRole('button', { name: new RegExp(`${es.common.settle}$`) }).click();
-    await page.getByRole('button', { name: es.common.mark }).first().click();
+    await page.getByRole('button', { name: es.common.mark, exact: true }).first().click();
     await page.getByRole('button', { name: new RegExp(`${es.modals.confirmPayment}$`) }).click();
-    await expect(page.getByText(new RegExp(`1 / \\d+ ${es.dashboard.marked}`))).toBeVisible();
+    await expect(page.getByText(new RegExp(`1 / \\d+ ${es.dashboard.decided}`))).toBeVisible();
 
     expect(Number((await account.get(`/gastos/${expense.id}`)).payed_quotas)).toBe(0);
 
@@ -36,9 +36,9 @@ test('descartar la sesión no registra pagos', async ({ page }) => {
     await page.goto('/app/dashboard');
     await expect(page.getByText('Luz del mes').first()).toBeVisible();
     await page.getByRole('button', { name: new RegExp(`${es.common.settle}$`) }).click();
-    await page.getByRole('button', { name: es.common.mark }).first().click();
+    await page.getByRole('button', { name: es.common.mark, exact: true }).first().click();
     await page.getByRole('button', { name: new RegExp(`${es.modals.confirmPayment}$`) }).click();
-    await expect(page.getByText(new RegExp(`1 / \\d+ ${es.dashboard.marked}`))).toBeVisible();
+    await expect(page.getByText(new RegExp(`1 / \\d+ ${es.dashboard.decided}`))).toBeVisible();
 
     const discard = page.getByRole('button', { name: es.common.discard });
     await discard.first().click();

@@ -30,8 +30,8 @@ test('aprobar, confirmar un pago y aceptar su reversión', async ({ page }) => {
         .poll(async () => Number((await ana.get(`/gastos/${expense.id}`)).payed_quotas))
         .toBe(1);
 
-    const detail = await ana.get(`/gastos/${expense.id}`);
-    const payment = detail.movements.find((movement) => movement.movement_type === 'PAYMENT');
+    const history = await ana.get(`/gastos/${expense.id}/movements`);
+    const payment = history.items.find((movement) => movement.movement_type === 'PAYMENT');
     await ana.post(`/gastos/${expense.id}/pagos/${payment.id}/revertir`);
 
     await page.reload();
