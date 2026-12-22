@@ -56,7 +56,7 @@ Este es probablemente el tema técnico más profundo del proyecto. Las secciones
 <div>4. Decisiones de modelado</div>
 <div>5. Transacciones y ACID</div>
 <div>6. Cómo están hechas: <code>withTransaction</code></div>
-<div>7. Efectos después del COMMIT y savepoints</div>
+<div>7. Efectos después del COMMIT</div>
 <div>8. Concurrencia y bloqueos</div>
 <div>9. Índices</div>
 <div>10. Paginación por cursor</div>
@@ -153,15 +153,17 @@ export async function withTransaction(fn) {
 <h3>Inyección para testear</h3>
 <p>Los services reciben <code>runInTransaction</code> por constructor (por defecto <code>withTransaction</code>). En los tests unitarios se les pasa <code>(fn) =&gt; fn()</code>, así se prueba la lógica sin base de datos.</p>
 
-<h2>7. Efectos después del COMMIT y savepoints</h2>
+<h2>7. Efectos después del COMMIT</h2>
 <h3><code>afterCommit</code></h3>
 <p>Si la API avisara por Pusher "te confirmaron el pago" <em>dentro</em> de la transacción y después hubiera ROLLBACK, la otra persona recibiría un aviso de algo que nunca pasó. Por eso los efectos externos (Pusher, guardar la notificación, push) se registran con <code>afterCommit(fn)</code>: quedan en una lista y se ejecutan solo después del COMMIT; si hay ROLLBACK, se descartan. Es una idea parecida al patrón <em>Outbox</em>.</p>
 <ul>
 <li>Corren en paralelo y sus errores se registran pero <strong>no se propagan</strong>: si Pusher se cae, el pago igual queda guardado.</li>
 <li>La API los espera antes de responder, con un límite de 5 segundos, porque Vercel puede congelar la función apenas responde.</li>
 </ul>
-<h3>Savepoints y <code>bestEffort</code></h3>
-<p>En PostgreSQL, si una consulta falla dentro de una transacción, <strong>toda la transacción queda abortada</strong>, aunque el error se atrape en JavaScript: cualquier consulta siguiente falla. Para escrituras secundarias que pueden fallar sin arrastrar a la operación (como el historial de entidades), <code>bestEffort(fn)</code> las corre en un <strong>SAVEPOINT</strong>: un punto intermedio al que se puede volver sin deshacer todo.</p>
+<h3>Escrituras secundarias: <code>afterCommitInOrder</code></h3>
+<p>En PostgreSQL, si una consulta falla dentro de una transacción, <strong>toda la transacción queda abortada</strong>, aunque el error se atrape en JavaScript: cualquier consulta siguiente falla. Una escritura secundaria que puede fallar sin arrastrar a la operación (como el historial de entidades) podría ir en un <strong>SAVEPOINT</strong>, un punto intermedio al que se vuelve sin deshacer todo, pero cada savepoint suma dos viajes a la base (<code>SAVEPOINT</code> y <code>RELEASE</code>), y con la base remota cada viaje cuesta unos 200 ms. Por eso el historial de entidades se escribe <strong>después del COMMIT</strong> con <code>afterCommitInOrder(fn)</code>: igual que <code>afterCommit</code>, se descarta si hay ROLLBACK y su error no se propaga, pero estos efectos corren uno detrás de otro, en el orden en que se pidieron, porque el historial desempata por <code>id</code>.</p>
+<h3>Menos viajes a la base</h3>
+<p>Dentro de una transacción las lecturas que no dependen entre sí se lanzan juntas con <code>Promise.all</code>: van por la misma conexión y la base las ejecuta en orden, pero se ahorra esperar la respuesta de cada una antes de mandar la siguiente. No se juntan dos llamadas si eso puede cambiar qué error de dominio recibe el usuario.</p>
 
 <h2 class="page">8. Concurrencia y bloqueos</h2>
 <h3>El problema: condición de carrera</h3>

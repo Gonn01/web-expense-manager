@@ -241,7 +241,7 @@ export function normalizeMercadoPagoAlias(value) {
 
     return row;
   }</pre>
-<div class="rule"><b>Por qué no hay transacción:</b> la regla es «toda operación con más de una escritura va en <code>this.tx(…)</code>», pero el historial de entidades es <em>best-effort</em>: <code>#log</code> lo escribe con <code>bestEffort</code> y, si falla, lo registra con <code>logRed</code> y la operación sigue. La única escritura que importa es el <code>UPDATE</code>. Si la feature escribiera, por ejemplo, la entidad y un gasto, tendría que ir en <code>this.tx(async () =&gt; { … })</code>.</div>
+<div class="rule"><b>Por qué no hay transacción:</b> la regla es «toda operación con más de una escritura va en <code>this.tx(…)</code>», pero el historial de entidades es <em>best-effort</em>: <code>#log</code> lo deja con <code>registrarHistorialEntidad</code> (<code>utils/historial-entidad.js</code>), que lo escribe después de guardar la operación y, si falla, lo registra con <code>logRed</code> sin afectarla. La única escritura que importa es el <code>UPDATE</code>. Si la feature escribiera, por ejemplo, la entidad y un gasto, tendría que ir en <code>this.tx(async () =&gt; { … })</code>.</div>
 <p>El detalle de la entidad (<code>#detalle</code> del mismo service) devuelve el campo nuevo, con <code>null</code> por defecto, para que los clientes lo lean sin pedir nada más: <code>mercado_pago_alias: entity.mercado_pago_alias ?? null</code>.</p>
 
 <h3><span class="step">5</span>Controller: adaptador HTTP sin reglas de negocio</h3>

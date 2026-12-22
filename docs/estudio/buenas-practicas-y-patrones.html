@@ -69,7 +69,7 @@ th { background: #ccfbf1; }
 <li><strong>Unit of Work</strong>: <code>withTransaction</code>.</li>
 <li><strong>Contexto implícito con AsyncLocalStorage</strong>: la transacción viaja sola, sin pasarla por parámetro.</li>
 <li><strong>Efectos diferidos (similar a Outbox)</strong>: <code>afterCommit</code> publica en Pusher, guarda la notificación y envía el push solo si la transacción se guardó, con un límite de 5 s para que un efecto colgado no retenga la respuesta en Vercel.</li>
-<li><strong>Savepoints</strong> con <code>bestEffort</code>, para escrituras secundarias que pueden fallar sin arrastrar a la operación.</li>
+<li><strong>Escrituras secundarias después del COMMIT</strong> con <code>afterCommitInOrder</code>: el historial de entidades se escribe en orden una vez guardada la operación, y si falla solo se registra en el log. Así no hacen falta savepoints, que suman dos viajes a la base cada uno.</li>
 <li><strong>Servicios compartidos</strong>: <code>PagosCompartidosService</code> (lo usan tres services) y <code>PausaGastosService</code>, para que cada regla exista una sola vez.</li>
 <li><strong>Paginación por cursor (keyset)</strong>: el repository pide <code>limit + 1</code> filas y la extra solo indica que hay otra página; orden estable que desempata por <code>id</code>.</li>
 </ul>
