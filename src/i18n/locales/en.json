@@ -1505,8 +1505,7 @@
                     "shared": "People you shared an expense with keep their own copy, with its payments, because it is part of their accounts. It is no longer linked to you and its owner decides whether to delete it.",
                     "history": "The history of those copies and of their entities records that the expense stopped being shared and that the entity was unlinked from you, with your name and email.",
                     "notices": "The notices those people already received about your activity, with your name and the shared expense name, stay in their account.",
-                    "analytics": "Mobile app error logs that Firebase Analytics stored with your user ID are deleted automatically when the Firebase Analytics retention period ends.",
-                    "backups": "If a database backup from before the deletion exists, your data stays in it until that backup expires. It is only used to restore the service after a failure."
+                    "analytics": "Mobile app error logs that Firebase Analytics stored with your user ID are deleted automatically when the Firebase Analytics retention period ends."
                 }
             },
             "partial": {

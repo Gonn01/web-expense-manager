@@ -480,10 +480,10 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | RNF-MAN-01 | API | API: `routes/`, `factories/`, `controller/`, `services/`, `repositories/` | Revisión (guía `arquitectura-api.md` del repo de la API) |
 | RNF-MAN-02 | Web | Web: `services/api.js`, hooks `use-<feature>-data.js` / `use-<feature>-ui.js` | Revisión |
 | RNF-MAN-03 | App | App: paquetes `packages/em_*` | Revisión (`flutter analyze`) |
-| RNF-MAN-04 | API | API: `tests/` | 601 pruebas unitarias aprobadas ([evidencias](evidencias/README.md#pruebas-automatizadas)) |
+| RNF-MAN-04 | API | API: `tests/` | 1.003 pruebas unitarias aprobadas ([evidencias](evidencias/README.md#pruebas-automatizadas)) |
 | RNF-MAN-05 | Todos | ESLint (web y API), `flutter analyze` (app) | Pipeline de CI de cada repo |
 | RNF-MAN-06 | Todos | `CLAUDE.md` de cada repo, `.claude/guides/documentacion.md`, este documento | Revisión |
-| RNF-MAN-07 | Web, App | Web: `e2e/`. App: `integration_test/` | 7 flujos web y 1 flujo de la app aprobados ([evidencias](evidencias/README.md#pruebas-automatizadas)) |
+| RNF-MAN-07 | Web, App | Web: `e2e/`. App: `integration_test/` | 14 flujos web y 1 flujo de la app aprobados ([evidencias](evidencias/README.md#pruebas-automatizadas)) |
 | RNF-MAN-08 | Todos | `.github/workflows/ci.yml` en los tres repos | Ejecución del pipeline |
 
 ### POR — Portabilidad y entorno
@@ -512,9 +512,9 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 
 | Indicador | Valor |
 | --- | --- |
-| Requerimientos funcionales | 140 (138 con caso de uso, 2 transversales) |
-| Casos de uso | 60, todos con al menos un `RF` |
-| Casos de uso con alguna prueba automatizada | 57 de 60 |
+| Requerimientos funcionales | 141 (139 con caso de uso, 2 transversales) |
+| Casos de uso | 61, todos con al menos un `RF` |
+| Casos de uso con alguna prueba automatizada | 58 de 61 |
 | Requerimientos no funcionales | 84 (61 con prueba o medición, 23 solo por revisión) |
 
 Huecos conocidos:
@@ -522,7 +522,7 @@ Huecos conocidos:
 - **Casos de uso sin prueba automatizada**: CU-05, CU-39, CU-44. Son pantallas de preferencias o de solo lectura, sin reglas de negocio en la API.
 - **Casos de uso probados solo en la API**: CU-11, CU-12, CU-13, CU-24, CU-25, CU-41. La regla la hace cumplir la API; los clientes no tienen pruebas propias de esa pantalla.
 - **RF-PLN-05** (gráficos del plan Gratis) lo controlan solo los clientes y no tiene prueba automatizada: se verifica a mano.
-- **Casos de uso sin prueba en la app Flutter**: 26 de 60. La app tiene un único flujo completo (inicio de sesión, aprobación de un gasto compartido y confirmación de su pago).
+- **Casos de uso sin prueba en la app Flutter**: 26 de 61. La app tiene un único flujo completo (inicio de sesión, aprobación de un gasto compartido y confirmación de su pago).
 - **Requerimientos no funcionales que no se pueden medir acá**: rendimiento y disponibilidad en producción, entrega real de eventos por Pusher y funcionamiento en iOS (ver [evidencias/](evidencias/README.md#qué-no-está-medido)).
 - **CU-54** existe solo en la web: es la página pública que figura como URL de eliminación de cuentas en la ficha de Google Play.
 

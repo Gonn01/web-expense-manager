@@ -47,7 +47,7 @@ th { background: #ccfbf1; }
 <p class="subtitle">Cómo se verifica que el sistema funciona, qué se midió y cómo se relacionan los requerimientos con las pruebas.</p>
 
 <div class="box"><strong class="label">Cómo leer este documento</strong>
-Explica los tipos de prueba, cómo están hechas en los tres proyectos, qué se midió en rendimiento y recuperación, y cómo se conecta todo con los requerimientos. Los números salen de <code>docs/evidencias/README.md</code> (ejecución del 23/11/2026).</div>
+Explica los tipos de prueba, cómo están hechas en los tres proyectos, qué se midió en rendimiento y recuperación, y cómo se conecta todo con los requerimientos. Los números salen de <code>docs/evidencias/README.md</code> (mediciones del 23/11/2026 y pruebas del 23/12/2026).</div>
 
 <div class="toc">
 <div>1. Por qué probar y la pirámide de testing</div>
@@ -82,11 +82,11 @@ Unitarias / comp.│  una función, un service o un componente, aislados
 <h2>2. Las pruebas en números</h2>
 <table>
 <tr><th>Proyecto</th><th>Tipo</th><th>Herramienta</th><th>Resultado</th></tr>
-<tr><td>API</td><td>Unitarias</td><td>Vitest</td><td>601 aprobadas</td></tr>
-<tr><td>API</td><td>Integración por HTTP con PostgreSQL, incluida concurrencia</td><td>Vitest + PostgreSQL 17 temporal</td><td>81 aprobadas, en 3 corridas seguidas</td></tr>
-<tr><td>Web</td><td>Unitarias y de componentes</td><td>Vitest + Testing Library + jsdom</td><td>320 aprobadas</td></tr>
-<tr><td>Web</td><td>Flujos completos en Chrome</td><td>Playwright</td><td>7 aprobados</td></tr>
-<tr><td>App</td><td>Lógica y widgets</td><td><code>flutter_test</code></td><td>262 aprobadas</td></tr>
+<tr><td>API</td><td>Unitarias</td><td>Vitest</td><td>1.003 aprobadas</td></tr>
+<tr><td>API</td><td>Integración por HTTP con PostgreSQL, incluida concurrencia</td><td>Vitest + PostgreSQL 17 temporal</td><td>199 aprobadas</td></tr>
+<tr><td>Web</td><td>Unitarias y de componentes</td><td>Vitest + Testing Library + jsdom</td><td>657 aprobadas</td></tr>
+<tr><td>Web</td><td>Flujos completos en Chrome</td><td>Playwright</td><td>14 aprobados</td></tr>
+<tr><td>App</td><td>Lógica y widgets</td><td><code>flutter_test</code></td><td>493 aprobadas</td></tr>
 <tr><td>App</td><td>Flujo completo en emulador Android</td><td><code>integration_test</code></td><td>1 aprobado</td></tr>
 </table>
 
@@ -199,7 +199,6 @@ La API y PostgreSQL corrieron en la misma máquina. Las cifras comparan escenari
 <tr><td>Se apaga la base con la API en marcha</td><td><code>/health</code> responde 503 en unos 15 ms; las rutas de negocio, un 500 genérico sin detalles internos</td></tr>
 <tr><td>Vuelve la base</td><td>La API responde de nuevo unos 50 ms después, sin reiniciarse</td></tr>
 <tr><td>Caída abrupta durante 150 pagos simultáneos</td><td>Ningún pago confirmado se perdió y ninguno se duplicó</td></tr>
-<tr><td>Backup y restauración</td><td>Con <code>pg_dump</code> y <code>pg_restore</code>, las cinco tablas principales quedaron idénticas (cantidad de filas y hash)</td></tr>
 </table>
 <p>La caída de Pusher y Firebase se cubre con pruebas automatizadas: la operación de negocio sigue funcionando.</p>
 

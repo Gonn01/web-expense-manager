@@ -1,6 +1,6 @@
 # Evidencias de calidad
 
-Resultados medidos de los requerimientos no funcionales de rendimiento, disponibilidad y recuperación, y de las pruebas de los tres proyectos. Corresponden a la ejecución del 23/11/2026.
+Resultados medidos de los requerimientos no funcionales de rendimiento, disponibilidad y recuperación, y de las pruebas de los tres proyectos. Las mediciones de rendimiento, disponibilidad y recuperación corresponden a la ejecución del 23/11/2026; las pruebas automatizadas, a la del 23/12/2026, salvo el flujo completo de la app, que se corre a mano y es del 23/11/2026.
 
 **Alcance de las mediciones**: la API y PostgreSQL corrieron en una misma máquina (Intel i9-12900K, 24 hilos, 32 GB, Node 22), con una base temporal y con `fsync` y commits sincrónicos activos. Las cifras comparan escenarios y prueban el comportamiento del sistema, pero **no miden Vercel, Supabase ni la latencia de red de producción**.
 
@@ -41,14 +41,14 @@ La caída de Pusher y de Firebase se cubre con pruebas automatizadas de la API y
 
 | Proyecto | Tipo | Resultado |
 | --- | --- | --- |
-| API | Unitarias | 601 aprobadas |
-| API | Integración por HTTP con PostgreSQL, incluida concurrencia | 81 aprobadas, en 3 corridas seguidas |
-| Web | Unitarias y de componentes | 320 aprobadas |
-| Web | Flujos completos en Chrome con API y base reales | 7 aprobados |
-| App Flutter | Lógica y widgets | 262 aprobadas |
+| API | Unitarias | 1.003 aprobadas |
+| API | Integración por HTTP con PostgreSQL, incluida concurrencia | 199 aprobadas |
+| Web | Unitarias y de componentes | 657 aprobadas |
+| Web | Flujos completos en Chrome con API y base reales | 14 aprobados |
+| App Flutter | Lógica y widgets | 493 aprobadas |
 | App Flutter | Flujo completo en emulador Android con API y base reales | 1 aprobado |
 
-Los flujos completos cubren inicio de sesión, bloqueo por intentos, cierre de todas las sesiones, aprobación y rechazo de gastos compartidos, confirmación y reversión de pagos, y cierre y descarte de la sesión de cuentas en la web. En la app cubren inicio de sesión, aprobación de un gasto compartido y confirmación de su pago.
+Los flujos completos cubren inicio de sesión, bloqueo por intentos, cierre de todas las sesiones, aprobación y rechazo de gastos compartidos, confirmación y reversión de pagos, cierre y descarte de la sesión de cuentas, y que las pantallas no se desborden a lo ancho en la web. En la app cubren inicio de sesión, aprobación de un gasto compartido y confirmación de su pago.
 
 ## Qué no está medido
 

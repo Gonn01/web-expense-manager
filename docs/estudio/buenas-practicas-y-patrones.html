@@ -131,7 +131,7 @@ th { background: #ccfbf1; }
 <li><strong>Test de autorización de rutas</strong>: levanta las rutas reales y verifica que cada ruta protegida responda 401 sin token válido y que el usuario salga del token.</li>
 <li><strong>Tests de integración</strong> por HTTP contra un PostgreSQL 17 temporal real, con Pusher reemplazado por un doble y protección para no tocar nunca servicios reales; incluyen <strong>pruebas de concurrencia</strong> que lanzan pedidos simultáneos en varias rondas.</li>
 <li><strong>Bugs conocidos documentados como tests</strong> (<code>it.fails</code> con nombre «BUG CONOCIDO»).</li>
-<li><strong>Evidencias medidas</strong>: prueba de carga con autocannon (p97,5 muy por debajo de 500 ms con 25 conexiones, sin errores) y de recuperación (caída de la base, vuelta sin reiniciar la API, ningún pago perdido ni duplicado, backup y restauración).</li>
+<li><strong>Evidencias medidas</strong>: prueba de carga con autocannon (p97,5 muy por debajo de 500 ms con 25 conexiones, sin errores) y de recuperación (caída de la base, vuelta sin reiniciar la API, ningún pago perdido ni duplicado).</li>
 <li><strong>Stack local</strong> (<code>npm run start:local</code>) con base temporal, que usan las pruebas e2e de los dos clientes.</li>
 <li><strong>CI</strong> en GitHub Actions: ESLint, tests unitarios y de integración.</li>
 <li>ESLint, módulos ES (<code>"type": "module"</code>) y enums de dominio (<code>MovementType</code>, <code>PusherEvent</code>…).</li>

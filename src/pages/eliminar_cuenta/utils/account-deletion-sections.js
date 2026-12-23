@@ -4,6 +4,6 @@ export const ACCOUNT_DELETION_SECTIONS = [
     { id: 'steps', items: ['signIn', 'settings', 'confirm', 'done'] },
     { id: 'noAccess', items: ['forgot', 'google', 'contact'] },
     { id: 'deleted', items: ['account', 'login', 'finances', 'notifications', 'links'] },
-    { id: 'retained', items: ['shared', 'history', 'notices', 'analytics', 'backups'] },
+    { id: 'retained', items: ['shared', 'history', 'notices', 'analytics'] },
     { id: 'partial', items: ['logical'] },
 ];

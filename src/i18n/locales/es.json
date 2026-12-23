@@ -1505,8 +1505,7 @@
                     "shared": "Las personas con las que compartiste un gasto conservan su propia copia, con sus pagos, porque es parte de sus cuentas. Deja de estar vinculada a vos y su dueño decide si la borra.",
                     "history": "En el historial de esas copias y de sus entidades queda registrado que el gasto dejó de ser compartido y que la entidad se desvinculó de vos, con tu nombre y email.",
                     "notices": "Los avisos que esas personas ya recibieron sobre tu actividad, con tu nombre y el del gasto compartido, siguen en su cuenta.",
-                    "analytics": "Los registros de errores de la app móvil que Firebase Analytics guardó con tu identificador de usuario se borran solos cuando vence el plazo de retención de Firebase Analytics.",
-                    "backups": "Si existe una copia de seguridad de la base de datos anterior a la eliminación, tus datos siguen en ella hasta que esa copia vence. Solo se usa para recuperar el servicio ante una falla."
+                    "analytics": "Los registros de errores de la app móvil que Firebase Analytics guardó con tu identificador de usuario se borran solos cuando vence el plazo de retención de Firebase Analytics."
                 }
             },
             "partial": {
