@@ -37,7 +37,7 @@ export function useConfiguracionData() {
     }, [user]);
 
     const loadPlan = usePlanStore((s) => s.loadPlan);
-    const { isPaid, limits, usage } = usePlan();
+    const { isPaid, bonus, limits, usage, referrals } = usePlan();
 
     useEffect(() => {
         if (sessionId) loadPlan(sessionId);
@@ -138,6 +138,6 @@ export function useConfiguracionData() {
         cerrarTodasLasSesiones,
         googleReauthAvailable,
         eliminarCuenta,
-        plan: { isPaid, limits, usage },
+        plan: { isPaid, bonus, limits, usage, referrals },
     };
 }
