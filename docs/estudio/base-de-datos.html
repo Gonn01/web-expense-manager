@@ -236,6 +236,7 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <tr><td class="f">movement_type</td><td class="t">movement_type</td><td class="n">nulo</td><td>Qué pasó: <code>CREATION</code>, <code>EDITED</code>, <code>LINK</code>, <code>UNLINK</code>, <code>ENTITY_DELETED</code>, <code>ENTITY_RESTORED</code>, <code>PURCHASE_CREATED</code>, <code>UNPOSTPONED</code>, etc.</td></tr>
 <tr><td class="f">detail</td><td class="t">text</td><td class="n">nulo</td><td>Texto armado por la API que los clientes muestran tal cual, por ejemplo <code>Nombre: "Visa" → "Visa Galicia"</code> o <code>Vinculada a Ana (ana@mail.com)</code>.</td></tr>
 </table>
+<p class="note">Índice <code>financial_entities_movements_entity_idx</code> sobre <code>(financial_entity_id, created_at DESC, id DESC)</code>: es el orden y el cursor del historial paginado de la entidad.</p>
 </div>
 </div>
 
@@ -273,7 +274,8 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <h4>Restricciones e índices</h4>
 <ul>
 <li><code>purchases_variable_amount_fixed</code>: <code>CHECK (NOT variable_amount OR fixed_expense)</code>.</li>
-<li><code>purchases_entity_status_idx</code> sobre <code>(financial_entity_id, status)</code> de los gastos no eliminados: es la consulta del dashboard y del detalle de entidad.</li>
+<li><code>purchases_entity_idx</code> sobre <code>(financial_entity_id, created_at, id)</code>: lo usan el dashboard y todas las listas y conteos del detalle de entidad, incluidos los gastos eliminados y pausados, y da el orden y el cursor de sus listas paginadas.</li>
+<li><code>purchases_receiver_idx</code> sobre <code>receiver_user_id</code> (solo los no nulos): lista los gastos compartidos que recibió un usuario.</li>
 <li><code>purchases_shared_from_idx</code> sobre <code>shared_from_id</code> (solo los no nulos): encuentra rápido la copia de un original.</li>
 </ul>
 <h4>Estados de un gasto (calculados, no guardados)</h4>
@@ -307,6 +309,7 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <h4>Índices y reglas</h4>
 <ul>
 <li><code>purchases_movements_purchase_type_idx</code> sobre <code>(purchase_id, movement_type)</code>: es la consulta que cuenta cuotas pagas y pendientes de cada gasto, que se hace muchas veces por pantalla.</li>
+<li><code>purchases_movements_pending_idx</code> sobre <code>purchase_id</code> de los <code>PENDING_PAYMENT</code> y <code>purchases_movements_reversal_idx</code> sobre <code>purchase_id</code> de los pagos con reversión pedida: índices parciales chicos para armar los pagos y las reversiones de compartidos que esperan respuesta, sin recorrer todo el historial.</li>
 <li>Revertir un pago <strong>no borra la fila</strong>: cambia su tipo de <code>PAYMENT</code> a <code>PAYMENT_REVERTED</code> y agrega una línea <code>REFUND</code>.</li>
 <li>Las filas no se borran nunca, salvo al eliminar la cuenta del dueño del gasto.</li>
 </ul>
@@ -415,7 +418,7 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <tr><td class="f">checked_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Cuándo se marcó.</td></tr>
 <tr><td class="f">auto</td><td class="t">boolean</td><td class="n">no nulo, false</td><td>Pensado para distinguir las marcas automáticas de las manuales. Hoy la API no lo lee ni lo escribe: siempre queda en false.</td></tr>
 </table>
-<p class="note">Pagar un gasto directamente desde su detalle, pausarlo o eliminarlo borra su marca, para que terminar la sesión no lo pague otra vez.</p>
+<p class="note">Pagar un gasto directamente desde su detalle, pausarlo o eliminarlo borra su marca, para que terminar la sesión no lo pague otra vez. El índice <code>settlement_session_items_purchase_idx</code> sobre <code>purchase_id</code> encuentra esas marcas sin saber la sesión.</p>
 </div>
 
 <div class="tbl">
@@ -449,7 +452,7 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <tr><td class="f">partials</td><td class="t">jsonb</td><td class="n">no nulo, '[]'</td><td>Los pagos parciales aplicados: <code>entity_id</code>, <code>entity_name</code>, <code>currency</code>, <code>total_amount</code>, <code>paid_amount</code>, <code>remainder_amount</code>, <code>remainder_purchase_id</code> y <code>remainder_name</code>. El historial muestra lo pagado neto del remanente.</td></tr>
 <tr><td class="f">created_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Cuándo se guardó la foto.</td></tr>
 </table>
-<p class="note">Índice <code>settlement_snapshots_user_month</code> sobre <code>(user_id, month)</code>, para los gráficos por mes.</p>
+<p class="note">Índice <code>settlement_snapshots_user_finished_idx</code> sobre <code>(user_id, finished_at DESC, id DESC)</code>: es el orden y el cursor del historial de sesiones.</p>
 </div>
 </div>
 
