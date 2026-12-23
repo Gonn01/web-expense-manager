@@ -2,6 +2,8 @@ import { Plan } from './enums';
 
 export const LIMITES_GRATIS_HISTORY_MONTHS = 3;
 
+export const PLAN_PAYMENT_ALIAS = 'gonzalo.rigoni01';
+
 export function resolvePlan({ storeSessionId, storePlan, sessionId, user }) {
     if (storePlan && storeSessionId === sessionId) return storePlan;
     return user?.plan ?? Plan.GRATIS;

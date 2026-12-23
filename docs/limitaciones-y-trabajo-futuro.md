@@ -88,7 +88,7 @@ Funcionalidad conversada que todavía no existe. Ninguna es un requerimiento vig
 | Tema | Qué falta | Notas |
 | --- | --- | --- |
 | Imágenes | Asociar una imagen a gastos y entidades, con su respaldo si no carga. | Cambia la base, la API y los dos clientes. |
-| Cobro del plan Pago | Los planes Gratis y Pago existen (RF-PLN), pero el plan se cambia a mano. Falta cobrarlo con link de pago o suscripción de Mercado Pago y darle un vencimiento. | Necesita un webhook en la API y guardar en `users` hasta cuándo está pagado. |
+| Cobro del plan Pago | Los planes Gratis y Pago existen (RF-PLN), pero el plan se cambia a mano: hoy el usuario transfiere al alias que muestra «Tu plan» y avisa al equipo. Falta cobrarlo con link de pago o suscripción de Mercado Pago y darle un vencimiento. | Necesita un webhook en la API y guardar en `users` hasta cuándo está pagado. |
 | Gráficos | Explicar que muestran una cuota por gasto activo y no lo gastado en cada mes; nuevos gráficos; gráficos en el historial de sesiones; comparar meses del historial (pensado para el plan Pago). | — |
 | Pago parcial compartido | El pago parcial de una entidad está bloqueado en entidades vinculadas y con gastos compartidos (`PARTIAL_PAYMENT_SHARED`, RF-CTA-14). | Falta definir cómo se reparte el remanente entre las dos personas y cómo lo confirma la contraparte. |
 | Notificaciones push en iOS | Hoy las push son solo de Android (RF-NOT-04). | Requiere APNs y su configuración en Pusher Beams. |

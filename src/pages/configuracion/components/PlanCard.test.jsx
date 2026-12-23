@@ -1,6 +1,9 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import { t } from '@/i18n';
+import { buttonNamed } from '@/test/ui-helpers';
+import { PLAN_PAYMENT_ALIAS } from '@/utils/plan';
 import { PlanCard } from './PlanCard';
 
 const LIMITS = {
@@ -86,6 +89,23 @@ describe('PlanCard', () => {
         expect(
             screen.getByText('Tenés 1 mes de plan Pago guardado para cuando pases a Gratis'),
         ).toBeInTheDocument();
+    });
+
+    it('en Gratis muestra el alias para pagar el plan y lo copia', async () => {
+        const user = userEvent.setup();
+        const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+        render(<PlanCard isPaid={false} limits={LIMITS} usage={USAGE} referrals={null} />);
+
+        expect(screen.getByText(PLAN_PAYMENT_ALIAS)).toBeInTheDocument();
+        await user.click(buttonNamed('plan.copyAlias'));
+
+        expect(writeText).toHaveBeenCalledWith(PLAN_PAYMENT_ALIAS);
+    });
+
+    it('en Pago no muestra el alias para pagar el plan', () => {
+        render(<PlanCard isPaid limits={null} usage={USAGE} referrals={null} />);
+
+        expect(screen.queryByText(PLAN_PAYMENT_ALIAS)).not.toBeInTheDocument();
     });
 
     it('sin datos del premio no muestra la sección', () => {

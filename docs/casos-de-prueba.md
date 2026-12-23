@@ -212,6 +212,7 @@ RF-PLN-01, RF-PLN-06 · Precondición: A tiene sesión iniciada.
 | --- | --- | --- | --- | --- |
 | CP-59-01 | Con el plan Gratis, 1 entidad y 1 gasto, abrir Configuración | «Tu plan» muestra Gratis, 1 de 10 entidades, 1 de 50 gastos activos, 0 de 5 categorías, últimos 3 meses, 1 gráfico, notificaciones No y cómo pasar a Pago | FP, 2b | `integration/planes.test.js`, `planes.service.test.js`, `plan.test.js`, `plan_cubit_test.dart` |
 | CP-59-02 | Pasar a A a Pago con `npm run plan:set` y volver a abrir Configuración sin cerrar sesión | Muestra Pago con todo «Ilimitado», historial «Todo» y notificaciones Sí; los gráficos quedan disponibles y aparece la campana | 2a | `integration/planes.test.js`, `plan_cubit_test.dart` |
+| CP-59-03 | Con el plan Gratis, abrir Configuración y tocar «Copiar alias» | «Tu plan» muestra el alias `gonzalo.rigoni01` y lo copia al portapapeles; con el plan Pago el alias no aparece | 2b | `PlanCard.test.jsx`; app Flutter: Manual |
 
 ### CU-54 — Consultar cómo eliminar la cuenta
 

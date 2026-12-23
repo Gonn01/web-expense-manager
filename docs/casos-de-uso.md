@@ -379,7 +379,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     2. El sistema pide el plan del usuario y muestra la tarjeta «Tu plan»: el plan actual, el uso de cada límite sobre su máximo (entidades, gastos activos y categorías propias), los meses de historial, los gráficos disponibles y si tiene notificaciones.
 - **Flujos alternativos**
     - 2a. El usuario tiene el plan Pago: cada límite figura como «Ilimitado», el historial como «Todo» y las notificaciones como «Sí».
-    - 2b. El usuario tiene el plan Gratis: la tarjeta explica que para pasar a Pago hay que pedírselo al equipo, que lo activa en la cuenta.
+    - 2b. El usuario tiene el plan Gratis: la tarjeta explica que para pasar a Pago hay que transferir el pago y avisarle al equipo, que lo activa en la cuenta, y muestra el alias para transferir con un botón «Copiar alias», que lo copia al portapapeles.
     - 2c. No se pudo obtener el plan: la tarjeta usa el plan que llegó al iniciar sesión, sin el uso actual.
     - 2d. *Premio por invitaciones*: la tarjeta muestra cuántos invitados lleva para el próximo mes gratis (CU-61); si tiene un premio vigente, el plan figura como «Pago (por invitaciones)» con la fecha hasta la que dura, y si ganó meses estando en Pago, cuántos tiene guardados.
 - **Postcondición**: ninguna; es una consulta.

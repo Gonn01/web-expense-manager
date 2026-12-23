@@ -1,8 +1,9 @@
 import { Trans } from 'react-i18next';
+import CopyButton from '@/components/CopyButton';
 import Icon from '@/components/Icon';
 import { t } from '@/i18n';
 import { formatDateShort } from '@/utils/format-date';
-import { planUsageRows, referralProgress } from '@/utils/plan';
+import { PLAN_PAYMENT_ALIAS, planUsageRows, referralProgress } from '@/utils/plan';
 
 export function PlanCard({ isPaid, bonus = false, limits, usage, referrals }) {
     const rows = planUsageRows(limits, usage);
@@ -119,9 +120,27 @@ export function PlanCard({ isPaid, bonus = false, limits, usage, referrals }) {
             )}
 
             {!isPaid && (
-                <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                    {t('plan.howToUpgrade')}
-                </p>
+                <div className="mt-3 grid gap-2">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {t('plan.howToUpgrade')}
+                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary/10 px-3 py-2">
+                        <div className="min-w-0">
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                {t('plan.paymentAlias')}
+                            </p>
+                            <p className="font-mono text-sm font-semibold text-slate-900 dark:text-white break-all">
+                                {PLAN_PAYMENT_ALIAS}
+                            </p>
+                        </div>
+                        <CopyButton
+                            getText={() => PLAN_PAYMENT_ALIAS}
+                            label={t('plan.copyAlias')}
+                            title={t('plan.copyAlias')}
+                            size="sm"
+                        />
+                    </div>
+                </div>
             )}
         </div>
     );
