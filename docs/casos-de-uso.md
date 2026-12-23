@@ -1018,6 +1018,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     | `entidad.vinculada` | CU-15 | Usuario vinculado |
     | `entidad.desvinculada` | CU-15 | Usuario desvinculado |
     | `invitacion.aceptada` | CU-60 (al iniciar sesión la persona invitada) | Quien invitó |
+    | `plan.premio_ganado` | CU-61 (al llegar a 3, 6, 9… invitaciones efectivas) | Quien invitó |
     | `notificacion.nueva` | Cualquiera de los anteriores, si se guardó | Destinatario (solo para refrescar la campana) |
 
 - **Flujos alternativos**
