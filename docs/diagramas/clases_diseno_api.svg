@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="3220" height="3232" viewBox="0 0 3220 3232" font-family="Helvetica, Arial, sans-serif">
-<rect width="3220" height="3232" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="3220" height="3350" viewBox="0 0 3220 3350" font-family="Helvetica, Arial, sans-serif">
+<rect width="3220" height="3350" fill="white"/>
 <text x="1610.0" y="34" font-size="24" font-weight="bold" text-anchor="middle" fill="#1F4E79">Diagrama de clases de diseño — API (Node/Express)</text>
 <text x="1610.0" y="56" font-size="13" text-anchor="middle" fill="#475569">Clases reales del repo de la API. Las flechas son las dependencias inyectadas por constructor.</text>
 <polyline points="178.0,901.0 178.0,1649.0 138.7,1649.0 138.7,1919.0" fill="none" stroke="#1D4ED8" stroke-width="1.3"/>
@@ -868,9 +868,56 @@
 <text x="991" y="3083" font-size="11" fill="#1E293B">+ getUsage()</text>
 <text x="991" y="3098" font-size="11" fill="#1E293B">+ setPlanByEmail()</text>
 <line x1="960" y1="3048" x2="984" y2="3048" stroke="#166534" stroke-width="1.5"/>
-<text x="60" y="3130" font-size="12" fill="#334155">AuthService y UserService usan AuthRateLimitService para limitar los intentos con contraseña, y FirebaseIdentity (utils/firebase-identity.js) para validar y guardar contraseñas en Firebase y mandar los mails de verificación y recuperación.</text>
-<text x="60" y="3152" font-size="12" fill="#334155">UserService.deleteAccount() también recibe EntidadesFinancierasService, para eliminar en un lote (eliminarVarias()) las entidades activas con sus reglas, y MovementsRepository, para registrar en el historial de las otras personas los gastos y entidades que se desvinculan; FirebaseIdentity borra la cuenta en Firebase.</text>
-<text x="60" y="3174" font-size="12" fill="#334155">Las listas paginadas usan utils/pagination.js (parsePageParams(), takePage(): cursor before/after, limit 10 por defecto y 100 como máximo), utils/entity-expenses-query.js (parseEntityExpensesQuery()) y utils/movement-history.js (compareHistory(), withPaymentNumbers(), lastPayment()), que no se dibujan como cajas.</text>
-<text x="60" y="3192" font-size="12" fill="#334155">GastosService y EdicionesCompartidasService reciben PausaGastosService (services/pausa-gastos.service.js: assertPausable(), aplicar()), que valida la pausa, pausa o reanuda un gasto, lo saca de la sesión abierta y le quita la postergación; isPaused() está en utils/gasto-pausa.js.</text>
-<text x="60" y="3214" font-size="12" fill="#334155">PlanesService (límites del plan Gratis, utils/planes.js) lo reciben EntidadesFinancierasService, GastosService, CategoriasService, SettlementService, NotificacionesService y UserService, y el registrador de notificaciones y el envío de push (factories/notification-delivery.factory.js) lo usan para no avisar al plan Gratis; no se dibujan esas flechas. scripts/set-plan.js usa PlanesRepository.setPlanByEmail().</text>
+<rect x="1280" y="2990" width="236" height="131" fill="#DBEAFE" stroke="#1E40AF" stroke-width="1.5"/>
+<text x="1398" y="3004" font-size="10" text-anchor="middle" fill="#1E40AF">«controller»</text>
+<text x="1398" y="3021" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">InvitacionesController</text>
+<line x1="1280" y1="3030" x2="1516" y2="3030" stroke="#1E40AF"/>
+<text x="1287" y="3045" font-size="11" fill="#1E293B">- invitacionesService</text>
+<line x1="1280" y1="3053" x2="1516" y2="3053" stroke="#1E40AF"/>
+<text x="1287" y="3068" font-size="11" fill="#1E293B">+ invitar()</text>
+<text x="1287" y="3083" font-size="11" fill="#1E293B">+ reenviar()</text>
+<text x="1287" y="3098" font-size="11" fill="#1E293B">+ cancelar()</text>
+<text x="1287" y="3113" font-size="11" fill="#1E293B">+ verPorToken()</text>
+<rect x="1540" y="2990" width="360" height="161" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
+<text x="1720" y="3004" font-size="10" text-anchor="middle" fill="#166534">«service»</text>
+<text x="1720" y="3021" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">InvitacionesService</text>
+<line x1="1540" y1="3030" x2="1900" y2="3030" stroke="#166534"/>
+<text x="1547" y="3045" font-size="11" fill="#1E293B">- invitacionesRepository, entidadesFinancierasRepository</text>
+<text x="1547" y="3060" font-size="11" fill="#1E293B">- authRepository, vinculosEntidadService</text>
+<text x="1547" y="3075" font-size="11" fill="#1E293B">- rateLimitService, planesService, tx: runInTransaction</text>
+<line x1="1540" y1="3083" x2="1900" y2="3083" stroke="#166534"/>
+<text x="1547" y="3098" font-size="11" fill="#1E293B">+ crearParaEntidad(), invitar(), reenviar(), cancelar()</text>
+<text x="1547" y="3113" font-size="11" fill="#1E293B">+ cancelarDeEntidades(), verPorToken()</text>
+<text x="1547" y="3128" font-size="11" fill="#1E293B">+ activarPendientes(), limpiarVencidasYCanceladas()</text>
+<text x="1547" y="3143" font-size="11" fill="#1E293B">- #emitida(), #consumirCupo(), #entidadPropia(), #activar()</text>
+<rect x="1924" y="2990" width="300" height="116" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
+<text x="2074" y="3004" font-size="10" text-anchor="middle" fill="#166534">«service»</text>
+<text x="2074" y="3021" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">VinculosEntidadService</text>
+<line x1="1924" y1="3030" x2="2224" y2="3030" stroke="#166534"/>
+<text x="1931" y="3045" font-size="11" fill="#1E293B">- entidadesFinancierasRepository</text>
+<text x="1931" y="3060" font-size="11" fill="#1E293B">- gastosRepository, movementsRepository</text>
+<line x1="1924" y1="3068" x2="2224" y2="3068" stroke="#166534"/>
+<text x="1931" y="3083" font-size="11" fill="#1E293B">+ aplicar()</text>
+<text x="1931" y="3098" font-size="11" fill="#1E293B">+ avisar()</text>
+<rect x="2248" y="2990" width="300" height="146" fill="#FEF3C7" stroke="#92400E" stroke-width="1.5"/>
+<text x="2398" y="3004" font-size="10" text-anchor="middle" fill="#92400E">«repository»</text>
+<text x="2398" y="3021" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">InvitacionesRepository</text>
+<line x1="2248" y1="3030" x2="2548" y2="3030" stroke="#92400E"/>
+<text x="2255" y="3045" font-size="11" fill="#1E293B">SQL parametrizado</text>
+<line x1="2248" y1="3053" x2="2548" y2="3053" stroke="#92400E"/>
+<text x="2255" y="3068" font-size="11" fill="#1E293B">+ getPendingOfEntity(), findPendingForEmail()</text>
+<text x="2255" y="3083" font-size="11" fill="#1E293B">+ create(), renew(), cancelPendingOfEntities()</text>
+<text x="2255" y="3098" font-size="11" fill="#1E293B">+ findByTokenHash(), listPendingForEmail()</text>
+<text x="2255" y="3113" font-size="11" fill="#1E293B">+ getForUpdate(), markAccepted(), markCancelled()</text>
+<text x="2255" y="3128" font-size="11" fill="#1E293B">+ purgeExpiredAndCancelled()</text>
+<line x1="1516" y1="3048" x2="1540" y2="3048" stroke="#1E40AF" stroke-width="1.5"/>
+<line x1="1900" y1="3048" x2="1924" y2="3048" stroke="#166534" stroke-width="1.5"/>
+<polyline points="1720,3151 1720,3170 2398,3170 2398,3136" fill="none" stroke="#166534" stroke-width="1.5"/>
+<text x="60" y="3200" font-size="12" fill="#334155">AuthService y UserService usan AuthRateLimitService para limitar los intentos con contraseña, y FirebaseIdentity (utils/firebase-identity.js) para validar y guardar contraseñas en Firebase y mandar los mails de verificación y recuperación.</text>
+<text x="60" y="3222" font-size="12" fill="#334155">UserService.deleteAccount() también recibe EntidadesFinancierasService, para eliminar en un lote (eliminarVarias()) las entidades activas con sus reglas, y MovementsRepository, para registrar en el historial de las otras personas los gastos y entidades que se desvinculan; FirebaseIdentity borra la cuenta en Firebase.</text>
+<text x="60" y="3244" font-size="12" fill="#334155">Las listas paginadas usan utils/pagination.js (parsePageParams(), takePage(): cursor before/after, limit 10 por defecto y 100 como máximo), utils/entity-expenses-query.js (parseEntityExpensesQuery()) y utils/movement-history.js (compareHistory(), withPaymentNumbers(), lastPayment()), que no se dibujan como cajas.</text>
+<text x="60" y="3262" font-size="12" fill="#334155">GastosService y EdicionesCompartidasService reciben PausaGastosService (services/pausa-gastos.service.js: assertPausable(), aplicar()), que valida la pausa, pausa o reanuda un gasto, lo saca de la sesión abierta y le quita la postergación; isPaused() está en utils/gasto-pausa.js.</text>
+<text x="60" y="3284" font-size="12" fill="#334155">PlanesService (límites del plan Gratis, utils/planes.js) lo reciben EntidadesFinancierasService, GastosService, CategoriasService, SettlementService, NotificacionesService y UserService, y el registrador de notificaciones y el envío de push (factories/notification-delivery.factory.js) lo usan para no avisar al plan Gratis; no se dibujan esas flechas. scripts/set-plan.js usa PlanesRepository.setPlanByEmail().</text>
+<text x="60" y="3306" font-size="12" fill="#334155">InvitacionesService (RF-ENT-17) lo reciben EntidadesFinancierasService (crear con invitar, cancelar las invitaciones de las entidades eliminadas o vinculadas) y AuthService (activarPendientes() al iniciar sesión); EntidadesFinancierasService usa VinculosEntidadService para vincular, igual que la activación. No se dibujan esas flechas.</text>
+<text x="60" y="3328" font-size="12" fill="#334155">utils/invitation-token.js arma el token, su hash sha256 y el link WEB_APP_URL/invitacion/&lt;token&gt;; UserRepository.deleteAccountData() borra las invitaciones que envió el usuario.</text>
 </svg>

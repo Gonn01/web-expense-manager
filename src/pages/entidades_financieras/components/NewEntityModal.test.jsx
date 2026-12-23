@@ -21,6 +21,21 @@ async function fillAndSave(user, onSave) {
 }
 
 describe('NewEntityModal', () => {
+    it('con un email inválido muestra el error en el campo y no se cierra', async () => {
+        const user = userEvent.setup();
+        const onSave = vi.fn().mockResolvedValue({ emailError: t('entity.invalidEmail') });
+
+        await fillAndSave(user, onSave);
+
+        expect(screen.getByRole('alert')).toHaveTextContent('Ingresá un email válido');
+        expect(emailInput()).toHaveAttribute('aria-invalid', 'true');
+        expect(emailInput()).toHaveFocus();
+
+        await user.type(emailInput(), 'x');
+
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
     it('si el vínculo falla explica el motivo, no se cierra y no deja guardar igual', async () => {
         const user = userEvent.setup();
         const onSave = vi.fn().mockResolvedValue({ linkError: LINK_ERROR });

@@ -55,4 +55,16 @@
 <text x="760" y="864.0" text-anchor="middle" fill="#1F2937" font-size="13">Restaurar gasto</text>
 <text x="760" y="880.0" text-anchor="middle" fill="#1F2937" font-size="13">eliminado</text>
 <circle cx="120" cy="486.0" r="11" stroke="#1F2937" stroke-width="2" fill="white"/><line x1="120" y1="497.0" x2="120" y2="528.0" stroke="#1F2937" stroke-width="2" fill="none"/><line x1="100" y1="508.0" x2="140" y2="508.0" stroke="#1F2937" stroke-width="2" fill="none"/><line x1="120" y1="528.0" x2="105" y2="552.0" stroke="#1F2937" stroke-width="2" fill="none"/><line x1="120" y1="528.0" x2="135" y2="552.0" stroke="#1F2937" stroke-width="2" fill="none"/><text x="120" y="572.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#1F2937">Usuario</text>
+<line x1="680" y1="446" x2="548" y2="276" stroke="#1F2937" stroke-width="1.3" stroke-dasharray="6,4"/>
+<polyline points="558.1,280.5 548,276 549.8,286.9" fill="none" stroke="#1F2937" stroke-width="1.4"/>
+<text x="640" y="350" font-size="12" font-style="italic" text-anchor="middle" fill="#4B5563">«extend»</text>
+<line x1="680" y1="498" x2="548" y2="668" stroke="#1F2937" stroke-width="1.3" stroke-dasharray="6,4"/>
+<polyline points="549.8,657.1 548,668 558.1,663.5" fill="none" stroke="#1F2937" stroke-width="1.4"/>
+<text x="614" y="664" font-size="12" font-style="italic" text-anchor="middle" fill="#4B5563">«extend»</text>
+<line x1="888" y1="472.0" x2="1058" y2="508.0" stroke="#1F2937" stroke-width="1.3"/>
+<ellipse cx="760" cy="472.0" rx="128" ry="34" fill="#EAF2FB" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="760" y="460.0" text-anchor="middle" font-weight="bold" fill="#2E75B6" font-size="11">CU-60</text>
+<text x="760" y="476.0" text-anchor="middle" fill="#1F2937" font-size="13">Invitar a una persona</text>
+<text x="760" y="492.0" text-anchor="middle" fill="#1F2937" font-size="13">sin cuenta</text>
+<circle cx="1080" cy="486.0" r="11" stroke="#1F2937" stroke-width="2" fill="white"/><line x1="1080" y1="497.0" x2="1080" y2="528.0" stroke="#1F2937" stroke-width="2" fill="none"/><line x1="1060" y1="508.0" x2="1100" y2="508.0" stroke="#1F2937" stroke-width="2" fill="none"/><line x1="1080" y1="528.0" x2="1065" y2="552.0" stroke="#1F2937" stroke-width="2" fill="none"/><line x1="1080" y1="528.0" x2="1095" y2="552.0" stroke="#1F2937" stroke-width="2" fill="none"/><text x="1080" y="572.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#1F2937">Visitante</text>
 </svg>

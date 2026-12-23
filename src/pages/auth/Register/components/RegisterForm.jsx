@@ -13,10 +13,11 @@ export default function RegisterForm({
     onTermsChange,
     onErrorClear,
     onSubmit,
+    initialEmail = '',
 }) {
     const [form, setForm] = useState({
         name: '',
-        email: '',
+        email: initialEmail,
         password: '',
     });
 

@@ -104,6 +104,7 @@ export default function Sidebar() {
         () => ({
             'notificacion.nueva': handleNotificacionNueva,
             'entidad.vinculada': reloadEntities,
+            'invitacion.aceptada': reloadEntities,
             'entidad.desvinculada': reloadEntities,
             'entidad.eliminada': reloadEntitiesAndPending,
             'compartido.nuevo': increasePendingCount,

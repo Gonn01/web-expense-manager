@@ -74,14 +74,14 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <tr><th>Sección</th><th>Tablas</th><th>Módulo</th></tr>
 <tr><td>1. Mapa general y tipos enumerados</td><td>—</td><td>—</td></tr>
 <tr><td>2. Usuarios y seguridad</td><td><code>users</code>, <code>auth_rate_limits</code></td><td>Autenticación y cuenta</td></tr>
-<tr><td>3. Entidades financieras</td><td><code>financial_entities</code>, <code>financial_entities_movements</code></td><td>Entidades</td></tr>
+<tr><td>3. Entidades financieras</td><td><code>financial_entities</code>, <code>financial_entities_movements</code>, <code>entity_invitations</code></td><td>Entidades</td></tr>
 <tr><td>4. Gastos</td><td><code>purchases</code>, <code>purchases_movements</code></td><td>Gastos y pagos</td></tr>
 <tr><td>5. Categorías</td><td><code>user_categories</code>, <code>purchases_categories</code></td><td>Categorías</td></tr>
 <tr><td>6. Gastos compartidos</td><td><code>purchase_edit_requests</code></td><td>Compartidos</td></tr>
 <tr><td>7. Sesión de pago</td><td><code>settlement_sessions</code>, <code>settlement_session_items</code>, <code>settlement_session_partials</code>, <code>settlement_snapshots</code></td><td>Sesión de pago</td></tr>
 <tr><td>8. Notificaciones</td><td><code>notifications</code></td><td>Notificaciones</td></tr>
 <tr><td>9. Conceptos que cruzan varias tablas</td><td>—</td><td>—</td></tr>
-<tr><td colspan="2"><strong>Total</strong></td><td><strong>14 tablas, 4 tipos enumerados</strong></td></tr>
+<tr><td colspan="2"><strong>Total</strong></td><td><strong>15 tablas, 4 tipos enumerados</strong></td></tr>
 </table>
 
 <!-- ============================ MAPA ============================ -->
@@ -96,6 +96,7 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <li>Todo cuelga de <code>users</code>. Un usuario tiene <strong>entidades financieras</strong> (<code>financial_entities</code>): las personas, bancos o comercios con los que tiene deudas o cobros.</li>
 <li>Cada entidad tiene <strong>gastos</strong> (<code>purchases</code>). Un gasto no apunta directamente al usuario: su dueño es el dueño de la entidad.</li>
 <li>Cada gasto tiene un <strong>historial de movimientos</strong> (<code>purchases_movements</code>): su creación, cada pago, cada edición, etc. Los pagos de un gasto no se guardan en el gasto: se cuentan en esa tabla. Las entidades tienen su propio historial (<code>financial_entities_movements</code>).</li>
+<li>Una entidad sin vínculo puede tener una <strong>invitación</strong> pendiente para alguien que todavía no tiene cuenta (<code>entity_invitations</code>): cuando esa persona inicia sesión con ese email, la entidad queda vinculada a ella.</li>
 <li>Los gastos se clasifican con <strong>categorías</strong> propias de cada usuario (<code>user_categories</code>) mediante la tabla intermedia <code>purchases_categories</code> (relación muchos a muchos).</li>
 <li>Un <strong>gasto compartido</strong> son dos filas de <code>purchases</code>: el original, en una entidad del emisor, y una copia para el receptor, unida al original por <code>shared_from_id</code>. Los cambios importantes a un gasto compartido se piden en <code>purchase_edit_requests</code>.</li>
 <li>La <strong>sesión de pago</strong> usa cuatro tablas: la sesión (<code>settlement_sessions</code>), los gastos marcados (<code>settlement_session_items</code>), los pagos parciales por entidad (<code>settlement_session_partials</code>) y la foto final que queda en el historial (<code>settlement_snapshots</code>).</li>
@@ -237,6 +238,36 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <tr><td class="f">detail</td><td class="t">text</td><td class="n">nulo</td><td>Texto armado por la API que los clientes muestran tal cual, por ejemplo <code>Nombre: "Visa" → "Visa Galicia"</code> o <code>Vinculada a Ana (ana@mail.com)</code>.</td></tr>
 </table>
 <p class="note">Índice <code>financial_entities_movements_entity_idx</code> sobre <code>(financial_entity_id, created_at DESC, id DESC)</code>: es el orden y el cursor del historial paginado de la entidad.</p>
+</div>
+
+<div class="tbl">
+<div class="tbl-head">entity_invitations <span class="tag">invitaciones a personas sin cuenta</span></div>
+<p>Una fila por invitación (RF-ENT-17). Cuando el usuario quiere vincular una entidad con un email que todavía no tiene cuenta, puede dejar una invitación pendiente y compartir un link con un token. Cuando esa persona inicia sesión con ese email, la API vincula la entidad como un vínculo manual y marca la invitación como aceptada. Por la Ley 25.326 el email invitado se guarda solo mientras la invitación está pendiente: al aceptarla o cancelarla la API lo pone en <code>NULL</code>, y las canceladas y las vencidas se eliminan al crear o reenviar una invitación, al iniciar sesión o con <code>npm run invitations:purge</code>. De una aceptada queda solo el registro de que se aceptó.</p>
+<table>
+<tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
+<tr><td class="f">id <span class="pk">PK</span></td><td class="t">bigint</td><td class="n">identidad</td><td>Identificador de la invitación.</td></tr>
+<tr><td class="f">entity_id <span class="fk">FK → financial_entities</span></td><td class="t">bigint</td><td class="n">no nulo, <code>ON DELETE CASCADE</code></td><td>Entidad que queda vinculada cuando la persona acepta. Como las entidades se eliminan con borrado lógico, eliminar una entidad no borra la fila: la API cancela su invitación pendiente.</td></tr>
+<tr><td class="f">inviter_id <span class="fk">FK → users</span></td><td class="t">bigint</td><td class="n">no nulo</td><td>Quien invitó, dueño de la entidad. Al eliminar su cuenta, <code>deleteAccountData</code> borra sus invitaciones antes que al usuario.</td></tr>
+<tr><td class="f">email</td><td class="t">text</td><td class="n">nulo, en minúsculas (<code>CHECK</code>); obligatorio en las <code>PENDING</code> (<code>entity_invitations_pending_email_check</code>)</td><td>Email de la persona invitada. Se usa solo para vincular la entidad: no se le mandan mails. Se borra al aceptarse o cancelarse la invitación.</td></tr>
+<tr><td class="f">token_hash</td><td class="t">text</td><td class="n">no nulo, único</td><td>Hash sha256 del token del link (<code>utils/invitation-token.js</code>). El token, 32 bytes aleatorios en base64url, solo viaja en el link <code>WEB_APP_URL/invitacion/&lt;token&gt;</code> y nunca se guarda. Reenviar genera uno nuevo y reemplaza el hash.</td></tr>
+<tr><td class="f">status</td><td class="t">text</td><td class="n">no nulo, <code>'PENDING'</code></td><td><code>PENDING</code>, <code>ACCEPTED</code> o <code>CANCELLED</code> (<code>CHECK</code>). Se cancela al cancelarla, cambiar el email, vincular o eliminar la entidad, o si al iniciar sesión la entidad ya no se puede vincular. Las <code>CANCELLED</code> se eliminan en la siguiente limpieza.</td></tr>
+<tr><td class="f">created_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Cuándo se creó.</td></tr>
+<tr><td class="f">expires_at</td><td class="t">timestamptz</td><td class="n">no nulo, now() + 90 días</td><td>Vencimiento. Una invitación <code>PENDING</code> vencida sigue en ese estado hasta la siguiente limpieza, que la elimina: mientras tanto su link responde <code>INVITATION_EXPIRED</code>, no se activa y no cuenta para el límite del plan Gratis. Reenviar la renueva por 90 días.</td></tr>
+<tr><td class="f">accepted_user_id <span class="fk">FK → users</span></td><td class="t">bigint</td><td class="n">nulo, <code>ON DELETE SET NULL</code></td><td>Usuario que aceptó la invitación al iniciar sesión.</td></tr>
+<tr><td class="f">accepted_at</td><td class="t">timestamptz</td><td class="n">nulo</td><td>Cuándo se aceptó.</td></tr>
+</table>
+<h4>Índices</h4>
+<ul>
+<li><code>entity_invitations_one_pending</code>: único sobre <code>entity_id</code> donde <code>status = 'PENDING'</code>. Una entidad tiene como máximo una invitación pendiente.</li>
+<li><code>entity_invitations_pending_email</code> sobre <code>lower(email)</code> (solo pendientes): al iniciar sesión, la API busca las invitaciones de ese email.</li>
+<li><code>entity_invitations_inviter</code> sobre <code>inviter_id</code>: borrar las invitaciones de una cuenta eliminada.</li>
+</ul>
+<h4>Reglas de la API</h4>
+<ul>
+<li>Un usuario no puede tener dos invitaciones pendientes al mismo email en entidades distintas (<code>INVITATION_ALREADY_PENDING</code>), ni invitar desde una entidad vinculada (<code>ENTITY_ALREADY_HAS_LINK</code>) ni a un email que ya tiene cuenta (<code>INVITED_EMAIL_REGISTERED</code>).</li>
+<li>Cada usuario puede emitir 20 invitaciones por día, contando las reenviadas (<code>auth_rate_limits</code>, clave <code>invitations:&lt;userId&gt;</code>).</li>
+<li>En el plan Gratis, las invitaciones pendientes y no vencidas de entidades activas sin vínculo cuentan como personas vinculadas (<code>PlanesRepository.getUsage</code>).</li>
+</ul>
 </div>
 </div>
 
@@ -497,7 +528,7 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 
 <h3>Dueño de cada fila</h3>
 <ul>
-<li>Las entidades, categorías, sesiones, fotos y notificaciones tienen <code>user_id</code>.</li>
+<li>Las entidades, categorías, sesiones, fotos y notificaciones tienen <code>user_id</code>; las invitaciones, <code>inviter_id</code>.</li>
 <li>Un gasto no lo tiene: su dueño es el <code>user_id</code> de su entidad. La copia pendiente de un gasto compartido, que todavía no tiene entidad, pertenece a <code>receiver_user_id</code>.</li>
 <li>Los movimientos pertenecen al dueño de su gasto o de su entidad.</li>
 <li>La API comprueba el dueño en cada consulta (<code>WHERE … user_id = $1</code>); la base no lo impone.</li>

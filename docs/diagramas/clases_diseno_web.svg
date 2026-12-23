@@ -734,4 +734,27 @@
 <line x1="2632" y1="1850" x2="2680" y2="1850" stroke="#166534" stroke-width="1.5"/>
 <text x="2432" y="1966" font-size="11" fill="#334155">AppLayout y Configuración llaman a loadPlan(); usePlan lo usan PlanCard,</text>
 <text x="2432" y="1981" font-size="11" fill="#334155">ChartsModal, DeletedGastoRow, DeletedEntitiesModal y el historial de sesiones.</text>
+<rect x="2432" y="2010" width="200" height="176" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"/>
+<text x="2532" y="2024" font-size="10" text-anchor="middle" fill="#166534">«zustand store»</text>
+<text x="2532" y="2041" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">use-invitation-store</text>
+<line x1="2432" y1="2050" x2="2632" y2="2050" stroke="#166534"/>
+<text x="2439" y="2065" font-size="11" fill="#1E293B">- prompt</text>
+<text x="2439" y="2080" font-size="11" fill="#1E293B">- emailPrompt</text>
+<text x="2439" y="2095" font-size="11" fill="#1E293B">- share</text>
+<line x1="2432" y1="2103" x2="2632" y2="2103" stroke="#166534"/>
+<text x="2439" y="2118" font-size="11" fill="#1E293B">+ ask(), answer()</text>
+<text x="2439" y="2133" font-size="11" fill="#1E293B">+ askEmail(), answerEmail()</text>
+<text x="2439" y="2148" font-size="11" fill="#1E293B">+ openShare(), closeShare()</text>
+<text x="2439" y="2163" font-size="11" fill="#1E293B">createEntityOrInvite()</text>
+<rect x="2680" y="2010" width="220" height="116" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
+<text x="2790" y="2024" font-size="10" text-anchor="middle" fill="#475569">«hook»</text>
+<text x="2790" y="2041" font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">use-entity-invitation</text>
+<line x1="2680" y1="2050" x2="2900" y2="2050" stroke="#475569"/>
+<text x="2687" y="2065" font-size="11" fill="#1E293B">invitar, reenviar, cambiar email</text>
+<text x="2687" y="2080" font-size="11" fill="#1E293B">y cancelar sobre una entidad;</text>
+<text x="2687" y="2095" font-size="11" fill="#1E293B">usa services/api.js, use-dialog-store,</text>
+<text x="2687" y="2110" font-size="11" fill="#1E293B">use-snackbar-store y use-invitation-store</text>
+<line x1="2632" y1="2060" x2="2680" y2="2060" stroke="#166534" stroke-width="1.5"/>
+<text x="2432" y="2206" font-size="11" fill="#334155">GlobalFeedback monta InvitationDialogs, que lee use-invitation-store (RF-ENT-17);</text>
+<text x="2432" y="2221" font-size="11" fill="#334155">use-entities-store, NewExpenseModal y DetalleEntidad lo usan al crear o vincular.</text>
 </svg>
