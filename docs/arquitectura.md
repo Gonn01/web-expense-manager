@@ -92,8 +92,8 @@ La configuración de cada entorno (URL de la API, credenciales de Firebase y Pus
 | --- | --- | --- |
 | Seguridad | Reglas y autorización solo en la API; usuario tomado del token; SQL parametrizado; versión de sesión en el JWT; token de la web en una cookie `HttpOnly`; límites de intentos con contadores atómicos en PostgreSQL; canal privado firmado por la API | SEG-02 a SEG-19 |
 | Consistencia entre clientes | Una sola API con un contrato estable y códigos de error compartidos; los dos clientes implementan las mismas funciones | CON-01 a CON-05 |
-| Integridad | Transacciones en toda escritura múltiple; bloqueos `FOR UPDATE` ante concurrencia; baja lógica; cuotas derivadas de los movimientos; snapshots inmutables | INT-01 a INT-06 |
-| Disponibilidad | Servicios externos opcionales; efectos externos después del COMMIT y sin propagar su error; `/health` informa si la base responde; la app reintenta ante cortes de conexión | DIS-01 a DIS-10 |
+| Integridad | Transacciones en toda escritura múltiple; bloqueos `FOR UPDATE` ante concurrencia; baja lógica; cuotas derivadas de los movimientos; snapshots inmutables | INT-01 a INT-07 |
+| Disponibilidad | Servicios externos opcionales; efectos externos después del COMMIT y sin propagar su error; `/health` informa si la base responde; la app reintenta ante cortes de conexión | DIS-01 a DIS-11 |
 | Rendimiento | Dashboard y listados en una consulta agregada; listados largos paginados por cursor; caché de pantallas y de cotizaciones en los clientes; carga diferida de pantallas en la web | REN-01 a REN-10 |
 | Mantenibilidad | Capas con dependencias en un solo sentido en los tres proyectos; pruebas unitarias, de integración y de flujos completos; CI en cada repo | MAN-01 a MAN-08 |
 

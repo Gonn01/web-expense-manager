@@ -65,6 +65,7 @@ Categorías: [SEG](#seg--seguridad) · [CON](#con--consistencia-entre-clientes) 
 | RNF-USA-09 | Todas las pantallas se pueden usar en tema claro y oscuro: cada color de fondo, texto y borde tiene su variante para los dos temas, y los colores de acento usados como texto (ingresos, egresos, advertencias) se oscurecen en el tema claro para mantener el contraste. | Web, App |
 | RNF-USA-10 | Un formulario con datos faltantes o inválidos no deshabilita el botón de guardar sin explicación: al intentar guardar marca cada campo con error con un mensaje concreto y muestra un resumen siempre visible, sin necesidad de scrollear. Los avisos globales se muestran por encima de los modales. | Web, App (formularios de gasto) |
 | RNF-USA-11 | Cerrar un formulario con datos cargados y sin guardar (con el botón de cerrar o cancelar, tocando afuera, con Escape o con el botón atrás del sistema) pide confirmación para descartarlos. Un formulario sin cambios se cierra directamente. Aplica a crear y editar gasto, crear entidad, renombrar y vincular entidad, y aprobar gasto compartido. | Web, App |
+| RNF-USA-12 | La interfaz se puede usar con tecnologías de asistencia: los botones que solo tienen un ícono llevan un nombre accesible, los diálogos se anuncian como tales, las acciones de la web se pueden hacer con el teclado y los textos siguen legibles al agrandar la letra del sistema o del navegador. *Cumplimiento parcial*: hay nombres accesibles y diálogos marcados en parte de las pantallas, pero no se hizo una revisión completa con lector de pantalla, teclado ni letra agrandada. | Web, App |
 
 ## REN — Rendimiento
 
@@ -96,7 +97,8 @@ Categorías: [SEG](#seg--seguridad) · [CON](#con--consistencia-entre-clientes) 
 | RNF-DIS-07 | La app móvil reintenta automáticamente las peticiones que fallan por corte de conexión. | App |
 | RNF-DIS-08 | Finalizar una sesión de pago es una sola transacción: pagos, snapshot, cierre de la sesión y liberación de postergados se guardan juntos o no se guarda nada. Si falla, la sesión sigue abierta para reintentar. Dos cierres simultáneos de la misma sesión no pagan dos veces: el segundo espera al primero y encuentra la sesión ya cerrada. Los gastos compartidos marcados y sus copias también quedan bloqueados durante el cierre (y al confirmar, rechazar, retirar o revertir un pago compartido), así dos usuarios que cierran a la vez no generan pagos pendientes cruzados. Aprobar o rechazar un gasto compartido, y solicitar, aceptar, rechazar o cancelar una reversión, bloquean las dos copias, validan el estado después del bloqueo y escriben solo si sigue vigente: entre solicitudes simultáneas gana una y las demás reciben un error, sin dejar historial ni avisos. | API |
 | RNF-DIS-09 | Sin Pusher Beams configurado o disponible, la operación de origen y el tiempo real siguen funcionando. Si el dispositivo no pudo registrarse, la app Flutter usa la notificación local mientras su proceso siga activo. | API, App |
-| RNF-DIS-10 | Ante una caída de la base, la API sigue en marcha, informa 503 en `/health`, no expone detalles internos y se recupera sin reiniciarse. Un pago confirmado al usuario sobrevive a una caída abrupta y no se duplica. Un backup de la base se puede restaurar con los datos idénticos. Evidencia local en [evidencias](evidencias/README.md). | API |
+| RNF-DIS-10 | Ante una caída de la base, la API sigue en marcha, informa 503 en `/health`, no expone detalles internos y se recupera sin reiniciarse. Un pago confirmado al usuario sobrevive a una caída abrupta y no se duplica. Evidencia local en [evidencias](evidencias/README.md). | API |
+| RNF-DIS-11 | Una operación que da de alta un dato (crear un gasto, registrar un pago) y llega más de una vez, por un reintento automático (RNF-DIS-07) o del usuario, se aplica una sola vez. *Cumplimiento parcial*: finalizar la sesión de pago no paga dos veces (RNF-DIS-08), un gasto en cuotas no admite más pagos que sus cuotas (RF-PAG-07) y no puede haber dos entidades activas con el mismo nombre (RF-ENT-02); pero la API no reconoce un pedido repetido, así que si la conexión se corta después de guardar y antes de responder, el reintento puede crear otro gasto igual o registrar otro pago. | API, App |
 
 ## INT — Integridad y auditoría
 
@@ -108,6 +110,7 @@ Categorías: [SEG](#seg--seguridad) · [CON](#con--consistencia-entre-clientes) 
 | RNF-INT-04 | Un snapshot de sesión de pago es inmutable y autocontenido: guarda nombres y montos al momento del cierre y no cambia si después se editan o eliminan los gastos. | API |
 | RNF-INT-05 | Los montos se guardan en su moneda original. Las conversiones son solo de presentación y nunca se persisten. | Todos |
 | RNF-INT-06 | Toda operación que escribe más de una fila se ejecuta en una transacción de base de datos: si algo falla a mitad de camino, no queda nada a medias. Por ejemplo, crear un gasto junto con el de su entidad de pago y su copia compartida, eliminar un gasto compartido cerrando sus pagos, aprobar o rechazar un compartido, o reemplazar las categorías de un gasto. La única excepción es el historial de entidades (RNF-DIS-02), que es best-effort. | API |
+| RNF-INT-07 | El monto total de un gasto es el dato que se guarda, y el monto de cada cuota se calcula como total ÷ cantidad de cuotas, sin redondear, así la suma de las cuotas da el total. El redondeo a 2 decimales es solo de presentación: en un gasto de $ 100 en 3 cuotas se muestra $ 33,33 en cada una, y sumar los montos que se ven puede diferir del total en centavos. Ninguna cuota absorbe esa diferencia. Si el usuario carga el monto por cuota, el total que se guarda es ese monto por la cantidad de cuotas (RF-GAS-18). | Todos |
 
 **Limitaciones conocidas**
 
@@ -137,10 +140,10 @@ Categorías: [SEG](#seg--seguridad) · [CON](#con--consistencia-entre-clientes) 
 
 | ID | Requerimiento | Aplica a |
 | --- | --- | --- |
-| RNF-POR-01 | La web funciona en las versiones actuales de los navegadores modernos, como aplicación de una sola página. | Web |
-| RNF-POR-02 | La app móvil funciona en Android e iOS. | App |
+| RNF-POR-01 | La web funciona como aplicación de una sola página en los navegadores modernos, desde Chrome y Edge 111, Safari 16.4 y Firefox 128, que son los mínimos que admite Tailwind CSS 4. | Web |
+| RNF-POR-02 | La app móvil funciona en Android 7.0 (API 24) o superior y en iOS 13 o superior. | App |
 | RNF-POR-03 | La URL de la API, y las credenciales de Firebase y Pusher, son configurables por entorno sin modificar código. | Web, App |
-| RNF-POR-04 | La API persiste en PostgreSQL. El esquema se administra fuera del repositorio. | API |
+| RNF-POR-04 | La API persiste en PostgreSQL. El esquema se versiona en `migrations/` del repo de la API: `schema.sql` con el esquema completo y `manual/` con los scripts de cada cambio, que se ejecutan a mano antes de desplegar, sin una herramienta que registre cuáles corrieron en cada base. | API |
 | RNF-POR-05 | La web se adapta al tamaño de pantalla, desde celulares (360px de ancho) hasta monitores de escritorio: en pantallas de menos de 1024px el menú lateral se abre desde una barra superior y el contenido se reacomoda en una columna, sin scroll horizontal. | Web |
 
 **Servicios externos de los que depende el sistema**
@@ -163,5 +166,6 @@ Categorías: [SEG](#seg--seguridad) · [CON](#con--consistencia-entre-clientes) 
 | RNF-LOC-04 | Los campos de monto (monto del gasto, sueldo) agregan los puntos de miles mientras se escribe y usan la coma como separador decimal, en cualquier idioma. | Web, App |
 | RNF-LOC-05 | Salvo que el usuario elija un idioma (RF-CFG-06), se toma del navegador o del dispositivo: se usa el primero de sus idiomas preferidos que esté soportado y, si ninguno lo está, inglés. | Web, App |
 | RNF-LOC-06 | Las fechas, los números y los montos se muestran con el formato del idioma activo (`es-AR` o `en-US`). | Web, App |
+| RNF-LOC-07 | Las fechas se guardan como un instante con zona horaria y se muestran en la zona horaria del dispositivo o navegador. Los filtros por fecha toman el día completo en esa misma zona, de las 00:00 a las 23:59:59. Dos personas en zonas distintas pueden ver el mismo pago con distinta hora o día. Ver el corrimiento registrado en las limitaciones conocidas de INT. | Todos |
 
 *Limitación conocida*: los textos que redacta la API (mensajes de error sin traducción en el catálogo del cliente y detalle de algunos movimientos) llegan en español aunque la interfaz esté en inglés. En la app Flutter, los errores de validación de los formularios de inicio de sesión y registro están escritos en el código, en español y sin tildes, así que incumplen RNF-LOC-02.

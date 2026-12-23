@@ -866,7 +866,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-31 — Compartir resumen por WhatsApp
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-DSH-09, RF-CTA-10
+- **Requerimientos**: RF-DSH-09, RF-DSH-11, RF-CTA-10
 - **Flujo principal**
     1. En el detalle de un snapshot, el usuario elige "Exportar".
     2. El sistema arma un texto con el resumen del mes, con formato de WhatsApp, y lo copia al portapapeles.
@@ -875,6 +875,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 1a. El usuario elige "Copiar" en una entidad del snapshot: el texto incluye solo esa entidad.
     - 1b. El usuario elige "Copiar" en una entidad del dashboard o en el detalle de una entidad: el texto resume los gastos activos de esa entidad y lista aparte los postergados, que no suman al total. En el dashboard, con una sesión de pago abierta, los gastos ya marcados en la sesión aparecen aparte como «Ya pagado en esta sesión» y no cuentan en los totales.
     - 1c. En la app, o en la web si el navegador soporta compartir, el usuario elige "Compartir" en el snapshot o en una de sus entidades: el sistema abre el menú nativo para compartir con el mismo texto y el usuario elige la app (por ejemplo WhatsApp). Si cierra el menú, no pasa nada; si compartir falla, el sistema copia el texto al portapapeles y confirma que se copió.
+    - 1d. El usuario elige "Exportar a Excel" en el dashboard, en una entidad o en el detalle de un snapshot: el sistema genera un `.xlsx` con los gastos y el total neto por moneda. En el dashboard, antes elige qué entidades incluir y si incluye los postergados, que no suman al total. La web lo descarga y la app abre el menú de compartir. Si falla, el sistema lo avisa.
 - **Nota**: el sistema no envía mensajes por su cuenta: deja el texto en el portapapeles o lo entrega al menú de compartir del sistema.
 
 ---
