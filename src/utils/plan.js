@@ -14,7 +14,6 @@ export const planUsageRows = (limits, usage) =>
         ['entities', 'entities'],
         ['activeExpenses', 'active_expenses'],
         ['categories', 'categories'],
-        ['linkedPeople', 'linked_people'],
     ].map(([labelKey, field]) => ({
         labelKey,
         used: usage?.[field] ?? 0,

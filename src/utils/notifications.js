@@ -138,8 +138,8 @@ const BUILDERS = {
         icon: 'person_add',
         tone: 'success',
     }),
-    'plan.premio_ganado': () => ({
-        message: t('realtime.planRewardEarned'),
+    'plan.premio_ganado': ({ months }) => ({
+        message: t('realtime.planRewardEarned', { count: Number(months) || 1 }),
         icon: 'redeem',
         tone: 'success',
     }),

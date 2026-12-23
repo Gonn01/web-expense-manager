@@ -43,15 +43,14 @@ describe('isPaidPlan', () => {
 describe('planUsageRows', () => {
     it('arma el uso de cada límite', () => {
         const rows = planUsageRows(
-            { entities: 10, active_expenses: 50, categories: 5, linked_people: 6 },
-            { entities: 3, active_expenses: 12, categories: 0, linked_people: 1 },
+            { entities: 10, active_expenses: 50, categories: 5, history_months: 3 },
+            { entities: 3, active_expenses: 12, categories: 0 },
         );
 
         expect(rows).toEqual([
             { labelKey: 'entities', used: 3, limit: 10 },
             { labelKey: 'activeExpenses', used: 12, limit: 50 },
             { labelKey: 'categories', used: 0, limit: 5 },
-            { labelKey: 'linkedPeople', used: 1, limit: 6 },
         ]);
     });
 

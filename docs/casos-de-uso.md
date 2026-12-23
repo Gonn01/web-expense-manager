@@ -376,7 +376,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Requerimientos**: RF-PLN-01, RF-PLN-03, RF-PLN-06, RF-PLN-07
 - **Flujo principal**
     1. El usuario abre Configuración.
-    2. El sistema pide el plan del usuario y muestra la tarjeta «Tu plan»: el plan actual, el uso de cada límite sobre su máximo (entidades, gastos activos, categorías propias y personas con las que comparte), los meses de historial, los gráficos disponibles y si tiene notificaciones.
+    2. El sistema pide el plan del usuario y muestra la tarjeta «Tu plan»: el plan actual, el uso de cada límite sobre su máximo (entidades, gastos activos y categorías propias), los meses de historial, los gráficos disponibles y si tiene notificaciones.
 - **Flujos alternativos**
     - 2a. El usuario tiene el plan Pago: cada límite figura como «Ilimitado», el historial como «Todo» y las notificaciones como «Sí».
     - 2b. El usuario tiene el plan Gratis: la tarjeta explica que para pasar a Pago hay que pedírselo al equipo, que lo activa en la cuenta.
@@ -416,7 +416,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     5. En una sola operación, el sistema crea la entidad, registra su creación en el historial y, si se indicó un email, la vincula (CU-15).
 - **Flujos alternativos**
     - 3a. Ya existe una entidad con ese nombre: el sistema lo informa y no la crea.
-    - 3b. El usuario tiene el plan Gratis y ya tiene 10 entidades activas, o indicó un email y ya comparte con 6 personas: el sistema lo informa (`PLAN_ENTITY_LIMIT` o `PLAN_LINK_LIMIT`, RF-PLN-02) y no crea nada.
+    - 3b. El usuario tiene el plan Gratis y ya tiene 10 entidades activas: el sistema lo informa (`PLAN_ENTITY_LIMIT`, RF-PLN-02) y no crea nada. Las personas vinculadas no tienen límite.
     - 4a. *Invitar a una persona sin cuenta* («extend»): no hay usuario con ese email. El sistema no crea nada y pregunta si quiere invitar a esa persona. El usuario elige:
         - **Invitar**: el sistema crea la entidad (pasos 3 y 5, sin vínculo) con una invitación pendiente para ese email y el cliente abre el diálogo para compartir el link (CU-60).
         - **Crear sin vincular**: el sistema crea la entidad sin vínculo ni invitación (pasos 3 y 5).
@@ -486,7 +486,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-15 — Vincular / desvincular usuario
 
 - **Actor**: Usuario
-- **Requerimientos**: RF-ENT-09, RF-ENT-10, RF-ENT-03, RF-ENT-17, RF-NOT-06, RF-PLN-02
+- **Requerimientos**: RF-ENT-09, RF-ENT-10, RF-ENT-03, RF-ENT-17, RF-NOT-06
 - **Precondición**: la entidad pertenece al usuario.
 - **Flujo principal (vincular)**
     1. En el detalle de la entidad, el usuario elige "Vincular" e ingresa el email de la contraparte.
@@ -500,7 +500,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2a. *Invitar a una persona sin cuenta* («extend»): no hay usuario con ese email. El sistema no vincula y pregunta si quiere invitar a esa persona, con **Invitar** o **Cancelar** (no se ofrece crear sin vincular, porque la entidad ya existe). Con **Invitar**, la entidad queda con una invitación pendiente para ese email y el cliente abre el diálogo para compartir el link (CU-60).
     - 2b. El email es el del propio usuario: el sistema lo impide.
     - 2c. Ese usuario ya está vinculado a otra entidad: el sistema informa a cuál.
-    - 2d. El usuario tiene el plan Gratis, ya comparte con 6 personas y la entidad no estaba vinculada: el sistema lo informa (`PLAN_LINK_LIMIT`, RF-PLN-02) y no la vincula. Cambiar la persona de una entidad ya vinculada sí se permite.
+    - 2d. El usuario tiene el plan Gratis: vincula igual, porque ningún plan limita las personas vinculadas.
     - 2e. El email no tiene formato válido: el sistema no vincula, no pregunta si invitar y avisa «Ingresá un email válido».
 - **Postcondición**: con la entidad vinculada, los gastos que se creen en ella serán compartidos (CU-17). Desvincular no modifica los gastos ya compartidos.
 
@@ -520,7 +520,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 ### CU-60 — Invitar a una persona sin cuenta
 
 - **Actores**: Usuario; Visitante (la persona invitada)
-- **Requerimientos**: RF-ENT-17, RF-ENT-03, RF-ENT-09, RF-PLN-02, RF-NOT-01
+- **Requerimientos**: RF-ENT-17, RF-ENT-03, RF-ENT-09, RF-NOT-01
 - **Precondición**: la entidad pertenece al usuario y no está vinculada. Se llega desde CU-10 (4a) o desde CU-15 (2a), con un email que no corresponde a ningún usuario.
 - **Flujo principal**
     1. El usuario elige **Invitar**. El diálogo avisa «Invitá solo a personas que conozcas. Usamos su email solo para vincular la entidad.».
@@ -533,7 +533,7 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
     - 2a. El email ya es de un usuario registrado (`INVITED_EMAIL_REGISTERED`) o es el propio (`CANNOT_LINK_OWN_ACCOUNT`): el sistema lo informa y no invita.
     - 2b. El usuario ya tiene una invitación pendiente a ese email en otra entidad: el sistema lo informa (`INVITATION_ALREADY_PENDING`) y no invita.
     - 2c. La entidad ya está vinculada: el sistema lo informa (`ENTITY_ALREADY_HAS_LINK`) y no invita.
-    - 2d. El usuario tiene el plan Gratis y ya comparte con 6 personas, contando las invitaciones vigentes: el sistema lo informa (`PLAN_LINK_LIMIT`, RF-PLN-02) y no invita.
+    - 2d. El usuario tiene el plan Gratis: invita igual, porque ningún plan limita las invitaciones ni las personas vinculadas; solo rige el tope diario (2e).
     - 2e. El usuario ya emitió 20 invitaciones en el día: el sistema indica esperar (`TOO_MANY_ATTEMPTS`) y no invita.
     - 2f. El email no tiene formato válido, por ejemplo al cambiarlo (5b): el sistema avisa «Ingresá un email válido» (`VALIDATION_ERROR`) y no invita.
     - 4a. El usuario cierra el diálogo sin compartir: la invitación queda pendiente y puede compartirla después con **Reenviar**.
@@ -555,13 +555,13 @@ Especificación de los casos de uso del sistema. Los requerimientos que cada uno
 - **Requerimientos**: RF-PLN-07, RF-ENT-17, RF-NOT-01
 - **Precondición**: el usuario invitó a personas sin cuenta (CU-60). Este caso extiende el paso 6 de CU-60.
 - **Flujo principal**
-    1. Una persona invitada, con una cuenta creada después de la invitación, inicia sesión y el sistema acepta la invitación (CU-60, 6).
-    2. En la misma operación, el sistema cuenta las invitaciones efectivas del usuario: personas distintas que aceptaron una invitación suya con una cuenta creada después de esa invitación.
+    1. Una persona invitada inicia sesión con una cuenta con ese email creada después de la invitación, entre o no por el link, y el sistema acepta la invitación (CU-60, 6).
+    2. En la misma operación, el sistema cuenta las invitaciones efectivas del usuario: personas distintas que aceptaron una invitación suya con una cuenta creada después de esa invitación. Para distinguir personas normaliza el email: sin alias con «+» y, en Gmail, sin puntos.
     3. Las efectivas llegan a un nuevo múltiplo de 3 (3, 6, 9…): el sistema otorga 1 mes de plan Pago por cada múltiplo nuevo. Si el usuario tiene el plan Gratis, lo suma a la fecha de su premio: desde ahora o, si tiene uno vigente, desde que vence.
-    4. El sistema avisa al usuario «¡Ganaste un mes de plan pago gratis por invitar a 3 personas!» (`plan.premio_ganado`), en la campana y por push; tocarlo lleva a Configuración, y el cliente vuelve a pedir el plan.
+    4. El sistema avisa al usuario «¡Ganaste un mes de plan pago gratis por invitar a 3 personas!», o «¡Ganaste N meses de plan pago gratis por tus invitaciones!» si otorgó varios juntos (`plan.premio_ganado`), en la campana y por push; tocarlo lleva a Configuración, y el cliente vuelve a pedir el plan.
     5. Mientras el premio está vigente, el usuario tiene el plan Pago: sin límites, con notificaciones, historial y gráficos completos.
 - **Flujos alternativos**
-    - 2a. La persona ya tenía cuenta cuando se creó la invitación, o ya había contado para este usuario por otra entidad: no suma.
+    - 2a. La persona ya tenía cuenta cuando se creó la invitación, o ya había contado para este usuario por otra entidad o con otro alias del mismo email (ana+1@gmail.com, a.na@gmail.com): no suma.
     - 3a. Las efectivas no llegan a un nuevo múltiplo de 3: no hay premio; el resumen del plan informa cuántas faltan para el próximo mes.
     - 3b. El usuario tiene el plan Pago: el mes queda guardado. Cuando el equipo lo pasa a Gratis con `npm run plan:set`, los meses guardados se suman a la fecha del premio y la consola lo informa.
     - 3c. Dos personas invitadas inician sesión al mismo tiempo: el sistema procesa una aceptación por vez y no otorga dos veces el mismo mes.

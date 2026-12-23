@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import useAuth from '@/store/use-auth-store';
 import { usePlanStore } from '@/store/use-plan-store';
@@ -25,6 +26,11 @@ export function usePlan() {
         user,
     });
     const loaded = store.storeSessionId === sessionId;
+    const { loadPlan } = store;
+    const reload = useCallback(
+        () => (sessionId ? loadPlan(sessionId) : undefined),
+        [sessionId, loadPlan],
+    );
 
     return {
         plan,
@@ -33,6 +39,6 @@ export function usePlan() {
         limits: loaded ? store.limits : null,
         usage: loaded ? store.usage : null,
         referrals: loaded ? store.referrals : null,
-        reload: () => (sessionId ? store.loadPlan(sessionId) : undefined),
+        reload,
     };
 }

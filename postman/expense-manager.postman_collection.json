@@ -382,7 +382,7 @@
                   "    pm.response.to.have.status(200);",
                   "    const data = pm.response.json().data;",
                   "    pm.expect(['GRATIS', 'PAGO']).to.include(data.plan);",
-                  "    pm.expect(data.usage).to.have.all.keys('entities', 'active_expenses', 'categories', 'linked_people');",
+                  "    pm.expect(data.usage).to.have.all.keys('entities', 'active_expenses', 'categories');",
                   "    pm.expect(data.bonus).to.be.a('boolean');",
                   "    pm.expect(data.referrals).to.have.all.keys('effective', 'per_reward', 'next_reward_at', 'remaining', 'bonus_until', 'banked_months');",
                   "});"
@@ -403,7 +403,7 @@
                 "plan"
               ]
             },
-            "description": "Responde { plan, limits, usage }. plan es GRATIS o PAGO; limits trae los máximos del plan Gratis (entities, active_expenses, categories, linked_people, history_months) y es null en Pago; usage cuenta entidades activas, gastos activos, categorías propias y personas vinculadas. bonus es true cuando un usuario GRATIS tiene PAGO por el premio por invitaciones. referrals trae las invitaciones efectivas (effective), cuántas hacen falta por mes (per_reward), en cuántas llega el próximo mes gratis (next_reward_at), cuántas faltan (remaining), hasta cuándo dura el premio (bonus_until, null si no tiene) y los meses guardados de un usuario PAGO (banked_months)."
+            "description": "Responde { plan, limits, usage }. plan es GRATIS o PAGO; limits trae los máximos del plan Gratis (entities, active_expenses, categories, history_months) y es null en Pago; usage cuenta entidades activas, gastos activos y categorías propias. bonus es true cuando un usuario GRATIS tiene PAGO por el premio por invitaciones. referrals trae las invitaciones efectivas (effective), cuántas hacen falta por mes (per_reward), en cuántas llega el próximo mes gratis (next_reward_at), cuántas faltan (remaining), hasta cuándo dura el premio (bonus_until, null si no tiene) y los meses guardados de un usuario PAGO (banked_months)."
           },
           "response": []
         },
@@ -1029,7 +1029,7 @@
           "name": "Vincular usuario",
           "request": {
             "method": "PUT",
-            "description": "Vincula la entidad a un usuario registrado por su email. VALIDATION_ERROR (400, details.field = \"email\") si el email no tiene formato válido, antes de buscar al usuario. Errores: USER_EMAIL_NOT_FOUND (los clientes ofrecen invitar), CANNOT_LINK_OWN_ACCOUNT, ENTITY_ALREADY_LINKED, PLAN_LINK_LIMIT.",
+            "description": "Vincula la entidad a un usuario registrado por su email. VALIDATION_ERROR (400, details.field = \"email\") si el email no tiene formato válido, antes de buscar al usuario. Errores: USER_EMAIL_NOT_FOUND (los clientes ofrecen invitar), CANNOT_LINK_OWN_ACCOUNT, ENTITY_ALREADY_LINKED.",
             "header": [
               {
                 "key": "Content-Type",
@@ -1123,7 +1123,7 @@
                 }
               }
             },
-            "description": "Con invitar: true, el email también tiene que tener formato válido: si no, VALIDATION_ERROR (400, details.field = \"email\"), antes de buscar al usuario. Si el email no tiene cuenta se crea la entidad y una invitación pendiente en la misma operación, y responde la entidad con pending_invitation ({ email, expires_at }) e invitation_url (WEB_APP_URL/invitacion/<token>). Sin invitar sigue respondiendo USER_EMAIL_NOT_FOUND y no crea nada. La invitación cuenta como persona vinculada en el plan Gratis (PLAN_LINK_LIMIT) y tiene un cupo de 20 por día (TOO_MANY_ATTEMPTS)."
+            "description": "Con invitar: true, el email también tiene que tener formato válido: si no, VALIDATION_ERROR (400, details.field = \"email\"), antes de buscar al usuario. Si el email no tiene cuenta se crea la entidad y una invitación pendiente en la misma operación, y responde la entidad con pending_invitation ({ email, expires_at }) e invitation_url (WEB_APP_URL/invitacion/<token>). Sin invitar sigue respondiendo USER_EMAIL_NOT_FOUND y no crea nada. La invitación no cuenta para ningún límite del plan y tiene un cupo de 20 por día (TOO_MANY_ATTEMPTS)."
           },
           "response": []
         },
@@ -1173,7 +1173,7 @@
                 }
               }
             },
-            "description": "Invita desde una entidad existente sin vincular. VALIDATION_ERROR (400, details.field = \"email\") si el email no tiene formato válido, antes de buscar al usuario. Si ya tenía una invitación pendiente la cancela y crea otra (sirve para cambiar el email). Errores: ENTITY_NOT_FOUND, ENTITY_ALREADY_HAS_LINK, CANNOT_LINK_OWN_ACCOUNT, INVITED_EMAIL_REGISTERED, INVITATION_ALREADY_PENDING (mismo email en otra entidad), PLAN_LINK_LIMIT, TOO_MANY_ATTEMPTS."
+            "description": "Invita desde una entidad existente sin vincular. VALIDATION_ERROR (400, details.field = \"email\") si el email no tiene formato válido, antes de buscar al usuario. Si ya tenía una invitación pendiente la cancela y crea otra (sirve para cambiar el email). Errores: ENTITY_NOT_FOUND, ENTITY_ALREADY_HAS_LINK, CANNOT_LINK_OWN_ACCOUNT, INVITED_EMAIL_REGISTERED, INVITATION_ALREADY_PENDING (mismo email en otra entidad), TOO_MANY_ATTEMPTS."
           },
           "response": []
         },

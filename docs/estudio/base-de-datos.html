@@ -122,7 +122,7 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <table>
 <tr><th>Valor</th><th>Significado</th></tr>
 <tr><td><code>PAGO</code></td><td>Sin límites y con notificaciones. Es el valor por defecto: toda cuenta nueva empieza en este plan.</td></tr>
-<tr><td><code>GRATIS</code></td><td>No vence. Limita entidades, gastos activos, categorías propias, personas vinculadas y meses de historial (<code>utils/planes.js</code> de la API), muestra un solo gráfico y no tiene notificaciones. Se asigna a mano con <code>npm run plan:set</code>.</td></tr>
+<tr><td><code>GRATIS</code></td><td>No vence. Limita entidades, gastos activos, categorías propias y meses de historial (<code>utils/planes.js</code> de la API), muestra un solo gráfico y no tiene notificaciones. Se asigna a mano con <code>npm run plan:set</code>.</td></tr>
 </table>
 
 <h3>Tipo <code>movement_type</code> (tipo de movimiento)</h3>
@@ -268,7 +268,7 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <ul>
 <li>Un usuario no puede tener dos invitaciones pendientes al mismo email en entidades distintas (<code>INVITATION_ALREADY_PENDING</code>), ni invitar desde una entidad vinculada (<code>ENTITY_ALREADY_HAS_LINK</code>) ni a un email que ya tiene cuenta (<code>INVITED_EMAIL_REGISTERED</code>).</li>
 <li>Cada usuario puede emitir 20 invitaciones por día, contando las reenviadas (<code>auth_rate_limits</code>, clave <code>invitations:&lt;userId&gt;</code>).</li>
-<li>En el plan Gratis, las invitaciones pendientes y no vencidas de entidades activas sin vínculo cuentan como personas vinculadas (<code>PlanesRepository.getUsage</code>).</li>
+<li>Las invitaciones no cuentan para ningún límite del plan: solo tienen el tope de 20 por día.</li>
 </ul>
 </div>
 </div>

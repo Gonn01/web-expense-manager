@@ -103,7 +103,7 @@ Consecuencias:
 
 ## 5. Tiempo real
 
-`src/hooks/use-pusher-channel.js` lleva un conteo de referencias de las suscripciones en un `Map` a nivel de módulo, para que varios componentes en el mismo canal no provoquen una desuscripción prematura cuando uno se desmonta. No "simplificarlo" sin conservar ese conteo.
+`src/hooks/use-pusher-channel.js` lleva un conteo de referencias de las suscripciones en un `Map` a nivel de módulo, para que varios componentes en el mismo canal no provoquen una desuscripción prematura cuando uno se desmonta. No "simplificarlo" sin conservar ese conteo. El objeto de eventos y cada handler tienen que ser estables entre renders (`useMemo`/`useCallback`, también las funciones que devuelven los hooks, como `reload` de `usePlan`): si cambian, el efecto se desuscribe y vuelve a suscribirse en cada render, y si el contador llega a 0 cancela la suscripción real y vuelve a autorizar el canal privado. `components/Sidebar.test.jsx` lo verifica con un Pusher falso.
 
 `lib/pusher.js` expone `pusherClient`, creado con `createPusherClient` (`lib/create-pusher-client.js`, con pruebas). Si faltan `VITE_PUSHER_KEY` o `VITE_PUSHER_CLUSTER`, vale `null`, se avisa en la consola y `usePusherChannel` no se suscribe: la web funciona sin tiempo real. Todo uso directo de `pusherClient` debe contemplar ese `null`. El canal es privado: `pusherClient` pide la firma con `authorizeRealtimeChannel` (`services/api.js`, silenciosa) con la sesión actual, y el nombre del canal sale siempre de `userRealtimeChannel` (`utils/realtime-channel.js`). Los eventos solo llevan identificadores: `Sidebar` escucha `notificacion.nueva`, recarga las notificaciones y arma el aviso con `takeAnnounceable` y `buildNotification`.
 

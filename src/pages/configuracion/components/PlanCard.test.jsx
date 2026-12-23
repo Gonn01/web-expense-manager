@@ -7,10 +7,9 @@ const LIMITS = {
     entities: 10,
     active_expenses: 50,
     categories: 5,
-    linked_people: 6,
     history_months: 3,
 };
-const USAGE = { entities: 1, active_expenses: 1, categories: 0, linked_people: 2 };
+const USAGE = { entities: 1, active_expenses: 1, categories: 0 };
 const referrals = (overrides = {}) => ({
     effective: 2,
     per_reward: 3,
@@ -69,7 +68,7 @@ describe('PlanCard', () => {
 
         expect(screen.queryByText('Pago (por invitaciones)')).not.toBeInTheDocument();
         expect(
-            screen.getByText('Tenés 2 meses gratis guardados para cuando pases al plan gratis'),
+            screen.getByText('Tenés 2 meses de plan Pago guardados para cuando pases a Gratis'),
         ).toBeInTheDocument();
         expect(screen.queryByText(/Plan pago gratis hasta/)).not.toBeInTheDocument();
     });
@@ -85,7 +84,7 @@ describe('PlanCard', () => {
         );
 
         expect(
-            screen.getByText('Tenés 1 mes gratis guardado para cuando pases al plan gratis'),
+            screen.getByText('Tenés 1 mes de plan Pago guardado para cuando pases a Gratis'),
         ).toBeInTheDocument();
     });
 
