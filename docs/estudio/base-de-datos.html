@@ -122,7 +122,7 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <table>
 <tr><th>Valor</th><th>Significado</th></tr>
 <tr><td><code>PAGO</code></td><td>Sin límites y con notificaciones. Es el valor por defecto: toda cuenta nueva empieza en este plan.</td></tr>
-<tr><td><code>GRATIS</code></td><td>No vence. Limita entidades, gastos activos, categorías propias, personas vinculadas y meses de historial (<code>utils/planes.js</code> de la API), muestra un solo gráfico y no tiene notificaciones. Se asigna a mano con <code>npm run plan:set</code>.</td></tr>
+<tr><td><code>GRATIS</code></td><td>No vence. Limita entidades, gastos activos, categorías propias y meses de historial (<code>utils/planes.js</code> de la API), muestra un solo gráfico y no tiene notificaciones. Se asigna a mano con <code>npm run plan:set</code>.</td></tr>
 </table>
 
 <h3>Tipo <code>movement_type</code> (tipo de movimiento)</h3>
@@ -172,7 +172,10 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <tr><td class="f">sueldo</td><td class="t">numeric</td><td class="n">nulo</td><td>Sueldo mensual declarado en Configuración. Los gráficos del dashboard lo usan para mostrar qué parte del sueldo se lleva cada categoría o mes.</td></tr>
 <tr><td class="f">sueldo_currency</td><td class="t">currency</td><td class="n">nulo</td><td>Moneda del sueldo, para poder convertirlo a la moneda preferida.</td></tr>
 <tr><td class="f">push_language</td><td class="t">varchar(2)</td><td class="n">no nulo, 'es'</td><td>Idioma de las notificaciones push que manda la API (<code>es</code> o <code>en</code>, controlado por un <code>CHECK</code>). Los clientes lo actualizan con el idioma de la app.</td></tr>
-<tr><td class="f">plan</td><td class="t">user_plan</td><td class="n">no nulo, 'PAGO'</td><td>Plan del usuario (RF-PLN). <code>PlanesService</code> lo lee para aplicar los límites del plan Gratis y para decidir si se le guardan notificaciones y se le mandan push. No hay cobro integrado: se cambia a mano con <code>npm run plan:set -- &lt;email&gt; &lt;GRATIS|PAGO&gt;</code>.</td></tr>
+<tr><td class="f">plan</td><td class="t">user_plan</td><td class="n">no nulo, 'PAGO'</td><td>Plan del usuario (RF-PLN). <code>PlanesService</code> lo lee para aplicar los límites del plan Gratis y para decidir si se le guardan notificaciones y se le mandan push. No hay cobro integrado: se cambia a mano con <code>npm run plan:set -- &lt;email&gt; &lt;GRATIS|PAGO&gt;</code>. Los datos del usuario que devuelve la API traen el plan efectivo: <code>PAGO</code> si es <code>GRATIS</code> con un premio vigente.</td></tr>
+<tr><td class="f">plan_bonus_until</td><td class="t">timestamptz</td><td class="n">nulo</td><td>Hasta cuándo un usuario <code>GRATIS</code> usa el plan Pago por el premio por invitaciones (RF-PLN-07). Cada mes ganado se suma desde ahora o desde el vencimiento del premio vigente. Nulo si nunca tuvo premio.</td></tr>
+<tr><td class="f">referral_months_granted</td><td class="t">integer</td><td class="n">no nulo, 0</td><td>Meses ya otorgados por invitaciones efectivas (uno cada 3). Al aceptarse una invitación la API otorga solo la diferencia, así un mismo mes no se da dos veces.</td></tr>
+<tr><td class="f">plan_bonus_months_banked</td><td class="t">integer</td><td class="n">no nulo, 0</td><td>Meses ganados mientras el usuario tenía plan <code>PAGO</code>. Quedan guardados hasta que <code>npm run plan:set</code> lo pasa a <code>GRATIS</code>: ahí se suman a <code>plan_bonus_until</code> y vuelven a 0.</td></tr>
 <tr><td class="f">token_version</td><td class="t">integer</td><td class="n">no nulo, 0</td><td>Versión de los tokens de sesión. Va dentro de cada JWT y el middleware la compara con este valor: cambiar la contraseña o cerrar todas las sesiones la incrementa y todos los tokens anteriores dejan de valer.</td></tr>
 </table>
 <h4>Reglas</h4>
@@ -253,7 +256,7 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <tr><td class="f">status</td><td class="t">text</td><td class="n">no nulo, <code>'PENDING'</code></td><td><code>PENDING</code>, <code>ACCEPTED</code> o <code>CANCELLED</code> (<code>CHECK</code>). Se cancela al cancelarla, cambiar el email, vincular o eliminar la entidad, o si al iniciar sesión la entidad ya no se puede vincular. Las <code>CANCELLED</code> se eliminan en la siguiente limpieza.</td></tr>
 <tr><td class="f">created_at</td><td class="t">timestamptz</td><td class="n">no nulo, now()</td><td>Cuándo se creó.</td></tr>
 <tr><td class="f">expires_at</td><td class="t">timestamptz</td><td class="n">no nulo, now() + 90 días</td><td>Vencimiento. Una invitación <code>PENDING</code> vencida sigue en ese estado hasta la siguiente limpieza, que la elimina: mientras tanto su link responde <code>INVITATION_EXPIRED</code>, no se activa y no cuenta para el límite del plan Gratis. Reenviar la renueva por 90 días.</td></tr>
-<tr><td class="f">accepted_user_id <span class="fk">FK → users</span></td><td class="t">bigint</td><td class="n">nulo, <code>ON DELETE SET NULL</code></td><td>Usuario que aceptó la invitación al iniciar sesión.</td></tr>
+<tr><td class="f">accepted_user_id <span class="fk">FK → users</span></td><td class="t">bigint</td><td class="n">nulo, <code>ON DELETE SET NULL</code></td><td>Usuario que aceptó la invitación al iniciar sesión. Si su cuenta se creó después que la invitación, cuenta como invitación efectiva para el premio de quien invitó (RF-PLN-07).</td></tr>
 <tr><td class="f">accepted_at</td><td class="t">timestamptz</td><td class="n">nulo</td><td>Cuándo se aceptó.</td></tr>
 </table>
 <h4>Índices</h4>
@@ -266,7 +269,7 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 <ul>
 <li>Un usuario no puede tener dos invitaciones pendientes al mismo email en entidades distintas (<code>INVITATION_ALREADY_PENDING</code>), ni invitar desde una entidad vinculada (<code>ENTITY_ALREADY_HAS_LINK</code>) ni a un email que ya tiene cuenta (<code>INVITED_EMAIL_REGISTERED</code>).</li>
 <li>Cada usuario puede emitir 20 invitaciones por día, contando las reenviadas (<code>auth_rate_limits</code>, clave <code>invitations:&lt;userId&gt;</code>).</li>
-<li>En el plan Gratis, las invitaciones pendientes y no vencidas de entidades activas sin vínculo cuentan como personas vinculadas (<code>PlanesRepository.getUsage</code>).</li>
+<li>Las invitaciones no cuentan para ningún límite del plan: solo tienen el tope de 20 por día.</li>
 </ul>
 </div>
 </div>
@@ -494,7 +497,7 @@ img.der { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin: 6p
 
 <div class="tbl">
 <div class="tbl-head">notifications <span class="tag">una fila por aviso</span></div>
-<p>Cada aviso queda guardado para que el usuario lo vea en la bandeja aunque no estuviera conectado cuando ocurrió. Solo se guardan para usuarios con <code>users.plan = 'PAGO'</code>. En tiempo real, Pusher solo manda el id del aviso y el cliente lo pide a la API.</p>
+<p>Cada aviso queda guardado para que el usuario lo vea en la bandeja aunque no estuviera conectado cuando ocurrió. Solo se guardan para usuarios con el plan Pago: <code>users.plan = 'PAGO'</code> o un premio por invitaciones vigente (<code>plan_bonus_until</code>). En tiempo real, Pusher solo manda el id del aviso y el cliente lo pide a la API.</p>
 <table>
 <tr><th>Campo</th><th>Tipo</th><th>Nulo / defecto</th><th>Para qué sirve</th></tr>
 <tr><td class="f">id <span class="pk">PK</span></td><td class="t">bigint</td><td class="n">identidad</td><td>Identificador del aviso. Ordena la bandeja (más nuevos primero) y sirve de cursor de paginación.</td></tr>

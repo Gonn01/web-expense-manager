@@ -14,9 +14,22 @@ export const planUsageRows = (limits, usage) =>
         ['entities', 'entities'],
         ['activeExpenses', 'active_expenses'],
         ['categories', 'categories'],
-        ['linkedPeople', 'linked_people'],
     ].map(([labelKey, field]) => ({
         labelKey,
         used: usage?.[field] ?? 0,
         limit: limits?.[field] ?? null,
     }));
+
+export function referralProgress(referrals) {
+    const total = referrals?.per_reward;
+    if (!Number.isInteger(total) || total <= 0) return null;
+    const remaining = Math.min(Math.max(referrals.remaining ?? total, 0), total);
+    const done = total - remaining;
+    return {
+        done,
+        total,
+        percent: Math.round((done / total) * 100),
+        bonusUntil: referrals.bonus_until ?? null,
+        bankedMonths: referrals.banked_months ?? 0,
+    };
+}

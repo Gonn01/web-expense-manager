@@ -206,10 +206,6 @@
                 "title": "Límite del plan Gratis",
                 "message": "El plan Gratis permite hasta 5 categorías propias. Pasate al plan Pago para crear más."
             },
-            "PLAN_LINK_LIMIT": {
-                "title": "Límite del plan Gratis",
-                "message": "El plan Gratis permite compartir con hasta 2 personas. Pasate al plan Pago para vincular más."
-            },
             "PLAN_NOTIFICATIONS_NOT_INCLUDED": {
                 "title": "Función del plan Pago",
                 "message": "Las notificaciones son parte del plan Pago."
@@ -1017,7 +1013,9 @@
         "entityDeletedOffer": "{{who}} eliminó una entidad compartida con vos. ¿Querés eliminar también tu entidad \"{{entity}}\" y sus gastos?",
         "expensePostponed": "{{who}} postergó {{expense}}",
         "expenseUnpostponed": "{{who}} quitó la postergación de {{expense}}",
-        "invitationAccepted": "{{who}} aceptó tu invitación"
+        "invitationAccepted": "{{who}} aceptó tu invitación",
+        "planRewardEarned_one": "¡Ganaste un mes de plan pago gratis por invitar a 3 personas!",
+        "planRewardEarned_other": "¡Ganaste {{count}} meses de plan pago gratis por tus invitaciones!"
     },
     "notifications": {
         "title": "Notificaciones",
@@ -1614,6 +1612,7 @@
     "plan": {
         "free": "Gratis",
         "paid": "Pago",
+        "paidByReferrals": "Pago (por invitaciones)",
         "cardTitle": "Tu plan",
         "currentPlan": "Plan actual: <strong>{{plan}}</strong>",
         "freeHint": "El plan Gratis no vence. El plan Pago quita todos los límites.",
@@ -1623,7 +1622,6 @@
         "entities": "Entidades financieras",
         "activeExpenses": "Gastos activos",
         "categories": "Categorías propias",
-        "linkedPeople": "Personas con las que compartís",
         "history": "Historial de cuentas",
         "historyMonths_one": "Último mes",
         "historyMonths_other": "Últimos {{count}} meses",
@@ -1635,6 +1633,11 @@
         "yes": "Sí",
         "no": "No",
         "unlimited": "Ilimitado",
+        "referralsTitle": "Premio por invitaciones",
+        "referralsProgress": "{{done}} de {{total}} invitados para tu próximo mes gratis",
+        "bonusUntil": "Plan pago gratis hasta el {{date}}",
+        "bankedMonths_one": "Tenés {{count}} mes de plan Pago guardado para cuando pases a Gratis",
+        "bankedMonths_other": "Tenés {{count}} meses de plan Pago guardados para cuando pases a Gratis",
         "chartLocked": "Este gráfico es parte del plan Pago.",
         "historyNotice_one": "Plan Gratis: ves los cierres del último mes. El plan Pago muestra todo el historial.",
         "historyNotice_other": "Plan Gratis: ves los cierres de los últimos {{count}} meses. El plan Pago muestra todo el historial."

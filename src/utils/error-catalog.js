@@ -284,12 +284,6 @@ export const ERROR_PRESENTATION = Object.freeze({
         titleKey: 'errors.codes.PLAN_CATEGORY_LIMIT.title',
         tone: 'warning',
     },
-    [ErrorCode.PLAN_LINK_LIMIT]: {
-        messageKey: 'errors.codes.PLAN_LINK_LIMIT.message',
-        variant: 'dialog',
-        titleKey: 'errors.codes.PLAN_LINK_LIMIT.title',
-        tone: 'warning',
-    },
     [ErrorCode.PLAN_NOTIFICATIONS_NOT_INCLUDED]: {
         messageKey: 'errors.codes.PLAN_NOTIFICATIONS_NOT_INCLUDED.message',
         variant: 'dialog',

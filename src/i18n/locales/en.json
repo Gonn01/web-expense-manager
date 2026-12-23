@@ -206,10 +206,6 @@
                 "title": "Free plan limit",
                 "message": "The Free plan allows up to 5 custom categories. Upgrade to the Paid plan to create more."
             },
-            "PLAN_LINK_LIMIT": {
-                "title": "Free plan limit",
-                "message": "The Free plan allows sharing with up to 2 people. Upgrade to the Paid plan to link more."
-            },
             "PLAN_NOTIFICATIONS_NOT_INCLUDED": {
                 "title": "Paid plan feature",
                 "message": "Notifications are part of the Paid plan."
@@ -1017,7 +1013,9 @@
         "entityDeletedOffer": "{{who}} deleted an entity shared with you. Do you want to delete your entity \"{{entity}}\" and its expenses too?",
         "expensePostponed": "{{who}} postponed {{expense}}",
         "expenseUnpostponed": "{{who}} removed the postponement of {{expense}}",
-        "invitationAccepted": "{{who}} accepted your invitation"
+        "invitationAccepted": "{{who}} accepted your invitation",
+        "planRewardEarned_one": "You earned a free month of the paid plan for inviting 3 people!",
+        "planRewardEarned_other": "You earned {{count}} free months of the paid plan for your invitations!"
     },
     "notifications": {
         "title": "Notifications",
@@ -1614,6 +1612,7 @@
     "plan": {
         "free": "Free",
         "paid": "Paid",
+        "paidByReferrals": "Paid (from invitations)",
         "cardTitle": "Your plan",
         "currentPlan": "Current plan: <strong>{{plan}}</strong>",
         "freeHint": "The Free plan never expires. The Paid plan removes every limit.",
@@ -1623,7 +1622,6 @@
         "entities": "Financial entities",
         "activeExpenses": "Active expenses",
         "categories": "Custom categories",
-        "linkedPeople": "People you share with",
         "history": "Settlement history",
         "historyMonths_one": "Last month",
         "historyMonths_other": "Last {{count}} months",
@@ -1635,6 +1633,11 @@
         "yes": "Yes",
         "no": "No",
         "unlimited": "Unlimited",
+        "referralsTitle": "Invitation reward",
+        "referralsProgress": "{{done}} of {{total}} invited people for your next free month",
+        "bonusUntil": "Free paid plan until {{date}}",
+        "bankedMonths_one": "You have {{count}} month of the Paid plan saved for when you switch to Free",
+        "bankedMonths_other": "You have {{count}} months of the Paid plan saved for when you switch to Free",
         "chartLocked": "This chart is part of the Paid plan.",
         "historyNotice_one": "Free plan: you see the closings of the last month. The Paid plan shows the full history.",
         "historyNotice_other": "Free plan: you see the closings of the last {{count}} months. The Paid plan shows the full history."
