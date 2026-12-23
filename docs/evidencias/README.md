@@ -34,7 +34,6 @@ Se ejecutó tres veces. Datos de la última corrida en [recuperacion.json](recup
 | Caída de la base con la API en marcha | `/health` responde 503 en unos 15 ms. Las rutas de negocio responden un 500 genérico, sin detalles internos. |
 | Vuelta de la base | PostgreSQL inicia en 0,9 a 1,0 s y la API vuelve a responder unos 50 ms después, **sin reiniciarse**. |
 | Caída abrupta durante 150 pagos simultáneos | Se confirmaron 107, 103 y 22 pagos antes de la caída, según la corrida. **Ningún pago confirmado se perdió y ninguno quedó duplicado.** |
-| Backup y restauración | `pg_dump` y `pg_restore` tardaron menos de 0,3 s cada uno sobre este volumen de prueba. Las cinco tablas principales quedaron idénticas, comparando cantidad de filas y hash. |
 
 La caída de Pusher y de Firebase se cubre con pruebas automatizadas de la API y los clientes (RNF-DIS-01, RNF-DIS-04, RNF-DIS-06, RNF-DIS-09).
 
@@ -54,7 +53,6 @@ Los flujos completos cubren inicio de sesión, bloqueo por intentos, cierre de t
 ## Qué no está medido
 
 - Rendimiento y disponibilidad en Vercel y Supabase.
-- Restauración de un backup real de producción.
 - Entrega de eventos a través de Pusher real: los flujos completos corren sin ese servicio.
 - Funcionamiento en iOS.
 

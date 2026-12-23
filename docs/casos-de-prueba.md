@@ -597,13 +597,14 @@ RF-CTA-06, RF-CTA-09, RF-CTA-12, RF-CTA-14 · Precondición: A tiene sesiones fi
 
 ### CU-31 — Compartir resumen por WhatsApp
 
-RF-DSH-09, RF-CTA-10 · Precondición: A tiene sesión iniciada.
+RF-DSH-09, RF-DSH-11, RF-CTA-10 · Precondición: A tiene sesión iniciada.
 
 | ID | Escenario | Resultado esperado | Flujo | Automatización |
 | --- | --- | --- | --- | --- |
 | CP-31-01 | «Exportar» en un snapshot | Copia el resumen con formato de WhatsApp y confirma la copia | FP | `build-settlement-text.test.js`, `settlement_text_test.dart` |
 | CP-31-02 | «Copiar» en una entidad del dashboard con un postergado y, en sesión abierta, un gasto marcado | El postergado va aparte sin sumar; el marcado figura como «Ya pagado en esta sesión» | 1b | `copy-summary.test.js`, `build-whats-app-text.test.js`, `whatsapp_text_test.dart` |
 | CP-31-03 | «Compartir» y cerrar el menú nativo | No pasa nada; si compartir falla, copia el texto | 1c | `share-text.test.js` |
+| CP-31-04 | «Exportar a Excel» en el dashboard con gastos en dos monedas y un postergado incluido | El archivo tiene una fila por gasto y un total neto por moneda; el postergado figura pero no suma | 1d | `summary-xlsx.test.js`, `summary_xlsx_test.dart` |
 
 ## 5. Gastos compartidos
 

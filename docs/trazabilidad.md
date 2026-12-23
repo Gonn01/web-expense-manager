@@ -89,6 +89,7 @@ La columna **CU** es la misma de [requerimientos-funcionales.md](requerimientos-
 | RF-DSH-08 | Compartidos pendientes en el dashboard | CU-08, CU-32, CU-33, CU-34 |
 | RF-DSH-09 | Copiar el resumen de una entidad | CU-31 |
 | RF-DSH-10 | Acciones rápidas desde el dashboard | CU-08, CU-13, CU-17, CU-23, CU-24 |
+| RF-DSH-11 | Exportar el resumen a Excel | CU-31 |
 
 ### ENT — Entidades financieras
 
@@ -152,7 +153,6 @@ La columna **CU** es la misma de [requerimientos-funcionales.md](requerimientos-
 | RF-PAG-01 | Pago directo o diferido de una cuota | CU-21 |
 | RF-PAG-02 | En el dashboard, pagar requiere sesión abierta | CU-21, CU-27 |
 | RF-PAG-03 | Pago directo desde el detalle de gasto | CU-21 |
-| RF-PAG-04 | Pago directo desde el detalle de entidad | CU-21 |
 | RF-PAG-05 | El pago directo no entra en la sesión | CU-21 |
 | RF-PAG-06 | Un gasto postergado no se marca | CU-21, CU-23, CU-27 |
 | RF-PAG-07 | Tope de pagos según las cuotas | CU-21, CU-27 |
@@ -266,7 +266,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-18 | Ver detalle de gasto | RF-GAS-07, RF-GAS-13 | `/app/gastos/:id` · `pages/detalle_gasto/` | `layout/gasto_detalle/` | GET `/gastos/:id`, GET `/gastos/:id/movements` |
 | CU-19 | Editar gasto | RF-GAS-08, RF-GAS-15, RF-GAS-16, RF-GAS-17, RF-GAS-18, RF-GAS-20, RF-CAT-03, RF-CTA-13, RF-CMP-22, RF-ENT-17 | `components/modals/Expenses/`; `pages/detalle_gasto/` (`TransferExpenseModal`) | `widgets/new_expense_sheet_edit_expense_sheet.dart`, `widgets/new_expense_sheet_transfer_expense_sheet.dart` | PUT `/gastos/:id`, PUT `/gastos/:id/categorias` |
 | CU-20 | Eliminar gasto | RF-GAS-09, RF-CTA-13 | `pages/detalle_gasto/` (`DeleteExpenseModal`) | `layout/gasto_detalle/` | DELETE `/gastos/:id` |
-| CU-21 | Pagar o cobrar cuota | RF-PAG-01, RF-PAG-02, RF-PAG-03, RF-PAG-04, RF-PAG-05, RF-PAG-06, RF-PAG-07, RF-PAG-08, RF-PAG-11, RF-PAG-12, RF-PAG-13, RF-CTA-13, RF-CMP-17 | `components/modals/ConfirmPaymentModal/`; `pages/detalle_gasto/`, `pages/detalle_entidad/`, `pages/dashboard/` | `widgets/payment_confirm_dialog.dart`, `widgets/paid_amount_field.dart` | POST `/gastos/:id/settle-quota`, POST `/gastos/settle-lote` |
+| CU-21 | Pagar o cobrar cuota | RF-PAG-01, RF-PAG-02, RF-PAG-03, RF-PAG-05, RF-PAG-06, RF-PAG-07, RF-PAG-08, RF-PAG-11, RF-PAG-12, RF-PAG-13, RF-CTA-13, RF-CMP-17 | `components/modals/ConfirmPaymentModal/`; `pages/detalle_gasto/`, `pages/detalle_entidad/`, `pages/dashboard/` | `widgets/payment_confirm_dialog.dart`, `widgets/paid_amount_field.dart` | POST `/gastos/:id/settle-quota`, POST `/gastos/settle-lote` |
 | CU-22 | Revertir un pago | RF-PAG-09, RF-CTA-13, RF-CMP-12, RF-CMP-13 | `pages/detalle_gasto/` | `layout/gasto_detalle/` | POST `/gastos/:id/pagos/:movementId/revertir`, POST `/gastos/:id/refund-cuota` |
 | CU-23 | Postergar gasto | RF-DSH-04, RF-DSH-10, RF-GAS-06, RF-GAS-11, RF-PAG-06 | `pages/dashboard/`, `pages/detalle_gasto/` | `layout/dashboard/`, `layout/gasto_detalle/` | PUT `/gastos/:id/postergar` |
 | CU-24 | Marcar gasto como favorito | RF-DSH-10, RF-GAS-12 | `pages/dashboard/`, `pages/detalle_gasto/` | `layout/dashboard/`, `layout/gasto_detalle/` | PUT `/gastos/:id/favorito` |
@@ -276,7 +276,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-28 | Finalizar sesión de pago | RF-PAG-08, RF-PAG-13, RF-CTA-05, RF-CTA-06, RF-CTA-07, RF-CTA-11, RF-CTA-14, RF-CMP-08, RF-CMP-17 | `pages/dashboard/` (`SettlementBar`) | `layout/dashboard/` | POST `/settlement/session/finish` |
 | CU-29 | Descartar sesión | RF-CTA-08 | `pages/dashboard/` (`SettlementBar`) | `layout/dashboard/` | DELETE `/settlement/session` |
 | CU-30 | Consultar historial de sesiones | RF-CTA-06, RF-CTA-09, RF-CTA-12, RF-CTA-14, RF-PLN-04 | `/app/settlement`, `/app/settlement/:id` · `pages/cuentas/` | `layout/settlement_history/` | GET `/settlement/snapshots`, GET `/settlement/snapshots/:id` |
-| CU-31 | Compartir resumen por WhatsApp | RF-DSH-09, RF-CTA-10 | `pages/dashboard/` (copiar resumen); `pages/cuentas/` | `widgets/whatsapp_copy_button.dart` | GET `/dashboard?entity_id=` |
+| CU-31 | Compartir resumen por WhatsApp | RF-DSH-09, RF-DSH-11, RF-CTA-10 | `pages/dashboard/` (copiar resumen y exportar a Excel); `pages/detalle_entidad/`; `pages/cuentas/`; `components/ExportExcelButton.jsx` | `widgets/whatsapp_copy_button.dart`, `utils/summary_excel_export.dart` | GET `/dashboard?entity_id=` |
 | CU-32 | Ver compartidos | RF-DSH-08, RF-CMP-02, RF-CMP-11, RF-NOT-07 | `/app/compartidos` · `pages/compartidos/` | `layout/compartidos/` | GET `/notificaciones/pendientes` |
 | CU-33 | Aprobar gasto compartido | RF-DSH-08, RF-CMP-03, RF-CMP-04, RF-CMP-07, RF-CMP-20 | `components/compartidos/` (`AprobarModal`) | `widgets/approve_shared_expense_dialog.dart` | POST `/notificaciones/pendientes/:id/aprobar` |
 | CU-34 | Rechazar gasto compartido | RF-DSH-08, RF-CMP-05, RF-CMP-07, RF-CMP-20 | `components/compartidos/` (`RecibidoCard`) | `widgets/reject_shared_expense_dialog.dart` | POST `/notificaciones/pendientes/:id/rechazar` |
@@ -341,7 +341,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | CU-28 | Finalizar sesión de pago | `settlement.service.test.js`, `integration/settlement.test.js`, `integration/concurrency.test.js` | `use-settlement-store.test.js`, `e2e/settlement.spec.js` | `settlement_cubit_test.dart` |
 | CU-29 | Descartar sesión | `settlement.service.test.js`, `integration/settlement.test.js` | `e2e/settlement.spec.js` | `settlement_cubit_test.dart` |
 | CU-30 | Consultar historial de sesiones | `settlement.service.test.js`, `integration/paginacion.test.js`, `integration/planes.test.js` | `snapshot-totals.test.js`, `date-range.test.js` | — |
-| CU-31 | Compartir resumen por WhatsApp | — | `copy-summary.test.js`, `build-whats-app-text.test.js`, `build-settlement-text.test.js`, `share-text.test.js` | `whatsapp_text_test.dart`, `settlement_text_test.dart` |
+| CU-31 | Compartir resumen por WhatsApp | — | `copy-summary.test.js`, `build-whats-app-text.test.js`, `build-settlement-text.test.js`, `share-text.test.js`, `summary-xlsx.test.js` | `whatsapp_text_test.dart`, `settlement_text_test.dart`, `summary_xlsx_test.dart` |
 | CU-32 | Ver compartidos | `compartidos.service.test.js`, `compartidos-emitidos.repository.test.js` | `group-by-entity.test.js`, `compartidos-pending.test.js`, `EmitidoCard.test.jsx`, `RecibidoCard.test.jsx`, `BajaCard.test.jsx`, `compartidos-actions.test.js` | `compartido_group_test.dart`, `compartidos_type_test.dart`, `expense_status_label_test.dart`, `compartidos_local_update_test.dart`, `compartidos_page_test.dart` |
 | CU-33 | Aprobar gasto compartido | `compartidos.service.test.js`, `integration/compartidos.test.js` | `AprobarModal.test.jsx`, `RecibidoCard.test.jsx`, `received-paid-quotas.test.js`, `expense-approval.test.js`, `e2e/compartidos.spec.js` | `expense_approval_test.dart`, `compartidos_type_test.dart`, `integration_test/shared_flow_test.dart`, `compartidos_page_test.dart` |
 | CU-34 | Rechazar gasto compartido | `compartidos.service.test.js` | `RecibidoCard.test.jsx`, `e2e/compartidos.spec.js` | — |
@@ -425,6 +425,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | RNF-USA-09 | Web, App | Web: variante `dark:` de Tailwind, `utils/theme.js`, `hooks/use-theme-sync.js`. App: `packages/em_design/` | Revisión |
 | RNF-USA-10 | Web, App (formularios de gasto) | Web: `utils/validate-expense.js`. App: formulario de gasto (`widgets/new_expense_sheet.dart`) | `validate-expense.test.js`, `expense_form_validation_test.dart` |
 | RNF-USA-11 | Web, App | Web: `hooks/use-discard-guard.js`. App: `widgets/discard_changes_scope.dart` | Revisión |
+| RNF-USA-12 | Web, App | Web: `aria-label` y `role="dialog"` en los componentes. App: `tooltip` y `Semantics` | Revisión (parcial) |
 
 ### REN — Rendimiento
 
@@ -455,6 +456,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | RNF-DIS-08 | API | API: `services/settlement.service.js` | `integration/settlement.test.js`, `integration/concurrency.test.js`, [evidencias/recuperacion.json](evidencias/recuperacion.json) |
 | RNF-DIS-09 | API, App | API: `utils/push-notifications.js` | Revisión; las pruebas de la API corren sin Beams configurado |
 | RNF-DIS-10 | API | API: `GET /health` (`services/health.service.js`), `db.js` | `health.test.js`, `db.test.js`, [evidencias/recuperacion.json](evidencias/recuperacion.json) |
+| RNF-DIS-11 | API, App | API: transacciones y reglas de pago (`services/gastos.service.js`); sin identificador de pedido | Revisión (parcial) |
 
 ### INT — Integridad y auditoría
 
@@ -466,6 +468,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | RNF-INT-04 | API | API: `services/settlement.service.js`, `repositories/settlement.repository.js` | `settlement.service.test.js`, `integration/settlement.test.js` |
 | RNF-INT-05 | Todos | Web: `utils/convert-currency.js`. App: conversión al mostrar | `convert-currency.test.js`, `integration/gastos.test.js` («monedas») |
 | RNF-INT-06 | API | API: `db.js` (transacciones) | `db.test.js`, `integration/concurrency.test.js` |
+| RNF-INT-07 | Todos | API: `repositories/gastos.repository.js` (`amount_per_quota`). Web: `utils/format-money.js`, `utils/installment-amounts.js` | Revisión |
 
 ### MAN — Mantenibilidad
 
@@ -500,6 +503,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | RNF-LOC-04 | Web, App | Web: `components/AmountInput.jsx`, `utils/amount-input.js`. App: `utils/amount_input_formatter.dart` | `amount-input.test.js`, `amount_input_formatter_test.dart`, `amount_input_test.dart` |
 | RNF-LOC-05 | Web, App | Web: `utils/locale.js`. App: `app_core/language_preference_locale.dart` | `locale.test.js` |
 | RNF-LOC-06 | Web, App | Web: `getIntlLocale()` (`utils/locale.js`). App: `l10n/` | `locale.test.js` |
+| RNF-LOC-07 | Todos | API: columnas `timestamp with time zone`. Web: `utils/format-date.js`, `utils/date-range.js`. App: `packages/em_design/` (`em_format.dart`) | `date-range.test.js` |
 
 ## 5. Cobertura
 
@@ -508,7 +512,7 @@ La columna **RF** se obtiene invirtiendo la tabla de la sección 1 y coincide co
 | Requerimientos funcionales | 140 (138 con caso de uso, 2 transversales) |
 | Casos de uso | 60, todos con al menos un `RF` |
 | Casos de uso con alguna prueba automatizada | 57 de 60 |
-| Requerimientos no funcionales | 80 (60 con prueba o medición, 20 solo por revisión) |
+| Requerimientos no funcionales | 84 (61 con prueba o medición, 23 solo por revisión) |
 
 Huecos conocidos:
 
